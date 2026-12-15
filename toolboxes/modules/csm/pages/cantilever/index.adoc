@@ -1,145 +1,272 @@
-= Cantilever CSM Benchmark
+= Cantilever bending in 2D and 3D
 CHEBALLAH Kahina cheballah.kahina2017@gmail.com
 :stem: latexmath
 :page-tags: case
-:page-illustration: pass:[toolboxes::wip/wip-1.svg]
-:description: We simulate a simple cantilevered beam with a fixed end and a load applied to the other end.
+:page-illustration: cantilever/cantilever.png
+:description: Run the 2D Quickstart and 3D Solid cantilever examples, check the displacement and explore the load and stress fields.
+:qs-src: https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/quickstart/elasticity
+:solid-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:case-src: {solid-src}/solid/cases/cantilever
 
-== Introduction
+[[_introduction]]
+*How far does the free end of a clamped beam move?*
+Choose the <<quickstart-2d,2D Quickstart example>> to study a distributed force or the <<solid-3d,3D Solid example>> to study an end load.
 
-We realize here a benchmark on the deformation of an elastic structure, initially the https://en.wikipedia.org/wiki/Cantilever:[Cantilever] problem, we simulate a simple cantilevered beam with a fixed end and a load applied to the other end.
-We will compare the obtained results with different meshes and a different polynomial degree in order to evaluate the time resolution.
-
-== Running the model
-
-The configuration file are in `benchmarks/modules/csm/examples/cantilever`.
-Some useful commande lines:
-
-To executing Cantilever testcase
-
-[[command-line]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_solid --case "github:{repo:toolbox,path:examples/modules/csm/pages/cantilever}"
-----
-
-Some useful command lines:
-
-To edit the mesh step for 0.5 we must add
-----
---gmsh.hsize= 0.5
-----
-
-To edit polynomial degree we must add
-----
---case.discretization=P1
-----
-
-== Model
-
-We consider a xref:toolboxes:csm:toolbox.adoc[Linear-Elasticity model].
-
-== Geometry
-
-We consider a solid structure, composed of an elastic bar, which is fixed on one side that we note stem:[\Gamma_{L}] (F:fixed) resulting in the displacement stem:[\boldsymbol{\eta}_s=0] on the edges of stem:[\Omega_s] and a load applied to the other end that we note stem:[\Gamma_{L}=\partial\Omega_s \backslash \Gamma_F].
-
-The geometry can be represented as follows:
-
-[[img-geometry1]]
-image::cantilever/CantileverCSMGeometry.png[caption="Figure 1 : ", title=" Geometry of the Cantilever CSM benchmark.", alt="CSM Geometry", width="500", align="center"]
-
-
-In this case test, we will observe the behavior of stem:[A], during this simulation, we will obtain the displacement of stem:[A], on the axis stem:[x] and stem:[y] , when the elastic structure is subjected to its own weight and a hanging weight to her.
-
-
-== Input parameters
-
-=== Boundary conditions
-
-We set
-
-* On stem:[\Gamma_{F}],a condition that imposes this boundary to be fixed : stem:[\boldsymbol{\eta}_s=0]
-  (ps: stem:[\boldsymbol{\eta}_s] is the displacement )
-
-* On stem:[\Gamma_{L}], a force will be applied on the other end of the beam.
-
-
-=== Discretization
-
-To solve this problem we will use the Feel++ Toolboxes that use Finite Elements Method, with Lagrangian elements of order stem:[N] to discretize space.
-
-There are several different Toolboxes available, such as: CSM, CFD, Heat Transfer, etc.
-Of these, we need the CSM (Computational Solid Mechanics) Toolbox.
-
-It is also necessary to define the type of the simulation. For example “Elasticity” is
-generally applied in case of metals, and “Hyper-Elasticity” for plastics.
-
-
-
-=== Solvers
-
-Here are the different solvers (linear) used during results acquisition.
-
-
-[cols="1,1"]
-.KSP configuration
+[cols="2,3,3",options="header",role="striped compact"]
 |===
-|type|cg
-|relative tolerance|1e-8
-|max iteration|1000
-|reuse preconditioner| true
+|Property |2D Quickstart |3D Solid
+|Load |Body force throughout the beam |Traction on the end face
+|Young’s modulus |1 MPa |206.84277 GPa
+|Mean vertical displacement |−133.109 mm |−0.9293 mm
 |===
 
-[cols="1,1"]
-.Preconditioner configuration
-|===
-|type|gamg
-|package|PETSC
-|===
+Both materials have a Poisson ratio of 0.3.
+The dimensions, material and loads differ. The two displacements cannot isolate the effect of dimensionality.
 
-* Regarding the resolution, we used the conjugate gradient method with the mutligrille preconditioner, because we are working on a linear system.
+[[_model]]
+== Mathematical problem
 
-=== Parameters
+The xref:theory.adoc#_linear_elasticity[CSM theory of linear elasticity] relates the displacement stem:[\boldsymbol{\eta}] to the infinitesimal strain stem:[\boldsymbol{\varepsilon}] and stress stem:[\boldsymbol{\sigma}].
+For a static load, the balance of forces per unit volume is
 
-The following table displays the material properties of the model.We will use the following data:
-
-.Fixed and Variable Input Parameters
-|===
-| Name |Description | Nominal Value | Units
-|stem:[g]| gravitational constant | 2 | stem:[m / s^2]
-|stem:[l] | elastic structure length | stem:[40]  |stem:[m]
-|stem:[h] | elastic structure height | stem:[8]  |stem:[m]
-|stem:[E_s] | Young's modulus | stem:[206.84277e9]  | stem:[kg / ms^2]
-|stem:[\nu_s] | Poisson's ratio | stem:[0.3]  |dimensionless
-|stem:[\rho_s] | density | stem:[7870]  |stem:[kg/ m^3]
-|===
-
-
-== Outputs
-
-As described before, in this problem, we compute the displacement stem:[\boldsymbol{\eta}_s] on stem:[\Omega_s], which verifies the following equation:
 [stem]
 ++++
-\rho_s \frac{\partial^2\boldsymbol{\eta}_s}{\partial t^2} - \nabla \cdot (\boldsymbol{F}_s\boldsymbol{\Sigma}_s) = \boldsymbol{f}^t_s
+-\nabla\cdot\boldsymbol{\sigma}=\boldsymbol f
+\quad\text{in }\Omega.
 ++++
 
-Add to this, the execution time as well as the degree of freedom and the number of element generated by the different steps of meshes and we will compare at the end the results with different meshes and a different polynomial degree in order to evaluate the time resolution.
+Both examples use an isotropic material with xref:toolbox.adoc#_materials[Lamé coefficients] determined by Young’s modulus and Poisson’s ratio.
 
+[stem]
+++++
+\begin{aligned}
+\boldsymbol{\varepsilon} &=
+  \tfrac12\left(\nabla\boldsymbol{\eta}+\nabla\boldsymbol{\eta}^{T}\right),\\
+\boldsymbol{\sigma} &=
+  \lambda\,\mathrm{tr}(\boldsymbol{\varepsilon})\,I+2\mu\boldsymbol{\varepsilon}.
+\end{aligned}
+++++
+
+The clamp imposes zero displacement at stem:[x=0].
+The vertical axis points upwards in both models.
+A negative vertical displacement means that the beam bends downwards.
+
+[[quickstart-2d]]
+== 2D beam under a distributed load
+
+=== Geometry and data
+
+The {qs-src}/cases/cantilever/cantilever.geo[2D geometry] is a rectangle 10 m long and 1 m high.
+The left edge carries the marker `Dirichlet`.
+The other three edges are traction-free, including the free end at stem:[x=10] m.
+
+The {qs-src}/cases/cantilever/cantilever.cfg[Quickstart CFG] sets `E=1e6` Pa and `nu=0.3`.
+The {qs-src}/qs_elasticity.cpp#L87-L101[2D solver] uses the three-dimensional Lamé coefficients with zero out-of-plane strain.
+This is a plane strain model.
+
+Under `[functions]`, `g={0,0}` clamps the left edge and `f={0,-9.81}` supplies the body force in N/m³.
+Integrating over 10 m² gives a downward force of 98.1 N per metre of out-of-plane depth.
+Quickstart reads the expressions from the CFG directly. This example needs no Solid JSON file.
+
+[[run-2d]]
+=== Run Quickstart
+
+Install `feelpp-quickstart` and `feelpp-data` using the https://docs.feelpp.org/user/latest/install/get.html#apt[package instructions].
+Use a fresh output directory.
+Use the Quickstart executable for the 2D beam. The `fpp` catalog entry for the cantilever runs the 3D Solid case.
+
+[source,bash,role=wrap]
+----
+cases=/usr/share/feelpp/data/testcases/quickstart/elasticity/cases
+feelpp_qs_elasticity_2d \
+  --config-file "$cases/cantilever/cantilever.cfg" \
+  --directory "$PWD/feelppdb/qs_elasticity/cantilever"
+----
+
+The reference run used version `0.112.0-1` of both packages and one Slurm task on one CPU with 4 GiB requested.
+It finished in 2 s. Peak memory was unavailable.
+
+=== Post-processing and references
+
+Open `qs_elasticity.case` under `np_1/exports/ensightgold/qs_elasticity/` in the output directory.
+The solver exports the nodal displacement `u` in metres.
+On each segment of the right edge, average the two vertical values.
+Weight each segment by its length and divide the sum by the total edge length.
+
+* https://docs.feelpp.org/math/fem/elasticity/numerical-experiments.html#_cantilever[Quickstart elasticity experiment] and {qs-src}/qs_elasticity.cpp#L139-L154[body force in the weak form].
+* https://girder.math.unistra.fr/#collection/5a293e32b0e9571d65b9ec50/folder/6b20ea082db54981c18bba34[2D reference dataset, revision 01] · https://girder.math.unistra.fr/api/v1/file/6b20ea082db54981c18bba37/download[Inputs and EnSight results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20ea082db54981c18bba40/download[Run recipe and checksums (JSON)].
+
+[[results-2d]]
+=== Results
+
+The mesh contains 1,302 nodes and 2,382 linear triangles.
+The clamp stays fixed within numerical precision.
+The mean vertical displacement of the free edge is *−133.109 mm*.
+
+.The distributed load bends the beam downwards. The dashed outline shows its original position.
+image::cantilever/cantilever-2d.png[alt="Vertical displacement decreases from zero at the clamp to about −133 mm at the right edge. The deformation is magnified eight times.",link=self]
+
+In the interactive view, switch to *Horizontal displacement*.
+The upper and lower edges move in opposite directions as the beam bends.
+
+https://girder.math.unistra.fr/api/v1/file/6b20ea082db54981c18bba3d/download[Download the 2D cantilever scene (VTK.js),role=vtk-scene]
+
+[[solid-3d]]
+== 3D beam under an end load
+
+The Solid toolbox applies 10 kN to the end of a one-metre beam.
+The body force stem:[\boldsymbol f] is zero.
+Jump to the <<command-line,run command>> or the <<_outputs,stress and displacement fields>>.
+
+[[_geometry]]
+=== Geometry and boundary conditions
+
+The {case-src}/cantilever.geo[Gmsh geometry] extrudes a rectangle along stem:[x].
+Its height along stem:[y] is 0.10 m and its width along stem:[z] is 0.20 m.
+The volume marker is `cantilever`.
+
+[[_boundary_conditions]]
+* `fixed` at stem:[x=0]. Clamp all three displacement components, stem:[\boldsymbol{\eta}=\boldsymbol{0}].
+* `load` at stem:[x=1] m. Apply the uniform traction stem:[\boldsymbol{\sigma}\boldsymbol n=-(F/A)\,\boldsymbol e_y].
+* Leave the four side faces traction-free, stem:[\boldsymbol{\sigma}\boldsymbol n=\boldsymbol{0}].
+
+The loaded area is stem:[A=0.10\times0.20=0.02] m².
+Dividing stem:[F=10\,000] N by this area gives 500,000 Pa.
+The load acts along the negative stem:[y] axis, tangential to the end face.
+The {solid-src}/feel/feelmodels/solid/solidmechanicsassembly.hpp#L320-L348[Solid assembly] uses the vector in `normal_stress` directly as traction.
+
+[[_input_parameters]]
+=== Set up the Solid model
+
+The {case-src}/cantilever.cfg[CFG file] selects the discretization and points to the {case-src}/cantilever.json[JSON model].
+Keep the CFG, JSON and GEO files together. `$cfgdir` resolves to the directory containing the CFG.
+
+[[_parameters]]
+==== Model and material
+
+The following sections of the JSON file define the problem.
+
+`Models.solid`::
+Set `equations` to `Elasticity`.
+
+`Materials.cantilever`::
+The file specifies Young’s modulus `E` as `206.84277e9` Pa and `nu` as 0.3.
+Density `rho` is 7,870 kg/m³. Specifying density alone does not add self-weight.
+
+`Meshes.solid.Import`::
+The mesh comes from `$cfgdir/cantilever.geo` with a target size `hsize` of 0.01 m.
+
+`BoundaryConditions.solid`::
+The expression for `displacement.fixed` is `{0,0,0}`.
+The expression for `normal_stress.load` is `{0,-10000/0.02,0}`.
+
+[[_discretization]]
+==== Discretization
+
+The {solid-src}/solid/main_sm.cpp#L140-L145[Solid driver] defaults to three dimensions and simplex elements.
+The CFG sets `case.discretization=P1` for piecewise linear displacements.
+Under `[ts]`, `steady=true` removes inertia.
+Under `[solid]`, `filename` points to `$cfgdir/cantilever.json`. The option `on.type` is `elimination_symmetric` for the clamped boundary.
+
+[[_running_the_model]]
+=== Run Solid
+
+include::ROOT:partial$fpp-run.adoc[]
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid cantilever
+----
+
+Append `--dry-run` to inspect the command without launching the solver.
+The default output directory is `./feelppdb/toolboxes/solid/cantilever/`.
+With one MPI rank, open `np_1/solid.exports/Export.case` under that directory in ParaView.
+
+[[_solvers]]
+.Reproduce the reference job on Slurm
+[%collapsible]
+====
+The archived run used the native Ubuntu 24.04 packages `feelpp-toolboxes-solid` and `feelpp-toolboxes-data`, both at `0.112.0-1`.
+The CFG selects `pc-type=gamg`. For this native profile, `fpp` overrides it with `--solid.pc-type=lu`.
+Check the xref:solid.adoc[Solid command reference] and the <<bibliography,run recipe>> when comparing solver settings.
+
+[source,bash,role=wrap]
+----
+fpp run solid cantilever --runtime native --slurm sbatch --output ./another-run
+----
+
+Use a fresh destination on shared storage.
+This command replaces the default output directory with `./another-run/`.
+The original batch job used one node, one MPI rank and one allocated CPU.
+It took 23 s, including a 22 s solver step.
+A repeat with `--slurm` used one CPU with 12 GiB requested and finished in 18 s.
+The six EnSight files matched the archive byte for byte. Peak memory was unavailable.
+====
+
+=== Post-processing
+
+In the JSON section `PostProcess.solid`, the list `Exports.fields` requests displacement, von Mises stress, Tresca stress and principal stresses.
+Use the xref:toolbox.adoc#_post_process[Solid field definitions] to interpret the export.
+
+* *Deflection.* Average the vertical displacement over the whole `load` face.
+  For each boundary triangle, take the mean of the three nodal values and weight it by the triangle area.
+  Divide the sum by the total area and convert metres to millimetres.
+* *Stress.* Take the largest von Mises value over all volume elements and convert pascals to megapascals.
+  Keep the values on the cells. Interpolating them to nodes can smooth the peak near the clamp.
 
 [[bibliography]]
-== References
+=== References and data
 
-.References for this benchmark
+* [[CSM]]xref:theory.adoc#_linear_elasticity[Linear elasticity] and xref:manual.adoc#solid-cantilever[Solid model and solver settings].
+* [[Toolboxes]]{case-src}/cantilever.geo[Geometry], {case-src}/cantilever.json[material and boundary data] and {case-src}/cantilever.cfg[solver configuration] for Feel++ 0.112.0.
+* https://girder.math.unistra.fr/#collection/5a293e32b0e9571d65b9ec50/folder/6b1fff6c2db54981c18bb9ae[3D reference dataset, revision 01] · https://girder.math.unistra.fr/api/v1/file/6b1fff6c2db54981c18bb9b1/download[Inputs and EnSight results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b2000262db54981c18bb9b7/download[Run recipe and checksums (JSON)].
 
-- Yousef Saad, Iterative Methods for Sparse Linear Systems, Second edition with correction. January 3rd, 2000.
+[[_outputs]]
+=== Results
 
-- [[[CSM]]] Theory of solid mechanics : http://docs.feelpp.org/toolboxes/0.104/csm/theory/
+The reference mesh has 18,498 nodes and 91,137 tetrahedra.
+At 10 kN the free end moves down by an average of *0.9293 mm*.
+The maximum von Mises stress is *31.75 MPa* on this mesh.
 
+[[img-geometry1]]
+.Side view at stem:[z=0]. The dashed outline shows the unloaded beam. Displacements are magnified 75 times.
+image::cantilever/cantilever.png[alt="Displacement is zero at the clamp and largest at the free end. The highest stresses occur near the clamp.",link=self]
 
-- [[[Toolboxes]]] {feelpp} Toolboxes Manual : http://docs.feelpp.org/toolboxes/0.104/
+==== Check the displacement
 
+For an independent estimate, treat the beam as an Euler–Bernoulli cantilever with a concentrated end force.
+The second moment of area is stem:[I_z=bh^3/12] with width stem:[b=0.20] m and height stem:[h=0.10] m.
+The predicted tip deflection is
 
+[stem]
+++++
+-\frac{FL^3}{3EI_z}\simeq -0.967\ \mathrm{mm}.
+++++
 
+This one-dimensional estimate gives the sign and scale of the deflection.
+It omits three-dimensional effects near the clamp and the loaded face.
+A mesh refinement study would be needed to estimate discretization error.
 
+==== How does the end load affect bending?
 
+For a fixed mesh and material, doubling the traction doubles the displacement and stress in this linear model.
+Only the 10 kN row comes from a solver run.
+The other rows scale the unrounded reference fields by the load ratio. The table gives the mean vertical tip displacement and the peak von Mises stress.
 
+[cols="2,2,2",options="header",role="striped compact"]
+|===
+|Load (kN) |Tip mean (mm) |Peak (MPa)
+|5 (scaled) |−0.4646 |15.88
+|10 (run) |−0.9293 |31.75
+|15 (scaled) |−1.3939 |47.63
+|===
+
+==== Explore the surface in 3D
+
+Select *Vertical displacement* to inspect the fixed face, then switch to *von Mises stress* and rotate the beam to see the clamp.
+Set the deformation factor to zero to recover the original shape.
+This control changes the displayed geometry only.
+Use the volume export in the ZIP to inspect stresses inside the beam.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6952db54981c18bb9ba/download[Download the cantilever scene (VTK.js),role=vtk-scene]
