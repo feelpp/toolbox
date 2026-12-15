@@ -1,6 +1,6 @@
 = Theory of Heat Transfer and Fluid
 :page-tags: manual
-:description: Computational Solid Mechanics modeling theory
+:description: Heat advection and buoyancy in incompressible flow
 :page-illustration: pass:[toolboxes::manual.svg]
 
 == Notations and Units
@@ -17,273 +17,71 @@
 |stem:[\beta]|coefficient of thermal expansion|stem:[K^{-1}]
 |stem:[\mu]|dynamic viscosity|stem:[Pa \cdot s]
 |stem:[\mathbf{g}]|gravitational acceleration|stem:[m \cdot s^{-2}]
-|stem:[\rho_0]|fluid density of air|stem:[kg \cdot m^{-3}]
+|stem:[\rho_0]|reference fluid density|stem:[kg \cdot m^{-3}]
 |stem:[T_\text{ref}]|reference temperature|stem:[K]
 |===
 
 
+The xref:manual.adoc#release-case[cavity example] scales these dimensional variables using the Rayleigh and Prandtl numbers.
+
 == Equations
 
-[stem]
-.Convective heat equation
+For constant density and heat capacity the energy balance couples the flow to the temperature.
+
 [[convective_heat_equation]]
-++++
-\rho C_p \left( \frac{\partial T}{\partial t} + \boldsymbol{u} \cdot \nabla T \right) - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega_H \quad (1)
-++++
-
-which is completed with boundary conditions and initial value
-
 [stem]
 ++++
-\text{at } t=0, \quad T(x,0) = T_0(x)
+ \rho C_p(\partial_t T+\boldsymbol u\cdot\nabla T)
+ -\nabla\cdot(k\nabla T)=Q .
 ++++
 
-.Equation of air movement (Navier-Stokes)
+In the Boussinesq approximation the hydrostatic part of gravity is absorbed in pressure.
+The remaining temperature-dependent term drives the fluid.
+
 [[navier_stokes]]
+[stem]
 ++++
-\begin{alignat}{2}
-  \rho \left(\frac{\partial \mathbf{u}}{\partial t} + \mathbf{u} \cdot \nabla \mathbf{u}\right) - \nabla \cdot (\mu \nabla \mathbf{u}) + \nabla p &= - \rho_0 \beta(T-T_\text{ref}) \mathbf{g} & \quad\text{in} \; \Omega_F & \quad(2)\\
-  \nabla\cdot \mathbf{u}          &= 0            & \quad\text{in} \; \Omega_F & \quad(3)\\
-  \mathbf{u}                      &= 0            & \quad\text{on} \; \partial \Omega_F & \quad\text{(Dirichlet)}
-\end{alignat}
+\begin{aligned}
+ \rho(\partial_t\boldsymbol u+(\boldsymbol u\cdot\nabla)\boldsymbol u)
+ -\nabla\cdot(2\mu D(\boldsymbol u))+\nabla p
+ &= -\rho_0\beta(T-T_{\rm ref})\boldsymbol g ,\\
+ \nabla\cdot\boldsymbol u&=0 .
+\end{aligned}
 ++++
 
-stem:[\quad]The equation <<navier_stokes,(2)>> is the momentum equation inherited from Newton's law and <<navier_stokes,(3)>> is the mass conservation equation for incompressible flows.
-
+Here stem:[D] is the symmetric velocity gradient.
+The sign in the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluidassemblylinear.cpp[buoyancy contribution] implies upward acceleration on the hot side when gravity points down.
+With natural convection disabled, the velocity can still transport heat.
 
 === Variational formulation
 
-stem:[\quad]We consider stem:[\mathbf{v} \in \mathcal{H}_0^1(\Omega)^d] a test function with compact support in the Sobolev space in dimension stem:[d]. We multiply our equation by stem:[\mathbf{v}] and we integrate on stem:[\Omega_F].
+Let stem:[\boldsymbol v,q,\phi] test velocity, pressure and temperature, with the velocity and temperature tests vanishing on the corresponding Dirichlet boundaries.
+For no slip and insulated or prescribed-temperature walls, write the residual using domain inner products.
 
 [stem]
 ++++
-\rho \int_{\Omega_F}\frac{\partial \mathbf{u}}{\partial t}\cdot \mathbf{v} + \rho\int_{\Omega_F} (\mathbf{u} \cdot \nabla \mathbf{u}) \cdot \mathbf{v} -\int_{\Omega_F} (\nabla \cdot (\mu \nabla \mathbf{u})) \cdot \mathbf{v} + \int_{\Omega_F} \nabla p \cdot \mathbf{v} = -\int_{\Omega_F} \rho_0 \beta(T-T_\text{ref}) \mathbf{g} \cdot \mathbf{v}
+\begin{aligned}
+R_u &= (\rho(\partial_t\boldsymbol u+(\boldsymbol u\cdot\nabla)\boldsymbol u),\boldsymbol v)
+ +(2\mu D(\boldsymbol u),D(\boldsymbol v))-(p,\nabla\cdot\boldsymbol v)
+ +(\rho_0\beta(T-T_{\rm ref})\boldsymbol g,\boldsymbol v),\\
+R_p &= (q,\nabla\cdot\boldsymbol u),\\
+R_T &= (\rho C_p(\partial_t T+\boldsymbol u\cdot\nabla T),\phi)
+ +(k\nabla T,\nabla\phi)-(Q,\phi).
+\end{aligned}
 ++++
 
-stem:[\quad]We can also assume that stem:[\mu] is constant. We have
-
-[stem]
-++++
- \rho \int_{\Omega_F}\frac{\partial \mathbf{u}}{\partial t}\cdot \mathbf{\mathbf{v}} + \rho\int_{\Omega_F} (\mathbf{u} \cdot \nabla \mathbf{u}) \cdot \mathbf{v} -\mu \int_{\Omega_F} \Delta \mathbf{u} \cdot \mathbf{v} + \int_{\Omega_F} \nabla p \cdot \mathbf{v} = -\int_{\Omega_F} \rho_0 \beta(T-T_\text{ref}) \mathbf{g} \cdot \mathbf{v}
-++++
-
-stem:[\quad]Using successively the formulas of Green on the term in stem:[\Delta \mathbf{u}], then the term in pressure, we obtain:
-
-[stem]
-++++
-  \rho \int_{\Omega_F}\frac{\partial \mathbf{u}}{\partial t}\cdot \mathbf{\mathbf{v}} + \rho\int_{\Omega_F} (\mathbf{u} \cdot \nabla \mathbf{u}) \cdot \mathbf{v} +\mu \int_{\Omega_F} \nabla \mathbf{u} : \nabla \mathbf{v} - \int_{\partial \Omega_F}\frac{\partial \mathbf{u}}{\partial n } \cdot \mathbf{v} + \int_{\Omega_F} \nabla p \cdot \mathbf{v} =- \int_{\Omega_F} \rho_0 \beta(T-T_\text{ref}) \mathbf{g} \cdot \mathbf{v}
-++++
-
-[stem]
-++++
- \rho \int_{\Omega_F}\frac{\partial \mathbf{u}}{\partial t}\cdot \mathbf{\mathbf{v}} + \rho\int_{\Omega_F} (\mathbf{u} \cdot \nabla \mathbf{u}) \cdot \mathbf{v} +\mu \int_{\Omega_F} \nabla \mathbf{u} : \nabla \mathbf{v} - \int_{\partial \Omega_F}\frac{\partial \mathbf{u}}{\partial n } \cdot \mathbf{v} - \int_{\Omega_F} p \cdot \nabla \mathbf{v} + \int_{\partial \Omega_F} \frac{\partial p}{\partial n} \cdot \mathbf{v} = - \int_{\Omega_F} \rho_0 \beta(T-T_\text{ref})\mathbf{g} \cdot \mathbf{v}
-++++
-
-stem:[\quad]As stem:[\mathbf{v}] is compact support, the terms on the edges vanish.
-We will then obtain:
-
-[stem]
-++++
-  \rho \int_{\Omega_F}\frac{\partial \mathbf{u}}{\partial t}\cdot \mathbf{\mathbf{v}} + \rho\int_{\Omega_F} (\mathbf{u} \cdot \nabla \mathbf{u}) \cdot \mathbf{v} +\mu \int_{\Omega_F} \nabla \mathbf{u} : \nabla \mathbf{v} - \int_{\Omega_F}   p \cdot \nabla \mathbf{v}  =- \int_{\Omega_F} \rho_0 \beta(T-T_\text{ref})\mathbf{g} \cdot \mathbf{v}
-++++
-
-stem:[\quad]Using the implicit Euler method for the time term:
-
-[stem]
-++++
-\frac{\partial \mathbf{u}}{\partial t} (t^{k+1}) \approx \frac{ \mathbf{u} (t^{ k+1}) - \mathbf{u}(t^k) }{dt} \quad \forall t^k \in \mathbb{R^+} \text{ and } k \in \mathbb{N}
-++++
-
-stem:[\quad]Denoting stem:[\mathbf{u}^k = \mathbf{u}(t^k)], we write the formula in  stem:[t^{k+1}], we obtain:
-
-[stem]
-++++
-  \rho \int_{\Omega_F}\frac{\mathbf{u}^{k+1}}{dt}\cdot \mathbf{\mathbf{v}} + \rho\int_{\Omega_F} (\mathbf{u}^{k+1} \cdot \nabla \mathbf{u}^{k+1}) \cdot \mathbf{v} +\mu \int_{\Omega_F} \nabla \mathbf{u}^{k+1} : \nabla \mathbf{v} - \int_{\Omega_F} p \cdot \nabla \mathbf{v}  = \rho \int_{\Omega_F}\frac{\mathbf{u}^{k}}{dt}\cdot \mathbf{\mathbf{v}} - \int_{\Omega_F} \rho_0 \beta(T-T_\text{ref})\mathbf{g} \cdot \mathbf{v}
-++++
-
-stem:[\quad]If you restrict the space of the test functions to the next space stem:[\mathcal{V}(\Omega)=\{(v \in \mathcal{H}_0^1(\Omega))^3 | \nabla \cdot v=0 \}], we obtain the following weak wording:
-
-[stem]
-++++
-  \rho \int_{\Omega_F}\frac{\mathbf{u}^{k+1}}{dt}\cdot \mathbf{\mathbf{v}} + \rho\int_{\Omega_F} (\mathbf{u}^{k+1} \cdot \nabla \mathbf{u}^{k+1}) \cdot \mathbf{v} +\mu \int_{\Omega_F} \nabla \mathbf{u}^{k+1} : \nabla \mathbf{v} = \rho \int_{\Omega_F}\frac{\mathbf{u}^{k}}{dt}\cdot \mathbf{\mathbf{v}} - \int_{\Omega_F} \rho_0 \beta(T-T_\text{ref})\mathbf{g} \cdot \mathbf{v}
-++++
-
-stem:[\quad]As the space stem:[\mathcal{V}] is difficult to build, so we will use the formulation <<navier_stokes,(3)>>. We now look at what happens with equation <<navier_stokes,(3)>>. Let stem:[q \in L^2 (\Omega)], we multiply <<navier_stokes,(3)>> by stem:[q]:
-
-[stem]
-++++
-\int_{\Omega_F} \nabla  \mathbf{u} \cdot q = 0
-++++
-
-
-
-Let stem:[\phi\in H^1(\Omega)] be a test function associated to the temperature space. We multiply the equation <<convective_heat_equation,(1)>> by stem:[\phi] and integrate over stem:[\Omega]:
-
-[stem]
-++++
-\begin{equation}
-    \int_{\Omega_H}\rho C_p\left(\frac{\partial T}{\partial t} + \mathbf{u}\cdot\nabla T\right)\phi - k\nabla^2 T\phi = \int_{\Omega_H}Q\phi.
-\end{equation}
-++++
-
-Doing another integration by parts, we obtain:
-
-[stem]
-++++
-\begin{equation}
-    \int_{\Omega_H} \rho C_p\left(\frac{\partial T}{\partial t} + \mathbf{u}\cdot\nabla T \right)\phi + \int_{\Omega_H} k\nabla T\cdot\nabla\phi = \int_{\partial\Omega_H} k\nabla T\cdot\boldsymbol{n}\phi + \int_{\Omega_H}Q\phi.
-\end{equation}
-++++
-
-NOTE: The right hand side term is updated according to the boundary conditions of the heat problem. In the following, we will consider homogeneous Neumann boundary conditions: stem:[k\nabla T\cdot\boldsymbol{n} = 0] on stem:[\partial\Omega_H].
-
-As earlier, we use the Euler implicit method for the time term:
-
-[stem]
-++++
-\frac{\partial T}{\partial t} (t^{k+1}) \approx \frac{T(t^{k+1}) - T(t^k)}{dt} =: \frac{T^{k+1}-T^k}{dt} \quad \forall t^k \in \mathbb{R^+} \text{ and } k \in \mathbb{N}
-++++
-
-So:
-
-[stem]
-++++
-\begin{equation}
-    \int_{\Omega_H} \rho C_p \left(\frac{T^{k+1}}{dt} + \mathbf{u}\cdot\nabla T^{k+1}\right)\phi + \int_{\Omega_H} k\nabla T^{k+1}\cdot\nabla\phi = \int_{\Omega_H}Q\phi + \rho C_p\frac{T^k}{dt} \phi.
-\end{equation}
-++++
-
-
-stem:[\quad]We then pose a trilinear form stem:[a \colon \mathcal{H}_0^1(\Omega_F)^3 \times \mathcal{H}_0^1(\Omega_F)^3 \times  \to \mathcal{H}_0^1(\Omega_F)^3 \mathbb{R}] defined by:
-
-[stem]
-++++
-a(\mathbf{u}, \mathbf{u}, \mathbf{v})=\rho\int_{\Omega_F} ( \frac{\mathbf{u}}{dt} + \mathbf{u} \cdot \nabla \mathbf{u}) \cdot \mathbf{v} + \mu \int_{\Omega_F} \nabla \mathbf{u} : \nabla \mathbf{v}
-++++
-
-and two bilinear forms stem:[b \colon \mathcal{H}_0^1(\Omega_F)^3 \times L^2_0(\Omega_F) \to \mathbb{R}] and stem:[d \colon \mathcal{H}^1(\Omega_F) \times \mathcal{H}_0^1(\Omega_F)^3 \times \to \mathbb{R}] defined by:
-
-[stem]
-++++
-\begin{align}
-b(\mathbf{v}, p) &= -\int_{\Omega_F} p \cdot \nabla \mathbf{v}
-\\
-d(T, \mathbf{v}) &= -\int_{\Omega_F} \rho_0 \beta T \mathbf{g} \cdot \mathbf{v}
-\end{align}
-++++
-
-and a tri-linear form stem:[e \colon \mathcal{H}_0^1(\Omega_F)^3 \times \mathcal{H}^1(\Omega_F) \times \mathcal{H}^1(\Omega_F) \to \mathbb{R}] and a bilinear form stem:[f \colon \mathcal{H}^1(\Omega_F) \times \mathcal{H}^1(\Omega_F) \to \mathbb{r}] defined by:
-
-[stem]
-++++
-\begin{align}
-e(\mathbf{u}, T, \phi) &= \rho C_p\int_{\Omega_H} \left(\frac{T}{dt} + \mathbf{u}\cdot\nabla T\right)\phi
-\\
-f(T, \phi) &= k\int_{\Omega_H} \nabla T\cdot\nabla\phi
-\end{align}
-++++
-
-
-stem:[\quad]The variational formulation is then written as follows: find stem:[\mathbf{u}^{k+1} \in \mathcal{H}_0^1(\Omega_F)^3] and stem:[p \in L^2(\Omega_F)] such as:
-
-[stem]
-++++
-\begin{cases}
-a(\mathbf{u}^{k+1},\mathbf{u}^{k+1}, \mathbf{v}) &+ b(\mathbf{v},p) &+ d(T, \mathbf{v}) &= \ell_1( \frac{\mathbf{u}^{k}}{dt} + \rho\beta T_\text{ref}\mathbf{g}, \mathbf{v})  \\
-b(\mathbf{u}, q) & & &= 0 \\
-e(\mathbf{u}^{k+1}, T, \phi) & &+ f(T, \phi) &= \ell_2(T^k + Q, \phi)
-\end{cases}
-++++
-
-stem:[\quad]The problem for the Stokes equation stem:[a(\mathbf{u}, \mathbf{v}) + b(\mathbf{v}, p)] is well settled if the  form stem:[a] is coercive on stem:[\mathcal {H}_0^1 (\Omega)] and the form stem:[b] satisfies the condition « inf-sup », that is to say:
-
-[stem]
-++++
-\exists \beta > 0 \; \text{such that} \quad \sup_{\mathbf{v} \in \mathcal{H}_0^1(\Omega), \mathbf{v} \neq 0} \frac{b(\mathbf{v}, q)}{\lVert \mathbf{v} \rVert_{\mathcal{H}^1}}\geq \beta \lVert q \rVert_{L^2} \quad \forall q \in L^2(\Omega)
-++++
-
-stem:[\quad] We must have at least these verified hypotheses to have a solution for the Navier-Stokes equation. In our case, the pressure is then defined to a constant, to have a single pressure we can take it in the space stem:[L^2(\Omega)] to average zero. But nothing assures that it's the right space so that the pressure will be determined numerically during the simulations.
-
-
-
-
-
+Set all three residuals to zero.
+For constant material data, the off-diagonal derivatives are
+stem:[(\rho_0\beta\,\delta T\,\boldsymbol g,\boldsymbol v)] and
+stem:[(\rho C_p\,\delta\boldsymbol u\cdot\nabla T,\phi)].
+These terms explain the two-way coupling in the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heatfluid/heatfluidassemblyjacobian.cpp[Jacobian].
 
 === Discretization
 
-Let stem:[\mathcal{V}_h] is the discretized space of the velocity, stem:[\mathcal{P}_h] is the discretized space of the pressure and stem:[\mathcal{T}_h] is the discretized space of the temperature.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp[driver] lists `P1-P1P1`, `P1-P2P1` and `P2-P2P1`.
+The first degree describes temperature, followed by the velocity and pressure degrees.
+In a closed cavity, pressure is determined only up to a constant.
+The example sets `define-pressure-cst=1` with the algebraic method in `[heat-fluid.fluid]`.
 
-We set stem:[N_u = \mathrm{dim} (\mathcal {V}_h)], stem:[N_p = \mathrm{dim} (\mathcal{P}_h)] and stem:[N_T = \mathrm{dim}(\mathcal{T}_h)]. Let stem:[\{ \boldsymbol{\lambda}_i \}_{i = 1, ..., N_u}], stem:[\{ \mu_j \}_{j = 1, ..., N_p}] and stem:[\{ \theta_m \}_{ = 1, ..., N_T}] be the bases of stem:[\mathcal{V}_h], stem:[\mathcal{P}_h] and stem:[\mathcal{T}_h] respectively.
-
-[stem ]
-++++
-\begin{align}
-\mathbf{u}_h &= \sum_{i=1}^{N_u} u_i \boldsymbol{\lambda}_i
-\\
-p_h &= \sum_{j=1}^{N_p} p_j \mu_j
-\\
-T_h &= \sum_{m=1}^{N_T} T_m \theta_m
-\end{align}
-++++
-
-stem:[\quad] Returning everything into the variational formulation, we obtain the discrete formulation.
-
-[stem]
-++++
-\begin{cases}
-a\left(\sum_{i=1}^{N_u} u_i \boldsymbol{\lambda}_i, \mathbf{v}\right) &+ b\left(\mathbf{v}, \sum_{j=1}^{N_p} p_j \mu_j\right) &+ d\left(\sum_{m=1}^{N_T} T_m \theta_m, \mathbf{v}\right) &= \ell_1(\mathbf{v}) \\
-b\left(\sum_{i=1}^{N_u} u_i \boldsymbol{\lambda}_i, q\right) & & &= 0 \\
-e\left(\sum_{i=1}^{N_u} u_i \boldsymbol{\lambda}_i, \sum_{m=1}^{N_T} T_m \theta_m, \phi\right) & &+ f\left(\sum_{m=1}^{N_T} T_m \theta_m, \phi\right) &= \ell_2(\phi)
-\end{cases}
-++++
-
-stem:[\quad]By putting stem:[\mathbf{v} = \boldsymbol{\lambda}_i, \; \forall i = 1, ..., N_u] and stem:[q = \mu_j, \; \forall j = 1, ..., N_p]. We obtain :
-
-WARNING: TODO to be continued
-
-[stem]
-++++
-\begin{cases}
-\forall j \in \{1,...,N_u\}, \quad \sum_{i=1}^{N_u} u_i a(\boldsymbol{\lambda}_i, \boldsymbol{\lambda}_j) + \sum_{k=1}^{N_p} p_k b(\boldsymbol{\lambda}_j, \mu_k) = \ell_1(\boldsymbol{\lambda}_j)
-\\
-\forall k \in\{1,...,N_p\}, \quad \sum_{i=1}^{N_u} u_i b(\boldsymbol{\lambda}_i, \mu_k) = 0
-\end{cases}
-++++
-
-stem:[\quad]By putting the following matrices:
-
-[stem]
-++++
-\begin{equation}
-U =(u_i)_{i=1,..,N_u}^T \quad p =(p_i)_{i=1,...,N_p}^T
-\\
-A = (a(\boldsymbol{\lambda}_i, \boldsymbol{\lambda}_j))_{1 \leq i,j \leq N_u} \quad B= (b(\boldsymbol{\lambda}_i, \mu_j))_{1 \leq i \leq N_u , 1 \leq j \leq N_p}
-\\
-F = (\ell_1(\boldsymbol{\lambda}_i))_{i=1,...,N_u}
-
-\end{equation}
-++++
-
-stem:[\quad] We obtain the following linear system:
-
-[stem]
-++++
-\begin{bmatrix}
-A & B^T \\
-B & 0 \\
-\end{bmatrix}
-
-\begin{bmatrix}
-U \\
-p \\
-\end{bmatrix}
-
-=
-
-\begin{pmatrix}
-F \\
-0 \\
-\end{pmatrix}
-++++
-
-stem:[\quad] Since the Navier-Stokes problem is not linear, we will use the Newton's or Picard's method for solving.
+For a steady cavity with no internal source, compare the integrated heat fluxes at the hot and cold walls.
+They must cancel when the other walls are insulated.

@@ -2,54 +2,56 @@
 
 == Models
 
+Use `Models.fluid.equations` to select `Navier-Stokes`.
+In the xref:manual.adoc#release-case[cavity], the CFG prefix is `heat-fluid` and the JSON mesh key is `Meshes.heatfluid.Import`.
+
+[source,ini]
+----
+case.dimension=2
+[heat-fluid]
+filename=$cfgdir/2d_laminar.json
+use-natural-convection=1
+Boussinesq.ref-temperature=0
+gravity-force={0,-1}
+----
+
 == Materials
+
+Define `rho`, `mu`, `k`, `Cp` and the thermal expansion coefficient `beta` on the fluid region.
+Use the same temperature scale for the boundary data and reference temperature.
 
 == Boundary Conditions
 
 === Dirichlet
 
-[stem]
-++++
-T = g \quad \text{ on } \Gamma
-++++
+Set `BoundaryConditions.fluid.velocity` on the walls and `BoundaryConditions.heat.temperature` on the prescribed-temperature boundaries.
 
 === Neumann
 
-[stem]
-++++
--k \nabla T \cdot \boldsymbol{n} = g \quad \text{ on } \Gamma
-++++
+The xref:heat:toolbox.adoc[Heat flux convention] uses positive values for energy entering the domain.
+An insulated wall has zero flux.
 
 === Robin
 
-[stem]
-++++
--k \nabla T \cdot \boldsymbol{n} = h \left( T - g \right) \quad \text{ on } \Gamma
-++++
+Under `BoundaryConditions.heat.convective_heat_flux` set `h` and `Text` for exchange with the ambient fluid.
 
 == Initial Conditions
+
+For transient data, use the submodel keys `heat` and `fluid` under `InitialConditions`.
+Check the time interval under `[ts]`.
 
 == Post Processing
 
 === Exports
 
-The fields allowed to be exported in the `fields` section are:
-
-- temperature
-- velocity-convection
-- thermal-conductivity
-- density
-- pid
+The cavity exports `fluid.velocity`, `fluid.pressure`, `heat.temperature` and `pid` under `PostProcess.heatfluid.Exports.fields`.
 
 === Measures
 
-==== Normal-Heat-Flux
-
-==== Evaluation at points
-
-- temperature
-
+Inspect `PostProcess.heatfluid.Measures.Statistics.Nusselt_number` for the wall-normal temperature derivative.
+The sign depends on the outward normal.
 
 == Stabilization methods
 
-=== GLS family
+Use the fluid subsection `[heat-fluid.fluid]` for flow-specific options.
+See the xref:cfd:manual.adoc[CFD model] and xref:heatfluid.adoc[coupled command reference].

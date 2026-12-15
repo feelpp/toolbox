@@ -4,6 +4,30 @@
 :page-illustration: pass:[toolboxes::manual.svg]
 
 [.lead]
-Welcome to the Heat Transfer and Fluid toolbox
+Use the velocity to transport heat and the temperature to compute buoyancy.
+
+[[release-case]]
+== Natural convection in a cavity in Feel++ 0.112.0
+
+[cols="2,3",options="header"]
+|===
+|Model or quantity |Setting and source
+
+|Buoyancy
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.cfg[CFG file] sets `use-natural-convection=1`, `Boussinesq.ref-temperature=0` and `gravity-force={0,-1}` under `[heat-fluid]`.
+
+|Dimensionless material
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.json[JSON model] uses `Ra=1e5`, `Pr=0.71`, `rho=Cp=beta=1`, `mu=sqrt(Pr/Ra)` and `k=1/sqrt(Ra*Pr)`.
+
+|Wall data
+|All walls have zero velocity. `BoundaryConditions.heat.temperature` imposes 0.5 on `hot_wall` and −0.5 on `cold_wall`. These values are dimensionless.
+
+|Approximation
+|`case.dimension=2` selects the plane cavity. The driver defaults to `P1-P2P1` for temperature, velocity and pressure.
+|===
+
+See xref:theory.adoc[the governing equations] and xref:heatfluid.adoc[the command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp[C++ driver] selects the compiled variants.
+For builds with Python bindings, see the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heatfluid/__init__.py[`heatfluid` factory].
 
 include::toolbox.adoc[leveloffset=+1]
