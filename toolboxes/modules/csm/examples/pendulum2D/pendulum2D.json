@@ -76,7 +76,13 @@
       },
       "Measures":
       {
-        "VolumeVariation":""
+        "VolumeVariation":"Solid",
+              "Statistics": {
+                  "displacement": {
+                      "type": ["max", "mean"],
+                      "expr": "solid_s_magnitude:solid_s_magnitude"
+                  }
+              }
       }
     }
   } 

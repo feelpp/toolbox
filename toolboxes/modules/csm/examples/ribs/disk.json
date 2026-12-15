@@ -73,12 +73,11 @@
             "Measures":
             {
                 "VolumeVariation":"omega",
-                "Maximum":
-                {
-                    "load":
-                    {
-                        "markers":"load",
-                        "fields":["displacement"]
+                "Statistics": {
+                    "loaded_surface": {
+                        "markers": "load",
+                        "type": ["max", "mean"],
+                        "expr": "solid_s_magnitude:solid_s_magnitude"
                     }
                 }            
             }
