@@ -3,6 +3,7 @@
 :page-illustration: prey-predator/illustration.png
 :description: We simulate a prey-predator model
 :stem: latexmath
+:case-path: toolboxes/coefficientformpdes/cases/predator-prey
 
 == Introduction
 This model describes the interaction between two species, a predator and its prey, in a given environment. The model is based on a pair of reaction-diffusion equations which describe how the populations of the two species evolve over time and space. The interaction between the species, as well as their movement in the environment, are captured by these equations.
@@ -57,16 +58,16 @@ The results of the simulation are the densities of the prey and predators at eac
 
 == Configuration
 
-.json file
+.Model definition in `predator-prey.json`
 [source,json]
 ----
-include::https://raw.githubusercontent.com/feelpp/feelpp/develop/toolboxes/coefficientformpdes/cases/predator-prey/predator-prey.json[]
+include::{uri-github-feelpp-raw}/{feelpp-git-tag}/{case-path}/predator-prey.json[]
 ----
 
-.cfg file
+.Solver settings in `predator-prey.cfg`
 [source,ini]
 ----
-include::https://raw.githubusercontent.com/feelpp/feelpp/develop/toolboxes/coefficientformpdes/cases/predator-prey/predator-prey.cfg[]
+include::{uri-github-feelpp-raw}/{feelpp-git-tag}/{case-path}/predator-prey.cfg[]
 ----
 
 == Results

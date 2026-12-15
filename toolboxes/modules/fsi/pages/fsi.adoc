@@ -1,6 +1,7 @@
 = Fluid–Structure Interaction Command Reference
 :page-tags: manual
-:description: Run feelpp_toolbox_fsi and look up its options and examples.
+:description: Run feelpp_toolbox_fsi_2d or feelpp_toolbox_fsi_3d and look up the available options and examples.
+:command-by-dimension:
 :page-illustration: pass:[toolboxes::manual.svg]
 
 include::ROOT:partial$command-reference.adoc[]
