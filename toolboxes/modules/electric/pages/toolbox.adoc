@@ -153,6 +153,7 @@ JSON keywords: `surface_charge_density`, `charge_density`
 }
 ----
 
+A positive `expr` in this condition sends current out of the domain.
 If a boundary has no explicit condition, the natural insulation condition (`J.n = 0`) applies.
 This is useful for external boundaries where no current exchange is intended.
 
@@ -288,5 +289,5 @@ Short JSON example:
 == Solver and runtime notes
 
 - `case.dimension` supports 2 or 3.
-- `case.discretization` supports `P<k>` (dynamic order for potential). `G1` geometry is currently required.
+- `case.discretization` selects a compiled potential space. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp[0.112.0 driver] dispatches P1 and P2 in two and three dimensions.
 - The implementation is steady-state (no transient electric solve yet).
