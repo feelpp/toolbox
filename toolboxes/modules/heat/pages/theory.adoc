@@ -228,7 +228,7 @@ AU = F
 
 === Variational formulation and discretization of the heat equation with radiative boundary conditions on several surfaces
 
-WARNING: Radiative heat transfer is not yet available in the toolboxes. An application implementing radiative heat is currently available in feelpp/doc/manual/heat.
+
 
 Let stem:[\partial\Omega_D] and stem:[\partial \Omega_N] be the portions of the boundary where Dirichlet and Neumann boundary conditions are applied, respectively. Let us write the variational formulation of the heat equation: find stem:[T \in H^1((0,T);H^1(\Omega))] such that, for all stem:[\phi \in H^1_{0,\partial \Omega_D}(\Omega)]
 
@@ -334,4 +334,5 @@ In practice, the surface of the cavity is divided into smaller surfaces and the 
 
 == Bibliography
 
-<<Radiative_heat_transfer>> Modest, M.F., _Radiative Heat Transfer_, Elsevier Science (2013) https://doi.org/10.1016/C2010-0-65874-3
+[[Radiative_heat_transfer]]
+Modest, M.F., _Radiative Heat Transfer_, Elsevier Science (2013) https://doi.org/10.1016/C2010-0-65874-3

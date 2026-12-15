@@ -2,6 +2,7 @@
 :page-tags: manual
 :description: Electrostatics toolbox user manual
 :page-illustration: pass:[toolboxes::manual.svg]
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/__init__.py
 
 [.lead]
 The Electrostatics toolbox solves a steady charge-conservation conduction model for the electric potential.
@@ -26,7 +27,7 @@ It is often coupled in our applications with the xref:thermoelectric:manual.adoc
 
 See xref:theory.adoc[the governing equations] and xref:electric.adoc[the command reference].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/__init__.py[`electric` factory].
+For builds with Python bindings, see the {python-source}[`electric` factory].
 
 include::toolbox.adoc[leveloffset=+1]
 

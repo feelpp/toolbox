@@ -2,6 +2,7 @@
 :page-tags: manual
 :description: Computational Solid Mechanics toolbox user Manual
 :page-illustration: pass:[toolboxes::manual.svg]
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/solid/__init__.py
 
 [.lead]
 Choose the constitutive law, loading and discretization for a solid.
@@ -29,6 +30,6 @@ The xref:fsi:manual.adoc[FSI manual] covers coupling to a moving fluid.
 
 See xref:theory.adoc[the governing equations] and xref:solid.adoc[the command reference].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/main_sm.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/solid/__init__.py[`solid` factory].
+For builds with Python bindings, see the {python-source}[`solid` factory].
 
 include::toolbox.adoc[leveloffset=+1]

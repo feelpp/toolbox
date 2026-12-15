@@ -2,6 +2,7 @@
 :page-tags: manual
 :description:  Computational Fluid Mechanics user manual
 :page-illustration: pass:[toolboxes::manual.svg]
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/fluid/__init__.py
 
 [.lead]
 Choose a flow model, boundary data and finite element pair for the velocity and pressure.
@@ -28,7 +29,7 @@ Choose a flow model, boundary data and finite element pair for the velocity and 
 
 See xref:theory.adoc[the governing equations] and xref:fluid.adoc[the command reference].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/main_fm.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/fluid/__init__.py[`fluid` factory].
+For builds with Python bindings, see the {python-source}[`fluid` factory].
 
 == Features
 

@@ -2,6 +2,7 @@
 :page-tags: manual
 :description: Heat Transfer and Fluids toolbox Manual
 :page-illustration: pass:[toolboxes::manual.svg]
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heatfluid/__init__.py
 
 [.lead]
 Use the velocity to transport heat and the temperature to compute buoyancy.
@@ -28,6 +29,6 @@ Use the velocity to transport heat and the temperature to compute buoyancy.
 
 See xref:theory.adoc[the governing equations] and xref:heatfluid.adoc[the command reference].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heatfluid/__init__.py[`heatfluid` factory].
+For builds with Python bindings, see the {python-source}[`heatfluid` factory].
 
 include::toolbox.adoc[leveloffset=+1]
