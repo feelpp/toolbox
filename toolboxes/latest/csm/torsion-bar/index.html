@@ -365,18 +365,30 @@ The material is considered NeoHookean compressible.</p>
 <h2 id="_inputs"><a class="anchor" href="#_inputs"></a>2. Inputs</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We consider an hyper-elastic material</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/develop/toolboxes/solid/cases/torsionbar/torsionbar.json">model file</a> defines a hyperelastic material.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json"></code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">    "Models":
+    {
+        "solid":{
+            "equations":"Hyper-Elasticity"
+        }
+    },</code></pre>
 </div>
 </div>
 <div class="sect2">
 <h3 id="_parameters"><a class="anchor" href="#_parameters"></a>2.1. Parameters</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json"></code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">    "Parameters":
+    {
+        "rotation":
+        {
+            //"value":"8"
+            "value":"3"
+        }
+    },</code></pre>
 </div>
 </div>
 </div>
@@ -384,7 +396,15 @@ The material is considered NeoHookean compressible.</p>
 <h3 id="_materials"><a class="anchor" href="#_materials"></a>2.2. Materials</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json"></code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">    "Materials":
+    {
+        "OmegaSolid":{
+            //"E":"1.4e6",
+            "E":"124e6",
+            "nu":"0.33",
+            "rho":"8920"
+        }
+    },</code></pre>
 </div>
 </div>
 </div>
@@ -392,7 +412,34 @@ The material is considered NeoHookean compressible.</p>
 <h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>2.3. Boundary Conditions</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json"></code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">    "BoundaryConditions":
+    {
+        "solid":
+        {
+            "displacement":
+            {
+                "Torsion_y":{
+                    "markers":"Torsion",
+                    "component":"y",
+                    "expr":"0.5 + (y - 0.5)*cos(rotation) - (z-0.5)*sin(rotation) - y :y:z:rotation"
+                },
+                "Torsion_z":{
+                    "markers":"Torsion",
+                    "component":"z",
+                    "expr":"0.5 + (y - 0.5)*sin(rotation) + (z-0.5)*cos(rotation) - z :y:z:rotation"
+                },
+                "Fixed":{
+                    "expr":"{0,0,0}"
+                }
+            },
+            "normal_stress":
+            {
+                "BoundaryForce":{
+                    "expr":"0" 
+                }
+            }
+        }
+    },</code></pre>
 </div>
 </div>
 </div>
@@ -402,27 +449,25 @@ The material is considered NeoHookean compressible.</p>
 <h2 id="_outputs"><a class="anchor" href="#_outputs"></a>3. Outputs</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We compute the followig fields:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>the process id (domain partitioning)</p>
-</li>
-<li>
-<p>the displacement of the beam,</p>
-</li>
-<li>
-<p>the Von-Mises criterium</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>We monitor also the output <code>VolumeVariation</code>.</p>
+<p>The solver exports the displacement, pressure, partition ID, von Mises and Tresca criteria, and principal stresses.
+It also monitors <code>VolumeVariation</code>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json"></code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">    "PostProcess":
+    {
+        "solid":
+        {
+            "Exports":
+            {
+                "fields":["displacement","pressure","pid","von-mises-criterion","tresca-criterion","principal-stresses"]
+            },
+            "Measures":
+            {
+                "VolumeVariation":""
+            }
+        }
+    }</code></pre>
 </div>
 </div>
 </div>
@@ -431,13 +476,13 @@ The material is considered NeoHookean compressible.</p>
 <h2 id="_running_the_model"><a class="anchor" href="#_running_the_model"></a>4. Running the model</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The configuration file is in <code>/usr/local/share/feelpp/testcases/CSM/torsionbar/torsionbar.cfg</code>.
-The command line in feelpp-toolboxes docker or singularity reads</p>
+<p>Keep the CFG, JSON and geometry files from the <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/solid/cases/torsionbar">torsion bar case</a> together.
+With the <a href="../solid.html" class="xref page">Solid executable</a> on your path, run the following command from that directory.</p>
 </div>
 <div class="listingblock">
-<div class="title">Command line to execute the torsionbar testcase</div>
+<div class="title">Run the 3D torsion bar case on four MPI ranks</div>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 /usr/local/bin/feelpp_toolbox_solid_3d --config-file torsionbar.cfg</code></pre>
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">mpirun -np 4 feelpp_toolbox_solid --case.dimension 3 --config-file torsionbar.cfg</code></pre>
 </div>
 </div>
 </div>
@@ -450,9 +495,9 @@ The command line in feelpp-toolboxes docker or singularity reads</p>
 <div class="paragraph">
 <p>In the window below, you can manipulate the 3D model at the final time step.</p>
 </div>
-<div id="vtkjs_a27cbb3e-3e9e-4315-b7a7-0609274735e4" style="height: 500px; width: 100%;"></div>
+<div id="vtkjs_94af76d9-0aa7-46f1-b8a6-a0971cefd190" style="height: 500px; width: 100%;"></div>
 <script>
-feelppVtkJs.createSceneImporter("vtkjs_a27cbb3e-3e9e-4315-b7a7-0609274735e4", {
+feelppVtkJs.createSceneImporter("vtkjs_94af76d9-0aa7-46f1-b8a6-a0971cefd190", {
   fileURL: "https://girder.math.unistra.fr/api/v1/file/5a687a58b0e9570150cb252d/download",
   objects: {
   "object": [
