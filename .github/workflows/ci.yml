@@ -17,6 +17,10 @@ jobs:
     if: "!contains(github.event.head_commit.message, 'docs skip')"
     steps:
     - uses: actions/checkout@v3
+    - name: Check the published fpp catalog and study inputs
+      run: |
+        python3 scripts/examples/fpp_catalog.py
+        python3 -m unittest discover -s scripts/examples -p test_fpp_catalog.py
     - name: Install credentials
       run: echo https://$GITHUB_OAUTH:@github.com > $HOME/.git-credentials
       env:

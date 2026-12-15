@@ -3,6 +3,33 @@
 The catalog is committed AsciiDoc. Antora can publish both editions of the book
 and the standalone manual without fetching a solver checkout or running a case.
 
+## Maintain the fpp studies
+
+The manual publishes a separate release directory under
+`toolboxes/modules/ROOT/attachments/fpp/`. Use one folder per toolbox and
+case, with one CFG and its sibling JSON and geometry files. Start with a
+verified run. Preserve its input bytes and the global CFG directory.
+Use a new selector when the problem or the numerical parameters change.
+The launcher determines the driver, packages and images. The catalog
+cannot supply a program or command-line flags.
+
+From the repository root, regenerate the manifest and check the new command.
+
+```bash
+python3 scripts/examples/fpp_catalog.py --write
+python3 -m unittest discover -s scripts/examples -p test_fpp_catalog.py
+catalog=toolboxes/modules/ROOT/attachments/fpp/v0.112.0/catalog.json
+fpp list fluid --catalog "$catalog"
+fpp run fluid stokes-layer --catalog "$catalog" --dry-run
+```
+
+Add the command to the study page and `modules/ROOT/pages/fpp-studies.adoc`
+under `toolboxes/`. Compare the hashes to the run record before committing.
+The check in CI regenerates the data in memory and rejects a mismatch.
+Antora publishes the manifest and its inputs at the same relative paths.
+After deployment, verify `fpp list --online` and the command without
+`--catalog`. A successful preview checks the launch plan only.
+
 ## Rebuild and check
 
 From the Toolbox repository, use Python 3.10 or later and a local Feel++ clone

@@ -56,6 +56,20 @@ The spatial domain for the problem is defined by a mesh. The specific geometry i
 == Post-processing
 The results of the simulation are the densities of the prey and predators at each time step, which are exported for further analysis.
 
+== Run the coupled equations
+
+The xref:ROOT:fpp-studies.adoc[Toolbox catalog] provides a pilot through time 50 with a time step of 0.25 and a longer run through time 250 with a time step of 0.5.
+Keep the results separate. The two variants share the same default output path.
+
+[source,bash]
+----
+fpp run cfpdes predator-pilot --output feelppdb/early
+fpp run cfpdes predator-waves --output feelppdb/patterns
+----
+
+Inspect the exact settings in the `inputs/` folder of each result directory.
+The configuration below describes the original solver example.
+
 == Configuration
 
 .Model definition in `predator-prey.json`

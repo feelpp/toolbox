@@ -9,7 +9,14 @@ ifdef::env-github,env-browser,env-vscode[:imageprefix: ../../images/]
 
 Analysis Type:  Separation and reattachment along a backward facing step
 
-WARNING: this benchmark has been published by NAFEMS, it has not yet been implemented/tested using {feelpp}.
+Compare two meshes at a Reynolds number of 389 with the xref:ROOT:fpp-studies.adoc[Toolbox catalog].
+Use the same velocity sampling locations in both runs.
+
+[source,bash]
+----
+fpp run fluid step-389-1-profile
+fpp run fluid step-389-2-profile
+----
 
 == Introduction
 
