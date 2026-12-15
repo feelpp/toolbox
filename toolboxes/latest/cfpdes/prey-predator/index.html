@@ -191,6 +191,9 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../../examples.html">Examples by Toolbox</a>
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../fpp-studies.html">Run a study with fpp</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../advection-examples.html">Advection</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -492,7 +495,26 @@ v* &amp;= (1 - u*)(u* + \alpha)
 </div>
 </div>
 <div class="sect1">
-<h2 id="_configuration"><a class="anchor" href="#_configuration"></a>5. Configuration</h2>
+<h2 id="_run_the_coupled_equations"><a class="anchor" href="#_run_the_coupled_equations"></a>5. Run the coupled equations</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../../fpp-studies.html" class="xref page">Toolbox catalog</a> provides a pilot through time 50 with a time step of 0.25 and a longer run through time 250 with a time step of 0.5.
+Keep the results separate. The two variants share the same default output path.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes predator-pilot --output feelppdb/early
+fpp run cfpdes predator-waves --output feelppdb/patterns</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Inspect the exact settings in the <code>inputs/</code> folder of each result directory.
+The configuration below describes the original solver example.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration"><a class="anchor" href="#_configuration"></a>6. Configuration</h2>
 <div class="sectionbody">
 <div class="listingblock">
 <div class="title">Model definition in <code>predator-prey.json</code></div>
@@ -654,7 +676,7 @@ freq=10#50#10#20</code></pre>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_results"><a class="anchor" href="#_results"></a>6. Results</h2>
+<h2 id="_results"><a class="anchor" href="#_results"></a>7. Results</h2>
 <div class="sectionbody">
 <div class="videoblock">
 <div class="title">Video of the simulation</div>

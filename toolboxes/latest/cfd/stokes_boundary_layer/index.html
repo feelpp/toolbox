@@ -191,6 +191,9 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../../examples.html">Examples by Toolbox</a>
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../fpp-studies.html">Run a study with fpp</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../advection-examples.html">Advection</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -394,17 +397,18 @@ MathJax.Hub.Config({
 <div class="paragraph">
 <p>Analysis Type: Oscillatory motion of viscous boundary layer</p>
 </div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
-</td>
-<td class="content">
-this benchmark has been published by NAFEMS, it has not yet been implemented/tested using Feel++
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>The <a href="../../fpp-studies.html" class="xref page">Toolbox catalog</a> provides a transient 2D study with 80 steps per cycle.
+It constrains transverse velocity at the ends and leaves horizontal traction free.
+This reproduces the parallel-flow solution. Explicit periodic pairing of the ends remains to be checked.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid stokes-layer</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Look for the five centreline velocity histories in <code>feelppdb/toolboxes/fluid/stokes-boundary-layer/np_1/fluid.measures/values.csv</code>.</p>
 </div>
 </div>
 </div>

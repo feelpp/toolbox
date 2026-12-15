@@ -191,6 +191,9 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../../examples.html">Examples by Toolbox</a>
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../fpp-studies.html">Run a study with fpp</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../advection-examples.html">Advection</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -518,7 +521,22 @@ such that</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_input_data"><a class="anchor" href="#_input_data"></a>7. Input Data</h2>
+<h2 id="_run_a_short_2d_study"><a class="anchor" href="#_run_a_short_2d_study"></a>7. Run a short 2D study</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="../../fpp-studies.html" class="xref page">Toolbox catalog</a> includes a separate 2D case with time step 0.0000025 and final time 0.00025.
+Use the files in the result directory&#8217;s <code>inputs/</code> folder to reproduce this interval.
+The 3D images below come from a different calculation.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes phase-2d</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_input_data"><a class="anchor" href="#_input_data"></a>8. Input Data</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>For our benchmark, we will consider the following:</p>
@@ -569,13 +587,13 @@ such that</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_results"><a class="anchor" href="#_results"></a>8. Results</h2>
+<h2 id="_results"><a class="anchor" href="#_results"></a>9. Results</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The following figures show the evolution of the concentration field \(c\) and the chemical potential \(\mu\) in 2D and 3D.</p>
 </div>
 <div class="sect2">
-<h3 id="_2d_results"><a class="anchor" href="#_2d_results"></a>8.1. 2D Results</h3>
+<h3 id="_2d_results"><a class="anchor" href="#_2d_results"></a>9.1. 2D Results</h3>
 <div class="imageblock">
 <div class="content">
 <img src="../_images/cahn-hilliard/ch-2d.png" alt="ch 2d">
@@ -589,7 +607,7 @@ such that</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_3d_results"><a class="anchor" href="#_3d_results"></a>8.2. 3D results</h3>
+<h3 id="_3d_results"><a class="anchor" href="#_3d_results"></a>9.2. 3D results</h3>
 <div class="imageblock">
 <div class="content">
 <img src="../_images/cahn-hilliard/ch-3d-t6e-3.png" alt="ch 3d t6e 3">

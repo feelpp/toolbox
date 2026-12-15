@@ -193,6 +193,9 @@ MathJax.Hub.Config({
     <a class="nav-link" href="../../../examples.html">Examples by Toolbox</a>
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../fpp-studies.html">Run a study with fpp</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../../advection-examples.html">Advection</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -401,17 +404,11 @@ MathJax.Hub.Config({
 <h2 id="_running_the_case"><a class="anchor" href="#_running_the_case"></a>2. Running the case</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The command line to run this case is</p>
+<p>Use the <a href="../../../fpp-studies.html" class="xref page">Toolbox catalog</a> to run the two-dimensional case 2.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_coefficientformpdes --case "github:{repo:feelpp,path:toolboxes/coefficientformpdes/heat/ThermalBridgesENISO10211}"</code></pre>
-</div>
-</div>
-<div class="listingblock mpirun-caseopt">
-<div class="title">Case option</div>
-<div class="content">
-<pre>--case "github:{repo:feelpp,path:toolboxes/coefficientformpdes/heat/ThermalBridgesENISO10211}"</pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes bridge-iso</code></pre>
 </div>
 </div>
 </div>
@@ -419,16 +416,16 @@ MathJax.Hub.Config({
 <div class="sect1">
 <h2 id="_data_files"><a class="anchor" href="#_data_files"></a>3. Data files</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>The case data files are available in Github <a href="https://github.com/feelpp/toolbox/blob/develop/toolboxes/coefficientformpdes/heat/ThermalBridgesENISO10211/">here</a></p>
-</div>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/feelpp/toolbox/blob/develop/toolboxes/coefficientformpdes/heat/ThermalBridgesENISO10211/thermo2dCase2.cfg">CFG file</a> - [<a href="https://github.com/feelpp/toolbox/edit/develop/toolboxes/coefficientformpdes/heat/ThermalBridgesENISO10211/thermo2dCase2.cfg">Edit the file</a>]</p>
+<p><a href="../../../_attachments/fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.cfg" class="xref attachment">Solver settings</a></p>
 </li>
 <li>
-<p><a href="https://github.com/feelpp/toolbox/blob/develop/toolboxes/coefficientformpdes/heat/ThermalBridgesENISO10211/thermo2dCase2.json">JSON file</a> - [<a href="https://github.com/feelpp/toolbox/edit/develop/toolboxes/coefficientformpdes/heat/ThermalBridgesENISO10211/thermo2dCase2.cfg">Edit the file</a>]</p>
+<p><a href="../../../_attachments/fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.json" class="xref attachment">Model</a></p>
+</li>
+<li>
+<p><a href="../../../_attachments/fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.geo" class="xref attachment">Geometry</a></p>
 </li>
 </ul>
 </div>
