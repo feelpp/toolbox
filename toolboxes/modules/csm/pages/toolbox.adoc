@@ -1,16 +1,27 @@
 = CSM Toolbox
+:stem: latexmath
+:solid-code: https://github.com/feelpp/feelpp/blob/v0.112.0
+:solid-driver: {solid-code}/toolboxes/solid/main_sm.cpp
+:solid-cases: {solid-code}/toolboxes/solid/cases
+:solid-lib: {solid-code}/toolboxes/feel/feelmodels
+:solid-src: {solid-lib}/solid
 
+Start from one complete pair of files in the xref:case-catalog.adoc[Solid catalogue].
+The xref:ROOT:modeling-analysis-using-json-files.adoc[JSON file] describes the physics, mesh, materials, loads and requested outputs.
+The xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG file] selects the discretization, solver and time interval.
+The excerpts below show individual settings for different cases.
+
+[[_models]]
 == Models
 
-Use `Models.solid` to select the solid model.
-The xref:manual.adoc#release-case[cantilever] uses the following compact form.
+Set the equation explicitly. The {solid-cases}/cantilever/cantilever.json[cantilever] uses xref:theory.adoc#_linear_elasticity[linear elasticity].
 
 [source,json]
 ----
 {"Models":{"solid":{"equations":"Elasticity"}}}
 ----
 
-For a finite-strain model, the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/TurekHron/csm1.json[Turek–Hron CSM1 case] groups the options under `setup`.
+For large rotations, the {solid-cases}/TurekHron/csm1.json[Turek–Hron CSM1 model] groups the xref:theory.adoc#_saint_venant_kirchhoff[Saint-Venant–Kirchhoff law] and gravity under `setup`.
 
 [source,json]
 ----
@@ -19,56 +30,59 @@ For a finite-strain model, the https://github.com/feelpp/feelpp/blob/v0.112.0/to
     "solid": {
       "setup": {
         "equations": "Hyper-Elasticity",
-        "material-model": "StVenantKirchhoff"
+        "material-model": "StVenantKirchhoff",
+        "body-forces": "{0,-gravity*1e3}:gravity"
       }
     }
+  },
+  "Parameters": {"gravity": "2"}
+}
+----
+
+With no override, the {solid-lib}/modelcore/modelphysics.cpp#L684-L764[model reader] starts from `Hyper-Elasticity`.
+It reads the CFG options `model`, `material_law` and `formulation` under `[solid]` before applying the corresponding JSON entries `equations`, `material-model` and `formulation`.
+Keep each choice in one place.
+
+[IMPORTANT]
+====
+The reader recognizes `NeoHookean` and the volume energies `classic` and `simo1985`.
+The {solid-lib}/modelvf/solidmecfirstpiolakirchhoff.hpp#L1047-L1069[active stress factory] supports `Elasticity` and `Hyper-Elasticity` with `StVenantKirchhoff`. It rejects the neo-Hookean branch.
+Use the xref:theory.adoc#_neo_hookean[neo-Hookean equations] for comparison only.
+====
+
+For a 2D linear solve with 3D elastic constants, use the xref:theory.adoc#_linear_elasticity[plane-strain interpretation].
+Setting `case.dimension=2` alone does not impose plane stress.
+The xref:theory.adoc#_axisymmetric_reduced_model[generalized string] is a {solid-src}/solidmechanicscreate.cpp#L436-L445[reduced submodel] named `Generalised-String`. The standalone driver has no `case.dimension=1` variant.
+The {solid-lib}/modelcore/options.cpp#L319-L321[wall options] `1dreduced-thickness` and `1dreduced-radius` set the wall geometry. The {solid-src}/solidmechanics1dreduced.hpp#L283-L288[reduced assembly] fixes the shear correction factor, shear modulus and viscous coefficient.
+
+[[_materials]]
+== Materials
+
+Match the volume marker in `Materials` to the mesh. The {solid-cases}/cantilever/cantilever.json[3D beam] uses the marker `cantilever`.
+
+[source,json]
+----
+{
+  "Materials": {
+    "cantilever": {"E":"206.84277e9", "nu":"0.3", "rho":"7870"}
   }
 }
 ----
 
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp[model parser] accepts `StVenantKirchhoff` and `NeoHookean`.
-For the decoupled neo-Hookean model choose `volumetric-strain-energy` as `classic` or `simo1985`.
-See the xref:theory.adoc[stress and energy definitions].
+* `E` is Young’s modulus stem:[E_Y] in Pa. Supply a positive value.
+* `nu` is Poisson’s ratio stem:[\nu], dimensionless, with stem:[-1<\nu<0.5].
+* `rho` is the reference density stem:[\rho_0] in kg/m³. Use a positive density for dynamics.
 
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/NAFEMS-LE1/le1.cfg[NAFEMS LE1 configuration] uses `case.dimension=2`, `case.discretization=P2` and `formulation=displacement-pressure` under `[solid]`.
-P2 requires a build with second-order instantiations.
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/NAFEMS-LE1/le1.json[LE1 checker] compares the stress component at point D with 92.7 MPa using a tolerance of `1e-2`.
-This value is a reference for LE1 only.
+The {solid-lib}/modelmaterials/materialsproperties.hpp#L198-L235[materials code] derives the xref:theory.adoc#elastic-constants[Lamé parameters and bulk modulus].
+For the softer CSM1 beam, the region `beam` instead has `E=1.4e6`, `nu=0.4` and `rho=1e3`.
+Check that mesh lengths are in metres for these inputs.
 
-== Materials
+[[_boundary_conditions]]
+== Boundary conditions
 
-The Lamé coefficients are deduced from the Young's modulus stem:[E_s] and the Poisson's ratio stem:[\nu_s] of the material we work on and can be expressed as
-
-[stem]
-++++
-\lambda_s = \frac{E_s\nu_s}{(1+\nu_s)(1-2\nu_s)}
-\hspace{0.5 cm} 
-,
-\hspace{0.5 cm} 
-\mu_s = \frac{E_s}{2(1+\nu_s)}
-++++
-
-[source,json]
-.Materials section
-----
-"Materials":
-{
-    "<name>":
-    {
-        "E":"1.4e6",
-        "nu":"0.4",
-        "rho":"1e3"
-    }
-}
-----
-
-where `E` stands for the Young's modulus in Pa, `nu` the Poisson's ratio (
-dimensionless ) and `rho` the density in stem:[kg \cdot m^{-3}].
-
-== Boundary Conditions
-
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/solid/solidmechanicsboundaryconditions.cpp[boundary parser] reads named conditions under `BoundaryConditions.solid`.
-Names such as `fixed` and `load` identify mesh markers unless `markers` is given explicitly.
+The {solid-src}/solidmechanicsboundaryconditions.cpp#L119-L165[boundary reader] uses named entries under `BoundaryConditions.solid`.
+Each name identifies a mesh marker unless the entry specifies `markers`.
+The 3D cantilever clamps `fixed` and applies a downward xref:theory.adoc#boundary-data[traction] on `load`.
 
 [source,json]
 ----
@@ -82,72 +96,210 @@ Names such as `fixed` and `load` identify mesh markers unless `markers` is given
 }
 ----
 
-Use `Robin` with `expr1` and `expr2` for a mixed condition.
+Prescribed motion::
+Give `displacement` a vector in metres with one component per dimension.
+To fix only the horizontal component, use `"AB":{"component":"x","expr":"0"}` as in {solid-cases}/NAFEMS-LE1/le1.json[LE1]. The other component remains free unless separately constrained.
+The default method is elimination. The LE1 CFG chooses `on.type=elimination_symmetric` under `[solid]`.
 
+Surface load::
+For `normal_stress` the default `frame` is `lagrangian`.
+The {solid-src}/solidmechanicsassembly.hpp#L320-L379[reference load assembly] multiplies a scalar by the outward unit normal, uses a vector directly, and multiplies a matrix by the normal.
+All three inputs have units of Pa. A positive scalar pulls outward. Use a negative scalar for compression.
+A free face needs no entry.
+
+Follower pressure::
+For pressure on a moving surface, the {solid-src}/solidmechanicsassembly.hpp#L1122-L1148[nonlinear residual] maps `"frame":"eulerian"` loads to the reference surface.
+For example, `{"expr":"-1000","frame":"eulerian"}` represents an inward pressure of 1 kPa. Keep the default reference frame in a linear solve because its assembly omits this branch.
+
+Elastic support::
+Use `Robin` with `expr1` for stiffness per area (Pa/m) and `expr2` for prescribed traction (Pa).
+For example, `"Robin":{"base":{"expr1":"1e6","expr2":"{0,0}"}}` attaches a 2D boundary marked `base` to a fixed support through springs.
+
+[WARNING]
+====
+The boundary reader does not register `point_force`. The force in the {solid-cases}/point-force/point_force.json[point load input] is therefore omitted.
+For a concentrated load, distribute the force over a marked patch of known area and verify the applied resultant.
+In 2D account for the thickness represented by the model.
+====
+
+[[_body_forces]]
 == Body forces
 
-In CSM1, `Models.solid.setup.body-forces` contains `{0,-gravity*1e3}:gravity`.
-This volume force includes the density factor and acts throughout the solid.
+In CSM1, `Models.solid.setup.body-forces` supplies a vector in N/m³.
+The suffix `:gravity` declares the parameter in `{0,-gravity*1e3}:gravity`.
+At the target acceleration of 2 m/s², the density of 1,000 kg/m³ gives a downward force density of 2,000 N/m³.
+The {solid-src}/solidmechanicsassembly.hpp#L151-L163[load integral] uses the supplied expression directly. If you change the density in `Materials`, update this expression too.
 
-== Post Process
+[[solid-schemes]]
+== Discretization and solvers
 
+Put `case.*` entries before the first CFG section. Set `filename` under `[solid]` to the JSON path.
+The {solid-code}/feelpp/feel/feelmodels/modelproperties.cpp#L35-L40[file reader] expands `$cfgdir` to the directory of the CFG file.
+The following settings reproduce the main choices of the {solid-cases}/NAFEMS-LE1/le1.cfg[LE1 plate].
+
+[source,ini]
+----
+case.dimension=2
+case.discretization=P2
+case.convex=Simplex
+
+[solid]
+filename=$cfgdir/le1.json
+formulation=displacement-pressure
+on.type=elimination_symmetric
+solver=automatic
+
+[ts]
+steady=true
+----
+
+=== Choosing the finite elements
+
+* The {solid-driver}#L140-L195[Solid driver] defaults to 3D, `P1` and `Simplex`. Choose 2 or 3 dimensions to match the mesh and the load vectors.
+* Use `Simplex` for triangles and tetrahedra or `Hypercube` for quadrilaterals and hexahedra. The driver accepts `P1` and `P2` for both families and uses first-order geometry. The tensor-product shapes use the corresponding Q1 or Q2 interpolation.
+* `P2` requires a build with second-order instantiations. An unmatched choice can return success without solving. Confirm that a new export or measure exists.
+* The default `formulation=displacement` solves for displacement alone. With `displacement-pressure`, {solid-src}/solidmechanics.hpp#L109-L111[pressure is continuous and linear]. For nearly incompressible solids use the xref:theory.adoc#spatial-discretization[mixed formulation] with `P2` displacement on a suitable mesh. Keep `nu` below 0.5. The mixed Saint-Venant–Kirchhoff equation also {solid-src}/solidmechanicsassembly.hpp#L864-L900[divides by the first Lamé parameter], so avoid `nu=0` for this pair.
+
+Under `[solid]` the default `solver=automatic` selects {solid-src}/solidmechanicscreate.cpp#L552-L569[`LinearSystem` for linear materials or `Newton` for hyperelasticity].
+Check nonlinear convergence at each load or time step.
+
+=== Incremental static loading
+
+Keep `steady=true` under `[ts]` and add these entries before the `[solid]` section of a CSM1 configuration.
+
+[source,ini]
+----
+solve-quasi-static=1
+
+[solve-quasi-static]
+variable-symbol=gravity
+variable-initial=0
+variable-step=0.5
+----
+
+The {solid-driver}#L18-L84[load loop] takes the target from `Parameters.gravity`.
+It increments before solving, so the four loads are 0.5, 1, 1.5 and 2 m/s².
+Choose an increasing load with an exactly divisible interval. The loop truncates the number of increments and adds the step on each pass.
+Export indices count equilibria. They have no time unit.
+
+=== Transient motion
+
+The {solid-cases}/TurekHron/csm3.cfg[CSM3 case] uses linear elements and the Theta scheme. This excerpt makes the time origin and weight explicit.
+
+[source,ini]
+----
+case.dimension=2
+case.discretization=P1
+
+[solid]
+filename=$cfgdir/csm3.json
+time-stepping=Theta
+time-stepping.theta.value=0.5
+
+[ts]
+steady=false
+time-initial=0
+time-step=0.01
+time-final=10.01
+----
+
+Use seconds for `[ts]`. Set a final time more than one step after the start.
+The {solid-lib}/modelcore/modelnumerical.cpp#L46-L66[stationary test] treats `time-initial + time-step = time-final` as steady even with `steady=false`. The default times 0, 1 and 1 satisfy that equality.
+
+Choose one of the {solid-src}/solidmechanicscreate.cpp#L688-L715[implemented integrators] using the xref:theory.adoc#time-integration[time integration guide]. Set `time-stepping` under `[solid]` to one of the following values.
+
+`Newmark` (default)::
+{solid-code}/feelpp/feel/feelts/newmark.hpp#L260-L283[Average acceleration] with stem:[\beta=1/4] and stem:[\gamma=1/2].
+
+`Theta`::
+`time-stepping.theta.value=0.5` by default. Use 1 for backward Euler. Zero is invalid because the {solid-src}/solidmechanicsothers.cpp#L1113-L1147[update divides by the weight].
+
+`BDF`::
+`bdf.order=1` by default. Set `bdf.order=2` for a second-order history.
+
+For a compatible saved displacement, {solid-src}/solidmechanicscreate.cpp#L737-L752[initialization] reads `time-initial.displacement.files.directory` under `[solid]`. The default `time-initial.displacement.files.format` is `hdf5`.
+A full restart also needs the time history. Check displacement and velocity at the first export.
+
+[[_post_process]]
+== Post-processing
+
+[[_exports_for_visualisation]]
 === Exports for visualisation
-The fields allowed to be exported in the `PostProcess.solid.Exports.fields` section are:
 
-- displacement
-- velocity
-- acceleration
-- stress or normal-stress
-- pressure
-- material-properties
-- pid
-- fsi
-- von-mises-criterion
-- tresca-criterion
-- principal-stresses
-- all
-
-=== Measures
-
- - Points
- - Maximum
- - Minimum
- - VolumeVariation
-
-==== Points
-Same syntax as Fluid Mechanics with available Fields :
-
-- displacement
-- velocity
-- acceleration
-- pressure
-- principal-stress-0
-- principal-stress-1
-- principal-stress-2
-- sigma_xx, sigma_xy, ...
-
-==== Maximum/Minimum
-The maximum and minimum can be evaluated and saved in a .csv file. The user needs to define (i) <Type> ("Maximum" or "Minimum"), 
-(ii) "<tag>" representing this data in the .csv file, (iii) "<marker>" representing the name of marked entities and (iv) the fields where extrema are computed.
+Request {solid-src}/solidmechanicscreate.cpp#L808-L819[available fields] in `PostProcess.solid.Exports.fields`.
+The cantilever requests displacement and three stress measures.
 
 [source,json]
 ----
-"<Type>":
 {
-    "<tag>":
-    {
-        "markers":"<marker>",
-        "fields":["displacement","velocity"]
+  "PostProcess": {
+    "solid": {
+      "Exports": {
+        "fields": ["displacement", "von-mises-criterion",
+                   "tresca-criterion", "principal-stresses"]
+      }
     }
+  }
 }
 ----
 
-==== Volume variation
+With SI inputs, displacement is in m and the stress measures are in Pa.
+For dynamics, add `velocity` (m/s) and `acceleration` (m/s²). The mixed formulation also provides `pressure` (Pa). Use `pid` to inspect partitioning.
+The {solid-src}/solidmechanics.hpp#L409-L439[stress criteria] use the first Piola–Kirchhoff tensor. At finite strain, interpret them with the xref:theory.adoc#_equations[stress transformations] in mind.
+In 2D the {solid-code}/feelpp/feel/feelvf/vonmises.hpp#L199-L216[von Mises expression] uses in-plane components. Include the out-of-plane stress separately for a full 3D plane-strain comparison.
+
+[[_measures]]
+=== Measures
+
+Place the following entries under `PostProcess.solid.Measures`.
+For a static load, tabulate a displacement, its location and the applied force. For a transient load, plot the histories against physical time and report the extrema and their times over a stated interval.
+
+[[_points]]
+==== Points
+
+The {solid-cases}/NAFEMS-LE1/le1.json[LE1 checker] compares the vertical normal stress at point D with 92.7 MPa using a tolerance of `1e-2`.
+The {solid-src}/solidmechanics.hpp#L599-L602[stress symbols] use zero-based component indices. The suffix `_11` selects the second row and column.
+
 [source,json]
 ----
-"VolumeVariation":<marker>
+{
+  "Points": {
+    "pointD": {
+      "coord": "{2,0}",
+      "expressions": {"sigma_yy":"solid_stress_P_11:solid_stress_P_11"}
+    }
+  }
+}
 ----
 
+[[_maximumminimum]]
+==== Maximum and minimum
+
+Use `Statistics` with `type` set to `max` or `min`. The {solid-cases}/TurekHron/csm3.json[CSM3 model] records the spatial maximum of displacement magnitude on `free-wall` at each output time.
+The {solid-code}/feelpp/feel/feelmodels/modelpostprocess.cpp#L740-L751[measure reader] ignores the legacy `Maximum` entry in the cantilever. Check the actual CSV column before reporting a value.
+
+[source,json]
+----
+{
+  "Statistics": {
+    "disp": {
+      "markers": "free-wall",
+      "type": "max",
+      "expr": "solid_s_magnitude:solid_s_magnitude"
+    }
+  }
+}
+----
+
+[[_volume_variation]]
+==== Volume variation
+
+For the 3D beam use `{"VolumeVariation":"cantilever"}`.
+The {solid-src}/solidmechanicsothers.cpp#L1462-L1478[volume calculation] integrates the determinant of the deformation gradient over the marked region.
+The {solid-src}/solidmechanicscreate.cpp#L846-L857[`volume_variation` column] reports the change divided by the original volume, or area in 2D. Multiply by 100 for a percentage.
+
+[[_run_simulations]]
 == Run simulations
 
-See the xref:solid.adoc[Solid command reference] for the cantilever command and options.
+Follow the xref:manual.adoc#solid-cantilever[cantilever] or xref:manual.adoc#solid-le1[LE1] instructions to compare against a reference result.
+For a custom CFG, see the xref:solid.adoc[Solid command reference].
