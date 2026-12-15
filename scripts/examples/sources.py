@@ -23,7 +23,7 @@ from topics import NAMES, RUNS
 ROOT = Path(__file__).resolve().parents[2]
 MODULES = ROOT / "toolboxes/modules"
 TAG = "v0.112.0"
-LAUNCHER = "cd7967abca9e6588dcc0e929db0032683b8fd316"
+LAUNCHER = "8e16e3b2cb20fa3dfff844d09d080e5ad171ebce"
 STUDIES = "9d31707637dab91949cfb8b078cec587e496cb24"
 # A squash can drop the input commit from the local history. Check the content
 # by its tree ID and reserve the commit ID for the permanent source links.
