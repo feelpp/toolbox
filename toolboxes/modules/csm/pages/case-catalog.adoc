@@ -10,14 +10,62 @@ xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xre
 
 == Run and inspect
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.
-Open a result for the measurements, interactive view and downloadable files.
+Choose a study below. Select the figure to open its measured results.
+Use a fresh working directory or choose a new destination with `--output`.
+Append `--dry-run` to preview the solver command.
 
+[[install-solid]]
+.Install the launcher and list the Solid commands
+[%collapsible]
+====
+Use Python 3.10 or later and https://docs.astral.sh/uv/[uv].
+The https://docs.feelpp.org/user/latest/install/start.html[installation guide] covers solver requirements.
+
+[source,bash,role=wrap]
+----
+uv tool install 'https://github.com/feelpp/feelpp/archive/cd7967abca9e6588dcc0e929db0032683b8fd316.zip#subdirectory=ops/cli'
+fpp list solid
+----
+
+If you already have an older launcher, add `--reinstall` after `uv tool install`.
+Use `fpp info` to check the available runtimes. Append `--verbose` to a run to see the solver command.
+====
+
+[[find-solid]]
+.Find Solid inputs in both repositories
+[%collapsible]
+====
+With https://cli.github.com/[GitHub CLI] signed in, scan the pinned repositories.
+The second command saves the 2D pendulum as a local bookmark.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online
+fpp solid scan --online --add pendulum2D
+fpp list solid --all
+----
+
+For an offline scan, supply the paths to one or both local checkouts.
+
+[source,bash,role=wrap]
+----
+fpp scan solid --feelpp ./feelpp --toolbox ./toolbox
+----
+
+The scan finds nine solver CFGs and ten study CFGs at these revisions.
+The scan shows the available commands next to each CFG. Bookmarks leave the verified inputs unchanged.
+The two T9 geometries share one CFG. The point force is a diagnostic.
+====
+
+.Short examples in the Solid manual
+[%collapsible]
+====
 * xref:manual.adoc#solid-le1[NAFEMS LE1 plate stress] · `fpp run solid le1` · link:#solver-nafems-le1-le1[Inputs]
 * xref:manual.adoc#solid-cantilever[Cantilever deflection and stress] · `fpp run solid cantilever` · link:#solver-cantilever-cantilever[Inputs]
+====
 
 *Solver inputs* come from Feel++ v0.112.0. *Study inputs* come from the documentation repository.
-The other Solid studies use the native driver. Input links show the CFG defaults. Select a title for the full study or a figure for the measured results.
+The launcher checks the study files from Girder before each run. Input links show CFG defaults. Each study explains its overrides.
 
 == Cantilever bending
 
@@ -30,6 +78,11 @@ Compare the mean displacement of the free end with the largest stress in the vol
 xref:cantilever/index.adoc[*Solid cantilever in 3D*]
 
 Apply a traction to the end face and locate the highest stresses near the clamp.
+
+[source,bash,role=wrap]
+----
+fpp run solid cantilever
+----
 
 .Solver inputs
 * anchor:solver-cantilever-cantilever[]link:{solver-src}/toolboxes/solid/cases/cantilever/cantilever.cfg[cantilever.cfg] · P1 · link:{solver-src}/toolboxes/solid/cases/cantilever/cantilever.json[cantilever.json] · xref:manual.adoc#solid-cantilever[View result]
@@ -64,6 +117,11 @@ xref:NAFEMS-le1/index.adoc[*NAFEMS LE1 plate*]
 
 Check the normal stress at the hole in a two-dimensional plate under tension and distinguish it from the von Mises field.
 
+[source,bash,role=wrap]
+----
+fpp run solid le1
+----
+
 .Solver inputs
 * anchor:solver-nafems-le1-le1[]link:{solver-src}/toolboxes/solid/cases/NAFEMS-LE1/le1.cfg[le1.cfg] · 2D · P2 · link:{solver-src}/toolboxes/solid/cases/NAFEMS-LE1/le1.json[le1.json] · xref:manual.adoc#solid-le1[View result]
 ====
@@ -78,6 +136,11 @@ image::results/solid-le1.png[alt="Surface displacement and von Mises fields of t
 xref:NAFEMS-le10/index.adoc[*NAFEMS LE10 plate*]
 
 Check the signed stress at the top of a thick elliptical plate and identify the constraint on the middle edge.
+
+[source,bash,role=wrap]
+----
+fpp run solid le10
+----
 
 .Solver inputs
 * anchor:solver-nafems-le10-le10[]link:{solver-src}/toolboxes/solid/cases/NAFEMS-LE10/le10.cfg[le10.cfg] · P1 · link:{solver-src}/toolboxes/solid/cases/NAFEMS-LE10/le10.json[le10.json]
@@ -98,6 +161,11 @@ xref:TurekHron/index.adoc[*CSM1 · Flexible beam*]
 
 Measure the tip deflection after four load increments with a Young’s modulus of 1.4 MPa.
 
+[source,bash,role=wrap]
+----
+fpp run solid csm1
+----
+
 .Solver inputs
 * anchor:solver-turekhron-csm1[]link:{solver-src}/toolboxes/solid/cases/TurekHron/csm1.cfg[csm1.cfg] · 2D · P2 · link:{solver-src}/toolboxes/solid/cases/TurekHron/csm1.json[csm1.json]
 ====
@@ -113,6 +181,11 @@ xref:TurekHron/index.adoc[*CSM2 · Stiffer beam*]
 
 Increase Young’s modulus to 5.6 MPa and compare the deflection under the same load.
 
+[source,bash,role=wrap]
+----
+fpp run solid csm2
+----
+
 .Solver inputs
 * anchor:solver-turekhron-csm2[]link:{solver-src}/toolboxes/solid/cases/TurekHron/csm2.cfg[csm2.cfg] · 2D · P2 · link:{solver-src}/toolboxes/solid/cases/TurekHron/csm2.json[csm2.json]
 ====
@@ -127,6 +200,11 @@ image::results/solid-csm2.png[alt="The stiffer beam deflects less under the same
 xref:TurekHron/index.adoc[*CSM3 · Transient motion*]
 
 Estimate the oscillation frequency from the vertical motion of the tip.
+
+[source,bash,role=wrap]
+----
+fpp run solid csm3
+----
 
 .Solver inputs
 * anchor:solver-turekhron-csm3[]link:{solver-src}/toolboxes/solid/cases/TurekHron/csm3.cfg[csm3.cfg] · 2D · P1 · link:{solver-src}/toolboxes/solid/cases/TurekHron/csm3.json[csm3.json]
@@ -146,6 +224,11 @@ Check the end rotation of the bar at 3 rad. On the square, diagnose a missing po
 xref:torsion-bar/index.adoc[*Torsion of a square bar*]
 
 Twist a hyperelastic bar in load increments, check the end rotation and follow the relative change in volume.
+
+[source,bash,role=wrap]
+----
+fpp run solid torsion
+----
 
 .Solver inputs
 * anchor:solver-torsionbar-torsionbar[]link:{solver-src}/toolboxes/solid/cases/torsionbar/torsionbar.cfg[torsionbar.cfg] · P1 · link:{solver-src}/toolboxes/solid/cases/torsionbar/torsionbar.json[torsionbar.json]
@@ -173,6 +256,11 @@ xref:solenoid/index.adoc[*Radial displacement of a solenoid*]
 
 Compare a finite coil under a prescribed radial body force with the plane strain solution of a long hollow cylinder.
 
+[source,bash,role=wrap]
+----
+fpp run solid solenoid
+----
+
 .Solver inputs
 * anchor:solver-solenoid-sol[]link:{solver-src}/toolboxes/solid/cases/Solenoid/sol.cfg[sol.cfg] · link:{solver-src}/toolboxes/solid/cases/Solenoid/sol.json[sol.json]
 ====
@@ -192,6 +280,11 @@ xref:pendulum2D/index.adoc[*Two-dimensional pendulum*]
 
 Track the swing and deformation of a flexible triangular pendulum released from a 45-degree inclination.
 
+[source,bash,role=wrap]
+----
+fpp run solid pendulum-2d
+----
+
 .Study inputs
 * anchor:study-pendulum2d-pendulum2d[]link:{study-src}/toolboxes/modules/csm/examples/pendulum2D/pendulum2D.cfg[pendulum2D.cfg] · 2D · P2 · link:{study-src}/toolboxes/modules/csm/examples/pendulum2D/pendulum2D.json[pendulum2D.json]
 ====
@@ -207,6 +300,11 @@ xref:pendulum3D/index.adoc[*Three-dimensional pendulum*]
 
 Check the direction and symmetry of the first three steps through 0.03 s.
 
+[source,bash,role=wrap]
+----
+fpp run solid pendulum-3d-start
+----
+
 .Study inputs
 * anchor:study-pendulum3d-pendulum3d[]link:{study-src}/toolboxes/modules/csm/examples/pendulum3D/pendulum3D.cfg[pendulum3D.cfg] · 3D · P2 · link:{study-src}/toolboxes/modules/csm/examples/pendulum3D/pendulum3D.json[pendulum3D.json]
 ====
@@ -221,6 +319,11 @@ image::results/solid-pendulum-3d-start.png[alt="The maximum displacement grows f
 xref:rotating-winch/index.adoc[*Rigid rotation of a winch link*]
 
 Compare the P1 solution with exact rigid rotation through 0.003 rad.
+
+[source,bash,role=wrap]
+----
+fpp run solid winch
+----
 
 .Study inputs
 * anchor:study-rotating-winch-biele[]link:{study-src}/toolboxes/modules/csm/examples/rotating-winch/biele.cfg[biele.cfg] · P2 · link:{study-src}/toolboxes/modules/csm/examples/rotating-winch/biele.json[biele.json]
@@ -241,6 +344,11 @@ xref:ribs/index.adoc[*Stiffening an angle bracket with ribs*]
 
 Measure the displacement of the loaded pads on a ribbed bracket and compare the earlier studies with and without ribs.
 
+[source,bash,role=wrap]
+----
+fpp run solid ribs
+----
+
 .Study inputs
 * anchor:study-ribs-disk[]link:{study-src}/toolboxes/modules/csm/examples/ribs/disk.cfg[disk.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/ribs/disk.json[disk.json]
 ====
@@ -256,6 +364,11 @@ xref:t-beam/index.adoc[*Bending of a clamped T-beam*]
 
 Convert a pressure to a resultant force and check the deflection of a T-beam clamped at both ends.
 
+[source,bash,role=wrap]
+----
+fpp run solid t-beam
+----
+
 .Study inputs
 * anchor:study-t-beam-beam[]link:{study-src}/toolboxes/modules/csm/examples/t-beam/beam.cfg[beam.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/t-beam/beam.json[beam.json]
 ====
@@ -270,6 +383,11 @@ image::results/solid-t-beam.png[alt="The flange deflects at midspan and the end 
 xref:vierendeel-truss/index.adoc[*A Vierendeel frame under a parabolic load*]
 
 Integrate the normal traction on an aluminium frame and check the symmetry of its displacement and stress fields.
+
+[source,bash,role=wrap]
+----
+fpp run solid vierendeel
+----
 
 .Study inputs
 * anchor:study-vierendeel-truss-plate[]link:{study-src}/toolboxes/modules/csm/examples/vierendeel-truss/Plate.cfg[Plate.cfg] · P2 · link:{study-src}/toolboxes/modules/csm/examples/vierendeel-truss/Plate.json[Plate.json]
@@ -290,6 +408,11 @@ xref:spring/index.adoc[*Extension of a helical spring*]
 
 Stretch a seven-turn spring by 8 mm under gravity and separate the imposed motion from the support reactions.
 
+[source,bash,role=wrap]
+----
+fpp run solid spring
+----
+
 .Study inputs
 * anchor:study-spring-spring[]link:{study-src}/toolboxes/modules/csm/examples/spring/spring.cfg[spring.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/spring/spring.json[spring.json]
 ====
@@ -304,6 +427,11 @@ image::results/solid-spring.png[alt="The bottom turns move downwards while the u
 xref:suspension/index.adoc[*A suspension arm under a sinusoidal traction*]
 
 Relate the P1 deflection history over 6.2 s to the period of the applied load.
+
+[source,bash,role=wrap]
+----
+fpp run solid suspension
+----
 
 .Study inputs
 * anchor:study-suspension-suspension[]link:{study-src}/toolboxes/modules/csm/examples/suspension/suspension.cfg[suspension.cfg] · P2 · link:{study-src}/toolboxes/modules/csm/examples/suspension/suspension.json[suspension.json]
@@ -324,6 +452,11 @@ xref:sensor/index.adoc[*A strain gauge support under opposing loads*]
 
 Follow the transient deformation of a sensor body driven by equal and opposite sinusoidal tractions.
 
+[source,bash,role=wrap]
+----
+fpp run solid sensor
+----
+
 .Study inputs
 * anchor:study-sensor-sensor[]link:{study-src}/toolboxes/modules/csm/examples/sensor/sensor.cfg[sensor.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/sensor/sensor.json[sensor.json]
 ====
@@ -339,6 +472,11 @@ xref:sheet-rounding/index.adoc[*T9 · Rounded corner*]
 
 Examine how the stress spreads around the fillet of the gusset plate.
 
+[source,bash,role=wrap]
+----
+fpp run solid sheet-rounded
+----
+
 .Study inputs
 * anchor:study-sheet-rounding-t9[]link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9.cfg[T9.cfg] · 3D · P2 · link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9.json[T9.json] · link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9_3.geo[GEO]
 ====
@@ -353,6 +491,11 @@ image::results/solid-sheet-rounded.png[alt="The fillet spreads the high stresses
 xref:sheet-rounding/index.adoc[*T9 · Sharp corner*]
 
 Use the same CFG with a different mesh and compare the stress at a fixed point.
+
+[source,bash,role=wrap]
+----
+fpp run solid sheet-sharp
+----
 
 xref:sheet-rounding/index.adoc#command-line-sharp[Inputs and run command]
 ====

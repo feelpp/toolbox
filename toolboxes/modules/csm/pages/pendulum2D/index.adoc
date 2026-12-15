@@ -51,17 +51,31 @@ Stress close to a point restraint depends on the local mesh.
 
 == Data files
 
-Keep the {case-src}/pendulum2D.cfg[CFG], {case-src}/pendulum2D.json[JSON] and {case-src}/pendulum2D.geo[geometry] together.
+For a manual run, keep the {case-src}/pendulum2D.cfg[CFG], {case-src}/pendulum2D.json[JSON] and {case-src}/pendulum2D.geo[geometry] together.
 The CFG selects `case.dimension=2` and quadratic P2 displacement elements.
 The time step is 0.01 s and the requested final time is 10 s.
 Solid uses its xref:theory.adoc#time-integration[default Newmark scheme] here.
 
 == Running the case
 
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+
+[[command-line2D]]
+[source,bash,role=wrap]
+----
+fpp run solid pendulum-2d
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native command
+[%collapsible]
+====
 With `feelpp_toolbox_solid` on your path, run this command from the directory containing `pendulum2D.cfg`.
 Use a fresh destination for each run.
 
-[[command-line2D]]
 [source,bash,role=wrap]
 ----
 feelpp_toolbox_solid \
@@ -69,6 +83,20 @@ feelpp_toolbox_solid \
   --directory "$PWD/feelppdb/toolboxes/solid/pendulum2D" \
   --solid.pc-type=lu
 ----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:pendulum2D/pendulum2D.cfg
+fpp list solid --all
+----
+====
 
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
@@ -128,7 +156,7 @@ https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba8a/download[Exp
 
 One Slurm task with one MPI rank and one CPU took 147 s. The memory request was 8 GiB. Peak process memory was 621 MiB.
 The archive contains all 1,001 measurement rows and the EnSight frame at 10 s. Rerun the case to inspect other field snapshots.
-Run the command in the recipe from the extracted directory to use the archived inputs.
+The recipe records the solver options and the hashes of the archived inputs.
 
 https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba84/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba8d/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba87/download[Full-size figure (PNG)]
 

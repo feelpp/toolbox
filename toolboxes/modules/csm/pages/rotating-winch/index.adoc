@@ -57,7 +57,7 @@ Clamping this bore in all three directions would change the problem and introduc
 
 == Data files
 
-Save the {case-src}/biele.cfg[CFG] and {case-src}/biele.json[JSON model] together.
+For a manual run, keep the {case-src}/biele.cfg[CFG] and {case-src}/biele.json[JSON model] together.
 The CFG retrieves the mesh from Girder and sets `solve-quasi-static=1` with `variable-symbol=rotation`.
 It defaults to P2, while the command below selects a three-dimensional P1 discretisation and LU.
 Even P1 elements can represent the affine displacement of a rigid rotation exactly.
@@ -67,10 +67,24 @@ Even P1 elements can represent the affine displacement of a rigid rotation exact
 The command sets the smaller target with a JSON merge patch, leaving `biele.json` unchanged.
 It selects the basic SNES line search and allows up to 20 nonlinear iterations per increment.
 
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid winch
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native command
+[%collapsible]
+====
 With `feelpp_toolbox_solid` on your path, run this command from the directory containing `biele.cfg`.
 Use a fresh destination for each run.
 
-[[command-line]]
 [source,bash,role=wrap]
 ----
 feelpp_toolbox_solid \
@@ -83,6 +97,20 @@ feelpp_toolbox_solid \
   --solid.snes-line-search-type=basic \
   --solid.snes-maxit=20
 ----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:rotating-winch/biele.cfg
+fpp list solid --all
+----
+====
 
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
@@ -141,7 +169,7 @@ The scene stores 3 as the last load increment. Some viewers display that number 
 
 One Slurm task with one MPI rank and one CPU took 41 s. The memory request was 8 GiB. Peak process memory was 1,446 MiB.
 The archive contains the load history and the last EnSight frame.
-Run the command in the recipe from the extracted directory to use the archived inputs.
+The recipe records the solver options and the hashes of the archived inputs.
 
 https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb42/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb4b/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb45/download[Full-size figure (PNG)]
 

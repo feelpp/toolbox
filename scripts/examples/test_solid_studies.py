@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from sources import MODULES, SOLID_STUDIES, TAG
+from sources import LAUNCHER, MODULES, SOLID_STUDIES, TAG
 
 CSM = MODULES / "csm"
 PAGES = CSM / "pages"
@@ -41,6 +41,17 @@ def commands(page: str) -> list[list[str]]:
 class SolidStudiesTests(unittest.TestCase):
     """Cover both packaged examples and cases in the current manual."""
 
+    def test_find_solid_inputs(self) -> None:
+        """Use a launcher with discovery and keep saved paths distinct from run commands."""
+        catalog = (PAGES / "case-catalog.adoc").read_text(encoding="utf-8")
+        self.assertIn(f"/archive/{LAUNCHER}.zip#subdirectory=ops/cli", catalog)
+        section = catalog.split("[[find-solid]]")[1].split("\n====\n", 2)[1]
+        self.assertIn("fpp solid scan --online\n", section)
+        self.assertIn("fpp solid scan --online --add pendulum2D\n", section)
+        self.assertIn("fpp list solid --all\n", section)
+        self.assertIn("fpp scan solid --feelpp ./feelpp --toolbox ./toolbox\n", section)
+        self.assertNotIn("fpp run ", section)
+
     def test_all_configurations_are_accounted_for(self) -> None:
         """Both T9 geometries use one CFG. The diagnostic has no reference result."""
         catalog = (PAGES / "case-catalog.adoc").read_text(encoding="utf-8")
@@ -60,6 +71,25 @@ class SolidStudiesTests(unittest.TestCase):
         for name in {case["study"] for case in RESULTS.values()} | others:
             self.assertIn(f"xref:{name}/index.adoc[", catalog)
             self.assertNotRegex(study(name), r"(?m)^=+ .*0\.112")
+
+    def test_bookmarks_use_the_exact_scan_keys(self) -> None:
+        """Require one unambiguous source and path per CFG, even for the shared T9 input."""
+        for name in {result["study"] for result in RESULTS.values()}:
+            with self.subTest(study=name):
+                paths = {r["cfg"] for r in RESULTS.values() if r["study"] == name}
+                keys = {
+                    cfg.replace("toolboxes/modules/csm/examples/", "toolbox:").replace(
+                        "toolboxes/solid/", "feelpp:"
+                    )
+                    for cfg in paths
+                }
+                page = study(name)
+                self.assertCountEqual(
+                    re.findall(r"^fpp solid scan --online --add (.+)$", page, re.MULTILINE),
+                    keys,
+                )
+                self.assertEqual(page.count("\nfpp list solid --all\n"), 1)
+                self.assertIn("xref:case-catalog.adoc#find-solid[", page)
 
     def test_catalog_figures_open_their_own_results(self) -> None:
         """Match every preview to its study, measured variant and descriptive alternative."""
@@ -106,6 +136,32 @@ class SolidStudiesTests(unittest.TestCase):
         quickstart = catalog.split("image::cantilever/cantilever-2d.png[")[0].rsplit("\n--\n", 1)[1]
         self.assertIn("xref:cantilever/index.adoc#run-2d[", quickstart)
         self.assertNotIn("toolboxes/solid/cases", quickstart)
+
+    def test_launcher_commands(self) -> None:
+        """Put the command for each measured variant on its card and above the native details."""
+        catalog = (PAGES / "case-catalog.adoc").read_text(encoding="utf-8")
+        expected = {"solid-cantilever": "cantilever", "solid-le1": "NAFEMS-le1"}
+        expected.update({key: record["study"] for key, record in RESULTS.items()})
+        pattern = r"^fpp run solid [a-z0-9-]+$"
+        self.assertCountEqual(
+            re.findall(pattern, catalog, re.MULTILINE),
+            ["fpp run " + key.replace("-", " ", 1) for key in expected],
+        )
+        for key, name in expected.items():
+            with self.subTest(result=key):
+                command = "fpp run " + key.replace("-", " ", 1)
+                image = "cantilever/cantilever" if key == "solid-cantilever" else f"results/{key}"
+                card = catalog.split(f"image::{image}.png[")[0].rsplit("\n--\n", 1)[1]
+                self.assertEqual(re.findall(pattern, card, re.MULTILINE), [command])
+                page = study(name)
+                self.assertEqual(page.count(f"\n{command}\n"), 1)
+                if key in RESULTS:
+                    self.assertIn("xref:case-catalog.adoc#install-solid[", page)
+                    self.assertLess(page.index(command), page.index(".Equivalent native command"))
+                    self.assertRegex(page, r"\.Equivalent native commands?\n\[%collapsible\]")
+                    self.assertEqual(
+                        "--inputs ./inputs" in page, "/modules/" in RESULTS[key]["cfg"]
+                    )
 
     def test_native_commands(self) -> None:
         """Match every command to its model and overrides, including P1 and startup runs."""

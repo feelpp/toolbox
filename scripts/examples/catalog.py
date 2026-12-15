@@ -9,13 +9,21 @@
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from collections import Counter
 from itertools import groupby
 from pathlib import Path, PurePosixPath
 
-from sources import LAUNCHER, MODULES, SOLID_STUDIES, STUDIES, TAG, Case, inventory
+from sources import (
+    LAUNCHER,
+    MODULES,
+    SOLID_STUDIES,
+    STUDIES,
+    TAG,
+    Case,
+    inventory,
+    solid_results,
+)
 from topics import NAMES, OPTIONAL, PREVIEWS, RELATED, RUNS, TOPICS, Preview, Topic
 
 EXTRA = {"advection", "alemesh", "levelset", "generator"}
@@ -112,8 +120,7 @@ def solid_figures() -> dict[str, list[tuple[str, str]]]:
             ("results/solid-le1.png", "toolboxes/solid/cases/NAFEMS-LE1/le1.cfg"),
         ],
     }
-    manifest = Path(__file__).with_name("solid-results.json")
-    for key, result in json.loads(manifest.read_text(encoding="utf-8")).items():
+    for key, result in solid_results().items():
         figures.setdefault(result["study"] + "/index", []).append(
             (f"results/{key}.png", result["cfg"])
         )
@@ -180,11 +187,22 @@ def solid_topic(
             )
             continue
         for figure, cfg in figures[page]:
-            preview = PREVIEWS.get(PurePosixPath(figure).stem, Preview())
+            key = PurePosixPath(figure).stem
+            preview = PREVIEWS.get(key, Preview())
             if preview.command:
                 links = [f"xref:{page}.adoc#{preview.command}[Inputs and run command]"]
             else:
                 links = inputs.pop(cfg)
+            if cfg:
+                command = "solid cantilever" if key == "cantilever" else key.replace("-", " ", 1)
+                links = [
+                    "[source,bash,role=wrap]",
+                    "----",
+                    f"fpp run {command}",
+                    "----",
+                    "",
+                    *links,
+                ]
             lines.extend(illustrated_row("csm", page, figure, preview, links))
     if inputs:
         raise ValueError(f"Missing Solid results or diagnostics: {sorted(inputs)}")
@@ -217,7 +235,61 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
         back += f" · xref:manual.adoc[Manual] · xref:{theory}.adoc[Theory]"
     lines.extend([back, ""])
     verified = [c for c in cases if c.command]
-    if verified:
+    if module == "csm":
+        lines.extend(
+            [
+                "== Run and inspect",
+                "",
+                "Choose a study below. Select the figure to open its measured results.",
+                "Use a fresh working directory or choose a new destination with `--output`.",
+                "Append `--dry-run` to preview the solver command.",
+                "",
+                "[[install-solid]]",
+                ".Install the launcher and list the Solid commands",
+                "[%collapsible]",
+                "====",
+                "Use Python 3.10 or later and https://docs.astral.sh/uv/[uv].",
+                "The https://docs.feelpp.org/user/latest/install/start.html[installation guide] covers solver requirements.",
+                "",
+                "[source,bash,role=wrap]",
+                "----",
+                f"uv tool install 'https://github.com/feelpp/feelpp/archive/{LAUNCHER}.zip#subdirectory=ops/cli'",
+                "fpp list solid",
+                "----",
+                "",
+                "If you already have an older launcher, add `--reinstall` after `uv tool install`.",
+                "Use `fpp info` to check the available runtimes. Append `--verbose` to a run to see the solver command.",
+                "====",
+                "",
+                "[[find-solid]]",
+                ".Find Solid inputs in both repositories",
+                "[%collapsible]",
+                "====",
+                "With https://cli.github.com/[GitHub CLI] signed in, scan the pinned repositories.",
+                "The second command saves the 2D pendulum as a local bookmark.",
+                "",
+                "[source,bash,role=wrap]",
+                "----",
+                "fpp solid scan --online",
+                "fpp solid scan --online --add pendulum2D",
+                "fpp list solid --all",
+                "----",
+                "",
+                "For an offline scan, supply the paths to one or both local checkouts.",
+                "",
+                "[source,bash,role=wrap]",
+                "----",
+                "fpp scan solid --feelpp ./feelpp --toolbox ./toolbox",
+                "----",
+                "",
+                "The scan finds nine solver CFGs and ten study CFGs at these revisions.",
+                "The scan shows the available commands next to each CFG. Bookmarks leave the verified inputs unchanged.",
+                "The two T9 geometries share one CFG. The point force is a diagnostic.",
+                "====",
+                "",
+            ]
+        )
+    elif verified:
         lines.extend(
             [
                 "== Run and inspect",
@@ -227,11 +299,16 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
                 "",
             ]
         )
+    if verified:
+        if module == "csm":
+            lines.extend([".Short examples in the Solid manual", "[%collapsible]", "===="])
         for c in verified:
             key = c.command.replace(" ", "-")
             lines.append(
                 f"* xref:manual.adoc#{key}[{RUNS[c.command]}] · `fpp run {c.command}` · link:#{anchor(c)}[Inputs]"
             )
+        if module == "csm":
+            lines.append("====")
         lines.append("")
     if module in OPTIONAL:
         lines.extend(
@@ -246,8 +323,7 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
     lines.extend(
         [
             origin,
-            "The other Solid studies use the native driver. Input links show the CFG defaults. "
-            "Select a title for the full study or a figure for the measured results."
+            "The launcher checks the study files from Girder before each run. Input links show CFG defaults. Each study explains its overrides."
             if module == "csm"
             else "Only cases with a result link have a verified run here. Related studies may use different inputs."
             if verified
@@ -341,6 +417,8 @@ def index(cases: list[Case]) -> str:
         rows = [c for c in cases if c.module == module]
         counts = Counter(c.source for c in rows)
         runs = sum(bool(c.command) for c in rows)
+        if module == "csm":
+            runs += len(solid_results())
         lines.append(
             f"|xref:{dest}:{page}[{name}] |{counts['Solver']} + {counts['Study']} |{runs or '—'}"
         )
@@ -349,7 +427,7 @@ def index(cases: list[Case]) -> str:
         "|===",
         "",
         f"Counts cover {len(cases)} configuration paths, including {aliases} aliases, templates, solver settings and older tests.",
-        "Several configurations can describe variants of one problem. The last column counts examples with a verified fpp command. The xref:csm:case-catalog.adoc[Solid studies] also include native runs.",
+        "The last column counts verified fpp commands. Two xref:csm:case-catalog.adoc[Solid] commands share the T9 configuration. The point force remains a diagnostic.",
         "",
         "== Read or reproduce a case",
         "",
@@ -389,7 +467,8 @@ def main() -> None:
         raise SystemExit("Regenerate " + ", ".join(str(p.relative_to(MODULES)) for p in stale))
     for path in stale:
         path.write_text(pages[path])
-    print(f"Checked {len(pages)} pages and {len(RUNS)} verified runs. Updated {len(stale)} pages.")
+    runs = len(RUNS) + len(solid_results())
+    print(f"Checked {len(pages)} pages and {runs} verified runs. Updated {len(stale)} pages.")
 
 
 if __name__ == "__main__":

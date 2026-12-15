@@ -60,10 +60,23 @@ The import requests `hsize=0.06` m for `le10.geo`.
 
 == Running the case
 
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher uses the case files supplied with the solver.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid le10
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+
+.Equivalent native command
+[%collapsible]
+====
 Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html#apt[package guide].
 Use a fresh working directory.
 
-[[command-line]]
 [source,bash,role=wrap]
 ----
 cases=/usr/share/feelpp/data/testcases/toolboxes/solid/cases
@@ -71,6 +84,20 @@ feelpp_toolbox_solid \
   --config-file "$cases/NAFEMS-LE10/le10.cfg" \
   --directory "$PWD/feelppdb/toolboxes/solid/NAFEMS/le10/P1G1"
 ----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add feelpp:cases/NAFEMS-LE10/le10.cfg
+fpp list solid --all
+----
+====
 
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 

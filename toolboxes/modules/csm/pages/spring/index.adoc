@@ -56,16 +56,30 @@ If you vary the density, update the factor in this expression as well as `rho`.
 
 == Data files
 
-Keep the {case-src}/spring.cfg[CFG] and {case-src}/spring.json[JSON model] together.
+For a manual run, keep the {case-src}/spring.cfg[CFG] and {case-src}/spring.json[JSON model] together.
 `Meshes.solid.Import` retrieves the mesh from Girder.
 The case uses three-dimensional P1 displacement elements.
 
 == Running the case
 
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid spring
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native command
+[%collapsible]
+====
 With `feelpp_toolbox_solid` on your path, run this command from the directory containing `spring.cfg`.
 Use a fresh destination for each run.
 
-[[command-line]]
 [source,bash,role=wrap]
 ----
 feelpp_toolbox_solid \
@@ -73,6 +87,20 @@ feelpp_toolbox_solid \
   --directory "$PWD/feelppdb/toolboxes/solid/spring" \
   --solid.pc-type=lu
 ----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:spring/spring.cfg
+fpp list solid --all
+----
+====
 
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
@@ -118,7 +146,7 @@ image::results/solid-spring.png[alt="The bottom turns move downwards while the u
 https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaf9/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
 
 One Slurm task with one MPI rank and one CPU took 12 s. The memory request was 10 GiB. Peak process memory was 960 MiB.
-Run the command in the recipe from the extracted directory to use the archived inputs.
+The recipe records the solver options and the hashes of the archived inputs.
 
 https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaf3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbafc/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaf6/download[Full-size figure (PNG)]
 

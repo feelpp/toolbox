@@ -52,7 +52,7 @@ a|image::suspension/image6.png[alt="Detail of the loaded attachment."]
 
 == Data files
 
-Keep the {case-src}/suspension.cfg[CFG] and {case-src}/suspension.json[JSON model] together.
+For a manual run, keep the {case-src}/suspension.cfg[CFG] and {case-src}/suspension.json[JSON model] together.
 `Meshes.solid.Import` retrieves the mesh from Girder.
 The xref:theory.adoc#time-integration[Newmark scheme] uses a 0.1 s step and a requested end time of 6.28 s, just short of two periods.
 The CFG selects P2 displacement elements by default.
@@ -60,10 +60,24 @@ The command below selects P1 and LU explicitly.
 
 == Running the case
 
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid suspension
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native command
+[%collapsible]
+====
 With `feelpp_toolbox_solid` on your path, run this command from the directory containing `suspension.cfg`.
 Use a fresh destination for each run.
 
-[[command-line]]
 [source,bash,role=wrap]
 ----
 feelpp_toolbox_solid \
@@ -72,6 +86,20 @@ feelpp_toolbox_solid \
   --solid.pc-type=lu \
   --case.discretization=P1
 ----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:suspension/suspension.cfg
+fpp list solid --all
+----
+====
 
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
@@ -100,7 +128,7 @@ Do not assume that the initial transient has decayed.
 === Stress and temporal resolution
 
 Inspect the exported von Mises criterion computed from the first Piola–Kirchhoff stress at both positive and negative load crests.
-Check the sensitivity of the response to the time step by repeating the run with `--ts.time-step=0.05` in a fresh directory.
+Check the sensitivity of the response to the time step by repeating the native command with `--ts.time-step=0.05` in a fresh directory.
 To study spatial resolution separately, restore the original time step and repeat using the P2 setting in the CFG.
 
 === Measured P1 response
@@ -125,7 +153,7 @@ https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbb09/download[Exp
 
 One Slurm task with one MPI rank and one CPU took 204 s. The memory request was 12 GiB. Peak process memory was 888 MiB.
 The archive contains all 63 measurement rows and the EnSight frame at 6.2 s. Rerun the case to inspect other field snapshots.
-Run the command in the recipe from the extracted directory to use the archived inputs.
+The recipe records the solver options and the hashes of the archived inputs.
 
 https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbb03/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb0c/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbb06/download[Full-size figure (PNG)]
 

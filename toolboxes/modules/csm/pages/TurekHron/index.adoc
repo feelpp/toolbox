@@ -93,8 +93,23 @@ Check nonlinear convergence at each load or time step before interpreting the fi
 [[_implementation]]
 == Run the three cases
 
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher uses the case files supplied with the solver.
+The first two runs require P2 elements. The third runs the full transient.
+
+[source,bash,role=wrap]
+----
+fpp run solid csm1
+fpp run solid csm2
+fpp run solid csm3
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+
+.Equivalent native commands
+[%collapsible]
+====
 Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html[package guide].
-The P2 cases require a build with second-order elements.
 Use a fresh destination for each experiment.
 
 [source,bash,role=wrap]
@@ -108,9 +123,24 @@ feelpp_toolbox_solid --config-file "$cases/csm2.cfg" \
 feelpp_toolbox_solid --config-file "$cases/csm3.cfg" \
   --directory "$out/csm3/P1G1"
 ----
+====
 
-The last command requests the entire transient.
-For a short startup study, choose a separate directory and record any change to `--ts.time-final`.
+.Find the three inputs with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add feelpp:cases/TurekHron/csm1.cfg
+fpp solid scan --online --add feelpp:cases/TurekHron/csm2.cfg
+fpp solid scan --online --add feelpp:cases/TurekHron/csm3.cfg
+fpp list solid --all
+----
+====
+
+For a shorter study, use the native CSM3 command with a separate directory and record the modified `--ts.time-final`.
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
 [[_outputs]]

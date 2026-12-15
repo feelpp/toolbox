@@ -52,16 +52,39 @@ It cannot establish an allowable load for the plate.
 
 == Data files
 
-Keep the {case-src}/T9.cfg[CFG], {case-src}/T9.json[JSON model] and both geometry files in one directory.
+For a manual run, keep the {case-src}/T9.cfg[CFG], {case-src}/T9.json[JSON model] and both geometry files in one directory.
 The CFG selects a three-dimensional P2 solve with a nominal mesh size of 2 mm.
 The two commands below use LU and keep the output directories separate.
 
 == Running the case
 
-With `feelpp_toolbox_solid` on your path, run this command from the directory containing `T9.cfg`.
-Use a fresh destination for each run.
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+Start with the rounded corner.
 
 [[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid sheet-rounded
+----
+
+For the sharp corner, the launcher selects `T9_1.geo` and a separate output directory.
+
+[[command-line-sharp]]
+[source,bash,role=wrap]
+----
+fpp run solid sheet-sharp
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native commands
+[%collapsible]
+====
+With `feelpp_toolbox_solid` on your path, run these commands from the directory containing `T9.cfg`.
+Use a fresh destination for each run.
+
 [source,bash,role=wrap]
 ----
 feelpp_toolbox_solid \
@@ -70,12 +93,6 @@ feelpp_toolbox_solid \
   --solid.pc-type=lu
 ----
 
-See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
-
-For the sharp corner, override only the input mesh and the output path.
-Run this command from the same directory so that `$PWD` points to the geometry files.
-
-[[command-line-sharp]]
 [source,bash,role=wrap]
 ----
 feelpp_toolbox_solid \
@@ -84,6 +101,22 @@ feelpp_toolbox_solid \
   --solid.pc-type=lu \
   --solid.mesh.filename="$PWD/T9_1.geo"
 ----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:sheet-rounding/T9.cfg
+fpp list solid --all
+----
+====
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
 == Results
 
@@ -114,7 +147,7 @@ image::results/solid-sheet-rounded.png[alt="The fillet spreads the high stresses
 https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbac9/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
 
 One Slurm task with one MPI rank and one CPU took 55 s. The memory request was 12 GiB. Peak process memory was 4,426 MiB.
-Run the command in the recipe from the extracted directory to use the archived inputs.
+The recipe records the solver options and the hashes of the archived inputs.
 
 https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbac3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbacc/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbac6/download[Full-size figure (PNG)]
 
@@ -139,7 +172,7 @@ image::results/solid-sheet-sharp.png[alt="The sharp inside corner localises the 
 https://girder.math.unistra.fr/api/v1/file/6b20f6e22db54981c18bbad8/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
 
 One Slurm task with one MPI rank and one CPU took 54 s. The memory request was 12 GiB. Peak process memory was 4,340 MiB.
-Run the command in the recipe from the extracted directory to use the archived inputs.
+The recipe records the solver options and the hashes of the archived inputs.
 
 https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbad2/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e22db54981c18bbadb/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbad5/download[Full-size figure (PNG)]
 

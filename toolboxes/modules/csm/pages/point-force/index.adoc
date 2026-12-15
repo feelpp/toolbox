@@ -53,6 +53,17 @@ Use it to study concentrated loading. The geometry and the two applied loads dif
 
 == Run the diagnostic
 
+The xref:case-catalog.adoc#find-solid[Solid input scan] labels `feelpp:cases/point-force/point_force.cfg` as a diagnostic.
+Use the xref:case-catalog.adoc#install-solid[launcher] to locate the CFG. There is no runnable selector for this load.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online
+----
+
+.Test the native input reader
+[%collapsible]
+====
 The following command tests the input reader only. It cannot produce a loaded reference solution.
 
 Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html#apt[package guide].
@@ -66,6 +77,7 @@ feelpp_toolbox_solid \
   --config-file "$cases/point-force/point_force.cfg" \
   --directory "$PWD/feelppdb/toolboxes/solid/point-force"
 ----
+====
 
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 

@@ -38,7 +38,7 @@ The material and loading are symmetric about stem:[z=0.5] m, so a symmetric solu
 
 == Data files
 
-Keep the {case-src}/pendulum3D.cfg[CFG], {case-src}/pendulum3D.json[JSON] and {case-src}/pendulum3D.geo[Gmsh file] together.
+For a manual run, keep the {case-src}/pendulum3D.cfg[CFG], {case-src}/pendulum3D.json[JSON] and {case-src}/pendulum3D.geo[Gmsh file] together.
 
 * `Materials.Solid` sets `E=128e6` Pa, `nu=0.33` and `rho=8920` kg/m³ in SI units.
 * `Models.solid.setup.body-forces` uses `{0,-gravity*8920,0}:gravity` with `gravity=9.80665` m/s².
@@ -48,14 +48,26 @@ Keep the {case-src}/pendulum3D.cfg[CFG], {case-src}/pendulum3D.json[JSON] and {c
 
 == Run a short startup test
 
-Use `--ts.time-final=0.031` to request only the first few increments.
-The final sampled time depends on the fixed time step.
-Check it in the output before plotting.
+The launcher sets `--ts.time-final=0.031`. With a 0.01 s time step the last exported state is at 0.03 s.
 
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid pendulum-3d-start
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native command
+[%collapsible]
+====
 With `feelpp_toolbox_solid` on your path, run this command from the directory containing `pendulum3D.cfg`.
 Use a fresh destination for each run.
 
-[[command-line]]
 [source,bash,role=wrap]
 ----
 feelpp_toolbox_solid \
@@ -64,6 +76,20 @@ feelpp_toolbox_solid \
   --solid.pc-type=lu \
   --ts.time-final=0.031
 ----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:pendulum3D/pendulum3D.cfg
+fpp list solid --all
+----
+====
 
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
@@ -117,6 +143,6 @@ https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba99/download[Exp
 
 One Slurm task with one MPI rank and one CPU took 59 s. The memory request was 14 GiB. Peak process memory was 1,182 MiB.
 The archive contains all 4 measurement rows and the EnSight frame at 0.03 s. Rerun the case to inspect other field snapshots.
-Run the command in the recipe from the extracted directory to use the archived inputs.
+The recipe records the solver options and the hashes of the archived inputs.
 
 https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba93/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba9c/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba96/download[Full-size figure (PNG)]

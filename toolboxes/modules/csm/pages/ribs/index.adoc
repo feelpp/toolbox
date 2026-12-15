@@ -44,16 +44,30 @@ It omits screw preload and contact between parts.
 
 == Data files
 
-Save the {case-src}/disk.cfg[CFG] and {case-src}/disk.json[JSON model] in the same directory.
+For a manual run, keep the {case-src}/disk.cfg[CFG] and {case-src}/disk.json[JSON model] in the same directory.
 `Meshes.solid.Import` retrieves the https://girder.math.unistra.fr/api/v1/file/5b1fd71cb0e9570499f66be5/download[ribbed mesh] from Girder.
 The CFG selects a steady three-dimensional P1 solve with symmetric elimination of the prescribed degrees of freedom.
 
 == Running the case
 
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid ribs
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native command
+[%collapsible]
+====
 With `feelpp_toolbox_solid` on your path, run this command from the directory containing `disk.cfg`.
 Use a fresh destination for each run.
 
-[[command-line]]
 [source,bash,role=wrap]
 ----
 feelpp_toolbox_solid \
@@ -61,6 +75,20 @@ feelpp_toolbox_solid \
   --directory "$PWD/feelppdb/toolboxes/solid/ribs/disk2/P1" \
   --solid.pc-type=lu
 ----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:ribs/disk.cfg
+fpp list solid --all
+----
+====
 
 See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
@@ -98,7 +126,7 @@ image::results/solid-ribs.png[alt="The surface displacement and stress concentra
 https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaa9/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
 
 One Slurm task with one MPI rank and one CPU took 21 s. The memory request was 12 GiB. Peak process memory was 1,860 MiB.
-Run the command in the recipe from the extracted directory to use the archived inputs.
+The recipe records the solver options and the hashes of the archived inputs.
 
 https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaa3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaac/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaa6/download[Full-size figure (PNG)]
 

@@ -30,9 +30,26 @@ for offline validation. Obtain the tree with
 reviewed inputs. The tree survives a squash. The original `STUDIES` pin
 still identifies the other modules and the unchanged historical copies.
 
-The cantilever and LE1 have launcher selectors. The remaining studies use
-the native Solid driver. Keep the point-load diagnostic separate until a
-loaded displacement and a force balance have been verified.
+The launcher has 19 Solid commands for 18 configurations. The T9
+geometries share one CFG. Keep the point-load diagnostic separate until
+a loaded displacement and a force balance have been verified.
+
+Use the launcher revision from `sources.py` to check the discovery keys
+against both checkouts. From the root of the manual, run
+
+```sh
+fpp scan solid --feelpp ../feelpp --toolbox . --json
+fpp solid scan --online --json
+fpp list solid
+```
+
+Compare the CFG path, source and fingerprint before adding a bookmark.
+Use the complete source-qualified key in each study. A saved path does
+not provide a run command. Verify a run separately against the input
+hashes, effective options and output directory of its reference recipe.
+The generator checks the driver, CFG path, options and archive identifiers
+against the pinned launcher. It verifies the local files by SHA-256.
+Preview both T9 commands and check that the geometry and output paths differ.
 
 For each new native result, record the case, exact overrides, Girder revision,
 file IDs and SHA-256 digests in `solid-results.json`. Check the archive
@@ -71,7 +88,8 @@ point probes and spatial statistics from extrema over exported mesh nodes.
    to JSON, GEO and MSH files. An absent local file may need to be generated
    or obtained separately. Review nested model references, markers, plugins,
    solver defaults, remeshing events and command overrides by hand.
-4. Add a verified selector to `RUNS` only after a reference run. Match the
+4. After a reference run, record a Solid study in `solid-results.json` or
+   a result embedded in a model manual in `RUNS`. Match the
    installed input path, model layers, driver, numerical settings and time
    interval to the launcher. Place the command, measurements, run resources,
    interactive scene and reproduction archive under its anchor in the manual.
