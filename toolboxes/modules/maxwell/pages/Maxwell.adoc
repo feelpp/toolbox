@@ -6,6 +6,24 @@
 :page-illustration: fa-solid fa-wave-square
 
 
+== Magnetostatic problem in Feel++ 0.112.0
+
+For the xref:manual.adoc#release-case[3D test], the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/maxwell/maxwell.cpp[assembled volume terms] seek a vector potential stem:[\boldsymbol A] in an edge-element space.
+For test fields with homogeneous tangential trace and prescribed current density stem:[\boldsymbol J], the regularized weak equation is
+
+[stem]
+++++
+ (\mu^{-1}\nabla\times\boldsymbol A,\nabla\times\boldsymbol v)
+ +\epsilon_{\rm reg}(\boldsymbol A,\boldsymbol v)
+ =(\boldsymbol J,\boldsymbol v).
+++++
+
+Recover magnetic flux density as stem:[\boldsymbol B=\nabla\times\boldsymbol A].
+The parameter `maxwell.regularization-epsilon` weights a mass term that controls the curl kernel.
+It is distinct from electric permittivity.
+Report its value when comparing the solution against a manufactured field.
+The time derivatives in the full Maxwell equations below lie outside this static solve.
+
 == Differential form of Maxwell equations
 
 The differential form of Maxwell’s equations reads:
@@ -199,7 +217,7 @@ The constitutive relation has an inverse form
 \end{aligned}
 ++++
 
-where stem:[\mu_{\mathrm{o}}] and stem:[\nu_{\mathrm{o}}] are the optimal permeability and reluctivity respectively obtained using the polarisation method described xref:polar[below].
+where stem:[\mu_{\mathrm{o}}] and stem:[\nu_{\mathrm{o}}] are the optimal permeability and reluctivity respectively obtained using the polarization method.
 
 NOTE: Only the tangential components of stem:[\mathbf{H}] is continuous across the interface stem:[\Gamma_{0m}] between stem:[\Omega_0] and stem:[\Omega_m]. As to stem:[\mathbf{B}], it is its normal component which is continuous across stem:[\Gamma_{0m}].
 
