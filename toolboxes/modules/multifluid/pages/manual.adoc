@@ -7,20 +7,20 @@ The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/CMakeLists.txt[0.11
 Verify that your build includes the fluid, advection, level-set and multifluid components.
 
 [[release-case]]
-== Two-fluid drop in Feel++ 0.112.0
+== Two-fluid drop
 
-[cols="2,3",options="header"]
+[cols="1,2",options="header",role="striped compact"]
 |===
-|Model or quantity |Setting and source
+|Model |Setting and source
 
 |Interface
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/cases/drop/drop2d.json[JSON file] couples `Models.fluid` and `Models.levelset1`. The initial distance under `InitialConditions.multifluid.levelset1` has centre (0.5, 0.5) and radius 0.25.
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/cases/drop/drop2d.json[JSON file] couples `Models.fluid` and `Models.levelset1`. The initial distance under `InitialConditions` → `multifluid.levelset1` has centre (0.5, 0.5) and radius 0.25.
 
-|Approximation
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/cases/drop/drop2d.cfg[CFG file] selects `fluid-fe-approximation=P2P1` and `levelset-fe-approximation=P1`. The driver also dispatches P2 for the level set.
+|Elements
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/cases/drop/drop2d.cfg[CFG file] selects `fluid-fe-approximation` set to `P2P1` and `levelset-fe-approximation` set to `P1`. The driver also dispatches P2 for the level set.
 
-|Surface tension and transport
-|`[multifluid]` specifies `nfluids=2` and `surface-tension-coeff=24.5`. `[multifluid.levelset1]` sets `redist-method=fm` and `redist-every=10`.
+|Transport
+|`[multifluid]` specifies `nfluids=2` and `surface-tension-coeff` set to `24.5`. `multifluid.levelset1` sets `redist-method=fm` and `redist-every=10`.
 |===
 
 See the xref:theory.adoc[level-set transport equation].

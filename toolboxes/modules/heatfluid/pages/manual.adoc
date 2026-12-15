@@ -8,22 +8,22 @@
 Use the velocity to transport heat and the temperature to compute buoyancy.
 
 [[release-case]]
-== Natural convection in a cavity in Feel++ 0.112.0
+== Natural convection in a cavity
 
-[cols="2,3",options="header"]
+[cols="1,2",options="header",role="striped compact"]
 |===
-|Model or quantity |Setting and source
+|Model |Setting and source
 
 |Buoyancy
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.cfg[CFG file] sets `use-natural-convection=1`, `Boussinesq.ref-temperature=0` and `gravity-force={0,-1}` under `[heat-fluid]`.
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.cfg[CFG file] sets `use-natural-convection=1`, `Boussinesq.ref-temperature` set to `0` and `gravity-force={0,-1}` under `[heat-fluid]`.
 
-|Dimensionless material
+|Scaling
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.json[JSON model] uses `Ra=1e5`, `Pr=0.71`, `rho=Cp=beta=1`, `mu=sqrt(Pr/Ra)` and `k=1/sqrt(Ra*Pr)`.
 
 |Wall data
-|All walls have zero velocity. `BoundaryConditions.heat.temperature` imposes 0.5 on `hot_wall` and −0.5 on `cold_wall`. These values are dimensionless.
+|All walls have zero velocity. `BoundaryConditions` → `heat` → `temperature` imposes 0.5 on `hot_wall` and −0.5 on `cold_wall`. These values are dimensionless.
 
-|Approximation
+|Elements
 |`case.dimension=2` selects the plane cavity. The driver defaults to `P1-P2P1` for temperature, velocity and pressure.
 |===
 

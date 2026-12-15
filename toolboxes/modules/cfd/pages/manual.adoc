@@ -8,23 +8,23 @@
 Choose a flow model, boundary data and finite element pair for the velocity and pressure.
 
 [[release-case]]
-== Turek–Hron CFD1 in Feel++ 0.112.0
+== Turek–Hron CFD1
 
-[cols="2,3",options="header"]
+[cols="1,2",options="header",role="striped compact"]
 |===
-|Model or quantity |Setting and source
+|Model |Setting and source
 
-|Incompressible flow
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json[JSON model] sets `Models.fluid.setup.equation` to `Navier-Stokes`. The material `Fluid` has `rho=1000` kg/m³ and `mu=1` Pa·s.
+|Flow
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json[JSON model] sets `equation` under `Models.fluid.setup` to `Navier-Stokes`. The material `Fluid` has `rho=1000` kg/m³ and `mu=1` Pa·s.
 
 |Inlet and walls
-|Under `BoundaryConditions.fluid.velocity`, `inlet` prescribes a parabolic profile with mean velocity `ubar=0.2` m/s. Both walls have zero velocity.
+|Under `BoundaryConditions` → `fluid` → `velocity`, `inlet` prescribes a parabolic profile with mean velocity `ubar=0.2` m/s. Both walls have zero velocity.
 
 |Outlet
 |`normal_stress.outlet.expr` is zero. Integrate the normal velocity over the inlet and outlet to check conservation of mass.
 
-|Numerical method
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.cfg[CFG file] specifies `case.dimension=2`, `fluid.filename=$cfgdir/cfd1.json` and `fluid.solver=Newton`. The driver defaults to `P2P1G1` for velocity, pressure and geometry.
+|Solver
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.cfg[CFG file] specifies `case.dimension=2`, `filename=$cfgdir/cfd1.json` under `[fluid]` and `fluid.solver=Newton`. The driver defaults to `P2P1G1` for velocity, pressure and geometry.
 |===
 
 See xref:theory.adoc[the governing equations] and xref:fluid.adoc[the command reference].

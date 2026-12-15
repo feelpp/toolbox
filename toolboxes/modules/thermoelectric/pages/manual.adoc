@@ -10,22 +10,22 @@ Use the electric potential to compute the Joule heat source and the resulting te
 If the conductivity depends on temperature, the electric problem also depends on the heat solution.
 
 [[release-case]]
-== Joule heating in Feel++ 0.112.0
+== Joule heating
 
-[cols="2,3",options="header"]
+[cols="1,2",options="header",role="striped compact"]
 |===
-|Model or quantity |Setting and source
+|Model |Setting and source
 
-|Conducting regions
+|Regions
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.json[JSON model] pairs `heat1` with `elec1` on `OmegaTE` and `heat4` with `elec2` on `OmegaTE2` through `Models.thermoelectric`. The other regions conduct heat only.
 
 |Voltage drop
-|`BoundaryConditions.electric.electric_potential` imposes 0.3 and 0.1 V on `rightTE` and `leftTE`. The second conductor uses 0.2 and 0.5 V on `topTE2` and `bottomTE2`.
+|`BoundaryConditions` → `electric` → `electric_potential` imposes 0.3 and 0.1 V on `rightTE` and `leftTE`. The second conductor uses 0.2 and 0.5 V on `topTE2` and `bottomTE2`.
 
 |Heat removal
-|`BoundaryConditions.heat.temperature` fixes the temperature on `outerHT` and `rightTE2`. The `flux.insulation` condition sets the flux to zero on the listed markers.
+|`BoundaryConditions` → `heat` → `temperature` fixes the temperature on `outerHT` and `rightTE2`. The `flux.insulation` condition sets the flux to zero on the listed markers.
 
-|Discretization
+|Elements
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.cfg[CFG file] selects 2D P1. Use `[thermo-electric]` for the model filename and its `.heat` and `.electric` subsections for solver options.
 |===
 

@@ -9,25 +9,25 @@
 Name each equation, select its unknown and specify the coefficients that enter the weak form.
 
 [[release-case]]
-== Bratu problem in Feel++ 0.112.0
+== Bratu problem
 
-[cols="2,3",options="header"]
+[cols="1,2",options="header",role="striped compact"]
 |===
-|Model or quantity |Setting and source
+|Model |Setting and source
 
 |Unknown and basis
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json[JSON file] lists `equation1` in `Models.cfpdes.equations`. Its `setup.unknown` selects `Pch1`, names the field `solution` and gives it the symbol `u`.
 
-|Nonlinear source
-|The coefficients are `c=-1` and `f=-exp(equation1_u):equation1_u`. The suffix declares the field dependency. `BoundaryConditions.equation1.Dirichlet` sets zero on all four sides.
+|Source
+|The coefficients are `c=-1` and `f` given by `-exp(equation1_u)` with the suffix `:equation1_u`. The suffix declares the field dependency. `BoundaryConditions` → `equation1` → `Dirichlet` sets zero on all four sides.
 
-|Nonlinear solve
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg[CFG file] selects `case.dimension=2`, `cfpdes.filename=$cfgdir/bratu.json` and `cfpdes.solver=Newton`.
+|Solver
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg[CFG file] selects `case.dimension=2`, `filename` in `[cfpdes]` set to `$cfgdir/bratu.json` and `cfpdes.solver=Newton`.
 |===
 
 See xref:theory.adoc[the governing equations] and xref:coefficientformpdes.adoc[the command reference].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/main.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the {python-source}[`cfpdes` factory].
+The {python-source}[`cfpdes` factory] is imported from `feelpp.toolboxes.cfpdes` when the binding is installed.
 
 See the xref:toolbox.adoc[Bratu configuration] for a minimal model block.
 

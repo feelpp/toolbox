@@ -6,7 +6,7 @@
 :page-illustration: fa-solid fa-wave-square
 
 
-== Magnetostatic problem in Feel++ 0.112.0
+== Magnetostatic problem
 
 For the xref:manual.adoc#release-case[3D test], the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/maxwell/maxwell.cpp[assembled volume terms] seek a vector potential stem:[\boldsymbol A] in an edge-element space.
 For test fields with homogeneous tangential trace and prescribed current density stem:[\boldsymbol J], the regularized weak equation is

@@ -1,4 +1,4 @@
-= Maxwell Theory And Formulations
+= Maxwell Theory and Formulations
 :page-layout: manuals
 :page-tags: manual,catalog,maxwell-theory
 :page-cards-tag: manual
@@ -12,17 +12,17 @@ This optional driver solves a magnetostatic problem.
 The xref:resistive-magnets-coupling.adoc[coupled magnet model] and xref:mqs/AV.adoc[quasi-static formulation] describe broader models.
 
 [[release-case]]
-== Magnetostatic test in Feel++ 0.112.0
+== Magnetostatic test
 
-[cols="2,3",options="header"]
+[cols="1,2",options="header",role="striped compact"]
 |===
-|Model or quantity |Setting and source
+|Model |Setting and source
 
 |Unknown
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/maxwell/maxwell.hpp[finite element definition] uses a first-family `Nedelec<0>` space for the magnetic vector potential. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/CMakeLists.txt[targets] select the dimension at compile time.
 
 |Material and forcing
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/cases/test/test3d.json[3D model] sets `Materials.omega.mu` to 1. Its `BoundaryConditions.magnetic-potential` groups `VolumicForces` on `omega` and `Dirichlet` data on the faces.
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/cases/test/test3d.json[3D model] sets `Materials.omega.mu` to 1. Its `BoundaryConditions` → `magnetic-potential` groups `VolumicForces` on `omega` and `Dirichlet` data on the faces.
 
 |Inputs
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/cases/test/test3d.cfg[CFG file] selects `test3d.json` and `test3d.geo` under `[maxwell]`. Its `fe-approximation` entry does not change the compiled Nédélec basis.
@@ -33,10 +33,11 @@ The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/main_maxwel
 
 For a build with the optional target installed, run the supplied 3D test from the Feel++ source root.
 
-[source,shell]
+[source,shell,role=wrap]
 ----
+case_dir=toolboxes/maxwell/cases/test
 command -v feelpp_toolbox_maxwell_3d &&
-  feelpp_toolbox_maxwell_3d --config-file toolboxes/maxwell/cases/test/test3d.cfg
+  feelpp_toolbox_maxwell_3d --config-file "$case_dir/test3d.cfg"
 ----
 
 Use the xref:benchmarking.adoc[convergence protocol] to report mesh size, regularization and errors.

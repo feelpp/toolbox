@@ -8,17 +8,17 @@
 Use a prescribed velocity for thermal advection or xref:heatfluid:manual.adoc[couple the velocity to the flow equations].
 
 [[release-case]]
-== Transient heat transport in Feel++ 0.112.0
+== Transient heat transport
 
-[cols="2,3",options="header"]
+[cols="1,2",options="header",role="striped compact"]
 |===
-|Model or quantity |Setting and source
+|Model |Setting and source
 
 |Transport and diffusion
-|In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/cases/thermo2d/thermo2d.json[thermo2d JSON model], `Models.heat.setup.convection` supplies a velocity. `mymat1.k` depends on `heat_T` and `mymat2.k` is a tensor. Both materials define `rho` and `Cp`.
+|In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/cases/thermo2d/thermo2d.json[thermo2d JSON model], `convection` under `Models.heat.setup` supplies a velocity. `mymat1.k` depends on `heat_T` and `mymat2.k` is a tensor. Both materials define `rho` and `Cp`.
 
-|Initial and boundary values
-|`InitialConditions.heat.temperature.Expression` distinguishes the two materials and their interface. `BoundaryConditions.heat` combines `temperature`, `flux` and `convective_heat_flux`.
+|Data
+|`InitialConditions` → `heat.temperature` → `Expression` distinguishes the two materials and their interface. `BoundaryConditions.heat` combines `temperature`, `flux` and `convective_heat_flux`.
 
 |Time integration
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/cases/thermo2d/thermo2d.cfg[CFG file] selects 2D P1, `heat.time-stepping=Theta` and `ts.time-step=0.025` up to `ts.time-final=10`. The entry under `[heat.bdf]` only sets the BDF order.

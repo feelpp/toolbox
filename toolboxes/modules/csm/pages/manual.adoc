@@ -9,11 +9,11 @@ Choose the constitutive law, loading and discretization for a solid.
 The xref:fsi:manual.adoc[FSI manual] covers coupling to a moving fluid.
 
 [[release-case]]
-== Cantilever bending in Feel++ 0.112.0
+== Cantilever bending
 
-[cols="2,3",options="header"]
+[cols="1,2",options="header",role="striped compact"]
 |===
-|Model or quantity |Setting and source
+|Model |Setting and source
 
 |Small-strain elasticity
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/cantilever/cantilever.json[JSON model] sets `Models.solid.equations` to `Elasticity`. The material provides `E`, `nu` and `rho`.
@@ -25,7 +25,7 @@ The xref:fsi:manual.adoc[FSI manual] covers coupling to a moving fluid.
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/cantilever/cantilever.cfg[CFG file] selects `case.discretization=P1` and `ts.steady=true`. The driver defaults to 3D. The `[solid]` section points to `$cfgdir/cantilever.json`.
 
 |Stress recovery
-|`PostProcess.solid.Exports.fields` requests displacement, von Mises and Tresca criteria and principal stresses. Open the exported fields under `np_1/solid.exports` for a single process.
+|`PostProcess.solid` → `Exports.fields` requests displacement, von Mises and Tresca criteria and principal stresses. Open the exported fields under `np_1/solid.exports` for a single process.
 |===
 
 See xref:theory.adoc[the governing equations] and xref:solid.adoc[the command reference].
