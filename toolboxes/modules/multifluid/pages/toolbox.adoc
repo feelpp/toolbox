@@ -1,5 +1,17 @@
 = Multifluid Flow
 
-[.lead]
-Welcome to the Multifluid toolbox
+== Run the optional solver
 
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/CMakeLists.txt[application targets] select dimension at build time.
+For the xref:manual.adoc#release-case[drop case], first check for the 2D executable.
+Run from the Feel++ source root.
+
+[source,shell]
+----
+command -v feelpp_toolbox_multifluid_2d &&
+  feelpp_toolbox_multifluid_2d --config-file toolboxes/multifluid/cases/drop/drop2d.cfg
+----
+
+Check `multifluid.filename` and `multifluid.mesh.filename` against the configuration directory.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/multifluid/multifluid.cpp[coupling implementation] combines the flow and interface data.
+See the xref:theory.adoc[sign and area checks].

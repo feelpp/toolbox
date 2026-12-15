@@ -1,7 +1,29 @@
 = Multifluid toolbox manual
 :page-tags: manual
 :page-illustration: pass:[toolboxes::manual.svg]
-:description: 
+:description: Optional level-set flow solver and two-dimensional drop example
+
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/CMakeLists.txt[0.112.0 build] disables `FEELPP_TOOLBOXES_ENABLE_MULTIFLUID` by default.
+Verify that your build includes the fluid, advection, level-set and multifluid components.
+
+[[release-case]]
+== Two-fluid drop in Feel++ 0.112.0
+
+[cols="2,3",options="header"]
+|===
+|Model or quantity |Setting and source
+
+|Interface
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/cases/drop/drop2d.json[JSON file] couples `Models.fluid` and `Models.levelset1`. The initial distance under `InitialConditions.multifluid.levelset1` has centre (0.5, 0.5) and radius 0.25.
+
+|Approximation
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/cases/drop/drop2d.cfg[CFG file] selects `fluid-fe-approximation=P2P1` and `levelset-fe-approximation=P1`. The driver also dispatches P2 for the level set.
+
+|Surface tension and transport
+|`[multifluid]` specifies `nfluids=2` and `surface-tension-coeff=24.5`. `[multifluid.levelset1]` sets `redist-method=fm` and `redist-every=10`.
+|===
+
+See the xref:theory.adoc[level-set transport equation].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/main_mf.cpp[C++ driver] selects the compiled variants.
 
 include::toolbox.adoc[leveloffset=+1]
-
