@@ -1,0 +1,37 @@
+= Coefficient Form PDEs and the Bratu Equation
+:stem: latexmath
+:page-tags: manual
+:description: Map the scalar diffusion and source coefficients to the weak residual.
+
+For the stationary scalar subset of the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp[coefficient form assembly], the strong equation is
+
+[stem]
+++++
+ -\nabla\cdot(c\nabla u)+a u=f .
+++++
+
+For a test function stem:[v] vanishing on the Dirichlet boundary, integration by parts gives
+
+[stem]
+++++
+ \int_\Omega c\nabla u\cdot\nabla v+a u v\,dx
+ =\int_\Omega f v\,dx+\int_{\Gamma_N} (c\nabla u\cdot\boldsymbol n)v\,ds .
+++++
+
+== Nonlinear diffusion example
+
+The xref:manual.adoc#release-case[Bratu case] prescribes zero Dirichlet data everywhere and uses stem:[c=-1], stem:[a=0] and stem:[f=-\exp(u)].
+After multiplying both sides by minus one, the equation is stem:[-\Delta u=\exp(u)].
+The nonlinearity is in the source.
+A residual and its Newton derivative with this common sign are
+
+[stem]
+++++
+\begin{aligned}
+ R(u;v)&=\int_\Omega(\nabla u\cdot\nabla v-e^u v)\,dx,\\
+ DR(u)[w;v]&=\int_\Omega(\nabla w\cdot\nabla v-e^u wv)\,dx .
+\end{aligned}
+++++
+
+Use the xref:toolbox.adoc[JSON and CFG settings] to identify the unknown and choose Newton iteration.
+The xref:manual.adoc[general system] also covers time-dependent and transport coefficients.

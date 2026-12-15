@@ -1,11 +1,34 @@
 = Coefficient Form PDEs 
-:stem:latexmath
+:stem: latexmath
 :page-tags: manual
 :description: Coefficient Form PDEs toolbox Manual
 :page-illustration: pass:[toolboxes::manual.svg]
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/coefficientformpdes/__init__.py
 
 [.lead]
-Welcome to the Coefficient Form PDEs toolbox. 
+Name each equation, select its unknown and specify the coefficients that enter the weak form.
 
-include::partial$introduction.adoc[What is Coefficient Form PDEs?]
+[[release-case]]
+== Bratu problem in Feel++ 0.112.0
 
+[cols="2,3",options="header"]
+|===
+|Model or quantity |Setting and source
+
+|Unknown and basis
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json[JSON file] lists `equation1` in `Models.cfpdes.equations`. Its `setup.unknown` selects `Pch1`, names the field `solution` and gives it the symbol `u`.
+
+|Nonlinear source
+|The coefficients are `c=-1` and `f=-exp(equation1_u):equation1_u`. The suffix declares the field dependency. `BoundaryConditions.equation1.Dirichlet` sets zero on all four sides.
+
+|Nonlinear solve
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg[CFG file] selects `case.dimension=2`, `cfpdes.filename=$cfgdir/bratu.json` and `cfpdes.solver=Newton`.
+|===
+
+See xref:theory.adoc[the governing equations] and xref:coefficientformpdes.adoc[the command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/main.cpp[C++ driver] selects the compiled variants.
+For builds with Python bindings, see the {python-source}[`cfpdes` factory].
+
+See the xref:toolbox.adoc[Bratu configuration] for a minimal model block.
+
+include::partial$introduction.adoc[]

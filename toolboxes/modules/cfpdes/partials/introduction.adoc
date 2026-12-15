@@ -517,7 +517,7 @@ where stem:[\tau] is a positive constant that controls the strength of the stabi
 === {cfpdes} toolbox
 
 Given a `cfpdes` equation named `myeq`, SUPG and GaLS can be used as stabilisation methods.
-To enable them use, in the command-line or `.cfg` file, the option `cfpdes.eq.stabilitsation=1` and define the stabilisation type `cfpdes.eq.stabilitsation.type=gls #supg#unusual-gls #gls`
+In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg[advection example], set `stabilization=1` and `stabilization.type=unusual-gls` under `[cfpdes.equation1]`. Replace `equation1` with the name in your https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json[JSON model].
 
 .Stabilisation methods
 |===
@@ -530,10 +530,8 @@ To enable them use, in the command-line or `.cfg` file, the option `cfpdes.eq.st
 
 |===
 
-Examples are available https://github.com/feelpp/feelpp/tree/develop/toolboxes/coefficientformpdes/cases/adr[here]
-
-
 == Next steps
 
-* [x] xref:user:python:pyfeelpptoolboxes/cfpdes.poisson.adoc[The Poisson equation]
-//* [x] The advection-diffusion-reaction equation
+* xref:toolboxes:cfpdes:theory.adoc[Derive the Bratu residual]
+* xref:toolboxes:cfpdes:toolbox.adoc[Configure the Bratu case]
+* xref:toolboxes:cfpdes:coefficientformpdes.adoc[Run the coefficient form solver]
