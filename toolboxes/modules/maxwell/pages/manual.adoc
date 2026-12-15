@@ -28,6 +28,8 @@ The xref:resistive-magnets-coupling.adoc[coupled magnet model] and xref:mqs/AV.a
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/cases/test/test3d.cfg[CFG file] selects `test3d.json` and `test3d.geo` under `[maxwell]`. Its `fe-approximation` entry does not change the compiled Nédélec basis.
 |===
 
+NOTE: The reference installation lacks the optional Maxwell driver. The 3D test has no verified `fpp` command or scene.
+
 See the xref:Maxwell.adoc[regularized curl equation].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/main_maxwell.cpp[C++ driver] selects the compiled variants.
 

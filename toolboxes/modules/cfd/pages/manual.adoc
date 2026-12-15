@@ -31,6 +31,79 @@ See xref:theory.adoc[the governing equations] and xref:fluid.adoc[the command re
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/main_fm.cpp[C++ driver] selects the compiled variants.
 For builds with Python bindings, see the {python-source}[`fluid` factory].
 
+include::ROOT:partial$fpp-run.adoc[]
+
+[[fluid-cfd1]]
+=== Check the steady forces
+
+[source,bash,role=wrap]
+----
+fpp run fluid cfd1
+----
+
+The reference job took 7 s with a 4 GiB memory request.
+
+Read `fluid.measures/values.csv` to compare drag and lift on `wall2`.
+The signs follow the outward normal of the fluid domain. Forces are per unit depth.
+
+[cols="2,2,2,2",options="header",role="striped compact"]
+|===
+|Force |Computed (N/m) |Reference (N/m) |Relative error
+
+|Drag |−14.21155 |−14.29 |0.00552
+|Lift |−1.11944 |−1.119 |0.000392
+|===
+
+Both errors are below the configured tolerance of 0.1.
+The same file records the pressure at A (17.63 Pa) and B (147.79 Pa).
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d4/download[Download the fluid cfd1 scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ce/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d1/download[Run details and checksums (JSON)]
+
+Open `fluid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/fluid/TurekHron/cfd1/P2P1G1/np_1/` after a default run.
+
+[[fluid-cfd3-start]]
+=== Inspect start-up and mesh adaptation
+
+[source,bash,role=wrap]
+----
+fpp run fluid cfd3-start
+----
+
+The reference job took 60 s with a 4 GiB memory request.
+
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.cfg[CFD3 configuration] loads `cfd3.json` and https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json[cfd3_meshadapt.json].
+Under `Meshes.fluid.MeshAdaptation`, `events.after_import` requests adaptation before the first solve.
+The metric takes the smaller of two target sizes derived from wall distances.
+In this run MMG2D changed the mesh from 6,974 to 20,910 triangles.
+Turn on *Mesh* to inspect the refinement around the obstacle.
+The second entry uses `AAevents`, so its time-step trigger is inactive.
+
+The launcher sets `--ts.time-final=0.1`.
+These 11 samples cover the first 0.1 s of the two-second inlet ramp.
+They cannot establish a periodic lift or drag.
+
+image::fluid-cfd3-start.svg[alt="Drag falls from zero to −8.53 N/m while lift rises to 0.0684 N/m over the first 0.1 s.",link=self]
+
+[cols="2,2,2",options="header",role="striped compact"]
+|===
+|Statistic |Drag (N/m) |Lift (N/m)
+
+|Time mean |−3.80063 |0.031205
+|Minimum |−8.53046 at 0.1 s |0 at 0 s
+|Maximum |0 at 0 s |0.06840 at 0.1 s
+|===
+
+The means use trapezoidal integration over the recorded interval divided by its duration.
+The ZIP contains all 11 samples in `fluid.measures/values.csv` and the EnSight frame at 0.1 s.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9e1/download[Download the fluid cfd3-start scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9db/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9de/download[Run details and checksums (JSON)]
+
+Open `fluid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/fluid/TurekHron/cfd3/P2P1G1/np_1/` after a default run.
+
 == Features
 
 The driver selects 2D or 3D and recognizes `P2P1G1`, `P2P1G2` and `P1P1G1`.

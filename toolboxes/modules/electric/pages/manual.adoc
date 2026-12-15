@@ -29,6 +29,36 @@ See xref:theory.adoc[the governing equations] and xref:electric.adoc[the command
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp[C++ driver] selects the compiled variants.
 For builds with Python bindings, see the {python-source}[`electric` factory].
 
+include::ROOT:partial$fpp-run.adoc[]
+
+[[electric-quarter-turn]]
+=== Check the potential errors
+
+[source,bash,role=wrap]
+----
+fpp run electric quarter-turn
+----
+
+The reference job took 7 s with a 4 GiB memory request.
+
+Compare the potential with the magnitude of the electric field.
+The solver evaluates the error norms against the analytical solution and records them in `electric.measures/values.csv`.
+
+[cols="3,2,2",options="header",role="striped compact"]
+|===
+|Error norm |Computed |Tolerance
+|L² |0.00005551 |0.01
+|H¹ |0.004885 |1
+|===
+
+Both checks pass on the supplied mesh. Estimating a convergence rate requires additional mesh sizes.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba17/download[Download the electric quarter-turn scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba11/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba14/download[Run details and checksums (JSON)]
+
+Open `electric.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/electric/quarter-turn/2d/np_1/` after a default run.
+
 include::toolbox.adoc[leveloffset=+1]
 
 == See also

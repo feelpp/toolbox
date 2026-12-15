@@ -25,6 +25,8 @@ Check which binaries are installed before choosing an example.
 |The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/elasticity/quarterturn/quarterturn2D.cfg[elasticity CFG] selects 2D P1 and `use-sc=true` under `[hdg.elasticity]`. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/elasticity/quarterturn/quarterturn2D.json[JSON file] defines `elasticity_lambda`, `elasticity_mu` and `elasticity_f` and requests stress and displacement.
 |===
 
+NOTE: The reference installation lacks the three HDG drivers. The Poisson, coupled Poisson and elasticity cases have no verified `fpp` commands or scenes.
+
 For a Python build with the HDG module, see the {python-source}[`mixedpoisson` factory].
 
 include::mixedpoisson.adoc[leveloffset=+1]

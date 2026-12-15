@@ -23,6 +23,8 @@ Verify that your build includes the fluid, advection, level-set and multifluid c
 |`[multifluid]` specifies `nfluids=2` and `surface-tension-coeff` set to `24.5`. `multifluid.levelset1` sets `redist-method=fm` and `redist-every=10`.
 |===
 
+NOTE: The drop case requires the multifluid driver. The reference installation lacks it, so there is no verified `fpp` command or scene for this case.
+
 See the xref:theory.adoc[level-set transport equation].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/main_mf.cpp[C++ driver] selects the compiled variants.
 

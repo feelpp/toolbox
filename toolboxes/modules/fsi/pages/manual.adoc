@@ -26,6 +26,8 @@ Exchange velocity and traction between fluid and solid subproblems on a moving i
 |Pick `feelpp_toolbox_fsi_2d` for this cavity. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/CMakeLists.txt[build targets] separate the two dimensions.
 |===
 
+NOTE: The elastic cavity requires an FSI driver. The reference installation lacks that driver, so there is no verified `fpp` command or scene for this case.
+
 See xref:theory.adoc[the governing equations] and xref:fsi.adoc[the command reference].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/main_fsi.cpp[C++ driver] selects the compiled variants.
 
