@@ -144,8 +144,9 @@ Run the command in the recipe from the extracted directory to use the archived i
 https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbad2/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e22db54981c18bbadb/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbad5/download[Full-size figure (PNG)]
 
 [[_original_geometry]]
-=== Earlier results with a sharp corner
-
+.Earlier results with a sharp corner
+[%collapsible]
+====
 The original study reported a maximum displacement of 9.629 mm and a peak von Mises stress of 11,890 MPa.
 Download the https://girder.math.unistra.fr/api/v1/file/5ad500edb0e9574027047d7b/download[sharp-corner scene (VTK.js)].
 
@@ -154,11 +155,14 @@ Download the https://girder.math.unistra.fr/api/v1/file/5ad500edb0e9574027047d7b
 a|image::sheet-rounding/image4.png[alt="Earlier displacement plot for the sharp corner."]
 a|image::sheet-rounding/image5.png[alt="Earlier stress concentration at the sharp corner."]
 |===
+====
 
 [[_modified_geometry_rounding]]
-=== Earlier results with a fillet
-
+.Earlier results with a fillet
+[%collapsible]
+====
 The corresponding values in the earlier study were 7.852 mm and 7,047 MPa.
+The historical maximum displacement fell by about 18.5% with the fillet.
 Download the https://girder.math.unistra.fr/api/v1/file/5ad500eeb0e9574027047d7e/download[rounded-corner scene (VTK.js)].
 
 [cols="1,1",frame=none,grid=none]
@@ -166,10 +170,10 @@ Download the https://girder.math.unistra.fr/api/v1/file/5ad500eeb0e9574027047d7e
 a|image::sheet-rounding/image6.png[alt="Earlier displacement plot for the filleted plate."]
 a|image::sheet-rounding/image7.png[alt="Earlier stress distribution around the fillet."]
 |===
+====
 
 === Effects of rounding
 
-The historical maximum displacement fell by about 18.5% with the fillet.
 The sharp corner can produce a singular stress field, so the peak depends on the mesh.
 Repeat both runs with a smaller element size and compare stresses along a path a fixed distance from the corner.
 This separates the change in load transfer from the effect of resolving a narrower stress peak.

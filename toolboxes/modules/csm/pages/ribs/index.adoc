@@ -102,8 +102,10 @@ Run the command in the recipe from the extracted directory to use the archived i
 
 https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaa3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaac/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaa6/download[Full-size figure (PNG)]
 
-=== Without ribs
-
+[[_without_ribs]]
+.Earlier results without ribs
+[%collapsible]
+====
 The original study reported 0.6501 mm maximum displacement and 512.4 MPa maximum von Mises stress.
 This geometry is available here as an https://girder.math.unistra.fr/api/v1/file/5ad4a6f5b0e9574027047d6a/download[archived scene (VTK.js)].
 
@@ -112,9 +114,12 @@ This geometry is available here as an https://girder.math.unistra.fr/api/v1/file
 a|image::ribs/image5.png[alt="Earlier displacement field on the unreinforced bracket."]
 a|image::ribs/image6.png[alt="Earlier von Mises stress field without ribs."]
 |===
+====
 
-=== With ribs
-
+[[_with_ribs]]
+.Earlier results with ribs
+[%collapsible]
+====
 The https://girder.math.unistra.fr/api/v1/file/5ad4a6f5b0e9574027047d6d/download[earlier ribbed scene (VTK.js)] accompanies reported maxima of 0.528 mm and 599.1 MPa.
 
 [cols="1,1",frame=none,grid=none]
@@ -122,6 +127,7 @@ The https://girder.math.unistra.fr/api/v1/file/5ad4a6f5b0e9574027047d6d/download
 a|image::ribs/image7.png[alt="Earlier displacement field with ribs."]
 a|image::ribs/image8.png[alt="Earlier von Mises stress field with ribs."]
 |===
+====
 
 === Summary
 

@@ -123,8 +123,9 @@ Run the command in the recipe from the extracted directory to use the archived i
 https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb13/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb1c/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb16/download[Full-size figure (PNG)]
 
 [[_3d_visualisation]]
-=== Earlier visualisation
-
+.Earlier visualisation
+[%collapsible]
+====
 The original study reported a maximum displacement of 0.4854 mm and a peak von Mises stress of 99.75 MPa.
 These are historical values.
 The displacement view magnifies the motion by a factor of 100.
@@ -136,3 +137,4 @@ a|image::t-beam/image7.png[alt="Earlier distribution of von Mises stress along t
 |===
 
 Download the https://girder.math.unistra.fr/api/v1/file/5ad503e0b0e9574027047d84/download[earlier T-beam scene (VTK.js)].
+====

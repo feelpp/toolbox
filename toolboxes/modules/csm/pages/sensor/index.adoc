@@ -173,8 +173,9 @@ Run the command in the recipe from the extracted directory to use the archived i
 https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbab3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbabc/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbab6/download[Full-size figure (PNG)]
 
 [[_3d_model]]
-=== Earlier sensor fields
-
+.Earlier sensor fields
+[%collapsible]
+====
 The following views at 0.30 s illustrate the earlier calculation.
 Use the current CSV for quantitative comparisons with the input above.
 
@@ -185,3 +186,4 @@ a|image::sensor/image15.png[alt="Earlier von Mises criterion at 0.30 seconds."]
 |===
 
 Download the https://girder.math.unistra.fr/api/v1/file/5ad4bff6b0e9574027047d77/download[earlier sensor scene (VTK.js)].
+====

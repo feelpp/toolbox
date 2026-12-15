@@ -146,8 +146,9 @@ Run the command in the recipe from the extracted directory to use the archived i
 https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb42/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb4b/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb45/download[Full-size figure (PNG)]
 
 [[_3d_model]]
-=== Earlier rotation sequence
-
+.Earlier rotation sequence
+[%collapsible]
+====
 The original images show the progression from 0 to 0.30 rad in intervals of 0.06 rad.
 They illustrate a much larger angular range than the three verified increments.
 They do not establish convergence of the current model at 0.30 rad.
@@ -163,3 +164,4 @@ a|image::rotating-winch/image10.png[alt="Rotation of 0.30 rad."]
 |===
 
 Download the https://girder.math.unistra.fr/api/v1/file/5ac72882b0e9574027047897/download[earlier winch scene (VTK.js)].
+====

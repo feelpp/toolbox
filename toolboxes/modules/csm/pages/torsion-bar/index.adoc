@@ -196,8 +196,9 @@ Run the command in the recipe from the extracted directory to use the archived i
 https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb23/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb2c/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb26/download[Full-size figure (PNG)]
 
 [[_3d_model]]
-=== Earlier neo-Hookean study
-
+.Earlier neo-Hookean study
+[%collapsible]
+====
 The original demonstration used a neo-Hookean material.
 The {solid-src}/feel/feelmodels/modelvf/solidmecfirstpiolakirchhoff.hpp#L1047-L1069[stress implementation] in this release supports only `StVenantKirchhoff` in the hyperelastic branch.
 Keep the earlier scene and measurements separate from the current input.
@@ -212,3 +213,4 @@ The last recorded relative volume change is approximately −0.000189.
 [[_expected_performance]]
 The earlier wall time of 868 s on 24 cores belongs to that experiment.
 A resource comparison requires the same constitutive law, mesh, number of increments and tolerances.
+====

@@ -133,8 +133,10 @@ Run the command in the recipe from the extracted directory to use the archived i
 https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba84/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba8d/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba87/download[Full-size figure (PNG)]
 
 [[_video]]
-=== Earlier visualization
-
+.Earlier visualization
+[%collapsible]
+====
 The https://www.youtube.com/watch?v=SUAqM6liXII[pendulum animation] shows the swing.
 Use the time coordinates of your own export for a period measurement.
 The https://girder.math.unistra.fr/api/v1/file/5b200dcbb0e9570499f66bfb/download[original geometry on Girder] is retained for comparison.
+====

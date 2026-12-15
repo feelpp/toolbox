@@ -91,21 +91,12 @@ The point probe in the commented part of the JSON is inactive.
 
 Plot the vertical displacement along the loaded strip at mid-thickness.
 The profile should be even about the centre, while the horizontal component should change sign under reflection.
-The earlier study reported a maximum displacement magnitude of stem:[1.498\times10^{-7}] m, or 0.1498 µm.
-
-.Displacement and magnified deformed wireframe from the earlier study.
-[cols="1,1",frame=none,grid=none]
-|===
-a|image::vierendeel-truss/image4.png[alt="Earlier displacement plot of the loaded plate."]
-a|image::vierendeel-truss/image5.png[alt="Earlier wireframe with magnified deflection."]
-|===
 
 [[_von_mises_criterions]]
 === Stress around the openings
 
 Locate the high-stress regions at the slot ends and near each clamp.
 Compare symmetric locations and repeat on a finer mesh before interpreting a local peak.
-The earlier study reported a maximum von Mises stress of stem:[1.046\times10^5] Pa.
 
 === Deflection of the frame
 
@@ -129,10 +120,23 @@ Run the command in the recipe from the extracted directory to use the archived i
 
 https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb33/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb3c/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb36/download[Full-size figure (PNG)]
 
+[[_model_3d]]
+.Earlier displacement and stress fields
+[%collapsible]
+====
+The earlier study reported a maximum displacement magnitude of stem:[1.498\times10^{-7}] m, or 0.1498 µm.
+
+.Displacement and magnified deformed wireframe from the earlier study.
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::vierendeel-truss/image4.png[alt="Earlier displacement plot of the loaded plate."]
+a|image::vierendeel-truss/image5.png[alt="Earlier wireframe with magnified deflection."]
+|===
+
+The earlier study reported a maximum von Mises stress of stem:[1.046\times10^5] Pa.
+
 .Earlier von Mises stress field in Pa.
 image::vierendeel-truss/image6.png[alt="Stress distribution around the openings and near the end restraints.",width=650]
 
-[[_model_3d]]
-=== Earlier scene
-
 Download the https://girder.math.unistra.fr/api/v1/file/5ad505b7b0e9574027047d88/download[archived frame (VTK.js)] to examine the earlier fields.
+====

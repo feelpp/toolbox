@@ -123,13 +123,15 @@ Run the command in the recipe from the extracted directory to use the archived i
 https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaf3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbafc/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaf6/download[Full-size figure (PNG)]
 
 [[_pictures]]
-=== Earlier fields
-
+.Earlier fields
+[%collapsible]
+====
 [cols="1,1",frame=none,grid=none]
 |===
 a|image::spring/spring_displacement.png[alt="Earlier displacement magnitude in metres."]
 a|image::spring/spring_von_mises.png[alt="Earlier von Mises criterion in pascals."]
 |===
+====
 
 [[_3d_viewer]]
 === Inspect the turns
