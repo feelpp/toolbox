@@ -40,6 +40,15 @@ and scene by anonymous download before updating the record. The tests
 match the committed figure, links, effective options and sampled time
 window without downloading anything.
 
+The Solid catalog uses the responsive Antora UI grid. The title opens the
+study and the figure opens the corresponding results. Reuse the study PNG
+and its alternative text. By default the generator uses the page title,
+description and `[[results]]` anchor. For multiple results on one page, add
+a distinct anchor to each result and a `PREVIEWS` entry in `topics.py`
+keyed by the figure stem. A second geometry can link to its own command
+without repeating the CFG anchor. Keep diagnostics without a verified
+result in the catalog as text only.
+
 Use seconds in a scene only for physical time. For a load sweep keep the
 step-to-load mapping in the archive and label the final load in the scene
 title. Omit the scene's `time` key. For transient runs retain every CSV

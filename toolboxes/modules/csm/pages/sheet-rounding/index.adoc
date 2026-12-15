@@ -95,6 +95,7 @@ For a spatial comparison, apply a common colour range to both stress fields.
 
 === T9 with the fillet
 
+[[results-rounded]]
 The prescribed load is a numerical exercise. The large stresses exceed the range in which ordinary structural steel can be treated as linearly elastic.
 
 [cols="3,2",options="header",role="striped compact"]
@@ -119,6 +120,7 @@ https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbac3/download[Inp
 
 === T9 with the sharp corner
 
+[[results-sharp]]
 At this resolution, removing the fillet raises the largest nodal displacement by about 23%. The stress peak at a sharp corner is mesh sensitive. Compare a stress at a fixed location away from the corner during refinement.
 
 [cols="3,2",options="header",role="striped compact"]

@@ -17,98 +17,348 @@ Open a result for the measurements, interactive view and downloadable files.
 * xref:manual.adoc#solid-cantilever[Cantilever deflection and stress] · `fpp run solid cantilever` · link:#solver-cantilever-cantilever[Inputs]
 
 *Solver inputs* come from Feel++ v0.112.0. *Study inputs* come from the documentation repository.
-The other Solid studies use the native driver. Each gives the exact settings and measured range. The point force is a diagnostic only.
+The other Solid studies use the native driver. Input links show the CFG defaults. Select a title for the full study or a figure for the measured results.
 
 == Cantilever bending
 
 Compare the mean displacement of the free end with the largest stress in the volume.
 
-xref:cantilever/index.adoc[Cantilever bending in 2D and 3D]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:cantilever/index.adoc[*Solid cantilever in 3D*]
+
+Apply a traction to the end face and locate the highest stresses near the clamp.
 
 .Solver inputs
 * anchor:solver-cantilever-cantilever[]link:{solver-src}/toolboxes/solid/cases/cantilever/cantilever.cfg[cantilever.cfg] · P1 · link:{solver-src}/toolboxes/solid/cases/cantilever/cantilever.json[cantilever.json] · xref:manual.adoc#solid-cantilever[View result]
+====
+
+image::cantilever/cantilever.png[alt="Displacement is zero at the clamp and largest at the free end. The highest stresses occur near the clamp.",xref=cantilever/index.adoc#_outputs,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:cantilever/index.adoc[*Quickstart cantilever in 2D*]
+
+Follow the vertical displacement along a beam under a distributed body force.
+
+xref:cantilever/index.adoc#run-2d[Inputs and run command]
+====
+
+image::cantilever/cantilever-2d.png[alt="Vertical displacement decreases from zero at the clamp to about −133 mm at the right edge. The deformation is magnified eight times.",xref=cantilever/index.adoc#results-2d,role="img-fluid img-rounded img-shadow"]
+--
 
 == NAFEMS stress benchmarks
 
 Check stresses at the specified points. LE1 and LE10 use different geometries and loading.
 
-xref:NAFEMS-le1/index.adoc[NAFEMS LE1 plate] · xref:NAFEMS-le10/index.adoc[NAFEMS LE10 plate]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:NAFEMS-le1/index.adoc[*NAFEMS LE1 plate*]
+
+Check the normal stress at the hole in a two-dimensional plate under tension and distinguish it from the von Mises field.
 
 .Solver inputs
 * anchor:solver-nafems-le1-le1[]link:{solver-src}/toolboxes/solid/cases/NAFEMS-LE1/le1.cfg[le1.cfg] · 2D · P2 · link:{solver-src}/toolboxes/solid/cases/NAFEMS-LE1/le1.json[le1.json] · xref:manual.adoc#solid-le1[View result]
+====
+
+image::results/solid-le1.png[alt="Surface displacement and von Mises fields of the plate. The checker uses the normal stress at D.",xref=NAFEMS-le1/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:NAFEMS-le10/index.adoc[*NAFEMS LE10 plate*]
+
+Check the signed stress at the top of a thick elliptical plate and identify the constraint on the middle edge.
+
+.Solver inputs
 * anchor:solver-nafems-le10-le10[]link:{solver-src}/toolboxes/solid/cases/NAFEMS-LE10/le10.cfg[le10.cfg] · P1 · link:{solver-src}/toolboxes/solid/cases/NAFEMS-LE10/le10.json[le10.json]
+====
+
+image::results/solid-le10.png[alt="The loaded thick plate bends and the stress field varies through the section.",xref=NAFEMS-le10/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
 
 == Turek–Hron elastic beam
 
 Follow the free tip as the beam moves under its own weight.
 
-xref:TurekHron/index.adoc[Turek–Hron beam under gravity]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:TurekHron/index.adoc[*CSM1 · Flexible beam*]
+
+Measure the tip deflection after four load increments with a Young’s modulus of 1.4 MPa.
 
 .Solver inputs
 * anchor:solver-turekhron-csm1[]link:{solver-src}/toolboxes/solid/cases/TurekHron/csm1.cfg[csm1.cfg] · 2D · P2 · link:{solver-src}/toolboxes/solid/cases/TurekHron/csm1.json[csm1.json]
+====
+
+image::results/solid-csm1.png[alt="The flexible beam bends downwards with the largest stresses near the attachment.",xref=TurekHron/index.adoc#results-csm1,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:TurekHron/index.adoc[*CSM2 · Stiffer beam*]
+
+Increase Young’s modulus to 5.6 MPa and compare the deflection under the same load.
+
+.Solver inputs
 * anchor:solver-turekhron-csm2[]link:{solver-src}/toolboxes/solid/cases/TurekHron/csm2.cfg[csm2.cfg] · 2D · P2 · link:{solver-src}/toolboxes/solid/cases/TurekHron/csm2.json[csm2.json]
+====
+
+image::results/solid-csm2.png[alt="The stiffer beam deflects less under the same load.",xref=TurekHron/index.adoc#results-csm2,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:TurekHron/index.adoc[*CSM3 · Transient motion*]
+
+Estimate the oscillation frequency from the vertical motion of the tip.
+
+.Solver inputs
 * anchor:solver-turekhron-csm3[]link:{solver-src}/toolboxes/solid/cases/TurekHron/csm3.cfg[csm3.cfg] · 2D · P1 · link:{solver-src}/toolboxes/solid/cases/TurekHron/csm3.json[csm3.json]
+====
+
+image::results/solid-csm3.png[alt="The vertical oscillation of point A is larger than its horizontal motion.",xref=TurekHron/index.adoc#results-csm3,role="img-fluid img-rounded img-shadow"]
+--
 
 == Torsion and concentrated loads
 
 Check the end rotation of the bar at 3 rad. On the square, diagnose a missing point load.
 
-xref:torsion-bar/index.adoc[Torsion of a square bar] · xref:point-force/index.adoc[Point force on a clamped square]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:torsion-bar/index.adoc[*Torsion of a square bar*]
+
+Twist a hyperelastic bar in load increments, check the end rotation and follow the relative change in volume.
 
 .Solver inputs
 * anchor:solver-torsionbar-torsionbar[]link:{solver-src}/toolboxes/solid/cases/torsionbar/torsionbar.cfg[torsionbar.cfg] · P1 · link:{solver-src}/toolboxes/solid/cases/torsionbar/torsionbar.json[torsionbar.json]
+====
+
+image::results/solid-torsion.png[alt="Final surface displacement and stress of the twisted square bar.",xref=torsion-bar/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
+
+xref:point-force/index.adoc[*Point force on a clamped square*]
+
+Diagnostic only. The driver ignores the point load. All 30 nodes remain at rest.
+
+.Solver inputs
 * anchor:solver-point-force-point-force[]link:{solver-src}/toolboxes/solid/cases/point-force/point_force.cfg[point_force.cfg] · 2D · P1 · link:{solver-src}/toolboxes/solid/cases/point-force/point_force.json[point_force.json]
 
 == Solenoid
 
 Locate the largest radial displacement in the coil.
 
-xref:solenoid/index.adoc[Radial displacement of a solenoid]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:solenoid/index.adoc[*Radial displacement of a solenoid*]
+
+Compare a finite coil under a prescribed radial body force with the plane strain solution of a long hollow cylinder.
 
 .Solver inputs
 * anchor:solver-solenoid-sol[]link:{solver-src}/toolboxes/solid/cases/Solenoid/sol.cfg[sol.cfg] · link:{solver-src}/toolboxes/solid/cases/Solenoid/sol.json[sol.json]
+====
+
+image::results/solid-solenoid.png[alt="Comparison of the 3D radial displacement with the plane strain solution at 101 points.",xref=solenoid/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
 
 == Pendulum and rotating winch
 
 Compare the 2D history with the 3D startup. Check the winch against rigid rotation.
 
-xref:pendulum2D/index.adoc[Two-dimensional pendulum] · xref:pendulum3D/index.adoc[Three-dimensional pendulum] · xref:rotating-winch/index.adoc[Rigid rotation of a winch link]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:pendulum2D/index.adoc[*Two-dimensional pendulum*]
+
+Track the swing and deformation of a flexible triangular pendulum released from a 45-degree inclination.
 
 .Study inputs
 * anchor:study-pendulum2d-pendulum2d[]link:{study-src}/toolboxes/modules/csm/examples/pendulum2D/pendulum2D.cfg[pendulum2D.cfg] · 2D · P2 · link:{study-src}/toolboxes/modules/csm/examples/pendulum2D/pendulum2D.json[pendulum2D.json]
+====
+
+image::results/solid-pendulum-2d.png[alt="The spatial displacement maximum has three broad peaks during the ten-second run.",xref=pendulum2D/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:pendulum3D/index.adoc[*Three-dimensional pendulum*]
+
+Check the direction and symmetry of the first three steps through 0.03 s.
+
+.Study inputs
 * anchor:study-pendulum3d-pendulum3d[]link:{study-src}/toolboxes/modules/csm/examples/pendulum3D/pendulum3D.cfg[pendulum3D.cfg] · 3D · P2 · link:{study-src}/toolboxes/modules/csm/examples/pendulum3D/pendulum3D.json[pendulum3D.json]
+====
+
+image::results/solid-pendulum-3d-start.png[alt="The maximum displacement grows from zero to 3.164 mm over the first three steps.",xref=pendulum3D/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:rotating-winch/index.adoc[*Rigid rotation of a winch link*]
+
+Compare the P1 solution with exact rigid rotation through 0.003 rad.
+
+.Study inputs
 * anchor:study-rotating-winch-biele[]link:{study-src}/toolboxes/modules/csm/examples/rotating-winch/biele.cfg[biele.cfg] · P2 · link:{study-src}/toolboxes/modules/csm/examples/rotating-winch/biele.json[biele.json]
+====
+
+image::results/solid-winch.png[alt="Displacement increases with radius and the remaining stress is small compared with the elastic modulus.",xref=rotating-winch/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
 
 == Bracing and frames
 
 Compare deformation and stress concentrations in the ribs, T-beam and truss.
 
-xref:ribs/index.adoc[Stiffening an angle bracket with ribs] · xref:t-beam/index.adoc[Bending of a clamped T-beam] · xref:vierendeel-truss/index.adoc[A Vierendeel frame under a parabolic load]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:ribs/index.adoc[*Stiffening an angle bracket with ribs*]
+
+Measure the displacement of the loaded pads on a ribbed bracket and compare the earlier studies with and without ribs.
 
 .Study inputs
 * anchor:study-ribs-disk[]link:{study-src}/toolboxes/modules/csm/examples/ribs/disk.cfg[disk.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/ribs/disk.json[disk.json]
+====
+
+image::results/solid-ribs.png[alt="The surface displacement and stress concentration on the ribbed bracket.",xref=ribs/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:t-beam/index.adoc[*Bending of a clamped T-beam*]
+
+Convert a pressure to a resultant force and check the deflection of a T-beam clamped at both ends.
+
+.Study inputs
 * anchor:study-t-beam-beam[]link:{study-src}/toolboxes/modules/csm/examples/t-beam/beam.cfg[beam.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/t-beam/beam.json[beam.json]
+====
+
+image::results/solid-t-beam.png[alt="The flange deflects at midspan and the end restraints concentrate stress.",xref=t-beam/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:vierendeel-truss/index.adoc[*A Vierendeel frame under a parabolic load*]
+
+Integrate the normal traction on an aluminium frame and check the symmetry of its displacement and stress fields.
+
+.Study inputs
 * anchor:study-vierendeel-truss-plate[]link:{study-src}/toolboxes/modules/csm/examples/vierendeel-truss/Plate.cfg[Plate.cfg] · P2 · link:{study-src}/toolboxes/modules/csm/examples/vierendeel-truss/Plate.json[Plate.json]
+====
+
+image::results/solid-vierendeel.png[alt="The frame bends under the parabolic load and concentrates stress near the openings.",xref=vierendeel-truss/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
 
 == Springs and suspension
 
 Relate the applied load to the displacement of the supports and the spring.
 
-xref:spring/index.adoc[Extension of a helical spring] · xref:suspension/index.adoc[A suspension arm under a sinusoidal traction]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:spring/index.adoc[*Extension of a helical spring*]
+
+Stretch a seven-turn spring by 8 mm under gravity and separate the imposed motion from the support reactions.
 
 .Study inputs
 * anchor:study-spring-spring[]link:{study-src}/toolboxes/modules/csm/examples/spring/spring.cfg[spring.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/spring/spring.json[spring.json]
+====
+
+image::results/solid-spring.png[alt="The bottom turns move downwards while the upper end remains fixed.",xref=spring/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:suspension/index.adoc[*A suspension arm under a sinusoidal traction*]
+
+Relate the P1 deflection history over 6.2 s to the period of the applied load.
+
+.Study inputs
 * anchor:study-suspension-suspension[]link:{study-src}/toolboxes/modules/csm/examples/suspension/suspension.cfg[suspension.cfg] · P2 · link:{study-src}/toolboxes/modules/csm/examples/suspension/suspension.json[suspension.json]
+====
+
+image::results/solid-suspension.png[alt="Four peaks appear in the displacement magnitude over 6.2 seconds.",xref=suspension/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
 
 == Sensor and sheet rounding
 
 Inspect local deformation and the effect of geometry on peak stress.
 
-xref:sensor/index.adoc[A strain gauge support under opposing loads] · xref:sheet-rounding/index.adoc[Rounding the inside corner of a gusset plate]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:sensor/index.adoc[*A strain gauge support under opposing loads*]
+
+Follow the transient deformation of a sensor body driven by equal and opposite sinusoidal tractions.
 
 .Study inputs
 * anchor:study-sensor-sensor[]link:{study-src}/toolboxes/modules/csm/examples/sensor/sensor.cfg[sensor.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/sensor/sensor.json[sensor.json]
+====
+
+image::results/solid-sensor.png[alt="The sampled displacement magnitude peaks at 0.30 s and falls by the end of the record.",xref=sensor/index.adoc#results,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:sheet-rounding/index.adoc[*T9 · Rounded corner*]
+
+Examine how the stress spreads around the fillet of the gusset plate.
+
+.Study inputs
 * anchor:study-sheet-rounding-t9[]link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9.cfg[T9.cfg] · 3D · P2 · link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9.json[T9.json] · link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9_3.geo[GEO]
+====
+
+image::results/solid-sheet-rounded.png[alt="The fillet spreads the high stresses over the curved transition.",xref=sheet-rounding/index.adoc#results-rounded,role="img-fluid img-rounded img-shadow"]
+--
+
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:sheet-rounding/index.adoc[*T9 · Sharp corner*]
+
+Use the same CFG with a different mesh and compare the stress at a fixed point.
+
+xref:sheet-rounding/index.adoc#command-line-sharp[Inputs and run command]
+====
+
+image::results/solid-sheet-sharp.png[alt="The sharp inside corner localises the peak stress.",xref=sheet-rounding/index.adoc#results-sharp,role="img-fluid img-rounded img-shadow"]
+--
 
 == Related code and models
 

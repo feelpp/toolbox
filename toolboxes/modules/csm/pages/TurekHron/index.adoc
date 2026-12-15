@@ -142,6 +142,7 @@ The two static JSON checkers compare each signed component with the following re
 
 === CSM1 at full load
 
+[[results-csm1]]
 Both components at A pass the JSON checks after four gravity increments. The horizontal displacement is negative because the beam bends back towards its support.
 
 [cols="3,2",options="header",role="striped compact"]
@@ -169,6 +170,7 @@ https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba47/download[Inp
 
 === CSM2 at full load
 
+[[results-csm2]]
 Both components pass the checks. The magnitude of the vertical tip displacement is about 26% of its CSM1 value.
 
 [cols="3,2",options="header",role="striped compact"]
@@ -196,6 +198,7 @@ https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba56/download[Inp
 
 === CSM3 time history
 
+[[results-csm3]]
 The vertical trace has 11 local maxima from 0.87 to 9.74 s. Ten cycles over 8.87 s give approximately 1.13 Hz.
 This estimate uses sampled peaks with a spacing of 0.01 s. The historical time integrator and mesh are different.
 

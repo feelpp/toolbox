@@ -61,6 +61,52 @@ class SolidStudiesTests(unittest.TestCase):
             self.assertIn(f"xref:{name}/index.adoc[", catalog)
             self.assertNotRegex(study(name), r"(?m)^=+ .*0\.112")
 
+    def test_catalog_figures_open_their_own_results(self) -> None:
+        """Match every preview to its study, measured variant and descriptive alternative."""
+        expected = {f"results/{key}.png": case["study"] for key, case in RESULTS.items()}
+        expected.update(
+            {
+                "cantilever/cantilever.png": "cantilever",
+                "cantilever/cantilever-2d.png": "cantilever",
+                "results/solid-le1.png": "NAFEMS-le1",
+            }
+        )
+        catalog = (PAGES / "case-catalog.adoc").read_text(encoding="utf-8")
+        rows = re.findall(r"(?ms)^\[\.grid\.grid-2[^\n]*\]\n--\n(.*?)\n--$", catalog)
+        seen = []
+        targets = set()
+        for row in rows:
+            (image,) = re.findall(
+                r'image::(.+?)\[alt="([^"]+)",xref=([^/]+)/index\.adoc#([\w-]+),', row
+            )
+            figure, alt, name, fragment = image
+            with self.subTest(figure=figure):
+                seen.append(figure)
+                self.assertEqual(expected[figure], name)
+                self.assertIn(f"xref:{name}/index.adoc[", row)
+                self.assertNotIn((name, fragment), targets)
+                targets.add((name, fragment))
+                page = study(name).split(f"[[{fragment}]]", 1)[1]
+                first = re.search(r'^image::(.+?)\[alt="([^"]+)"', page, re.MULTILINE)
+                self.assertIsNotNone(first)
+                self.assertEqual(first.groups(), (figure, alt))
+        self.assertCountEqual(seen, expected.keys())
+        self.assertNotIn("xref=point-force/", catalog)
+
+    def test_catalog_inputs_belong_to_the_displayed_variant(self) -> None:
+        """Keep shared inputs unique and direct readers to each alternate command."""
+        catalog = (PAGES / "case-catalog.adoc").read_text(encoding="utf-8")
+        for key, case in RESULTS.items():
+            with self.subTest(result=key):
+                text = catalog.split(f"image::results/{key}.png[")[0].rsplit("\n--\n", 1)[1]
+                if key == "solid-sheet-sharp":
+                    self.assertIn("xref:sheet-rounding/index.adoc#command-line-sharp[", text)
+                else:
+                    self.assertIn(f"/{case['cfg']}[", text)
+        quickstart = catalog.split("image::cantilever/cantilever-2d.png[")[0].rsplit("\n--\n", 1)[1]
+        self.assertIn("xref:cantilever/index.adoc#run-2d[", quickstart)
+        self.assertNotIn("toolboxes/solid/cases", quickstart)
+
     def test_native_commands(self) -> None:
         """Match every command to its model and overrides, including P1 and startup runs."""
         for key, case in RESULTS.items():
