@@ -1,5 +1,10 @@
 = Coupled Mixed Poisson
 
+See the xref:manual.adoc#release-case[linear circuit inputs] and the xref:hdg_coupledpoisson.adoc[command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/coupledmixedpoisson_main.cpp[driver] defaults to 3D P1.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/coupledpoisson/1-linear/CMakeLists.txt[test build] generates `test3d0d_linear/test3d0d_linear.fmu` from Modelica.
+Verify that this file exists relative to the CFG before running the case.
+
 == Models
 
 The equations of the model are:
@@ -35,12 +40,12 @@ Most of the configuration is the same as for the Mixed Poisson toolbox, except f
 
 === Coupling
 
-On the flux/current-density/heat-flux:
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/hdg/mixedpoissonboundaryconditions.cpp[boundary parser] reads the following entry under `BoundaryConditions.poisson`.
 
 [source,json]
 .Example of a Coupling boundary condition
 ----
-"Coupling":
+"CouplingODEs":
 {
     "buffer":
     {

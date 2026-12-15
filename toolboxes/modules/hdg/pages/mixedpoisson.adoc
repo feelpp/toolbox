@@ -1,5 +1,9 @@
 = Mixed Poisson
 
+Use the xref:manual.adoc#release-case[quarter-turn files] and the xref:hdg_poisson.adoc[command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/mixedpoisson_main.cpp[driver] reads `case.dimension` and `case.discretization`.
+The xref:theory.adoc[numerical flux] gives the face balance.
+
 == Models
 
 Mixed Poisson equations are

@@ -199,25 +199,16 @@ Moreover it is possible to apply a scaling after the computation and then export
 
 == Create applications
 
-In order to solve linear elasticity problem, an application should contain at least
-
-[source,cpp]
-.Minimal Elasticity case
-----
-typedef FeelModels::MixedElasticity<FEELPP_DIM,FEELPP_ORDER> me_type;
-auto ME = me_type::New("mixedelasticity");
-ME->init();
-ME->solve();
-ME->exportResults();
-----
-
-The assembling for the constant part is inside the initialization, while the assembling of the non-constant part (e.g. the right hand side) is in the solve method.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/mixedelasticity_main.cpp[0.112.0 driver] instantiates `MixedPoisson` with `Tensor2Symm` and `MixedPoissonPhysics::Elasticity`.
+The prefix is `hdg.elasticity`. The active dispatch is P1 on first-order simplices in 2D or 3D.
 
 == Run simulations
 
-Programme available to run simulations:
-[source,mpirun]
+From the Feel++ source root with the optional target installed, run
+
+[source,shell]
 ----
-mpirun -np 4 feelpp_toolbox_mixed-elasticity-model_3DP{<polynomial_order>}_G{<geometric_order>}`
+feelpp_toolbox_hdg_elasticity --config-file toolboxes/hdg/cases/elasticity/quarterturn/quarterturn2D.cfg
 ----
-with +++ <polynomial_order>=0,1,2,3,4 +++ and +++ <geometric_order>=1,2 +++.
+
+See the xref:manual.adoc#release-case[case settings] and xref:hdg_elasticity.adoc[command reference].

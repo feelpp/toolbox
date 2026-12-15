@@ -1,6 +1,53 @@
+= Hybridizable Discontinuous Galerkin Methods
 :page-tags: manual
-:description: HDG theoretical background
+:description: Numerical flux, trace continuity and static condensation in the HDG solvers
 :page-illustration: pass:[toolboxes::manual.svg]
+:stem: latexmath
 
-//include::{uri-github-feelpp-raw}/{feelpp-git-tag}/book.feelpp.org/docs/math/modules/hdg/pages/diffusion-reaction/index.adoc[]
-include::https://github.com/feelpp/book.feelpp.org/raw/master/docs/math/modules/hdg/pages/diffusion-reaction/index.adoc[]
+The xref:manual.adoc#release-case[three examples] share a local mixed formulation and a trace on mesh faces.
+
+== Mixed diffusion
+
+For a scalar potential stem:[p], conductivity stem:[k>0] and source stem:[g], write
+stem:[\boldsymbol q=-k\nabla p] and stem:[\nabla\cdot\boldsymbol q=g].
+The element variables stem:[\boldsymbol q_h,p_h] are discontinuous.
+On a face with outward element normal stem:[\boldsymbol n_K], the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/hdg/mixedpoissonassembly.hpp[HDG assembly] uses a trace stem:[\widehat p_h] and stabilization stem:[\tau] in the numerical normal flux.
+
+[stem]
+++++
+ \widehat{\boldsymbol q}_h\cdot\boldsymbol n_K
+ =\boldsymbol q_h\cdot\boldsymbol n_K+\tau(p_h-\widehat p_h).
+++++
+
+The balance equation on each element is
+
+[stem]
+++++
+ -(\boldsymbol q_h,\nabla w)_K+
+ \langle\widehat{\boldsymbol q}_h\cdot\boldsymbol n_K,w\rangle_{\partial K}
+ =(g,w)_K .
+++++
+
+On an interior face, the two outward numerical fluxes sum to zero when tested against the trace space.
+Taking stem:[w=1] gives a local conservation check.
+Use the xref:hdg_poisson.adoc[Poisson driver] for this model.
+
+== Static condensation
+
+Let stem:[x] collect the local variables and stem:[y] the shared trace unknowns.
+If the local block stem:[A] is invertible, eliminate stem:[x] from the block system.
+
+[stem]
+++++
+ (D-CA^{-1}B)y=g-CA^{-1}f,\qquad x=A^{-1}(f-By).
+++++
+
+The `use-sc` switch selects this reduction in the example CFG files.
+Compare the recovered fields with the uncondensed solve at fixed mesh and tolerances.
+
+== Extensions
+
+The xref:hdg_elasticity.adoc[elasticity driver] replaces the scalar pair with displacement and symmetric stress.
+Its interface balance uses traction.
+The xref:hdg_coupledpoisson.adoc[coupled driver] exchanges integrated flux and a boundary potential with a circuit.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/hdg/coupledmixedpoisson.hpp[coupling implementation] adds circuit data to the boundary problem.
