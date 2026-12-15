@@ -71,6 +71,17 @@ such that
 
 A finite element method is used to discretize the PDEs using the {feelpp} coefficient form pde toolbox.
 
+== Run a short 2D study
+
+The xref:ROOT:fpp-studies.adoc[Toolbox catalog] includes a separate 2D case with time step 0.0000025 and final time 0.00025.
+Use the files in the result directory's `inputs/` folder to reproduce this interval.
+The 3D images below come from a different calculation.
+
+[source,bash]
+----
+fpp run cfpdes phase-2d
+----
+
 == Input Data
 
 For our benchmark, we will consider the following:

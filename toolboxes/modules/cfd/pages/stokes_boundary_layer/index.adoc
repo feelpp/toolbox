@@ -5,7 +5,16 @@
 
 Analysis Type: Oscillatory motion of viscous boundary layer
 
-WARNING: this benchmark has been published by NAFEMS, it has not yet been implemented/tested using {feelpp}
+The xref:ROOT:fpp-studies.adoc[Toolbox catalog] provides a transient 2D study with 80 steps per cycle.
+It constrains transverse velocity at the ends and leaves horizontal traction free.
+This reproduces the parallel-flow solution. Explicit periodic pairing of the ends remains to be checked.
+
+[source,bash]
+----
+fpp run fluid stokes-layer
+----
+
+Look for the five centreline velocity histories in `feelppdb/toolboxes/fluid/stokes-boundary-layer/np_1/fluid.measures/values.csv`.
 
 == Introduction
 

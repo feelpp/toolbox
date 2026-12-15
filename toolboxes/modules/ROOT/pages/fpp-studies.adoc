@@ -1,0 +1,122 @@
+= Run a study with fpp
+:description: Choose a CFD or CFPDE study, inspect the exact inputs and run it locally or with Slurm.
+
+Use the same installed `fpp` for every study.
+For example, to see how quickly the oscillation of a plate decays with height, preview and then run the baseline.
+
+[source,bash]
+----
+fpp run fluid stokes-layer --dry-run
+fpp run fluid stokes-layer
+----
+
+The first command shows the solver and output path. The second verifies and stages the CFG, JSON and geometry in the result directory before launching Fluid.
+The default result directory is `feelppdb/toolboxes/fluid/stokes-boundary-layer/`.
+Look for the time series under `np_1/fluid.measures/`.
+
+== Check the installation
+
+Run `fpp list --help` and look for `--online`.
+If the command is missing, install the launcher once from a Feel++ checkout that includes the external catalog support.
+
+[source,bash]
+----
+uv tool install --reinstall ./ops/cli
+fpp info
+fpp list --online
+----
+
+These studies use the Ubuntu 24.04 profile for Feel++ 0.112.0.
+The launcher selects the runtime. Add `--runtime native` to use an installed solver.
+With Slurm, add `--slurm sbatch` to submit the calculation, or `--slurm srun` for an interactive step.
+The launcher checks the inputs before submission. Use a directory visible from the compute node.
+
+== CFD
+
+=== Oscillating plate
+
+Compare the five velocity probes in the xref:cfd:stokes_boundary_layer/index.adoc[Stokes boundary layer].
+The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.
+
+[source,bash]
+----
+fpp run fluid stokes-coarse
+fpp run fluid stokes-layer
+fpp run fluid stokes-small-step
+fpp run fluid stokes-mesh
+----
+
+=== Lid-driven cavity
+
+Compare the two mesh adaptation targets at a Reynolds number of 1,000.
+The variants share a CFG output path, so use a separate output directory for each run.
+
+[source,bash]
+----
+fpp run fluid cavity-2d --output feelppdb/cavity-2d
+fpp run fluid cavity-coarse --output feelppdb/cavity-coarse
+----
+
+=== Backward-facing step
+
+Start with the xref:cfd:laminar_isothermal_backward_facing_step/index.adoc[velocity profiles] at a Reynolds number of 389 on two meshes.
+The third command uses 1,095 and a higher iteration limit.
+
+[source,bash]
+----
+fpp run fluid step-389-1-profile
+fpp run fluid step-389-2-profile
+fpp run fluid step-1095-1-extended
+----
+
+For the seven reattachment cases, the selector records the Reynolds number based on twice the inlet height.
+The comparison uses step height, so keep the two definitions separate.
+
+[source,bash]
+----
+fpp run fluid step-72.24816326530612-1-profile
+fpp run fluid step-101.60163265306122-1-profile
+fpp run fluid step-173.87102040816325-1-profile
+fpp run fluid step-300.305306122449-1-profile
+fpp run fluid step-349.97061224489795-1-profile
+fpp run fluid step-496.7379591836734-1-profile
+fpp run fluid step-632.2138775510205-1-longpicard
+----
+
+== Coefficient form PDEs
+
+Compare the two xref:cfpdes:prey-predator/index.adoc[prey and predator] histories in separate directories.
+The pilot ends at time 50. The longer calculation follows the patterns to time 250.
+
+[source,bash]
+----
+fpp run cfpdes predator-pilot --output feelppdb/early
+fpp run cfpdes predator-waves --output feelppdb/patterns
+----
+
+Try a reaction–diffusion equation, a short xref:cfpdes:cahn-hilliard/index.adoc[2D phase separation] run or xref:cfpdes:heat/ISO_10211_2007/index.adoc[thermal bridge case 2].
+
+[source,bash]
+----
+fpp run cfpdes reactive-diffusive
+fpp run cfpdes phase-2d
+fpp run cfpdes bridge-iso
+----
+
+== Keep an offline copy
+
+The xref:attachment$fpp/v0.112.0/catalog.json[Toolbox catalog] records each case, its default directory and the SHA-256 digest of every input.
+For an offline run, copy the entire release directory from a trusted checkout of `feelpp/toolbox`, preserving the relative paths.
+From the root of that checkout, verify the inputs and preview the command.
+
+[source,bash]
+----
+catalog=toolboxes/modules/ROOT/attachments/fpp/v0.112.0/catalog.json
+fpp list fluid --catalog "$catalog"
+fpp run fluid stokes-layer --catalog "$catalog" --dry-run
+----
+
+Use a locally installed solver or cached image. Keep the checkout revision with the results.
+The ordinary `fpp list` shows the packaged commands without contacting the site.
+`fpp scan` can discover other CFG files, including untested configurations.
+Only reviewed recipes appear as additional runnable studies.
