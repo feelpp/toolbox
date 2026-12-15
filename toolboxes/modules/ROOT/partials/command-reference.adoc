@@ -1,0 +1,11 @@
+ifndef::command-dir[:command-dir: {docname}]
+ifndef::model-section[:model-section:]
+
+Use `feelpp_toolbox_{docname}` to run a case described in the xref:manual.adoc{model-section}[model manual].
+ifndef::no-theory[]
+See the xref:theory.adoc[theory] for the governing equations.
+endif::[]
+
+The xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG file] sets the solver options and points to the xref:ROOT:modeling-analysis-using-json-files.adoc[JSON file] that defines the model, materials and boundary conditions.
+
+include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/{command-dir}/{docname}.adoc[leveloffset=+1]

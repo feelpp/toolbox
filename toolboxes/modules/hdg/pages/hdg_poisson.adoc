@@ -1,5 +1,8 @@
+= HDG Poisson Command Reference
 :page-tags: manual
-:description: HDG Poisson application manual
+:description: Run feelpp_toolbox_hdg_poisson and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
+:command-dir: hdg
+:model-section: #_mixed_poisson
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/hdg/hdg_poisson.adoc[]
+include::ROOT:partial$command-reference.adoc[]

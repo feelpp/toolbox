@@ -1,5 +1,6 @@
+= Fluid Mechanics Command Reference
 :page-tags: manual
-:description: Computational Fluid Mechanics application manual
+:description: Run feelpp_toolbox_fluid and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/fluid/fluid.adoc[]
+include::ROOT:partial$command-reference.adoc[]

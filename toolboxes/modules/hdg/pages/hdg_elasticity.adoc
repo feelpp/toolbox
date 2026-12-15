@@ -1,5 +1,8 @@
+= HDG Elasticity Command Reference
 :page-tags: manual
-:description: HDG elasticity application manual
+:description: Run feelpp_toolbox_hdg_elasticity and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
+:command-dir: hdg
+:model-section: #_mixed_elasticity
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/hdg/hdg_elasticity.adoc[]
+include::ROOT:partial$command-reference.adoc[]

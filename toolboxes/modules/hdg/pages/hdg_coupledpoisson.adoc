@@ -1,5 +1,8 @@
+= HDG Coupled Poisson Command Reference
 :page-tags: manual
-:description: HDG coupled poisson application manual
+:description: Run feelpp_toolbox_hdg_coupledpoisson and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
+:command-dir: hdg
+:model-section: #_coupled_mixed_poisson
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/hdg/hdg_coupledpoisson.adoc[]
+include::ROOT:partial$command-reference.adoc[]

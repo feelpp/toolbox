@@ -1,9 +1,8 @@
 = Solid Mechanics Command Reference
 :page-tags: manual
-:description: Run a solid mechanics case with feelpp_toolbox_solid and look up command-line options.
+:description: Run feelpp_toolbox_solid and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
 
-Use `feelpp_toolbox_solid` to run a solid mechanics simulation.
 To run the cantilever example, start in the root of the {feelpp} source tree.
 
 [source,shell]
@@ -11,8 +10,4 @@ To run the cantilever example, start in the root of the {feelpp} source tree.
 feelpp_toolbox_solid --config-file toolboxes/solid/cases/cantilever/cantilever.cfg
 ----
 
-The xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG file] sets the solver options and points to `cantilever.json` in the same directory.
-The xref:ROOT:modeling-analysis-using-json-files.adoc[JSON file] defines the mesh, materials and boundary conditions.
-See the xref:manual.adoc[solid mechanics manual] to configure a model and the xref:theory.adoc[theory of solid mechanics] for the governing equations.
-
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/solid/solid.adoc[leveloffset=+1]
+include::ROOT:partial$command-reference.adoc[]

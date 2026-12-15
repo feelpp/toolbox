@@ -28,7 +28,7 @@ asciidoc:
   attributes:
     page-component-order: 'toolboxes, contribute, !cases-old'
   extensions:
-    - "@feelpp/asciidoctor-remote-include-processor"
+    - ./lib/command-includes.js
     - ./lib/plotly.js
     - asciidoctor-kroki
     - asciidoctor-emoji
