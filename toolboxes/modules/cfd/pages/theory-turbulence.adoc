@@ -3,6 +3,10 @@
 :description: Computation Fluid Mechanics turbulent flow theory
 :page-illustration: pass:[toolboxes::manual.svg]
 
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/turbulence-plane-channel/cfd2d.json[plane channel example] sets `Models.fluid.turbulence.enable` to `1` and selects `Spalart-Allmaras`.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp[model parser] also accepts `k-epsilon`.
+The xref:manual.adoc#release-case[CFD1 case] is laminar and does not activate either closure.
+
 == Notations and units
 
 |===
@@ -11,7 +15,7 @@
 |stem:[\rho]|fluid density|stem:[kg \cdot m^{-3}]
 |stem:[\boldsymbol{u}]|fluid velocity|stem:[m \cdot s^{-1}]
 |stem:[\boldsymbol{\sigma}]|fluid stress tensor|stem:[N \cdot m^{-2}]
-|stem:[\boldsymbol{f}^t]| source term | stem:[kg \cdot m^{-3} \cdot s^{-1}]
+|stem:[\boldsymbol{f}^t]| force per unit volume | stem:[N \cdot m^{-3}]
 |stem:[p]|pressure fields|stem:[kg \cdot m^{-1} \cdot s^{-2}]
 |stem:[\mu]| dynamic viscosity|stem:[kg \cdot m^{-1} \cdot s^{-1}]
 |stem:[\bar{U}]|characteristic inflow velocity|stem:[m \cdot s^{-1}]
@@ -50,7 +54,7 @@ with the stress tensor stem:[\boldsymbol{\sigma}]
 \boldsymbol{\sigma}(\boldsymbol{u},p) = -p \boldsymbol{I} + 2\mu D(\boldsymbol{u})
 ++++
 
-and strain tensor stem:[D(\boldsymbol{u})]  :
+and rate-of-strain tensor stem:[D(\boldsymbol{u})]  :
 
 [stem]
 ++++

@@ -3,23 +3,37 @@
 :description:  Computational Fluid Mechanics user manual
 :page-illustration: pass:[toolboxes::manual.svg]
 
-Welcome to the Computational Fluid Dynamics(CFD) toolbox.
-This module explains how to use the Laminar Flow interface to model and simulate fluid mechanics for laminar, incompressible fluids.
+[.lead]
+Choose a flow model, boundary data and finite element pair for the velocity and pressure.
 
-TIP: The engineering community often uses the term CFD, computational fluid dynamics, to refer to the numerical simulation of fluids.
+[[release-case]]
+== Turek–Hron CFD1 in Feel++ 0.112.0
+
+[cols="2,3",options="header"]
+|===
+|Model or quantity |Setting and source
+
+|Incompressible flow
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json[JSON model] sets `Models.fluid.setup.equation` to `Navier-Stokes`. The material `Fluid` has `rho=1000` kg/m³ and `mu=1` Pa·s.
+
+|Inlet and walls
+|Under `BoundaryConditions.fluid.velocity`, `inlet` prescribes a parabolic profile with mean velocity `ubar=0.2` m/s. Both walls have zero velocity.
+
+|Outlet
+|`normal_stress.outlet.expr` is zero. Integrate the normal velocity over the inlet and outlet to check conservation of mass.
+
+|Numerical method
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.cfg[CFG file] specifies `case.dimension=2`, `fluid.filename=$cfgdir/cfd1.json` and `fluid.solver=Newton`. The driver defaults to `P2P1G1` for velocity, pressure and geometry.
+|===
+
+See xref:theory.adoc[the governing equations] and xref:fluid.adoc[the command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/main_fm.cpp[C++ driver] selects the compiled variants.
+For builds with Python bindings, see the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/fluid/__init__.py[`fluid` factory].
 
 == Features
 
-* 2D and 3D
-* Stokes flows
-* Laminar Incompressible flows
-* Steady and unsteady simulations
-* BDF time schemes up to order 4
-* Moving domain support using Arbitrary Lagrangian Eulerian (ALE) formulation
-* Support high order geometry including in context of moving domain
-* Stabilization pressure and advection dominated using Galerking Least Square
-* Boundary conbditions : no-slip, slip(symmetry), inflow(not necessarily aligned with an axis), pressure, outflow
-
+The driver selects 2D or 3D and recognizes `P2P1G1`, `P2P1G2` and `P1P1G1`.
+For equal-order elements, choose pressure stabilization.
+Use the xref:theory-turbulence.adoc[turbulence notes] for Reynolds-averaged models and the xref:fsi:manual.adoc[FSI manual] for a moving interface.
 
 include::toolbox.adoc[leveloffset=+1]
-
