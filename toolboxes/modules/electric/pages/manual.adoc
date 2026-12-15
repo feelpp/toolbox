@@ -2,12 +2,32 @@
 :page-tags: manual
 :description: Electrostatics toolbox user manual
 :page-illustration: pass:[toolboxes::manual.svg]
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/__init__.py
 
 [.lead]
-Welcome to the Electrostatics toolbox.
-
 The Electrostatics toolbox solves a steady charge-conservation conduction model for the electric potential.
-It is often coupled in our applications with the xref:toolbox:thermoelectric[Heat Transfer toolbox] to model Joule heating.
+It is often coupled in our applications with the xref:thermoelectric:manual.adoc[Thermoelectric toolbox] to model Joule heating.
+
+[[release-case]]
+== Quarter-turn conductor
+
+[cols="1,2",options="header",role="striped compact"]
+|===
+|Model |Setting and source
+
+|Current
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.json[JSON model] sets `Materials.omega.sigma` to 4.8 × 10⁷ S/m. The potential is 0 V on `V0` and 0.25 V on `V1` under `BoundaryConditions` → `electric` → `electric_potential`.
+
+|Elements
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.cfg[CFG file] sets `case.dimension=2` and `filename=$cfgdir/2d.json` in `[electric]`. The driver uses `case.discretization` with default `P1`. Its selector does not read the legacy `fe-approximation` entry.
+
+|Error measures
+|The case requests `L2-error` and `H1-error` for `electric-potential` against `v_expr` and its gradient. Compare these norms on successive meshes.
+|===
+
+See xref:theory.adoc[the governing equations] and xref:electric.adoc[the command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp[C++ driver] selects the compiled variants.
+For builds with Python bindings, see the {python-source}[`electric` factory].
 
 include::toolbox.adoc[leveloffset=+1]
 

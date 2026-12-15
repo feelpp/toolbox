@@ -1,1 +1,30 @@
+= Bratu Model Configuration
+:page-tags: manual
 
+The xref:manual.adoc#release-case[square example] defines one named equation.
+Keep the mesh, material and boundary sections of the linked JSON file when using this model block.
+
+[source,json]
+----
+{
+  "Models": {
+    "cfpdes": {"equations": "equation1"},
+    "equation1": {
+      "setup": {
+        "unknown": {"basis":"Pch1", "name":"solution", "symbol":"u"},
+        "coefficients": {"c":"-1", "f":"-exp(equation1_u):equation1_u"}
+      }
+    }
+  }
+}
+----
+
+The xref:theory.adoc[weak residual] explains the two minus signs.
+From the Feel++ source root with the executable on your path, run
+
+[source,shell]
+----
+feelpp_toolbox_coefficientformpdes --config-file toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg
+----
+
+See the xref:coefficientformpdes.adoc[command reference].

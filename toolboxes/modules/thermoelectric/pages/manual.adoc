@@ -3,20 +3,39 @@
 :page-tags: manual
 :description: Thermo-Electric toolbox user manual
 :page-illustration: pass:[toolboxes::manual.svg]
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/thermoelectric/__init__.py
 
 [.lead]
-Welcome to the Thermo-Electric toolbox
+Use the electric potential to compute the Joule heat source and the resulting temperature.
+If the conductivity depends on temperature, the electric problem also depends on the heat solution.
 
-The Thermoelectric toolbox combines  the Electric Currents toolbox with the Heat Transfer toolbox to model resistive heating and heating due to dielectric losses.
-The multiphysics couplings add the electromagnetic power dissipation as a heat source, and the electromagnetic material properties can depend on the temperature.
+[[release-case]]
+== Joule heating
+
+[cols="1,2",options="header",role="striped compact"]
+|===
+|Model |Setting and source
+
+|Regions
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.json[JSON model] pairs `heat1` with `elec1` on `OmegaTE` and `heat4` with `elec2` on `OmegaTE2` through `Models.thermoelectric`. The other regions conduct heat only.
+
+|Voltage drop
+|`BoundaryConditions` → `electric` → `electric_potential` imposes 0.3 and 0.1 V on `rightTE` and `leftTE`. The second conductor uses 0.2 and 0.5 V on `topTE2` and `bottomTE2`.
+
+|Heat removal
+|`BoundaryConditions` → `heat` → `temperature` fixes the temperature on `outerHT` and `rightTE2`. The `flux.insulation` condition sets the flux to zero on the listed markers.
+
+|Elements
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.cfg[CFG file] selects 2D P1. Use `[thermo-electric]` for the model filename and its `.heat` and `.electric` subsections for solver options.
+|===
+
+See xref:theory.adoc[the governing equations] and xref:thermoelectric.adoc[the command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/main_thermoelectric.cpp[C++ driver] selects the compiled variants.
+For builds with Python bindings, see the {python-source}[`thermoelectric` factory].
 
 * xref:toolboxes:thermoelectric:index.adoc#benchmarks[> Benchmarks]
 * xref:toolboxes:thermoelectric:index.adoc#cases[> Cases]
-* xref:thermoelectric.adoc[Toolbox Application]
 
 include::theory.adoc[leveloffset=+1]
 
 include::toolbox.adoc[leveloffset=+1]
-
-
-

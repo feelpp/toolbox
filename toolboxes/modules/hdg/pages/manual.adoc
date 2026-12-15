@@ -2,14 +2,33 @@
 :page-tags: manual
 :description: HdG toolbox User Manual
 :page-illustration: toolboxes::manual.svg
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/hdg/__init__.py
 
-In many application context, not only do we need the primal variable (_e.g._ the potential or the displacement) but also the dual variable (_e.g_ the flux or the stress).
+The xref:theory.adoc[hybrid formulation] solves for an element field, its flux or stress and a face trace.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/CMakeLists.txt[0.112.0 build] enters the HDG application directory when HDG is enabled and the C++ compiler is Clang.
+Check which binaries are installed before choosing an example.
 
-{feelpp} supports HdG methods and enables primal/dual variables solves.
+[[release-case]]
+== Choosing an HDG solver
+
+[cols="1,2",options="header",role="striped compact"]
+|===
+|Model and command |Settings and source
+
+|xref:hdg_poisson.adoc[Mixed Poisson]
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/poisson/quarter-turn/quarter-turn2D.cfg[quarter-turn CFG] selects 2D P1 and `use-sc=true` under `[hdg.poisson]`. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/poisson/quarter-turn/quarter-turn2D-electro.json[JSON file] requests `potential`, `flux` and `postpotential`.
+
+|xref:hdg_coupledpoisson.adoc[Coupled Poisson]
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/coupledpoisson/1-linear/linear.cfg[linear CFG] disables static condensation. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/coupledpoisson/1-linear/linear.json[JSON file] connects `top` to a circuit. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/CMakeLists.txt[application] requires FMI4CPP and the test requires a generated FMU.
+
+|xref:hdg_elasticity.adoc[Mixed elasticity]
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/elasticity/quarterturn/quarterturn2D.cfg[elasticity CFG] selects 2D P1 and `use-sc=true` under `[hdg.elasticity]`. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/elasticity/quarterturn/quarterturn2D.json[JSON file] defines `elasticity_lambda`, `elasticity_mu` and `elasticity_f` and requests stress and displacement.
+|===
+
+For a Python build with the HDG module, see the {python-source}[`mixedpoisson` factory].
 
 include::mixedpoisson.adoc[leveloffset=+1]
 
 include::mixedcoupledpoisson.adoc[leveloffset=+1]
 
-include:::mixedelasticity.adoc[leveloffset=+1]
-
+include::mixedelasticity.adoc[leveloffset=+1]

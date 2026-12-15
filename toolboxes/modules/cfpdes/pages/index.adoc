@@ -5,4 +5,4 @@
 :description: A coefficient form PDE toolbox to solve N coupled nonlinear PDEs
 
 [.lead]
-Welcome to the Coefficient Form PDEs toolbox manual.
+Start with the xref:manual.adoc[model manual], the xref:theory.adoc[weak form] or the xref:coefficientformpdes.adoc[command reference].

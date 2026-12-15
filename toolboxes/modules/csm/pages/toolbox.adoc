@@ -2,46 +2,38 @@
 
 == Models
 
-The solid mechanics model can be selected in json file :
+Use `Models.solid` to select the solid model.
+The xref:manual.adoc#release-case[cantilever] uses the following compact form.
+
 [source,json]
-.Listing : select solid model
------
-"Models": { "equations":"Hyper-Elasticity" }
------
+----
+{"Models":{"solid":{"equations":"Elasticity"}}}
+----
 
-.Table of Models for `model` option
-|===
-| Model | Name in json
+For a finite-strain model, the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/TurekHron/csm1.json[Turek–Hron CSM1 case] groups the options under `setup`.
 
-| Linear Elasticity
-| `Elasticity`
+[source,json]
+----
+{
+  "Models": {
+    "solid": {
+      "setup": {
+        "equations": "Hyper-Elasticity",
+        "material-model": "StVenantKirchhoff"
+      }
+    }
+  }
+}
+----
 
-| Hyper Elasticity
-| `Hyper-Elasticity`
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp[model parser] accepts `StVenantKirchhoff` and `NeoHookean`.
+For the decoupled neo-Hookean model choose `volumetric-strain-energy` as `classic` or `simo1985`.
+See the xref:theory.adoc[stress and energy definitions].
 
-|===
-
-
-
-When materials are close to incompressibility, formulations in
-displacement/pressure are available.
-
-
-.Table of Models for `material_law` with hyper elasticity model
-|===
-| Model | Name   | Volumic law
-
-| Saint-Venant-Kirchhoff
-| `SaintVenantKirchhoff`
-| classic, simo1985
-
-| NeoHookean
-| `NeoHookean`
-| classic, simo1985
-
-|===
-
-option: `mechanicalproperties.compressible.volumic_law`
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/NAFEMS-LE1/le1.cfg[NAFEMS LE1 configuration] uses `case.dimension=2`, `case.discretization=P2` and `formulation=displacement-pressure` under `[solid]`.
+P2 requires a build with second-order instantiations.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/NAFEMS-LE1/le1.json[LE1 checker] compares the stress component at point D with 92.7 MPa using a tolerance of `1e-2`.
+This value is a reference for LE1 only.
 
 == Materials
 
@@ -75,44 +67,32 @@ dimensionless ) and `rho` the density in stem:[kg \cdot m^{-3}].
 
 == Boundary Conditions
 
-.Boundary conditions
-|===
-| Name | Options | Type
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/solid/solidmechanicsboundaryconditions.cpp[boundary parser] reads named conditions under `BoundaryConditions.solid`.
+Names such as `fixed` and `load` identify mesh markers unless `markers` is given explicitly.
 
-| Dirichlet
-| faces, edges and component-wise
-| "Dirichlet"
+[source,json]
+----
+{
+  "BoundaryConditions": {
+    "solid": {
+      "displacement": {"fixed": {"expr": "{0,0,0}"}},
+      "normal_stress": {"load": {"expr": "{0,-10000/0.02,0}"}}
+    }
+  }
+}
+----
 
-| Neumann
-| scalar, vectorial
-| "Neumann_scalar" or "Neumann_vectorial"
-
-| Pressure follower ,
-| Nonlinear boundary condition set in deformed domain
-| TODO
-
-| Robin
-| TODO
-| TODO
-
-|===
+Use `Robin` with `expr1` and `expr2` for a mixed condition.
 
 == Body forces
 
-.Volumic forces
-|===
-| Name | Options | Type
-
-| Expression
-| Vectorial
-| "VolumicForces"
-
-|===
+In CSM1, `Models.solid.setup.body-forces` contains `{0,-gravity*1e3}:gravity`.
+This volume force includes the density factor and acts throughout the solid.
 
 == Post Process
 
 === Exports for visualisation
-The fields allowed to be exported in the `Fields` section are:
+The fields allowed to be exported in the `PostProcess.solid.Exports.fields` section are:
 
 - displacement
 - velocity
@@ -156,7 +136,7 @@ The maximum and minimum can be evaluated and saved in a .csv file. The user need
 {
     "<tag>":
     {
-        "markers":"marker>",
+        "markers":"<marker>",
         "fields":["displacement","velocity"]
     }
 }
@@ -170,10 +150,4 @@ The maximum and minimum can be evaluated and saved in a .csv file. The user need
 
 == Run simulations
 
-Avalaible application :
-
-* `feelpp_toolbox_solid`
-
-----
-mpirun -np 4 feelpp_toolbox_solid --config-file=<myfile.cfg>
-----
+See the xref:solid.adoc[Solid command reference] for the cantilever command and options.

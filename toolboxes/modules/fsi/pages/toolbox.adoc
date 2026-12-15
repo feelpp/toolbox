@@ -1,14 +1,49 @@
 = FSI Toolbox
 
-We present the FSI toolbox interface. The fluid configuration is documented in the xref:cfd:toolbox.adoc[CFD Toolbox] and the structure configuration is documented in the xref:cfd:toolbox.adoc[CSM Toolbox]. There remains to document the coupling strategies between the fluid and the structure.
+Use the xref:cfd:manual.adoc[fluid model] and xref:csm:manual.adoc[solid model] in the same JSON file.
+The xref:manual.adoc#release-case[cavity configuration] selects the coupling in the CFG file.
+
+[source,ini]
+----
+[fsi]
+filename=$cfgdir/cavity2d.json
+mesh.filename=$cfgdir/cavity2d.geo
+fluid-mesh.markers=Fluid
+solid-mesh.markers=Solid
+conforming-interface=true
+coupling-type=Semi-Implicit
+coupling-bc=robin-robin
+----
 
 == Coupling strategies
 
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fsi/fsi.cpp[FSI driver] reads `coupling-type` and `coupling-bc` separately.
+The first controls the time coupling and the second controls the transmission conditions.
+
 === ALE coupling
+
+The fluid mesh follows the interface displacement, with the remaining motion determined by the ALE extension.
+The example sets BDF order two under both `[fluid.bdf]` and `[fluid.alemesh.bdf]`.
 
 === Dirichlet-Neumann coupling
 
+With `dirichlet-neumann`, transfer kinematic data to the fluid and fluid traction to the solid.
+
 === Robin-Robin coupling
 
-=== Generalized Robin-Neuman coupling
+The cavity uses `robin-robin`, combining velocity and traction in both transmission conditions.
+See the xref:theory.adoc[interface equations] for the signs.
 
+=== Generalized Robin-Neumann coupling
+
+The alternative `robin-neumann-generalized` includes a structural contribution in the fluid boundary operator.
+Check the selected strategy and time scheme before reusing its parameters.
+
+From the Feel++ source root, run
+
+[source,shell]
+----
+feelpp_toolbox_fsi_2d --config-file toolboxes/fsi/cases/cavity2d/cavity2d.cfg
+----
+
+See the xref:fsi.adoc[FSI command reference].

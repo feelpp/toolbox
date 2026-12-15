@@ -2,14 +2,34 @@
 :page-tags: manual
 :description: Computational Solid Mechanics toolbox user Manual
 :page-illustration: pass:[toolboxes::manual.svg]
+:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/solid/__init__.py
 
 [.lead]
-Welcome to the Computational Solid Mechanics(CSM) toolbox.
-This chapter explains how to use the Solid Mechanics interface to simulate and analyze applications involving solid mechanics. The interface is used for stress analysis and general solid mechanics simulation but also can be coupled with other types of physics such as the computational fluid dynamics, see xref:toolboxes:fsi:manual.adoc[here].
+Choose the constitutive law, loading and discretization for a solid.
+The xref:fsi:manual.adoc[FSI manual] covers coupling to a moving fluid.
 
+[[release-case]]
+== Cantilever bending
+
+[cols="1,2",options="header",role="striped compact"]
+|===
+|Model |Setting and source
+
+|Small-strain elasticity
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/cantilever/cantilever.json[JSON model] sets `Models.solid.equations` to `Elasticity`. The material provides `E`, `nu` and `rho`.
+
+|Support and load
+|In `BoundaryConditions.solid`, `displacement.fixed` clamps the support. The vector in `normal_stress.load` applies a downward traction of 500,000 Pa.
+
+|Finite elements
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/cantilever/cantilever.cfg[CFG file] selects `case.discretization=P1` and `ts.steady=true`. The driver defaults to 3D. The `[solid]` section points to `$cfgdir/cantilever.json`.
+
+|Stress recovery
+|`PostProcess.solid` → `Exports.fields` requests displacement, von Mises and Tresca criteria and principal stresses. Open the exported fields under `np_1/solid.exports` for a single process.
+|===
+
+See xref:theory.adoc[the governing equations] and xref:solid.adoc[the command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/main_sm.cpp[C++ driver] selects the compiled variants.
+For builds with Python bindings, see the {python-source}[`solid` factory].
 
 include::toolbox.adoc[leveloffset=+1]
-
-
-
-

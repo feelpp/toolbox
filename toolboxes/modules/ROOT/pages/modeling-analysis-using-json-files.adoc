@@ -3,16 +3,17 @@
 :page-illustration: pass:[toolboxes::manual.svg]
 :description: We present the JSON files used to configure the physical models and the analysis.
 
-The Model JSON (`.json`) files allow to configure a set of partial differential equations, more precisely they define:
+Use the xref:parametrized-simulation-using-cfg-files.adoc[CFG file] to load the model and configure a run.
+The following sections describe the data in the JSON file.
 
-* [x] <<Names,Names>>
-* [x] <<Models,Models>>
-* [x] <<Parameters,Parameters>>
-* [x] <<Meshes,Meshes>>
-* [x] <<Materials,Materials>>
-* [x] <<InitialConditions, Initial Conditions>>
-* [x] <<BoundaryConditions,Boundary conditions>>
-* [x] <<PostProcessing,Post processing>>
+* [x] <<_names,Names>>
+* [x] <<_models,Models>>
+* [x] <<_parameters,Parameters>>
+* [x] <<_meshes,Meshes>>
+* [x] <<_materials,Materials>>
+* [x] <<_initialconditions,Initial Conditions>>
+* [x] <<_boundaryconditions,Boundary conditions>>
+* [x] <<_postprocessing,Post processing>>
 
 
 == Names
@@ -30,11 +31,11 @@ NOTE: These names are not used currently, but it should be the case in the futur
 
 == Models
 
-The goal of section `Models` is to describe the models used by the toolbox (i.e. physical or mathematical model).
-These models will be attached to one or several materials defined in the Materials sections.
-This section is fully linked to the model, you need to refer to the related toolbox documentation.
-In the following, we will only describe the common parts to of models.
-
+The https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelmodels/modelmodels.cpp[model reader] groups entries by physics.
+For Solid, `Models.solid.equations` can be a string such as `Elasticity`.
+For Fluid, `Models.fluid.setup` can contain several options, including `equation` and `formulation`.
+Choose one of `equations`, `equation` or `setup` at a given model level.
+The reader assigns them in this order, so a later entry replaces an earlier one.
 
 === Basic usage
 
@@ -48,7 +49,7 @@ We start with this simple example composed of only one model :
   {
      "name":"heatOnIron", <3>
      "materials":"iron", <4>
-     "setup":{ /* TO FILL*/ } <5>
+     "setup":{} <5>
   }
 }
 ----
@@ -74,12 +75,12 @@ The snippet JSON below shows the definition of two heat models :
   [{
      "name":"heatOnIron", <2>
      "materials":"iron", <3>
-     "setup":{ /* TO FILL*/ }
+     "setup":{}
   },
   {
      "name":"heatOnCopper", <4>
      "materials":"copper", <5>
-     "setup":{ /* TO FILL*/ }
+     "setup":{}
   }]
 }
 ----
@@ -99,7 +100,10 @@ The snippet JSON below shows the definition of two heat models :
 
 === Multiphysics
 
-In multiphysic context, ...
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.json[thermoelectric model] defines heat and electric submodels by name.
+For example, `Models.thermoelectric` contains a pair with `"submodels":{"heat":["heat1"],"electric":"elec1"}`.
+Both members act on `OmegaTE`. Heat-only regions have no electrical source.
+See the xref:thermoelectric:manual.adoc#release-case[case settings].
 
 === Factorization
 
@@ -745,85 +749,47 @@ If you give several initial conditions for different `time`, we will use the fir
 
 == BoundaryConditions
 
-This section of the Model JSON file defines the boundary conditions.
+In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json[CFD1 model], the first key is the physics name and the next key is the type of condition.
+The following fragment includes the parameter used by the inlet expression.
 
 [source,json]
-.Example of a `BoundaryConditions` section
 ----
-"BoundaryConditions":
-    {
-        "velocity":  <1>
-        {
-            "Dirichlet": <2>
-            {
-                "inlet": <3>
-                {
-                    "expr":"{ 1.5*ubar*(4./0.1681)*y*(0.41-y),0}:ubar:y" <4>
-                },
-                "wall1": <5>
-                {
-                    "expr":"{0,0}" <6>
-                },
-                "wall2": <7>
-                {
-                    "expr":"{0,0}" <8>
-                }
-            }
-        },
-        "fluid": <9>
-        {
-            "outlet": <10>
-            {
-                "outlet": <11>
-                {
-                    "expr":"0" <12>
-                }
-            }
-        }
-    }
-----
-<1> the field name of the toolbox to which the boundary condition is associated
-<2> the type of boundary condition to apply, here `Dirichlet`
-<3> the physical entity (associated to the mesh) to which the condition is applied
-<4> the mathematical expression associated to the condition, note that the parameter `ubar`  is used
-<5> another physical entity to which `Dirichlet` conditions are applied
-<6> the associated expression to the entity
-<7> another physical entity to which `Dirichlet` conditions are applied
-<8> the associated expression to the entity
-<9> the variable toolbox to which the condition is applied, here `fluid` which corresponds to velocity and pressure stem:[(\mathbf{u},p)]
-<10> the type of boundary condition applied, here outlet or outflow boundary condition
-<11> the physical entity to which outflow condition is applied
-<12> the expression associated to the outflow condition, note that it is scalar and corresponds in this case to the condition stem:[\sigma(\mathbf{u},p) \normal = 0 \normal]
-
-== PostProcessing
-This section allows to define the output fields and quantities to be computed and saved for _e.g._ visualization.
-
-[source,json]
-.Template of a `PostProcess` section
-----
-"PostProcess":
 {
-    "Exports":
-    {
-        "fields":["field1","field2",...]
-    },
-    "Save":
-    {
-        "Fields":
-        {
-             "names":["field1","field2",...]
-             "format":"hdf5"                                                                                                                                                                                                                   }
-    },
-    "Measures":
-    {
-        "<measure type>":
-        {
-            ....
-        }
+  "Parameters": {"ubar":"0.2"},
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {
+        "inlet": {"expr":"{1.5*ubar*(4./0.1681)*y*(0.41-y),0}:ubar:y"},
+        "wall1": {"expr":"{0,0}"},
+        "wall2": {"expr":"{0,0}"}
+      },
+      "normal_stress": {"outlet":{"expr":"0"}}
     }
+  }
 }
 ----
 
+The named conditions use the corresponding mesh markers.
+A `markers` list can select several markers explicitly.
+Use the xref:cfd:toolbox.adoc[Fluid boundary types] for this solver.
+For xref:cfpdes:toolbox.adoc[coefficient form PDEs], the outer key is the equation name and the Dirichlet condition is spelled `Dirichlet`.
+
+== PostProcessing
+
+Use the JSON key `PostProcess`.
+The next key selects the model responsible for exports, measures and reference checks.
+
+[source,json]
+----
+{
+  "PostProcess": {
+    "fluid": {
+      "Exports": {"fields":["velocity","pressure","pid"]},
+      "Measures": {"Forces":"wall2"}
+    }
+  }
+}
+----
 
 === Exports
 
@@ -1170,48 +1136,24 @@ The quadrature order used in the norm computed can be also given if an analytica
 
 == An example
 
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json[CFD1 file] requests pressure at two locations in addition to the force on `wall2`.
+Use this fragment under `PostProcess.fluid`.
+
 [source,json]
 ----
-"PostProcess": <1>
-    {
-        "Exports": <2>
-        {
-            "fields":["velocity","pressure","pid"] <3>
-        },
-        "Measures": <4>
-        {
-            "Forces":"wall2", <5>
-            "Points": <6>
-            {
-                "pointA": <7>
-                {
-                    "coord":"{0.6,0.2,0}", <8>
-                    "fields":"pressure" <9>
-                },
-                "pointB": <10>
-                {
-                    "coord":"{0.15,0.2,0}", <11>
-                    "fields":"pressure" <12>
-                }
-            }
-        }
+{
+  "Measures": {
+    "Forces": "wall2",
+    "Points": {
+      "pointA": {"coord":"{0.6,0.2,0}", "fields":"pressure"},
+      "pointB": {"coord":"{0.15,0.2,0}", "fields":"pressure"}
     }
+  }
+}
 ----
-<1> the name of the section
-<2> the `Exports` identifies the toolbox fields that have to be exported for visualisation
-<3> the list of fields to be exported
-<4> the `Measures` section identifies outputs of interest such as
-<5> `Forces` applied to a surface given by the physical entity `wall2`
-<6> `Points` values of fields
-<7> name of the point
-<8> coordinates of the point
-<9> fields to be computed at the point coordinate
-<10> name of the point
-<11> coordinates of the point
-<12> fields to be computed at the point coordinate
 
-Here is a   xref:toolboxes:csm:rotating-winch/index.adoc[biele example] from the Toolbox examples.
-
+Check the pressure difference between the two sample points.
+It is independent of an additive pressure constant.
 
 == The generator of cases by using the index definitions
 

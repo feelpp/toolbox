@@ -1,19 +1,20 @@
 = Theory of Multifluid Flows
 :page-tags: manual
-:description: Electrostatics toolbox modeling and theory
+:description: Level-set transport and two-fluid coupling
 :page-illustration: pass:[toolboxes::manual.svg]
 
-We introduce here the methodology associated to multifluid flows.
+The xref:manual.adoc#release-case[drop example] initializes
+stem:[\phi(x,y)=\sqrt{(x-0.5)^2+(y-0.5)^2}-0.25].
+The centre has negative sign and the zero contour is the interface.
+For a closed incompressible system the enclosed area should remain constant.
+Compare it with stem:[\pi(0.25)^2] before and after redistancing to quantify numerical drift.
 
 == Introduction
 
 Let's define a bounded domain stem:[\Omega \subset \mathbb{R}^p] (stem:[p=2,3]) decomposed
 into two subdomains stem:[\Omega_1] and stem:[\Omega_2]. We denote stem:[\Gamma] the interface
 between the two partitions. The goal of the level set method is to track
-implicitly the interface stem:[\Gamma(t)] moving at a velocity stem:[\mathbf{u}]. The level
-set method has been described in <<osher>> and
-its main ingredient is a continuous scalar function stem:[\phi] (the /level
-set/ function) defined on the whole domain. This function is chosen to be
+implicitly the interface stem:[\Gamma(t)] moving at a velocity stem:[\mathbf{u}]. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/levelset/levelset.cpp[level-set solver] uses a continuous scalar field stem:[\phi] defined on the whole domain. This function is chosen to be
 positive in stem:[\Omega_1], negative in stem:[\Omega_2] and zero on stem:[\Gamma]. The motion
 of the interface is then described by the advection of the level set function
 with a divergence free velocity field stem:[\mathbf{u}]:
@@ -70,8 +71,7 @@ measure of stem:[\Gamma] as stem:[\varepsilon] vanishes. However, if stem:[\phi]
 distance function, the support of stem:[\delta_{\varepsilon}] can have a different
 size on each side of the interface. More precisely, the support of
 stem:[\delta_{\varepsilon}] is narrowed on the side where stem:[|\nabla \phi|>1] and
-enlarged on regions where stem:[|\nabla \phi|<1].  It has been shown in
-<<cottet>> that replacing stem:[\phi] by stem:[\frac{\phi}{|\nabla \phi|}] has the
+enlarged on regions where stem:[|\nabla \phi|<1].  Where the gradient is nonzero, replacing stem:[\phi] by stem:[\frac{\phi}{|\nabla \phi|}] has the
 property that stem:[|\nabla \frac{\phi}{|\nabla \phi|}| \simeq 1] near the interface
 and has the same iso-value stem:[0] as stem:[\phi]. Thus, replacing stem:[\phi] by
 stem:[\frac{\phi}{|\nabla \phi|}] as support of the delta function does not move the
@@ -86,8 +86,7 @@ We use {feelpp} to discretize and solve the problem.
 Equation \eqref{eq:advection} is solved using
 a stabilized finite element method. We have implemented several stabilization
 methods such as Streamline Upwind Diffusion (SUPG), Galerkin Least Square (GLS)
-and Subgrid Scale (SGS). A general review of these methods is available in <<Franca92>>. Other available methods include the Continuous Interior
-Penalty method (CIP) are described in <<Burman2006>>.  The variational
+and Subgrid Scale (SGS). See the description of the continuous interior penalty method (CIP) in <<Burman2006>>.  The variational
 formulation at the semi-discrete level for the stabilized equation \eqref{eq:advection} reads, find stem:[\phi_h
 \in {\mathbb R}_h^k] such that stem:[\forall \psi_h \in {\mathbb R}_h^k] :
 

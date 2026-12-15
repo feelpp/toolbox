@@ -6,6 +6,11 @@
 This toolbox solves a quasi-static conduction model for the electric potential stem:[V] in conducting materials.
 The starting point is the xref:toolboxes:maxwell:Maxwell.adoc[Maxwell equations].
 
+For the xref:manual.adoc#release-case[quarter-turn test], solve the steady conduction equation.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/electric/electricassembly.hpp[weak form] subtracts the prescribed normal current density from the right-hand side.
+Thus positive stem:[g=\mathbf J\cdot\mathbf n] is an outward current density in A/m².
+In the absence of sources, the integral of the normal current over the whole boundary should vanish.
+
 == Fields and parameters (names and units)
 
 === Fields
@@ -238,6 +243,8 @@ If no such condition is set on a boundary part, the natural homogeneous conditio
 ++++
 
 === Integral current condition
+
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/electric/electricboundaryconditions.cpp[boundary parser] provides local data only. The following integral constraint is a modeling alternative.
 
 The integral-current boundary condition
 

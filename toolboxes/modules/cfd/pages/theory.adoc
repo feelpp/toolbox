@@ -3,6 +3,10 @@
 :description: Computation Fluid Mechanics laminar flow theory
 :page-illustration: pass:[toolboxes::manual.svg]
 
+The xref:manual.adoc#release-case[CFD1 case] uses constant density and viscosity.
+Each term of the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsassemblyresidual.hpp[momentum residual] has units of force per volume before integration against the test function.
+A gravitational acceleration stem:[\boldsymbol g] would contribute stem:[\rho_f\boldsymbol g].
+
 == Notations and units
 
 |===
@@ -11,7 +15,7 @@
 |stem:[\rho_f]|fluid density|stem:[kg \cdot m^{-3}]
 |stem:[\boldsymbol{u}_f]|fluid velocity|stem:[m \cdot s^{-1}]
 |stem:[\boldsymbol{\sigma}_f]|fluid stress tensor|stem:[N \cdot m^{-2}]
-|stem:[\boldsymbol{f}^t_f]| source term | stem:[kg \cdot m^{-3} \cdot s^{-1}]
+|stem:[\boldsymbol{f}^t_f]| force per unit volume | stem:[N \cdot m^{-3}]
 |stem:[p_f]|pressure fields|stem:[kg \cdot m^{-1} \cdot s^{-2}]
 |stem:[\mu_f]| dynamic viscosity|stem:[kg \cdot m^{-1} \cdot s^{-1}]
 |stem:[\bar{U}]|characteristic inflow velocity|stem:[m \cdot s^{-1}]
@@ -48,7 +52,7 @@ we complete this set of equations with the fluid constitutive law
 \boldsymbol{\sigma}_{f} = -p_f \boldsymbol{I} + 2\mu_f D(\boldsymbol{u}_{f})
 ++++
 
-with strain tensor stem:[D(\boldsymbol{u}_{f})] defined by :
+with rate-of-strain tensor stem:[D(\boldsymbol{u}_{f})] defined by :
 
 [stem]
 .Strain tensor
@@ -67,7 +71,7 @@ We start by introducing a metric of the rate of deformation, denoted by stem:[\d
 [stem]
 .Rate of deformation
 ++++
-\dot{\gamma} \equiv \sqrt{2 \ tr \left( \boldsymbol{D}\left(\boldsymbol{u}_{f}\right)^{2} \right)  }
+\dot{\gamma} \equiv \sqrt{2 \operatorname{tr} \left( \boldsymbol{D}\left(\boldsymbol{u}_{f}\right)^{2} \right)  }
 ++++
 
 We represent the viscosity stem:[\mu_f] as a function of stem:[\dot{\gamma}].  The deviatoric stress tensor stem:[\boldsymbol{\tau}] is obtained thanks to generalised Newtonian model, which takes the following form:
@@ -91,7 +95,7 @@ where stem:[k] and stem:[n < 1] are two parameters related to fluid properties.
 [NOTE]
 .Blood flow viscosity
 ====
-In the context of blood flow modeling, an extension of the power model was proposed by Walburn and Schneck.
+As background beyond the built-in viscosity laws, an extension of the power model was proposed by Walburn and Schneck.
 
 The parameters stem:[k] and stem:[n] are related to the hematocrit stem:[Ht] and Total Proteins Minus Albumin (TPMA) as follows
 

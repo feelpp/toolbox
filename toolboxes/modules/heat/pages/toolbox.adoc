@@ -1,5 +1,7 @@
 = Heat Toolbox
 
+See the xref:manual.adoc#release-case[thermo2d input files] and the xref:heat.adoc[Heat command reference].
+
 == Models
 
 The model used by default with the heat toolbox is represented by this equation
@@ -94,7 +96,7 @@ This setup can be done by using an array of JSON objects for the `heat-sources` 
 <6> we define one heat source with stem:[Q=30]
 
 
-=== Convective heat transfert
+=== Convective heat transfer
 
 Modeling heat transfer in fluid requires taking into account the convective effect in the heat equation. The heat equation is written as :
 
@@ -207,6 +209,8 @@ NOTE: The temperature imposed can be applied on all kind of marked entities (ele
 
 === Heat flux
 
+A positive `expr` supplies heat to the domain. See the xref:theory.adoc[sign convention].
+
 [stem]
 ++++
 k \nabla T \cdot \boldsymbol{n} = g \quad \text{ on } \Gamma
@@ -283,7 +287,7 @@ JSON keywords : `convective_heat_flux`
 NOTE: The expressions given to the convective heat flux boundary condition can depend on the unknown but the automatic differentiation is not implemented here, so the jacobian will be inexact if a Newton solver is used.
 
 === Radiative heat flux
-WARNING: Radiative heat transfer is not yet available in the toolboxes. An application implementing radiative heat is currently available in feelpp/doc/manual/heat.
+NOTE: The following radiative enclosure data describe a separate model. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp[0.112.0 Heat parser] does not register these keys.
 
 New sections in the JSON configuration file are necessary.
 Firstly, the "Coating" section, which contains information about the radiative properties of the emitting surfaces, especially the value of the emissivity constant stem:[\epsilon].
@@ -397,6 +401,8 @@ Finally, an additional JSON file per cavity is necessary if the view factor matr
 
 == Initial Conditions
 
+In `InitialConditions.heat.temperature.Expression` the thermo2d case specifies 293 K on `Omega1`, 305 K on `Omega2` and 310 K on `Interface_1_2`.
+
 == Post Processing
 
 === Exports
@@ -446,3 +452,5 @@ NOTE: All materials properties given in the section <<Materials,Materials>> can 
 == Stabilization methods
 
 === GLS family
+
+For the available stabilization settings, check the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp[option definitions] and the help output for your build.
