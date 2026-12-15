@@ -718,9 +718,14 @@ This, similar to a structural analysis, the model input comprises abstracted geo
 <h2 id="_heat_transfer_theory"><a class="anchor" href="#_heat_transfer_theory"></a>3. Heat Transfer Theory</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Assumptions</p>
+<p>The <a href="manual.html#release-case" class="xref page">thermo2d example</a> uses the transient convection–diffusion equation below.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp">weak form</a> adds a prescribed <code>flux</code> value \(g\) to the right-hand side.
+With the outward normal \(\boldsymbol n\), this gives \(k\nabla T\cdot\boldsymbol n=g\).
+Positive \(g\) supplies heat to the domain. The outward conductive flux is \(-g\).
+For convective exchange, the outward flux is \(h(T-T_{\rm ext})\).</p>
 </div>
 <div class="ulist checklist">
+<div class="title">Prerequisites</div>
 <ul class="checklist">
 <li>
 <p><i class="fa fa-check-square-o"></i> you are familiar with heat transfer and have read the <a href="introduction.html" class="xref page">introduction</a>.</p>
@@ -962,20 +967,20 @@ F = (l(\varphi_1), l(\varphi_2), ..., l(\varphi_N)) \in \mathbb{R}^{N}\]
 </div>
 <div class="sect3">
 <h4 id="_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces"><a class="anchor" href="#_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces"></a>3.1.4. Variational formulation and discretization of the heat equation with radiative boundary conditions on several surfaces</h4>
-<div class="admonitionblock warning">
+<div class="paragraph">
+<p>Let \(\partial\Omega_D\) and \(\partial \Omega_N\) be the portions of the boundary where Dirichlet and Neumann boundary conditions are applied, respectively. Let us write the variational formulation of the heat equation: find \(T \in H^1((0,T);H^1(\Omega))\) such that, for all \(\phi \in H^1_{0,\partial \Omega_D}(\Omega)\)</p>
+</div>
+<div class="admonitionblock note">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-warning" title="Warning"></i>
+<i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-Radiative heat transfer is not yet available in the toolboxes. An application implementing radiative heat is currently available in feelpp/doc/manual/heat.
+The following enclosure formulation is mathematical background. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp">standard Heat boundary parser</a> registers temperature, flux and convective flux conditions.
 </td>
 </tr>
 </table>
-</div>
-<div class="paragraph">
-<p>Let \(\partial\Omega_D\) and \(\partial \Omega_N\) be the portions of the boundary where Dirichlet and Neumann boundary conditions are applied, respectively. Let us write the variational formulation of the heat equation: find \(T \in H^1((0,T);H^1(\Omega))\) such that, for all \(\phi \in H^1_{0,\partial \Omega_D}(\Omega)\)</p>
 </div>
 <div id="heat_eq_variational" class="exampleblock">
 <div class="content">
@@ -1102,8 +1107,8 @@ F(T_k) = \int_A \epsilon(x) \sigma T^4_k \varphi - \int_A \epsilon(x) \Big[\int_
 </div>
 <div class="sect2">
 <h3 id="_bibliography"><a class="anchor" href="#_bibliography"></a>3.2. Bibliography</h3>
-<div class="paragraph">
-<p><a href="#Radiative_heat_transfer">[Radiative_heat_transfer]</a> Modest, M.F., <em>Radiative Heat Transfer</em>, Elsevier Science (2013) <a href="https://doi.org/10.1016/C2010-0-65874-3" class="bare">doi.org/10.1016/C2010-0-65874-3</a></p>
+<div id="Radiative_heat_transfer" class="paragraph">
+<p>Modest, M.F., <em>Radiative Heat Transfer</em>, Elsevier Science (2013) <a href="https://doi.org/10.1016/C2010-0-65874-3" class="bare">doi.org/10.1016/C2010-0-65874-3</a></p>
 </div>
 </div>
 </div>

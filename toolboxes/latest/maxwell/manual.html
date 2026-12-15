@@ -3,7 +3,7 @@
 <head>
       <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Maxwell Theory And Formulations :: Toolboxes Manual</title>
+    <title>Maxwell Theory and Formulations :: Toolboxes Manual</title>
     <link rel="canonical" href="https://feelpp.github.io/toolbox/toolboxes/latest/maxwell/manual.html">
     <meta name="description" content="Structured Maxwell theory documentation split into modeling, variational formulations, and benchmarking guidance.">
     <meta name="generator" content="Antora 3.1.4">
@@ -334,32 +334,70 @@ MathJax.Hub.Config({
 
     <div class="content">
       <article class="doc">
-<h1 class="page">Maxwell Theory And Formulations</h1>
+<h1 class="page">Maxwell Theory and Formulations</h1>
+<div id="preamble">
+<div class="sectionbody">
 <div class="paragraph">
-<p>This section separates the Maxwell theory documentation into focused pages:</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/CMakeLists.txt">0.112.0 build</a> disables <code>FEELPP_TOOLBOXES_ENABLE_MAXWELL</code> by default.
+This optional driver solves a magnetostatic problem.
+The <a href="resistive-magnets-coupling.html" class="xref page">coupled magnet model</a> and <a href="mqs/AV.html" class="xref page">quasi-static formulation</a> describe broader models.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>modeling and governing equations,</p>
-</li>
-<li>
-<p>coupled electro-magnetic and thermal model for resistive magnets,</p>
-</li>
-<li>
-<p>variational formulations and resolution strategies,</p>
-</li>
-<li>
-<p>benchmarking and validation methodology.</p>
-</li>
-</ul>
+</div>
+</div>
+<div class="sect1">
+<h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Magnetostatic test</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Setting and source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unknown</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/maxwell/maxwell.hpp">finite element definition</a> uses a first-family <code>Nedelec&lt;0&gt;</code> space for the magnetic vector potential. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/CMakeLists.txt">targets</a> select the dimension at compile time.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Material and forcing</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/cases/test/test3d.json">3D model</a> sets <code>Materials.omega.mu</code> to 1. Its <code>BoundaryConditions</code> → <code>magnetic-potential</code> groups <code>VolumicForces</code> on <code>omega</code> and <code>Dirichlet</code> data on the faces.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inputs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/cases/test/test3d.cfg">CFG file</a> selects <code>test3d.json</code> and <code>test3d.geo</code> under <code>[maxwell]</code>. Its <code>fe-approximation</code> entry does not change the compiled Nédélec basis.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>See the <a href="Maxwell.html" class="xref page">regularized curl equation</a>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/maxwell/main_maxwell.cpp">C++ driver</a> selects the compiled variants.</p>
+</div>
+<div class="paragraph">
+<p>For a build with the optional target installed, run the supplied 3D test from the Feel++ source root.</p>
+</div>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">case_dir=toolboxes/maxwell/cases/test
+command -v feelpp_toolbox_maxwell_3d &amp;&amp;
+  feelpp_toolbox_maxwell_3d --config-file "$case_dir/test3d.cfg"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use the <a href="benchmarking.html" class="xref page">convergence protocol</a> to report mesh size, regularization and errors.</p>
+</div>
+</div>
 </div>
 </article>
     </div>
 
     <div class="content">
       <article class="doc">
-         <h1 class="page">Maxwell Theory And Formulations</h1> 
+         <h1 class="page">Maxwell Theory and Formulations</h1> 
 
                     
                     
@@ -409,7 +447,7 @@ MathJax.Hub.Config({
         <i class="fa-solid fa-book"></i>
   </div>
   <div class="page-card-body">
-    <h4>Maxwell Theory And Formulations</h4>
+    <h4>Maxwell Theory and Formulations</h4>
     <p class="page-card-description">Structured Maxwell theory documentation split into modeling, variational formulations, and benchmarking guidance.</p>
   </div>
 </a>

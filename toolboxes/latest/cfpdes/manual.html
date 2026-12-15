@@ -354,12 +354,51 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph lead">
-<p>Welcome to the Coefficient Form PDEs toolbox.</p>
+<p>Name each equation, select its unknown and specify the coefficients that enter the weak form.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_what_are_coefficient_form_pdes"><a class="anchor" href="#_what_are_coefficient_form_pdes"></a>1. What are Coefficient Form PDEs?</h2>
+<h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Bratu problem</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Setting and source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unknown and basis</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json">JSON file</a> lists <code>equation1</code> in <code>Models.cfpdes.equations</code>. Its <code>setup.unknown</code> selects <code>Pch1</code>, names the field <code>solution</code> and gives it the symbol <code>u</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Source</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The coefficients are <code>c=-1</code> and <code>f</code> given by <code>-exp(equation1_u)</code> with the suffix <code>:equation1_u</code>. The suffix declares the field dependency. <code>BoundaryConditions</code> → <code>equation1</code> → <code>Dirichlet</code> sets zero on all four sides.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Solver</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg">CFG file</a> selects <code>case.dimension=2</code>, <code>filename</code> in <code>[cfpdes]</code> set to <code>$cfgdir/bratu.json</code> and <code>cfpdes.solver=Newton</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>See <a href="theory.html" class="xref page">the governing equations</a> and <a href="coefficientformpdes.html" class="xref page">the command reference</a>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/main.cpp">C++ driver</a> selects the compiled variants.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/coefficientformpdes/__init__.py"><code>cfpdes</code> factory</a> is imported from <code>feelpp.toolboxes.cfpdes</code> when the binding is installed.</p>
+</div>
+<div class="paragraph">
+<p>See the <a href="toolbox.html" class="xref page">Bratu configuration</a> for a minimal model block.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_are_coefficient_form_pdes"><a class="anchor" href="#_what_are_coefficient_form_pdes"></a>2. What are Coefficient Form PDEs?</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Coefficient forms in PDE (Partial Differential Equation) toolboxes refer to the representation of the PDE problem in terms of its coefficient functions. In the context of PDEs, the coefficients represent the properties and characteristics of the equation, such as the diffusion coefficient, convection coefficient, reaction coefficient, and others.</p>
@@ -408,7 +447,7 @@ They offer tools for defining the coefficient functions, setting boundary condit
 </div>
 </div>
 <div class="sect1">
-<h2 id="_system_of_pdes"><a class="anchor" href="#_system_of_pdes"></a>2. System of PDEs</h2>
+<h2 id="_system_of_pdes"><a class="anchor" href="#_system_of_pdes"></a>3. System of PDEs</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>A lot of PDE(s) can be writen in a generic form, and depends mainly on the definition of coefficients.
@@ -497,7 +536,7 @@ d_i \frac{\partial u_i}{\partial t} + \nabla \cdot \left( -c_i \nabla u_i - \alp
 </div>
 </div>
 <div class="sect1">
-<h2 id="_coefficients"><a class="anchor" href="#_coefficients"></a>3. Coefficients</h2>
+<h2 id="_coefficients"><a class="anchor" href="#_coefficients"></a>4. Coefficients</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>We need also to respect some constraint on the coefficient shape as described in the next table.</p>
@@ -690,7 +729,7 @@ In the following, <code>mu</code> is a parameter defined e.g. in the <code>Param
 </div>
 </div>
 <div class="sect1">
-<h2 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>4. Initial Conditions</h2>
+<h2 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>5. Initial Conditions</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Initial condition specify the initial conditions for each unknown variable in the equations. Either expressions or fields can be used to define the initial conditions, see more details in <a href="../modeling-analysis-using-json-files.html#_initialconditions" class="xref page">the json specifications</a>.</p>
@@ -764,13 +803,13 @@ the shape of the initial condition must be the same as the unknown shape.
 </div>
 </div>
 <div class="sect1">
-<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>5. Boundary Conditions</h2>
+<h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>6. Boundary Conditions</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Here are supported boundary conditions</p>
 </div>
 <div class="sect2">
-<h3 id="_dirichlet"><a class="anchor" href="#_dirichlet"></a>5.1. Dirichlet</h3>
+<h3 id="_dirichlet"><a class="anchor" href="#_dirichlet"></a>6.1. Dirichlet</h3>
 <div class="paragraph">
 <p>Dirichlet boundary condition is a type of boundary condition commonly used in partial differential equations.
 It specifies the value of the solution at the boundary of the domain.
@@ -843,7 +882,7 @@ u_i = g_i(x,t,\mu), \quad i=1,\dots,N
 </div>
 </div>
 <div class="sect2">
-<h3 id="_neumann"><a class="anchor" href="#_neumann"></a>5.2. Neumann</h3>
+<h3 id="_neumann"><a class="anchor" href="#_neumann"></a>6.2. Neumann</h3>
 <div class="paragraph">
 <p>Neumann boundary condition is another type of boundary condition commonly used in partial differential equations.
 It specifies the normal derivative of the solution at the boundary of the domain.
@@ -924,7 +963,7 @@ Because of the presence of <code>heat_T</code> in the expression, this will be c
 </div>
 </div>
 <div class="sect2">
-<h3 id="_robin"><a class="anchor" href="#_robin"></a>5.3. Robin</h3>
+<h3 id="_robin"><a class="anchor" href="#_robin"></a>6.3. Robin</h3>
 <div class="paragraph">
 <p>Robin boundary condition is a type of boundary condition that combines both Dirichlet and Neumann boundary conditions.
 It specifies a linear combination of the solution and its normal derivative at the boundary of the domain.
@@ -999,7 +1038,7 @@ In a fluid flow problem, a Robin boundary condition may specify a slip coefficie
 </div>
 </div>
 <div class="sect1">
-<h2 id="_finite_element_approximation"><a class="anchor" href="#_finite_element_approximation"></a>6. Finite Element Approximation</h2>
+<h2 id="_finite_element_approximation"><a class="anchor" href="#_finite_element_approximation"></a>7. Finite Element Approximation</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The following table summarizes the supported finite element approximation for each type of unknown.
@@ -1059,10 +1098,10 @@ Feel++ supports a wider range of finite elements, including piecewise arbitrary 
 </div>
 </div>
 <div class="sect1">
-<h2 id="_time_scheme"><a class="anchor" href="#_time_scheme"></a>7. Time scheme</h2>
+<h2 id="_time_scheme"><a class="anchor" href="#_time_scheme"></a>8. Time scheme</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_backward_differences_formula"><a class="anchor" href="#_backward_differences_formula"></a>7.1. Backward Differences Formula</h3>
+<h3 id="_backward_differences_formula"><a class="anchor" href="#_backward_differences_formula"></a>8.1. Backward Differences Formula</h3>
 <div class="paragraph">
 <p>The backward difference formula scheme is a numerical method for approximating the derivative of a function. It is commonly used in numerical analysis and is defined as:</p>
 </div>
@@ -1089,7 +1128,7 @@ Feel++ supports a wider range of finite elements, including piecewise arbitrary 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_theta_scheme"><a class="anchor" href="#_theta_scheme"></a>7.2. Theta scheme</h3>
+<h3 id="_theta_scheme"><a class="anchor" href="#_theta_scheme"></a>8.2. Theta scheme</h3>
 <div class="paragraph">
 <p>The theta scheme is a numerical method for solving partial differential equations. It is a finite difference scheme that combines the forward and backward difference formulas to obtain a weighted average of the solutions at the current and previous time steps. The theta scheme is defined as:</p>
 </div>
@@ -1111,7 +1150,7 @@ Feel++ supports a wider range of finite elements, including piecewise arbitrary 
 </div>
 </div>
 <div class="sect1">
-<h2 id="_stabilized_finite_element_methods"><a class="anchor" href="#_stabilized_finite_element_methods"></a>8. Stabilized finite element methods</h2>
+<h2 id="_stabilized_finite_element_methods"><a class="anchor" href="#_stabilized_finite_element_methods"></a>9. Stabilized finite element methods</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Stabilized finite element methods are a class of numerical methods used to solve partial differential equations (PDEs).
@@ -1133,7 +1172,7 @@ They have also been used in the development of advanced simulation tools for eng
 <p>Coefficient form PDE toolbox provides the possibility to use stabilized finite element methods (GaLS and SUPG) for equations such as the advection diffusion reaction equation.</p>
 </div>
 <div class="sect2">
-<h3 id="_gals"><a class="anchor" href="#_gals"></a>8.1. GaLS</h3>
+<h3 id="_gals"><a class="anchor" href="#_gals"></a>9.1. GaLS</h3>
 <div class="paragraph">
 <p>The Galerkin least squares formulation is a stabilized finite element method used to solve partial differential equations. The variational formulation of the Galerkin least squares method is given by:</p>
 </div>
@@ -1180,7 +1219,7 @@ The Galerkin least squares method with these additional terms has been shown to 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_supg"><a class="anchor" href="#_supg"></a>8.2. SUPG</h3>
+<h3 id="_supg"><a class="anchor" href="#_supg"></a>9.2. SUPG</h3>
 <div class="paragraph">
 <p>The Streamline Upwind Petrov Galerkin (SUPG) method is a stabilized finite element method used to solve partial differential equations. The additional terms in the SUPG method are given by:</p>
 </div>
@@ -1194,10 +1233,10 @@ The Galerkin least squares method with these additional terms has been shown to 
 </div>
 </div>
 <div class="sect2">
-<h3 id="_coefficient_form_pde_toolbox"><a class="anchor" href="#_coefficient_form_pde_toolbox"></a>8.3. Coefficient form PDE toolbox</h3>
+<h3 id="_coefficient_form_pde_toolbox"><a class="anchor" href="#_coefficient_form_pde_toolbox"></a>9.3. Coefficient form PDE toolbox</h3>
 <div class="paragraph">
 <p>Given a <code>cfpdes</code> equation named <code>myeq</code>, SUPG and GaLS can be used as stabilisation methods.
-To enable them use, in the command-line or <code>.cfg</code> file, the option <code>cfpdes.eq.stabilitsation=1</code> and define the stabilisation type <code>cfpdes.eq.stabilitsation.type=gls #supg#unusual-gls #gls</code></p>
+In the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg">advection example</a>, set <code>stabilization=1</code> and <code>stabilization.type=unusual-gls</code> under <code>[cfpdes.equation1]</code>. Replace <code>equation1</code> with the name in your <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json">JSON model</a>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <caption class="title">Table 2. Stabilisation methods</caption>
@@ -1226,19 +1265,22 @@ To enable them use, in the command-line or <code>.cfg</code> file, the option <c
 </tr>
 </tbody>
 </table>
-<div class="paragraph">
-<p>Examples are available <a href="https://github.com/feelpp/feelpp/tree/develop/toolboxes/coefficientformpdes/cases/adr">here</a></p>
-</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_next_steps"><a class="anchor" href="#_next_steps"></a>9. Next steps</h2>
+<h2 id="_next_steps"><a class="anchor" href="#_next_steps"></a>10. Next steps</h2>
 <div class="sectionbody">
-<div class="ulist checklist">
-<ul class="checklist">
+<div class="ulist">
+<ul>
 <li>
-<p><i class="fa fa-check-square-o"></i> <a href="#user:python:pyfeelpptoolboxes/cfpdes.poisson.adoc" class="xref unresolved">The Poisson equation</a></p>
+<p><a href="theory.html" class="xref page">Derive the Bratu residual</a></p>
+</li>
+<li>
+<p><a href="toolbox.html" class="xref page">Configure the Bratu case</a></p>
+</li>
+<li>
+<p><a href="coefficientformpdes.html" class="xref page">Run the coefficient form solver</a></p>
 </li>
 </ul>
 </div>

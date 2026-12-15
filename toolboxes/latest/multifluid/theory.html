@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Theory of Multifluid Flows :: Toolboxes Manual</title>
     <link rel="canonical" href="https://feelpp.github.io/toolbox/toolboxes/latest/multifluid/theory.html">
-    <meta name="description" content="Electrostatics toolbox modeling and theory">
+    <meta name="description" content="Level-set transport and two-fluid coupling">
     <meta name="generator" content="Antora 3.1.4">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -354,7 +354,11 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>We introduce here the methodology associated to multifluid flows.</p>
+<p>The <a href="manual.html#release-case" class="xref page">drop example</a> initializes
+\(\phi(x,y)=\sqrt{(x-0.5)^2+(y-0.5)^2}-0.25\).
+The centre has negative sign and the zero contour is the interface.
+For a closed incompressible system the enclosed area should remain constant.
+Compare it with \(\pi(0.25)^2\) before and after redistancing to quantify numerical drift.</p>
 </div>
 </div>
 </div>
@@ -365,10 +369,7 @@ MathJax.Hub.Config({
 <p>Let&#8217;s define a bounded domain \(\Omega \subset \mathbb{R}^p\) (\(p=2,3\)) decomposed
 into two subdomains \(\Omega_1\) and \(\Omega_2\). We denote \(\Gamma\) the interface
 between the two partitions. The goal of the level set method is to track
-implicitly the interface \(\Gamma(t)\) moving at a velocity \(\mathbf{u}\). The level
-set method has been described in <a href="#osher">[osher]</a> and
-its main ingredient is a continuous scalar function \(\phi\) (the /level
-set/ function) defined on the whole domain. This function is chosen to be
+implicitly the interface \(\Gamma(t)\) moving at a velocity \(\mathbf{u}\). The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/levelset/levelset.cpp">level-set solver</a> uses a continuous scalar field \(\phi\) defined on the whole domain. This function is chosen to be
 positive in \(\Omega_1\), negative in \(\Omega_2\) and zero on \(\Gamma\). The motion
 of the interface is then described by the advection of the level set function
 with a divergence free velocity field \(\mathbf{u}\):</p>
@@ -432,8 +433,7 @@ measure of \(\Gamma\) as \(\varepsilon\) vanishes. However, if \(\phi\) is not a
 distance function, the support of \(\delta_{\varepsilon}\) can have a different
 size on each side of the interface. More precisely, the support of
 \(\delta_{\varepsilon}\) is narrowed on the side where \(|\nabla \phi|&gt;1\) and
-enlarged on regions where \(|\nabla \phi|&lt;1\).  It has been shown in
-<a href="#cottet">[cottet]</a> that replacing \(\phi\) by \(\frac{\phi}{|\nabla \phi|}\) has the
+enlarged on regions where \(|\nabla \phi|&lt;1\).  Where the gradient is nonzero, replacing \(\phi\) by \(\frac{\phi}{|\nabla \phi|}\) has the
 property that \(|\nabla \frac{\phi}{|\nabla \phi|}| \simeq 1\) near the interface
 and has the same iso-value \(0\) as \(\phi\). Thus, replacing \(\phi\) by
 \(\frac{\phi}{|\nabla \phi|}\) as support of the delta function does not move the
@@ -452,8 +452,7 @@ the Heaviside function.</p>
 Equation \eqref{eq:advection} is solved using
 a stabilized finite element method. We have implemented several stabilization
 methods such as Streamline Upwind Diffusion (SUPG), Galerkin Least Square (GLS)
-and Subgrid Scale (SGS). A general review of these methods is available in <a href="#Franca92">[Franca92]</a>. Other available methods include the Continuous Interior
-Penalty method (CIP) are described in <a href="#Burman2006">[Burman2006]</a>.  The variational
+and Subgrid Scale (SGS). See the description of the continuous interior penalty method (CIP) in <a href="#Burman2006">[Burman2006]</a>.  The variational
 formulation at the semi-discrete level for the stabilized equation \eqref{eq:advection} reads, find \(\phi_h
 \in {\mathbb R}_h^k\) such that \(\forall \psi_h \in {\mathbb R}_h^k\) :</p>
 </div>

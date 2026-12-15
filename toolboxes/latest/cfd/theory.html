@@ -351,6 +351,15 @@ MathJax.Hub.Config({
 </aside>
 <article class="doc">
 <h1 class="page">Theory of Laminar Flows</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="manual.html#release-case" class="xref page">CFD1 case</a> uses constant density and viscosity.
+Each term of the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsassemblyresidual.hpp">momentum residual</a> has units of force per volume before integration against the test function.
+A gravitational acceleration \(\boldsymbol g\) would contribute \(\rho_f\boldsymbol g\).</p>
+</div>
+</div>
+</div>
 <div class="sect1">
 <h2 id="_notations_and_units"><a class="anchor" href="#_notations_and_units"></a>1. Notations and units</h2>
 <div class="sectionbody">
@@ -385,8 +394,8 @@ MathJax.Hub.Config({
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\boldsymbol{f}^t_f\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">source term</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg \cdot m^{-3} \cdot s^{-1}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">force per unit volume</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(N \cdot m^{-3}\)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(p_f\)</p></td>
@@ -448,7 +457,7 @@ It can be described by these conservative laws :</p>
 </div>
 </div>
 <div class="paragraph">
-<p>with strain tensor \(D(\boldsymbol{u}_{f})\) defined by :</p>
+<p>with rate-of-strain tensor \(D(\boldsymbol{u}_{f})\) defined by :</p>
 </div>
 <div class="stemblock">
 <div class="title">Strain tensor</div>
@@ -470,7 +479,7 @@ It can be described by these conservative laws :</p>
 <div class="stemblock">
 <div class="title">Rate of deformation</div>
 <div class="content">
-\[\dot{\gamma} \equiv \sqrt{2 \ tr \left( \boldsymbol{D}\left(\boldsymbol{u}_{f}\right)^{2} \right)  }\]
+\[\dot{\gamma} \equiv \sqrt{2 \operatorname{tr} \left( \boldsymbol{D}\left(\boldsymbol{u}_{f}\right)^{2} \right)  }\]
 </div>
 </div>
 <div class="paragraph">
@@ -503,7 +512,7 @@ It can be described by these conservative laws :</p>
 <td class="content">
 <div class="title">Blood flow viscosity</div>
 <div class="paragraph">
-<p>In the context of blood flow modeling, an extension of the power model was proposed by Walburn and Schneck.</p>
+<p>As background beyond the built-in viscosity laws, an extension of the power model was proposed by Walburn and Schneck.</p>
 </div>
 <div class="paragraph">
 <p>The parameters \(k\) and \(n\) are related to the hematocrit \(Ht\) and Total Proteins Minus Albumin (TPMA) as follows</p>

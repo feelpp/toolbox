@@ -357,6 +357,12 @@ MathJax.Hub.Config({
 <p>This toolbox solves a quasi-static conduction model for the electric potential \(V\) in conducting materials.
 The starting point is the <a href="../maxwell/Maxwell.html" class="xref page">Maxwell equations</a>.</p>
 </div>
+<div class="paragraph">
+<p>For the <a href="manual.html#release-case" class="xref page">quarter-turn test</a>, solve the steady conduction equation.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/electric/electricassembly.hpp">weak form</a> subtracts the prescribed normal current density from the right-hand side.
+Thus positive \(g=\mathbf J\cdot\mathbf n\) is an outward current density in A/m².
+In the absence of sources, the integral of the normal current over the whole boundary should vanish.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -706,6 +712,9 @@ If no such condition is set on a boundary part, the natural homogeneous conditio
 </div>
 <div class="sect2">
 <h3 id="_integral_current_condition"><a class="anchor" href="#_integral_current_condition"></a>4.4. Integral current condition</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/electric/electricboundaryconditions.cpp">boundary parser</a> provides local data only. The following integral constraint is a modeling alternative.</p>
+</div>
 <div class="paragraph">
 <p>The integral-current boundary condition</p>
 </div>

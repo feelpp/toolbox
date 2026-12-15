@@ -354,70 +354,41 @@ MathJax.Hub.Config({
 <h2 id="_models"><a class="anchor" href="#_models"></a>1. Models</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The solid mechanics model can be selected in json file :</p>
+<p>Use <code>Models.solid</code> to select the solid model.
+The <a href="manual.html#release-case" class="xref page">cantilever</a> uses the following compact form.</p>
 </div>
 <div class="listingblock">
-<div class="title">Listing : select solid model</div>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Models": { "equations":"Hyper-Elasticity" }</code></pre>
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{"Models":{"solid":{"equations":"Elasticity"}}}</code></pre>
 </div>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Table of Models for <code>model</code> option</caption>
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Model</th>
-<th class="tableblock halign-left valign-top">Name in json</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Linear Elasticity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Elasticity</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Hyper Elasticity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Hyper-Elasticity</code></p></td>
-</tr>
-</tbody>
-</table>
 <div class="paragraph">
-<p>When materials are close to incompressibility, formulations in
-displacement/pressure are available.</p>
+<p>For a finite-strain model, the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/TurekHron/csm1.json">Turek–Hron CSM1 case</a> groups the options under <code>setup</code>.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 2. Table of Models for <code>material_law</code> with hyper elasticity model</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Model</th>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Volumic law</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Saint-Venant-Kirchhoff</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SaintVenantKirchhoff</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">classic, simo1985</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">NeoHookean</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NeoHookean</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">classic, simo1985</p></td>
-</tr>
-</tbody>
-</table>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "Models": {
+    "solid": {
+      "setup": {
+        "equations": "Hyper-Elasticity",
+        "material-model": "StVenantKirchhoff"
+      }
+    }
+  }
+}</code></pre>
+</div>
+</div>
 <div class="paragraph">
-<p>option: <code>mechanicalproperties.compressible.volumic_law</code></p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp">model parser</a> accepts <code>StVenantKirchhoff</code> and <code>NeoHookean</code>.
+For the decoupled neo-Hookean model choose <code>volumetric-strain-energy</code> as <code>classic</code> or <code>simo1985</code>.
+See the <a href="theory.html" class="xref page">stress and energy definitions</a>.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/NAFEMS-LE1/le1.cfg">NAFEMS LE1 configuration</a> uses <code>case.dimension=2</code>, <code>case.discretization=P2</code> and <code>formulation=displacement-pressure</code> under <code>[solid]</code>.
+P2 requires a build with second-order instantiations.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/NAFEMS-LE1/le1.json">LE1 checker</a> compares the stress component at point D with 92.7 MPa using a tolerance of <code>1e-2</code>.
+This value is a reference for LE1 only.</p>
 </div>
 </div>
 </div>
@@ -459,70 +430,34 @@ dimensionless ) and <code>rho</code> the density in \(kg \cdot m^{-3}\).</p>
 <div class="sect1">
 <h2 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>3. Boundary Conditions</h2>
 <div class="sectionbody">
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 3. Boundary conditions</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Options</th>
-<th class="tableblock halign-left valign-top">Type</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Dirichlet</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">faces, edges and component-wise</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">"Dirichlet"</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Neumann</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">scalar, vectorial</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">"Neumann_scalar" or "Neumann_vectorial"</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Pressure follower ,</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Nonlinear boundary condition set in deformed domain</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">TODO</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Robin</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">TODO</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">TODO</p></td>
-</tr>
-</tbody>
-</table>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/solid/solidmechanicsboundaryconditions.cpp">boundary parser</a> reads named conditions under <code>BoundaryConditions.solid</code>.
+Names such as <code>fixed</code> and <code>load</code> identify mesh markers unless <code>markers</code> is given explicitly.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "BoundaryConditions": {
+    "solid": {
+      "displacement": {"fixed": {"expr": "{0,0,0}"}},
+      "normal_stress": {"load": {"expr": "{0,-10000/0.02,0}"}}
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use <code>Robin</code> with <code>expr1</code> and <code>expr2</code> for a mixed condition.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_body_forces"><a class="anchor" href="#_body_forces"></a>4. Body forces</h2>
 <div class="sectionbody">
-<table class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 4. Volumic forces</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Name</th>
-<th class="tableblock halign-left valign-top">Options</th>
-<th class="tableblock halign-left valign-top">Type</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Expression</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Vectorial</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">"VolumicForces"</p></td>
-</tr>
-</tbody>
-</table>
+<div class="paragraph">
+<p>In CSM1, <code>Models.solid.setup.body-forces</code> contains <code>{0,-gravity*1e3}:gravity</code>.
+This volume force includes the density factor and acts throughout the solid.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -531,7 +466,7 @@ dimensionless ) and <code>rho</code> the density in \(kg \cdot m^{-3}\).</p>
 <div class="sect2">
 <h3 id="_exports_for_visualisation"><a class="anchor" href="#_exports_for_visualisation"></a>5.1. Exports for visualisation</h3>
 <div class="paragraph">
-<p>The fields allowed to be exported in the <code>Fields</code> section are:</p>
+<p>The fields allowed to be exported in the <code>PostProcess.solid.Exports.fields</code> section are:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -638,7 +573,7 @@ dimensionless ) and <code>rho</code> the density in \(kg \cdot m^{-3}\).</p>
 {
     "&lt;tag&gt;":
     {
-        "markers":"marker&gt;",
+        "markers":"&lt;marker&gt;",
         "fields":["displacement","velocity"]
     }
 }</code></pre>
@@ -660,19 +595,7 @@ dimensionless ) and <code>rho</code> the density in \(kg \cdot m^{-3}\).</p>
 <h2 id="_run_simulations"><a class="anchor" href="#_run_simulations"></a>6. Run simulations</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Avalaible application :</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><code>feelpp_toolbox_solid</code></p>
-</li>
-</ul>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre>mpirun -np 4 feelpp_toolbox_solid --config-file=&lt;myfile.cfg&gt;</pre>
-</div>
+<p>See the <a href="solid.html" class="xref page">Solid command reference</a> for the cantilever command and options.</p>
 </div>
 </div>
 </div>

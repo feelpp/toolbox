@@ -351,6 +351,15 @@ MathJax.Hub.Config({
 </aside>
 <article class="doc">
 <h1 class="page">Theory of Turbulent Flows</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/turbulence-plane-channel/cfd2d.json">plane channel example</a> sets <code>Models.fluid.turbulence.enable</code> to <code>1</code> and selects <code>Spalart-Allmaras</code>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp">model parser</a> also accepts <code>k-epsilon</code>.
+The <a href="manual.html#release-case" class="xref page">CFD1 case</a> is laminar and does not activate either closure.</p>
+</div>
+</div>
+</div>
 <div class="sect1">
 <h2 id="_notations_and_units"><a class="anchor" href="#_notations_and_units"></a>1. Notations and units</h2>
 <div class="sectionbody">
@@ -385,8 +394,8 @@ MathJax.Hub.Config({
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\boldsymbol{f}^t\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">source term</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(kg \cdot m^{-3} \cdot s^{-1}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">force per unit volume</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(N \cdot m^{-3}\)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(p\)</p></td>
@@ -454,7 +463,7 @@ and the fluctuating component (\(\boldsymbol{u}^{\prime}\)), which can be writte
 </div>
 </div>
 <div class="paragraph">
-<p>and strain tensor \(D(\boldsymbol{u})\)  :</p>
+<p>and rate-of-strain tensor \(D(\boldsymbol{u})\)  :</p>
 </div>
 <div class="stemblock">
 <div class="content">

@@ -354,102 +354,127 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph lead">
-<p>Welcome to the Heat Transfer and Fluid toolbox</p>
+<p>Use the velocity to transport heat and the temperature to compute buoyancy.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_heat_fluid_toolbox"><a class="anchor" href="#_heat_fluid_toolbox"></a>1. Heat Fluid Toolbox</h2>
+<h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Natural convection in a cavity</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Setting and source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Buoyancy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.cfg">CFG file</a> sets <code>use-natural-convection=1</code>, <code>Boussinesq.ref-temperature</code> set to <code>0</code> and <code>gravity-force={0,-1}</code> under <code>[heat-fluid]</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scaling</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/NaturalConvection/cavity/2d_laminar.json">JSON model</a> uses <code>Ra=1e5</code>, <code>Pr=0.71</code>, <code>rho=Cp=beta=1</code>, <code>mu=sqrt(Pr/Ra)</code> and <code>k=1/sqrt(Ra*Pr)</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wall data</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">All walls have zero velocity. <code>BoundaryConditions</code> → <code>heat</code> → <code>temperature</code> imposes 0.5 on <code>hot_wall</code> and −0.5 on <code>cold_wall</code>. These values are dimensionless.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Elements</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>case.dimension=2</code> selects the plane cavity. The driver defaults to <code>P1-P2P1</code> for temperature, velocity and pressure.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>See <a href="theory.html" class="xref page">the governing equations</a> and <a href="heatfluid.html" class="xref page">the command reference</a>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp">C++ driver</a> selects the compiled variants.
+For builds with Python bindings, see the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heatfluid/__init__.py"><code>heatfluid</code> factory</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_heat_fluid_toolbox"><a class="anchor" href="#_heat_fluid_toolbox"></a>2. Heat Fluid Toolbox</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_models"><a class="anchor" href="#_models"></a>1.1. Models</h3>
-
-</div>
-<div class="sect2">
-<h3 id="_materials"><a class="anchor" href="#_materials"></a>1.2. Materials</h3>
-
-</div>
-<div class="sect2">
-<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>1.3. Boundary Conditions</h3>
-<div class="sect3">
-<h4 id="_dirichlet"><a class="anchor" href="#_dirichlet"></a>1.3.1. Dirichlet</h4>
-<div class="stemblock">
-<div class="content">
-\[T = g \quad \text{ on } \Gamma\]
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_neumann"><a class="anchor" href="#_neumann"></a>1.3.2. Neumann</h4>
-<div class="stemblock">
-<div class="content">
-\[-k \nabla T \cdot \boldsymbol{n} = g \quad \text{ on } \Gamma\]
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_robin"><a class="anchor" href="#_robin"></a>1.3.3. Robin</h4>
-<div class="stemblock">
-<div class="content">
-\[-k \nabla T \cdot \boldsymbol{n} = h \left( T - g \right) \quad \text{ on } \Gamma\]
-</div>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>1.4. Initial Conditions</h3>
-
-</div>
-<div class="sect2">
-<h3 id="_post_processing"><a class="anchor" href="#_post_processing"></a>1.5. Post Processing</h3>
-<div class="sect3">
-<h4 id="_exports"><a class="anchor" href="#_exports"></a>1.5.1. Exports</h4>
+<h3 id="_models"><a class="anchor" href="#_models"></a>2.1. Models</h3>
 <div class="paragraph">
-<p>The fields allowed to be exported in the <code>fields</code> section are:</p>
+<p>Use <code>Models.fluid.equations</code> to select <code>Navier-Stokes</code>.
+In the <a href="#release-case">cavity</a>, the CFG prefix is <code>heat-fluid</code> and the JSON mesh key is <code>Meshes.heatfluid.Import</code>.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>temperature</p>
-</li>
-<li>
-<p>velocity-convection</p>
-</li>
-<li>
-<p>thermal-conductivity</p>
-</li>
-<li>
-<p>density</p>
-</li>
-<li>
-<p>pid</p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_measures"><a class="anchor" href="#_measures"></a>1.5.2. Measures</h4>
-<div class="sect4">
-<h5 id="_normal_heat_flux"><a class="anchor" href="#_normal_heat_flux"></a>Normal-Heat-Flux</h5>
-
-</div>
-<div class="sect4">
-<h5 id="_evaluation_at_points"><a class="anchor" href="#_evaluation_at_points"></a>Evaluation at points</h5>
-<div class="ulist">
-<ul>
-<li>
-<p>temperature</p>
-</li>
-</ul>
-</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">case.dimension=2
+[heat-fluid]
+filename=$cfgdir/2d_laminar.json
+use-natural-convection=1
+Boussinesq.ref-temperature=0
+gravity-force={0,-1}</code></pre>
 </div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_stabilization_methods"><a class="anchor" href="#_stabilization_methods"></a>1.6. Stabilization methods</h3>
+<h3 id="_materials"><a class="anchor" href="#_materials"></a>2.2. Materials</h3>
+<div class="paragraph">
+<p>Define <code>rho</code>, <code>mu</code>, <code>k</code>, <code>Cp</code> and the thermal expansion coefficient <code>beta</code> on the fluid region.
+Use the same temperature scale for the boundary data and reference temperature.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_boundary_conditions"><a class="anchor" href="#_boundary_conditions"></a>2.3. Boundary Conditions</h3>
 <div class="sect3">
-<h4 id="_gls_family"><a class="anchor" href="#_gls_family"></a>1.6.1. GLS family</h4>
-
+<h4 id="_dirichlet"><a class="anchor" href="#_dirichlet"></a>2.3.1. Dirichlet</h4>
+<div class="paragraph">
+<p>Set <code>BoundaryConditions.fluid.velocity</code> on the walls and <code>BoundaryConditions.heat.temperature</code> on the prescribed-temperature boundaries.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_neumann"><a class="anchor" href="#_neumann"></a>2.3.2. Neumann</h4>
+<div class="paragraph">
+<p>The <a href="../heat/toolbox.html" class="xref page">Heat flux convention</a> uses positive values for energy entering the domain.
+An insulated wall has zero flux.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_robin"><a class="anchor" href="#_robin"></a>2.3.3. Robin</h4>
+<div class="paragraph">
+<p>Under <code>BoundaryConditions.heat.convective_heat_flux</code> set <code>h</code> and <code>Text</code> for exchange with the ambient fluid.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_initial_conditions"><a class="anchor" href="#_initial_conditions"></a>2.4. Initial Conditions</h3>
+<div class="paragraph">
+<p>For transient data, use the submodel keys <code>heat</code> and <code>fluid</code> under <code>InitialConditions</code>.
+Check the time interval under <code>[ts]</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_post_processing"><a class="anchor" href="#_post_processing"></a>2.5. Post Processing</h3>
+<div class="sect3">
+<h4 id="_exports"><a class="anchor" href="#_exports"></a>2.5.1. Exports</h4>
+<div class="paragraph">
+<p>The cavity exports <code>fluid.velocity</code>, <code>fluid.pressure</code>, <code>heat.temperature</code> and <code>pid</code> under <code>PostProcess.heatfluid.Exports.fields</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_measures"><a class="anchor" href="#_measures"></a>2.5.2. Measures</h4>
+<div class="paragraph">
+<p>Inspect <code>PostProcess.heatfluid.Measures.Statistics.Nusselt_number</code> for the wall-normal temperature derivative.
+The sign depends on the outward normal.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_stabilization_methods"><a class="anchor" href="#_stabilization_methods"></a>2.6. Stabilization methods</h3>
+<div class="paragraph">
+<p>Use the fluid subsection <code>[heat-fluid.fluid]</code> for flow-specific options.
+See the <a href="../cfd/manual.html" class="xref page">CFD model</a> and <a href="heatfluid.html" class="xref page">coupled command reference</a>.</p>
 </div>
 </div>
 </div>

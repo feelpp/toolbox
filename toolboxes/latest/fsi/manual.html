@@ -354,36 +354,114 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph lead">
-<p>Welcome to the Fluid Structure Interaction toolbox</p>
-</div>
-<div class="paragraph">
-<p>Fluid Structure Interaction (FSI) is a toolbox for the simulation of fluid-structure interaction problems. It is based on the partitioned approach, where the fluid and the structure are solved separately and the coupling is performed by exchanging the forces between the two solvers. The fluid solver is based on the Navier-Stokes equations, while the structure solver is based on the  equations of elasticity. The coupling is performed using different schemes (explicit, semi-implicit) and the Arbitrary Lagrangian Eulerian mapping.</p>
+<p>Exchange velocity and traction between fluid and solid subproblems on a moving interface.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_fsi_toolbox"><a class="anchor" href="#_fsi_toolbox"></a>1. FSI Toolbox</h2>
+<h2 id="release-case"><a class="anchor" href="#release-case"></a>1. Elastic cavity</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Setting and source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Domains and interface</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/cases/cavity2d/cavity2d.json">JSON file</a> assigns <code>Navier-Stokes</code> to <code>Fluid</code> and <code>Hyper-Elasticity</code> to <code>Solid</code>. <code>interface</code> under <code>Models.fsi.setup</code> names <code>fsi-wall</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mesh motion</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Meshes.fluid.MeshMotion</code> restricts the moving mesh to <code>Fluid</code>. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/cases/cavity2d/cavity2d.cfg">CFG file</a> sets <code>conforming-interface=true</code> in <code>[fsi]</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Coupling</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use the active settings <code>coupling-type</code> set to <code>Semi-Implicit</code> and <code>coupling-bc=robin-robin</code>. The descriptive <code>directory</code> string in this case mentions a different method and does not select it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Executable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pick <code>feelpp_toolbox_fsi_2d</code> for this cavity. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/CMakeLists.txt">build targets</a> separate the two dimensions.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>See <a href="theory.html" class="xref page">the governing equations</a> and <a href="fsi.html" class="xref page">the command reference</a>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/main_fsi.cpp">C++ driver</a> selects the compiled variants.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/CMakeLists.txt">Python build list</a> leaves the FSI binding disabled.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_fsi_toolbox"><a class="anchor" href="#_fsi_toolbox"></a>2. FSI Toolbox</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>We present the FSI toolbox interface. The fluid configuration is documented in the <a href="../cfd/toolbox.html" class="xref page">CFD Toolbox</a> and the structure configuration is documented in the <a href="../cfd/toolbox.html" class="xref page">CSM Toolbox</a>. There remains to document the coupling strategies between the fluid and the structure.</p>
+<p>Use the <a href="../cfd/manual.html" class="xref page">fluid model</a> and <a href="../csm/manual.html" class="xref page">solid model</a> in the same JSON file.
+The <a href="#release-case">cavity configuration</a> selects the coupling in the CFG file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[fsi]
+filename=$cfgdir/cavity2d.json
+mesh.filename=$cfgdir/cavity2d.geo
+fluid-mesh.markers=Fluid
+solid-mesh.markers=Solid
+conforming-interface=true
+coupling-type=Semi-Implicit
+coupling-bc=robin-robin</code></pre>
+</div>
 </div>
 <div class="sect2">
-<h3 id="_coupling_strategies"><a class="anchor" href="#_coupling_strategies"></a>1.1. Coupling strategies</h3>
-<div class="sect3">
-<h4 id="_ale_coupling"><a class="anchor" href="#_ale_coupling"></a>1.1.1. ALE coupling</h4>
-
+<h3 id="_coupling_strategies"><a class="anchor" href="#_coupling_strategies"></a>2.1. Coupling strategies</h3>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fsi/fsi.cpp">FSI driver</a> reads <code>coupling-type</code> and <code>coupling-bc</code> separately.
+The first controls the time coupling and the second controls the transmission conditions.</p>
 </div>
 <div class="sect3">
-<h4 id="_dirichlet_neumann_coupling"><a class="anchor" href="#_dirichlet_neumann_coupling"></a>1.1.2. Dirichlet-Neumann coupling</h4>
-
+<h4 id="_ale_coupling"><a class="anchor" href="#_ale_coupling"></a>2.1.1. ALE coupling</h4>
+<div class="paragraph">
+<p>The fluid mesh follows the interface displacement, with the remaining motion determined by the ALE extension.
+The example sets BDF order two under both <code>[fluid.bdf]</code> and <code>[fluid.alemesh.bdf]</code>.</p>
+</div>
 </div>
 <div class="sect3">
-<h4 id="_robin_robin_coupling"><a class="anchor" href="#_robin_robin_coupling"></a>1.1.3. Robin-Robin coupling</h4>
-
+<h4 id="_dirichlet_neumann_coupling"><a class="anchor" href="#_dirichlet_neumann_coupling"></a>2.1.2. Dirichlet-Neumann coupling</h4>
+<div class="paragraph">
+<p>With <code>dirichlet-neumann</code>, transfer kinematic data to the fluid and fluid traction to the solid.</p>
+</div>
 </div>
 <div class="sect3">
-<h4 id="_generalized_robin_neuman_coupling"><a class="anchor" href="#_generalized_robin_neuman_coupling"></a>1.1.4. Generalized Robin-Neuman coupling</h4>
-
+<h4 id="_robin_robin_coupling"><a class="anchor" href="#_robin_robin_coupling"></a>2.1.3. Robin-Robin coupling</h4>
+<div class="paragraph">
+<p>The cavity uses <code>robin-robin</code>, combining velocity and traction in both transmission conditions.
+See the <a href="theory.html" class="xref page">interface equations</a> for the signs.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_generalized_robin_neumann_coupling"><a class="anchor" href="#_generalized_robin_neumann_coupling"></a>2.1.4. Generalized Robin-Neumann coupling</h4>
+<div class="paragraph">
+<p>The alternative <code>robin-neumann-generalized</code> includes a structural contribution in the fluid boundary operator.
+Check the selected strategy and time scheme before reusing its parameters.</p>
+</div>
+<div class="paragraph">
+<p>From the Feel++ source root, run</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">feelpp_toolbox_fsi_2d --config-file toolboxes/fsi/cases/cavity2d/cavity2d.cfg</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>See the <a href="fsi.html" class="xref page">FSI command reference</a>.</p>
+</div>
 </div>
 </div>
 </div>

@@ -659,20 +659,8 @@ It is always necessary to define also the material we work on.</p>
 <h2 id="_create_applications"><a class="anchor" href="#_create_applications"></a>4. Create applications</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>In order to solve linear elasticity problem, an application should contain at least</p>
-</div>
-<div class="listingblock">
-<div class="title">Minimal Elasticity case</div>
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-cpp hljs" data-lang="cpp">typedef FeelModels::MixedElasticity&lt;FEELPP_DIM,FEELPP_ORDER&gt; me_type;
-auto ME = me_type::New("mixedelasticity");
-ME-&gt;init();
-ME-&gt;solve();
-ME-&gt;exportResults();</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The assembling for the constant part is inside the initialization, while the assembling of the non-constant part (e.g. the right hand side) is in the solve method.</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/mixedelasticity_main.cpp">0.112.0 driver</a> instantiates <code>MixedPoisson</code> with <code>Tensor2Symm</code> and <code>MixedPoissonPhysics::Elasticity</code>.
+The prefix is <code>hdg.elasticity</code>. The active dispatch is P1 on first-order simplices in 2D or 3D.</p>
 </div>
 </div>
 </div>
@@ -680,15 +668,15 @@ ME-&gt;exportResults();</code></pre>
 <h2 id="_run_simulations"><a class="anchor" href="#_run_simulations"></a>5. Run simulations</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Programme available to run simulations:</p>
+<p>From the Feel++ source root with the optional target installed, run</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-mpirun hljs" data-lang="mpirun">mpirun -np 4 feelpp_toolbox_mixed-elasticity-model_3DP{&lt;polynomial_order&gt;}_G{&lt;geometric_order&gt;}`</code></pre>
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">feelpp_toolbox_hdg_elasticity --config-file toolboxes/hdg/cases/elasticity/quarterturn/quarterturn2D.cfg</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>with  <polynomial_order>=0,1,2,3,4  and  <geometric_order>=1,2 .</p>
+<p>See the <a href="manual.html#release-case" class="xref page">case settings</a> and <a href="hdg_elasticity.html" class="xref page">command reference</a>.</p>
 </div>
 </div>
 </div>

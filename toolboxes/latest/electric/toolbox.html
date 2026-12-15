@@ -641,7 +641,8 @@ Use it to set the potential reference and stabilize models that would otherwise 
 </div>
 </div>
 <div class="paragraph">
-<p>If a boundary has no explicit condition, the natural insulation condition (<code>J.n = 0</code>) applies.
+<p>A positive <code>expr</code> in this condition sends current out of the domain.
+If a boundary has no explicit condition, the natural insulation condition (<code>J.n = 0</code>) applies.
 This is useful for external boundaries where no current exchange is intended.</p>
 </div>
 </div>
@@ -844,7 +845,7 @@ This is useful for external boundaries where no current exchange is intended.</p
 <p><code>case.dimension</code> supports 2 or 3.</p>
 </li>
 <li>
-<p><code>case.discretization</code> supports <code>P&lt;k&gt;</code> (dynamic order for potential). <code>G1</code> geometry is currently required.</p>
+<p><code>case.discretization</code> selects a compiled potential space. The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp">0.112.0 driver</a> dispatches P1 and P2 in two and three dimensions.</p>
 </li>
 <li>
 <p>The implementation is steady-state (no transient electric solve yet).</p>

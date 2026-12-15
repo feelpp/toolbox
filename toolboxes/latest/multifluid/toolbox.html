@@ -350,8 +350,26 @@ MathJax.Hub.Config({
 </aside>
 <article class="doc">
 <h1 class="page">Multifluid Flow</h1>
-<div class="paragraph lead">
-<p>Welcome to the Multifluid toolbox</p>
+<div class="sect1">
+<h2 id="_run_the_optional_solver"><a class="anchor" href="#_run_the_optional_solver"></a>1. Run the optional solver</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/multifluid/CMakeLists.txt">application targets</a> select dimension at build time.
+For the <a href="manual.html#release-case" class="xref page">drop case</a>, first check for the 2D executable.
+Run from the Feel++ source root.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">command -v feelpp_toolbox_multifluid_2d &amp;&amp;
+  feelpp_toolbox_multifluid_2d --config-file toolboxes/multifluid/cases/drop/drop2d.cfg</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Check <code>multifluid.filename</code> and <code>multifluid.mesh.filename</code> against the configuration directory.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/multifluid/multifluid.cpp">coupling implementation</a> combines the flow and interface data.
+See the <a href="theory.html" class="xref page">sign and area checks</a>.</p>
+</div>
+</div>
 </div>
 </article>
   </div>

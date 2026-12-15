@@ -350,6 +350,16 @@ MathJax.Hub.Config({
 </aside>
 <article class="doc">
 <h1 class="page">Coupled Mixed Poisson</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>See the <a href="manual.html#release-case" class="xref page">linear circuit inputs</a> and the <a href="hdg_coupledpoisson.html" class="xref page">command reference</a>.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/coupledmixedpoisson_main.cpp">driver</a> defaults to 3D P1.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/hdg/cases/coupledpoisson/1-linear/CMakeLists.txt">test build</a> generates <code>test3d0d_linear/test3d0d_linear.fmu</code> from Modelica.
+Verify that this file exists relative to the CFG before running the case.</p>
+</div>
+</div>
+</div>
 <div class="sect1">
 <h2 id="_models"><a class="anchor" href="#_models"></a>1. Models</h2>
 <div class="sectionbody">
@@ -397,12 +407,12 @@ MathJax.Hub.Config({
 <div class="sect2">
 <h3 id="_coupling"><a class="anchor" href="#_coupling"></a>2.1. Coupling</h3>
 <div class="paragraph">
-<p>On the flux/current-density/heat-flux:</p>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/hdg/mixedpoissonboundaryconditions.cpp">boundary parser</a> reads the following entry under <code>BoundaryConditions.poisson</code>.</p>
 </div>
 <div class="listingblock">
 <div class="title">Example of a Coupling boundary condition</div>
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"Coupling":
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">"CouplingODEs":
 {
     "buffer":
     {

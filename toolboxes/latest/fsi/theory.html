@@ -354,6 +354,12 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
+<p>In the <a href="manual.html#release-case" class="xref page">elastic cavity</a> compare velocity and force on the same interface.
+The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fsi/fsiinterpolation.cpp">interface transfer</a> relates the two discrete fields.
+Use a common configuration and opposite outward normals before summing tractions.
+Zero relative velocity and zero net interface force provide two independent checks.</p>
+</div>
+<div class="paragraph">
 <p>The Fluid Structure models are formed from the combination of a <a href="../csm/manual.html" class="xref page">Solid model</a> and a <a href="../cfd/manual.html" class="xref page">Fluid model</a>.</p>
 </div>
 </div>
@@ -605,7 +611,7 @@ the structure density, \(E_s (\textrm{ kg}\,\textrm{mm}^{-1}\,\textrm{s}^{-2})\)
 </div>
 </div>
 <div class="paragraph">
-<p>\(\boldsymbol{(1)}, \boldsymbol{(2)}, \boldsymbol{(3)}\) are the fluid-struture coupling conditions, respectively velocities continuity, constraint continuity and geometric continuity.</p>
+<p>\(\boldsymbol{(1)}, \boldsymbol{(2)}, \boldsymbol{(3)}\) are the fluid–structure coupling conditions. They enforce velocity continuity, traction balance and geometric compatibility.</p>
 </div>
 <div class="sect2">
 <h3 id="_fluid_structure_coupling_conditions_with_1d_reduced_model"><a class="anchor" href="#_fluid_structure_coupling_conditions_with_1d_reduced_model"></a>4.1. Fluid structure coupling conditions with 1D reduced model</h3>

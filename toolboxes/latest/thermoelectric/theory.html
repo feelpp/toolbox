@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Thermo-Electric Toolbox :: Toolboxes Manual</title>
+    <title>Theory of Joule Heating :: Toolboxes Manual</title>
     <link rel="canonical" href="https://feelpp.github.io/toolbox/toolboxes/latest/thermoelectric/theory.html">
-    <meta name="description" content="Thermo-Electric modeling theory">
+    <meta name="description" content="Current conservation and heat production in conducting subdomains">
     <meta name="generator" content="Antora 3.1.4">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -325,7 +325,7 @@ MathJax.Hub.Config({
   <nav class="breadcrumbs" aria-label="breadcrumbs">
   <ul>
     <li><a href="../index.html">Toolboxes Manual</a></li>
-    <li><a href="theory.html">Thermo-Electric Toolbox</a></li>
+    <li><a href="theory.html">Theory of Joule Heating</a></li>
   </ul>
 </nav>
 
@@ -350,16 +350,11 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Thermo-Electric Toolbox</h1>
+<h1 class="page">Theory of Joule Heating</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>This section focuses on defining and solving of a thermo-electric model, which couples heat transfer and electrostatic models.
-The current flow inside an electrical conductor leads to the heating of the material, due to Joule effect.
-The temperature in the conductor can be deduced from the standard heat equation whose source term reads from the electrical potential to mimic the Joule effect.</p>
-</div>
-<div class="paragraph">
-<p>In the following sections, the domain is denoted by \(\Omega \subset \mathbb{R}^d\), \(d=2,3\) and its border by \(\Gamma\).</p>
+<p>The <a href="manual.html#release-case" class="xref page">2D example</a> solves for electric potential on conducting regions and temperature on the full thermal domain.</p>
 </div>
 </div>
 </div>
@@ -367,54 +362,17 @@ The temperature in the conductor can be deduced from the standard heat equation 
 <h2 id="_electrostatic_problem"><a class="anchor" href="#_electrostatic_problem"></a>1. Electrostatic problem</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The electrostatic model consists in a diffusion equation. The electrical potential \(V\) satisfies</p>
+<p>For scalar conductivity \(\sigma&gt;0\), the electric field, current density and charge balance are</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\nabla\cdot(-\sigma\nabla V) = 0 ~~\text{in}~~ \Omega\]
+\[ \boldsymbol E=-\nabla V,\qquad \boldsymbol J=\sigma\boldsymbol E,\qquad
+ \nabla\cdot\boldsymbol J=0 .\]
 </div>
 </div>
 <div class="paragraph">
-<p>where \(\sigma\) is the electrical conductivity.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-The electrical conductivity \(\sigma\) often depends on the temperature. The thermo-electric model becomes non-linear in this case.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>The current flow within the conductor is modeled by a difference in electrical potential between the current input \(\Gamma_{in} \subset \Gamma\) and the current output \(\Gamma_{out} \subset \Gamma\).</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>\(V=0 ~~\text{on}~~ \Gamma_{in}\)</p>
-</li>
-<li>
-<p>\(V=V_{out} ~~\text{on}~~ \Gamma_{out}\).</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>We consider in this model that all other boundaries are electrically insulating. This conditions reads from the current density \(\mathbf{j} = - \sigma \nabla V\) as</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>\(\mathbf{j}\cdot\mathbf{n} = -\sigma\nabla V\cdot\mathbf{n} = 0 ~~\text{on}~~ \Gamma  \setminus (\Gamma_{in} \cup \Gamma_{out})\).</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>The local form of Joule&#8217;s law defines the heat source corresponding to Joule effect as the dot product of the current density \(\mathbf{j} = - \sigma \nabla V\) by the electric field \(E=-\nabla V\).
-This product \(P = \sigma \nabla V \cdot \nabla V\) will be the source term of the heat equation defined in the next section.</p>
+<p>Fix a reference potential on each disconnected conductor to remove its constant nullspace.
+The dissipated power density is \(Q_J=\boldsymbol J\cdot\boldsymbol E=\sigma\,\nabla V\cdot\nabla V\geq 0\) in W/m³.</p>
 </div>
 </div>
 </div>
@@ -422,49 +380,19 @@ This product \(P = \sigma \nabla V \cdot \nabla V\) will be the source term of t
 <h2 id="_heat_transfer_problem"><a class="anchor" href="#_heat_transfer_problem"></a>2. Heat transfer problem</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The temperature \(T\) satisfies the standard heat equation with the previously introduced Joule effect as source term,</p>
+<p>For steady conduction with no other heat source and thermal conductivity \(k\), the heat balance reads</p>
 </div>
 <div class="stemblock">
 <div class="content">
-\[\nabla\cdot(-k\nabla T) = \sigma\nabla V\cdot \nabla V ~~\text{in}~~ \Omega\]
+\[ -\nabla\cdot(k\nabla T)=Q_J .\]
 </div>
 </div>
 <div class="paragraph">
-<p>where \(k\) is the thermal conductivity.<br></p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-As for the electrical conductivity \(\sigma\), the thermal conductivity \(k\) can also depends on temperature.
-</td>
-</tr>
-</table>
-</div>
-<div class="paragraph">
-<p>The thermal flux can eventually be controled by a water cooling process which limit the heating.
-The thermal exchange between the electrical conductor and the cooling water is governed by a convection phenomenon involving a heat transfert coefficient \(h\) and the water temperature \(T_c\).
-This cooling process is handled by a Robin condition on the cooled regions \(\Gamma_{c} \subset \Gamma\)</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>\(-k\nabla T\cdot\mathbf{n} = h(T-T_c) ~~\text{on}~~ \Gamma_{C}\)</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>We consider that the thermal exchanges are limited to the cooled region, which amounts to apply an homogeneous Neumann condition on all other boundaries.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>\(-k\nabla T\cdot \mathbf{n} = 0 ~~\text{on}~~ \Gamma \setminus \Gamma_{C}\)</p>
-</li>
-</ul>
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/thermoelectric/thermoelectricassemblylinear.cpp">coupled assembly</a> integrates the Joule term on the common electric and thermal support.
+Set \(Q_J=0\) in the remaining thermal regions.
+An insulated boundary has \(-k\nabla T\cdot\boldsymbol n=0\).
+At steady state the total outward heat flux should equal the integral of the Joule source.
+This is a balance to check on a computed solution.</p>
 </div>
 </div>
 </div>
