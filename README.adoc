@@ -5,10 +5,9 @@ ifdef::env-github,env-browser[]
 endif::[]
 :stem: latexmath
 
+image::https://github.com/feelpp/toolbox/actions/workflows/ci.yml/badge.svg?branch=develop[Build and Deploy,link="https://github.com/feelpp/toolbox/actions/workflows/ci.yml"]
 
-image::https://api.netlify.com/api/v1/badges/4026f83d-53a1-4ad6-86e7-b6bda4298cc6/deploy-status[link:https://app.netlify.com/sites/dashing-twilight-9661e1/deploys[Netlify Status]]
-
-
+Read the https://feelpp.github.io/toolbox/toolboxes/latest/index.html[Toolboxes Manual] on GitHub Pages.
 
 List of Toolboxes
 
