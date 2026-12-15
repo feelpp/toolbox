@@ -20,6 +20,58 @@ runs a solver, executes a generator or downloads a scene. The unit tests work
 without a solver clone. Review the generated diff and build both the standalone
 manual and the book before publishing.
 
+## Solid studies
+
+The tagged cases live under `toolboxes/solid/cases/` in Feel++. The other
+inputs are in the current manual's `toolboxes/modules/csm/examples/`.
+Pin the latter with `SOLID_STUDIES` for source links and `SOLID_TREE`
+for offline validation. Obtain the tree with
+`git rev-parse HEAD:toolboxes/modules/csm/examples` after committing the
+reviewed inputs. The tree survives a squash. The original `STUDIES` pin
+still identifies the other modules and the unchanged historical copies.
+
+The launcher has 19 Solid commands for 18 configurations. The T9
+geometries share one CFG. Keep the point-load diagnostic separate until
+a loaded displacement and a force balance have been verified.
+
+Use the launcher revision from `sources.py` to check the discovery keys
+against both checkouts. From the root of the manual, run
+
+```sh
+fpp scan solid --feelpp ../feelpp --toolbox . --json
+fpp solid scan --online --json
+fpp list solid
+```
+
+Compare the CFG path, source and fingerprint before adding a bookmark.
+Use the complete source-qualified key in each study. A saved path does
+not provide a run command. Verify a run separately against the input
+hashes, effective options and output directory of its reference recipe.
+The generator checks the driver, CFG path, options and archive identifiers
+against the pinned launcher. It verifies the local files by SHA-256.
+Preview both T9 commands and check that the geometry and output paths differ.
+
+For each new native result, record the case, exact overrides, Girder revision,
+file IDs and SHA-256 digests in `solid-results.json`. Check the archive
+and scene by anonymous download before updating the record. The tests
+match the committed figure, links, effective options and sampled time
+window without downloading anything.
+
+The Solid catalog uses the responsive Antora UI grid. The title opens the
+study and the figure opens the corresponding results. Reuse the study PNG
+and its alternative text. By default the generator uses the page title,
+description and `[[results]]` anchor. For multiple results on one page, add
+a distinct anchor to each result and a `PREVIEWS` entry in `topics.py`
+keyed by the figure stem. A second geometry can link to its own command
+without repeating the CFG anchor. Keep diagnostics without a verified
+result in the catalog as text only.
+
+Use seconds in a scene only for physical time. For a load sweep keep the
+step-to-load mapping in the archive and label the final load in the scene
+title. Omit the scene's `time` key. For transient runs retain every CSV
+sample, the last frame and the limits of the recorded interval. Distinguish
+point probes and spatial statistics from extrema over exported mesh nodes.
+
 ## Add a case
 
 1. Inspect the tracked CFG and its dependencies in the intended revision.
@@ -36,7 +88,8 @@ manual and the book before publishing.
    to JSON, GEO and MSH files. An absent local file may need to be generated
    or obtained separately. Review nested model references, markers, plugins,
    solver defaults, remeshing events and command overrides by hand.
-4. Add a verified selector to `RUNS` only after a reference run. Match the
+4. After a reference run, record a Solid study in `solid-results.json` or
+   a result embedded in a model manual in `RUNS`. Match the
    installed input path, model layers, driver, numerical settings and time
    interval to the launcher. Place the command, measurements, run resources,
    interactive scene and reproduction archive under its anchor in the manual.

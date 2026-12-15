@@ -1,6 +1,6 @@
 = Computational Solid Mechanics
 :page-tags: manual
-:description: Computational Solid Mechanics toolbox user Manual
+:description: Set up a Solid model, choose a discretization and check displacement and stress against two reference solutions.
 :page-illustration: pass:[toolboxes::manual.svg]
 :python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/solid/__init__.py
 
@@ -16,22 +16,17 @@ Browse the xref:case-catalog.adoc[examples and input files] for this model.
 Follow the xref:cantilever/index.adoc#solid-3d[3D cantilever study] to derive the end traction and compare the computed deflection with beam theory.
 The xref:cantilever/index.adoc#quickstart-2d[2D Quickstart beam] uses a different geometry, stiffness and load.
 
-[cols="1,2",options="header",role="striped compact"]
-|===
-|Model |Setting and source
+Small-strain elasticity::
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/cantilever/cantilever.json[JSON model] sets `Models.solid.equations` to `Elasticity`. The material provides `E`, `nu` and `rho`.
 
-|Small-strain elasticity
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/cantilever/cantilever.json[JSON model] sets `Models.solid.equations` to `Elasticity`. The material provides `E`, `nu` and `rho`.
+Support and load::
+In `BoundaryConditions.solid`, `displacement.fixed` clamps the support. The vector in `normal_stress.load` applies a downward traction of 500,000 Pa.
 
-|Support and load
-|In `BoundaryConditions.solid`, `displacement.fixed` clamps the support. The vector in `normal_stress.load` applies a downward traction of 500,000 Pa.
+Finite elements::
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/cantilever/cantilever.cfg[CFG file] selects `case.discretization=P1` and `ts.steady=true`. The driver defaults to 3D. The `[solid]` section points to `$cfgdir/cantilever.json`.
 
-|Finite elements
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/cantilever/cantilever.cfg[CFG file] selects `case.discretization=P1` and `ts.steady=true`. The driver defaults to 3D. The `[solid]` section points to `$cfgdir/cantilever.json`.
-
-|Stress recovery
-|`PostProcess.solid` → `Exports.fields` requests displacement, von Mises and Tresca criteria and principal stresses. Open the exported fields under `np_1/solid.exports` for a single process.
-|===
+Stress recovery::
+`PostProcess.solid` → `Exports.fields` requests displacement, von Mises and Tresca criteria and principal stresses. Open the exported fields under `np_1/solid.exports` for a single process.
 
 See xref:theory.adoc[the governing equations] and xref:solid.adoc[the command reference].
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/main_sm.cpp[C++ driver] selects the compiled variants.
@@ -74,6 +69,9 @@ Open `solid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolb
 
 [[solid-le1]]
 === Check the NAFEMS LE1 plate
+
+See the xref:NAFEMS-le1/index.adoc[LE1 study] for the symmetry conditions and the location of D.
+Compare the load and stress convention with the xref:NAFEMS-le10/index.adoc[three-dimensional LE10 plate].
 
 [source,bash,role=wrap]
 ----

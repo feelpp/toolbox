@@ -14,8 +14,8 @@ The CFG column lists *solver + study* files. Follow a model link to compare vari
 
 [cols="6,3,2",options="header",role="striped compact"]
 |===
-|Model |CFG |Runs
-|xref:csm:case-catalog.adoc[Solid mechanics] |9 + 10 |2
+|Model |CFG |fpp runs
+|xref:csm:case-catalog.adoc[Solid mechanics] |9 + 10 |19
 |xref:cfd:case-catalog.adoc[Fluid mechanics] |29 + 21 |2
 |xref:cfpdes:case-catalog.adoc[Coefficient form PDEs] |26 + 0 |2
 |xref:heat:case-catalog.adoc[Heat transfer] |12 + 15 |1
@@ -33,12 +33,12 @@ The CFG column lists *solver + study* files. Follow a model link to compare vari
 |===
 
 Counts cover 235 configuration paths, including 4 aliases, templates, solver settings and older tests.
-Several configurations can describe variants of one problem. The table counts a run only when the exact inputs have a linked result.
+The last column counts verified fpp commands. Two xref:csm:case-catalog.adoc[Solid] commands share the T9 configuration. The point force remains a diagnostic.
 
 == Read or reproduce a case
 
-* *Solver inputs* come from https://github.com/feelpp/feelpp/tree/v0.112.0/toolboxes[Feel++ v0.112.0]. *Study inputs* accompany the https://github.com/feelpp/toolbox/tree/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules[Toolboxes Manual]. Keep each set together, even when filenames match.
+* *Solver inputs* come from https://github.com/feelpp/feelpp/tree/v0.112.0/toolboxes[Feel++ v0.112.0]. *Study inputs* accompany the https://github.com/feelpp/toolbox/tree/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules[Toolboxes Manual], with updated files linked in the xref:csm:case-catalog.adoc[Solid catalog]. Keep each set together, even when filenames match.
 * Start with the xref:parametrized-simulation-using-cfg-files.adoc[CFG]. Follow its xref:modeling-analysis-using-json-files.adoc[JSON files] in order. Check mesh paths, materials and required plugins. The links list files referenced directly from the configuration. A multiplier shows consecutive references to the same file.
-* https://docs.feelpp.org/user/latest/install/start.html[Install fpp] for the https://github.com/feelpp/feelpp/blob/1d85bd7bbd14ed169e6b53e44345241510cd5891/ops/cli/src/feelpp/simulate/release.json[verified examples]. Use a clean directory or set `--output`. Append `--dry-run` to inspect the command.
+* https://docs.feelpp.org/user/latest/install/start.html[Install fpp] for the https://github.com/feelpp/feelpp/blob/8e16e3b2cb20fa3dfff844d09d080e5ad171ebce/ops/cli/src/feelpp/simulate/release.json[verified examples]. Use a clean directory or set `--output`. Append `--dry-run` to inspect the command.
 * For a cluster, check `fpp info` first. Use `--slurm` for an interactive run or `--slurm sbatch` to submit a job. The reference runs used one MPI rank and one CPU. Measure scaling before reserving more.
 * For a steady solution, compare the reported quantity, location and unit. For a transient, check the time interval and sampling before comparing histories or time averages. Inspect mesh changes before comparing fields.

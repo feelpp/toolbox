@@ -1,96 +1,314 @@
 = Theory of Solid Mechanics
 :page-tags: manual
-:description: Computational Solid Mechanics modeling theory
+:description: From displacement and boundary tractions to stress, finite elements and time integration in Solid.
 :page-illustration: pass:[toolboxes::manual.svg]
+:stem: latexmath
+:solid-theory-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:solid-theory-lib: {solid-theory-source}/feel/feelmodels
 
-The xref:manual.adoc#release-case[cantilever example] uses the small-strain equation below.
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelvf/solidmecfirstpiolakirchhoff.hpp[stress implementation] also distinguishes finite-strain models.
+The xref:cantilever/index.adoc#solid-3d[cantilever] bends under a prescribed force.
+The xref:TurekHron/index.adoc[Turek–Hron beam] can rotate substantially under its own weight.
+To model either beam, choose a strain measure, a material law, the constrained and loaded surfaces, and whether inertia matters.
+The xref:toolbox.adoc[Solid configuration guide] connects these choices to JSON and CFG files.
 
+[[_notations_and_units]]
 == Notations and units
 
-Let stem:[\boldsymbol{\eta}] be the displacement in metres and let stem:[\nabla] refer to the reference coordinates.
-The deformation gradient stem:[F], right Cauchy–Green tensor stem:[C] and Green–Lagrange strain stem:[E] are dimensionless.
+At time stem:[t] in seconds, a material point initially at stem:[\boldsymbol X] occupies position stem:[\boldsymbol x].
+Its displacement stem:[\boldsymbol\eta=\boldsymbol x-\boldsymbol X] is measured in metres.
+The reference body stem:[\Omega_0] becomes the current body stem:[\Omega_t].
+Their outward unit normals are stem:[\boldsymbol N] and stem:[\boldsymbol n].
+
+.A material line before and after a stretch and rotation
+image::theory/material-line.svg[alt="Displacement carries X to x. The line through X rotates and grows by ten percent. The end normal rotates with the face.",width=510,align=center]
+
+Let stem:[I] be the identity tensor, stem:[\nabla_X] the gradient in reference coordinates and superscript stem:[\mathsf T] the transpose.
+The *deformation gradient* stem:[F] maps an infinitesimal reference line stem:[\mathrm d\boldsymbol X] to its current image stem:[\mathrm d\boldsymbol x].
+Its determinant stem:[J] is the local volume ratio in 3D or area ratio in 2D. A physical deformation preserves orientation.
 
 [stem]
 ++++
- F=I+\nabla\boldsymbol{\eta},\qquad C=F^T F,\qquad
- E=\tfrac12(C-I)=\varepsilon+\tfrac12(\nabla\boldsymbol{\eta})^T\nabla\boldsymbol{\eta},
- \qquad \varepsilon=\tfrac12(\nabla\boldsymbol{\eta}+\nabla\boldsymbol{\eta}^T).
+\begin{aligned}
+ F &= I + \nabla_X\boldsymbol\eta,\\
+ \mathrm d\boldsymbol x &= F\,\mathrm d\boldsymbol X,\qquad J=\det F>0.
+\end{aligned}
 ++++
 
+The *right Cauchy–Green tensor* stem:[C] measures squared stretches.
+The *Green–Lagrange strain* stem:[E] measures the change in this metric.
+Both are dimensionless, as are stem:[F] and stem:[J].
+
+[stem]
+++++
+ C=F^{\mathsf T}F,\qquad E=\tfrac12(C-I).
+++++
+
+Along the first coordinate in the figure, stem:[C_{11}=1.1^2=1.21] and stem:[E_{11}=0.105].
+A rigid rotation alone gives stem:[C=I] and zero strain, even for a large angle.
+
+[[_equations]]
 == Equations
 
-With reference density stem:[\rho_0] in kg/m³, body force per reference volume stem:[\boldsymbol f] in N/m³ and first Piola–Kirchhoff stress stem:[P] in Pa, momentum balance reads
+A dot denotes a time derivative at fixed stem:[\boldsymbol X].
+Write stem:[\boldsymbol v=\dot{\boldsymbol\eta}] for velocity (m/s) and stem:[\boldsymbol a=\dot{\boldsymbol v}] for acceleration (m/s²).
+With reference mass density stem:[\rho_0] (kg/m³), body force per reference volume stem:[\boldsymbol f] (N/m³) and first Piola–Kirchhoff stress stem:[P] (Pa), momentum balance on stem:[\Omega_0] is
 
 [stem]
 ++++
- \rho_0\ddot{\boldsymbol{\eta}}-\operatorname{Div}P=\boldsymbol f,\qquad
- P=FS,\qquad P\boldsymbol N=\boldsymbol t \ \text{on the loaded reference surface}.
+ \rho_0\boldsymbol a-\operatorname{Div}_X P=\boldsymbol f .
 ++++
 
-Here stem:[S] is the second Piola–Kirchhoff stress and stem:[\boldsymbol N] is the outward reference normal.
-The steady problem drops the acceleration term.
+Here stem:[\operatorname{Div}_X] takes the divergence of each row with respect to stem:[\boldsymbol X].
+For static equilibrium drop the inertia term.
 
-=== Linear elasticity
+=== Which stress acts on a surface?
 
-To first order in the displacement gradient, the stress for an isotropic elastic solid is
+* The *Cauchy stress* stem:[\sigma] gives traction stem:[\sigma\boldsymbol n] per unit current area.
+* The *first Piola–Kirchhoff stress* stem:[P] gives the same force per unit reference area through the traction vector stem:[\boldsymbol T=P\boldsymbol N]. It can be nonsymmetric.
+* The *second Piola–Kirchhoff stress* stem:[S=F^{-1}P] expresses both directions in the reference configuration. It is work-conjugate to stem:[E], so their double contraction stem:[S:\dot E] gives power per unit reference volume.
+
+All three stresses and both tractions have units of Pa (N/m²).
+The bold vector stem:[\boldsymbol T] denotes traction. The superscript stem:[\mathsf T] in stem:[F^{\mathsf T}] denotes transposition.
+For an ordinary solid without body couples, stem:[\sigma] and stem:[S] are symmetric.
+With reference and current area elements stem:[\mathrm dA] and stem:[\mathrm da], respectively, the https://www.sandia.gov/files/sierra/SM_Theory_5_24/main/stress_measures.html[stress transformations] give
 
 [stem]
 ++++
- \sigma=\lambda\,\operatorname{tr}(\varepsilon) I+2\mu\varepsilon .
+\begin{aligned}
+ P &= FS=J\sigma F^{-\mathsf T},\\
+ \boldsymbol T\,\mathrm dA &= \sigma\boldsymbol n\,\mathrm da .
+\end{aligned}
 ++++
 
-In the cantilever, the prescribed displacement vanishes on the support.
-A traction of stem:[-10000/0.02] Pa in the second coordinate direction represents a 10 kN downward load over 0.02 m².
-Integrating the support reaction should balance the applied force in static equilibrium.
+The superscript stem:[-\mathsf T] means inverse transpose.
+To interpret xref:toolbox.adoc#_post_process[exported stresses] at large strain, recover stem:[\sigma=PF^{\mathsf T}/J] before computing a Cauchy stress invariant.
 
-=== Hyperelasticity
+[[boundary-data]]
+=== Boundary conditions
 
-==== Saint-Venant-Kirchhoff
+.A clamped beam under an end traction and a separate spring support
+image::theory/boundary-data.svg[alt="The clamp fixes displacement, the free faces carry zero traction and the loaded end carries a downward traction. A Robin support resists displacement.",width=510,align=center]
 
-The `StVenantKirchhoff` law uses stem:[S=\lambda\,\operatorname{tr}(E)I+2\mu E].
-The finite-strain term in stem:[E] and the factor stem:[F] in stem:[P=FS] both enter the momentum balance.
+Split the reference boundary into three parts for each displacement component.
+Prescribe one condition per component on a given surface.
 
-==== Neo-Hookean
+Dirichlet on stem:[\Gamma_D]::
+Set stem:[\boldsymbol\eta=\boldsymbol g] for a prescribed motion stem:[\boldsymbol g] (m). A clamp fixes all components to zero. A plane of symmetry fixes the normal displacement and leaves tangential traction zero. In a static solve, remove all rigid translations and rotations.
 
-For the decoupled three-dimensional law let stem:[J=\det F>0] and let stem:[\kappa] denote the bulk modulus.
-With shear modulus stem:[\mu], the isochoric energy and second Piola stress are
+Neumann on stem:[\Gamma_N]::
+Set stem:[P\boldsymbol N=\overline{\boldsymbol T}] for a prescribed traction stem:[\overline{\boldsymbol T}] (Pa). An unloaded free face has zero traction. A constant reference traction keeps its direction. A pressure stem:[p_e>0] on the moving surface follows the normal, giving stem:[-\!p_e\boldsymbol n] per current area and stem:[-\!p_e JF^{-\mathsf T}\boldsymbol N] per reference area.
+
+Robin on stem:[\Gamma_R]::
+A distributed spring of stiffness stem:[k_R] (Pa/m) with an applied traction stem:[\boldsymbol r] (Pa) satisfies stem:[P\boldsymbol N+k_R\boldsymbol\eta=\boldsymbol r]. For a fixed spring base and no applied load, the restoring traction opposes displacement.
+
+In the cantilever, a downward traction of 500,000 Pa over 0.02 m² gives 10 kN.
+The vertical reaction at the clamp should equal 10 kN upward at equilibrium.
+Check the loaded area and the xref:toolbox.adoc#_boundary_conditions[mesh markers] before interpreting a displacement.
+
+[[elastic-constants]]
+== Elastic constants
+
+Young’s modulus stem:[E_Y] (Pa) is the initial slope of the axial stress–strain curve in a uniaxial test with free lateral contraction.
+Poisson’s ratio stem:[\nu] is minus the transverse strain divided by the axial strain in that test.
+The first Lamé parameter stem:[\lambda] weights the trace of the strain in the isotropic law. The second, stem:[\mu], is the shear modulus.
+The bulk modulus stem:[K] measures resistance to volume change.
+All moduli and stem:[\lambda] have units of Pa.
 
 [stem]
 ++++
- W_{\rm iso}=\frac{\mu}{2}(J^{-2/3}\operatorname{tr} C-3),\qquad
- S_{\rm iso}=\mu J^{-2/3}\left(I-\tfrac13\operatorname{tr}(C)C^{-1}\right).
+\begin{aligned}
+ \mu &= \frac{E_Y}{2(1+\nu)},\\
+ \lambda &= \frac{E_Y\nu}{(1+\nu)(1-2\nu)},\\
+ K &= \lambda+\tfrac23\mu=\frac{E_Y}{3(1-2\nu)} .
+\end{aligned}
 ++++
 
-Add stem:[S_{\rm vol}=J W'_{\rm vol}(J) C^{-1}] to obtain stem:[S].
-The two choices of `volumetric-strain-energy` give the following contributions.
+For a https://solidmechanics.org/Text/Chapter3_2/Chapter3_2.htm[stable isotropic 3D material] near its stress-free state, stem:[E_Y>0] and stem:[-1<\nu<1/2], so stem:[\mu,K>0].
+The dimensionless ratio stem:[\nu] can be negative for an auxetic material.
+As stem:[\nu] approaches 0.5, volume changes become costly. At 0.5 these formulas are singular.
 
-[cols="1,2,2",options="header"]
+.Small-strain moduli in GPa for LE1 and MPa for CSM1 and rubber. Poisson’s ratio is dimensionless.
+[cols="1,1,1,1",options="header",role="striped compact"]
 |===
-|Setting |Energy per reference volume |First Piola contribution
-|`classic` |stem:[\kappa(J-1)^2/2] |stem:[\kappa J(J-1)F^{-T}]
-|`simo1985` |stem:[\kappa(\ln J)^2/2] |stem:[\kappa\ln(J)F^{-T}]
+|Value |{solid-theory-source}/solid/cases/NAFEMS-LE1/le1.json[LE1] |{solid-theory-source}/solid/cases/TurekHron/csm1.json[CSM1] |Rubber
+|stem:[E_Y] |210 |1.4 |1.192
+|stem:[\nu] |0.30 |0.40 |0.49
+|stem:[\lambda] |121.15 |2 |19.6
+|stem:[\mu] |80.77 |0.5 |0.4
+|stem:[K] |175 |2.33 |19.87
 |===
 
-=== Axisymmetric reduced model
+LE1 uses linear elasticity and CSM1 uses the Saint-Venant–Kirchhoff law.
+The rubber column combines the neo-Hookean shear modulus in https://solidmechanics.org/Text/Chapter3_5/Chapter3_5.php[Bower, Section 3.5.7] with an illustrative choice of stem:[\nu=0.49].
+Only the shear modulus comes from that fit. Calibrate compressibility independently for real data.
+Use Pa when entering xref:toolbox.adoc#_materials[SI material data].
 
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/solid/solidmechanics1dreduced.cpp[generalized string] reduces the wall motion to one dimension.
+[[_linear_elasticity]]
+== Linear elasticity
 
-The axisymmetric form, which will interest us here, is a tube of length stem:[L] and radius stem:[R_0]. It is oriented following the stem:[z] axis and stem:[r] represents the radial axis. The reduced domain, named stem:[\Omega_s^*] is represented by the dotted line. So, the radial displacement stem:[\eta_s] is calculated in the domain stem:[\Omega_s^*=\lbrack0,L\rbrack].
+When both strains and rotations are small, keep only the term linear in the displacement gradient stem:[H=\nabla_X\boldsymbol\eta].
+The infinitesimal strain stem:[\varepsilon] and isotropic stress are
 
-We introduce then stem:[\Omega_s^{'*}], where we also need to estimate a radial displacement as before. The unique variance is this displacement direction.
+[stem]
+++++
+\begin{aligned}
+ \varepsilon &= \tfrac12(H+H^{\mathsf T}),\\
+ \sigma &= 2\mu\varepsilon+\lambda\operatorname{tr}(\varepsilon)I .
+\end{aligned}
+++++
+
+The trace stem:[\operatorname{tr}] sums the diagonal entries. At this order stem:[P], stem:[S] and stem:[\sigma] agree for an initially unstressed solid.
+
+*In 2D*, the in-plane law with these 3D Lamé parameters corresponds to plane strain.
+The out-of-plane strain is zero while the out-of-plane normal stress can be nonzero.
+Plane stress instead sets that stress to zero and uses an effective first Lamé parameter stem:[E_Y\nu/(1-\nu^2)] in the in-plane law.
+Check the xref:toolbox.adoc#_models[model assumptions] before comparing a thin plate with a 3D calculation.
+
+[[_hyperelasticity]]
+== Hyperelasticity
+
+A hyperelastic material stores energy stem:[W] per reference volume (J/m³). For a function of Green–Lagrange strain, stem:[S=\partial W/\partial E].
+The quadratic term in stem:[E=\varepsilon+\tfrac12 H^{\mathsf T}H] retains the effect of finite rotations.
+
+[[_saint_venant_kirchhoff]]
+=== Saint-Venant–Kirchhoff
+
+[stem]
+++++
+ S=2\mu E+\lambda\operatorname{tr}(E)I,\qquad P=FS .
+++++
+
+This law allows large rotations with modest material strain. It can behave poorly under severe compression.
+Both the strain and the mapping from stem:[S] to stem:[P] depend on the unknown displacement, leading to a nonlinear equilibrium problem.
+
+[[_neo_hookean]]
+=== Neo-Hookean
+
+This 3D law illustrates how to separate shape change from volume change.
+It is a theoretical comparison here. The xref:toolbox.adoc#_models[Solid stress implementation] limits the material laws available for a run.
+
+The shape contribution stem:[W_{\rm iso}] and its stress stem:[S_{\rm iso}] are
+
+[stem]
+++++
+\begin{aligned}
+ W_{\rm iso}&=\tfrac{\mu}{2}(J^{-2/3}\operatorname{tr} C-3),\\
+ S_{\rm iso}&=\mu J^{-2/3}\left(I-\tfrac{\operatorname{tr} C}{3}C^{-1}\right).
+\end{aligned}
+++++
+
+For a volume energy stem:[W_{\rm vol}(J)], the full second Piola–Kirchhoff stress is
+
+[stem]
+++++
+ S=S_{\rm iso}+J\frac{\mathrm dW_{\rm vol}}{\mathrm dJ}C^{-1}.
+++++
+
+Two choices for stem:[W_{\rm vol}] are stem:[K(J-1)^2/2] and stem:[K(\ln J)^2/2].
+They have the same tangent bulk modulus at stem:[J=1] but differ for large volume changes.
+
+[[spatial-discretization]]
+== Spatial discretization
+
+Let stem:[\boldsymbol w] be a virtual displacement that vanishes on the constrained components.
+Write stem:[(a,b)_D] for the integral over a region or surface stem:[D] of a scalar product, using double contraction for tensors.
+Integration by parts gives the weak balance
+
+[stem]
+++++
+\begin{aligned}
+ &(\rho_0\boldsymbol a,\boldsymbol w)_{\Omega_0}
+ +(P,\nabla_X\boldsymbol w)_{\Omega_0}\\
+ &\quad +(k_R\boldsymbol\eta,\boldsymbol w)_{\Gamma_R}\\
+ &= (\boldsymbol f,\boldsymbol w)_{\Omega_0}
+ +(\overline{\boldsymbol T},\boldsymbol w)_{\Gamma_N}\\
+ &\quad +(\boldsymbol r,\boldsymbol w)_{\Gamma_R}.
+\end{aligned}
+++++
+
+Solid approximates displacement and test functions with continuous Lagrange elements.
+Use linear elements for a first mesh study. Try quadratic elements for bending, then refine the mesh until a quantity such as the mean end displacement stabilizes.
+
+.Displacement nodes on one linear and one quadratic triangle
+image::theory/element-nodes.svg[alt="A P1 triangle has three vertex nodes. A P2 triangle adds one midpoint on each edge.",width=510,align=center]
+
+Near incompressibility, low-order displacement elements can appear artificially stiff through https://solidmechanics.org/Text/Chapter8_6/Chapter8_6.php[volumetric locking].
+The mixed formulation introduces a scalar stress stem:[p] (Pa). In linear elasticity its sign is positive in expansion.
+The second equation below enforces the linear volumetric relation weakly.
+
+[stem]
+++++
+\begin{aligned}
+ \sigma &= 2\mu(\varepsilon-\tfrac13\operatorname{tr}(\varepsilon)I)+pI,\\
+ 0 &= \operatorname{tr}(\varepsilon)-p/K .
+\end{aligned}
+++++
+
+For Saint-Venant–Kirchhoff the corresponding equations are stem:[S=2\mu E+pI] and stem:[\operatorname{tr}(E)-p/\lambda=0] for nonzero stem:[\lambda].
+Prefer quadratic displacement with continuous linear pressure on suitable simplicial meshes.
+Equal-order interpolation needs a stability check, especially when the bulk modulus is large.
+See the xref:toolbox.adoc#solid-schemes[available element pairs].
+
+=== Solving the discrete equations
+
+With small strains, fixed supports and prescribed reference loads, solve one linear system per load or time step.
+For finite strains, Newton’s method repeatedly corrects the nodal values until the weak balance holds to the chosen tolerance.
+Let stem:[\boldsymbol u] collect the displacement degrees of freedom and any pressure unknowns, stem:[R] be the assembled residual and stem:[D R] its derivative.
+At iteration stem:[i], solve for the correction stem:[\delta\boldsymbol u_i] using the {solid-theory-lib}/solid/solidmechanicsassembly.hpp#L519-L538[tangent matrix].
+
+[stem]
+++++
+ D R(\boldsymbol u_i)\,\delta\boldsymbol u_i=-R(\boldsymbol u_i).
+++++
+
+A full Newton step adds this correction to stem:[\boldsymbol u_i]. A line search can shorten it.
+Check the residual before accepting a step. Reducing the load increment can help if Newton’s method stalls.
+
+[[time-integration]]
+== Static loads and time integration
+
+For a steady load, solve equilibrium once. For a difficult nonlinear equilibrium, increase the load in increments and use each solution to initialize the next. The increment index has no physical time unit.
+
+For dynamics, prescribe compatible initial displacement and velocity.
+Let stem:[n] be the step index and stem:[\Delta t] the step size in seconds.
+The default https://solidmechanics.org/Text/Chapter8_2/Chapter8_2.php[Newmark average acceleration scheme] uses weights stem:[\beta=1/4] for the displacement update and stem:[\gamma=1/2] for the velocity update.
+
+[stem]
+++++
+\begin{aligned}
+ \boldsymbol\eta_{n+1}&=\boldsymbol\eta_n+\Delta t\,\boldsymbol v_n\\
+ &\quad+\tfrac{\Delta t^2}{4}(\boldsymbol a_n+\boldsymbol a_{n+1}),\\
+ \boldsymbol v_{n+1}&=\boldsymbol v_n+\tfrac{\Delta t}{2}(\boldsymbol a_n+\boldsymbol a_{n+1}).
+\end{aligned}
+++++
+
+* *Newmark* is second order and introduces no numerical damping for undamped linear vibrations. Resolve the shortest period of interest.
+* *Theta* weights the old and new rates by stem:[1-\theta] and stem:[\theta]. Choose stem:[\theta=1/2] for the second-order trapezoidal rule or stem:[\theta=1] for dissipative backward Euler.
+* *Backward differentiation formulas* (BDF) differentiate displacement and velocity using earlier states. Order one damps fast modes. Order two needs an additional past state.
+
+For each xref:toolbox.adoc#solid-schemes[time scheme], halve the step and compare peak displacement and the time of that peak over the same physical interval.
+
+[[_axisymmetric_reduced_model]]
+== Axisymmetric reduced model
+
+The {solid-theory-lib}/solid/solidmechanics1dreduced.cpp[generalized string] represents a thin tube of length stem:[L], radius stem:[R_0] and thickness stem:[h] (m).
+Along the axial coordinate stem:[0\le z\le L], the radial displacement stem:[\eta_s] (m) points outwards on each wall. The two dashed lines show opposite sides in a section through the axis.
 
 [[img-geometry1]]
-image::ReduceModel.png[caption="Figure 1 : ", title="Geometry of the reduced model", alt="Reduced Model Geometry", width="500", align="center"]  
+.Radial motion in an axial section
+image::ReduceModel.png[alt="The two tube walls move radially away from the z axis.",width=500,align=center]
 
-The mathematical problem associated to this reduced model can be described as 
+Let stem:[k] be a dimensionless shear correction factor, stem:[G_s] the wall shear modulus (Pa), stem:[\gamma_v] a viscous coefficient (Pa·m·s) and stem:[f_s] a radial load per area (Pa).
+With wall properties stem:[\rho_0,E_Y,\nu] and stem:[\partial_{zz}] the second axial derivative, the reduced balance is
+
 [stem]
 ++++
- \rho^*_s h \frac{\partial^2 \eta_s}{\partial t^2} - k G_s h \frac{\partial^2 \eta_s}{\partial z^2} + \frac{E_s h}{1-\nu_s^2} \frac{\eta_s}{R_0^2} - \gamma_v \frac{\partial^3 \eta_s}{\partial z^2 \partial t} = f_s.
+\begin{aligned}
+ &\rho_0 h\ddot\eta_s-kG_s h\,\partial_{zz}\eta_s\\
+ &\quad+\frac{E_Y h\eta_s}{(1-\nu^2)R_0^2}
+ -\gamma_v\,\partial_{zz}\dot\eta_s=f_s .
+\end{aligned}
 ++++
- 
-where stem:[\eta_s] is the radial displacement that satisfies this equation, stem:[k] is the Timoshenko's correction factor, and stem:[\gamma_v] is a viscoelasticity parameter. The material is defined by its density stem:[\rho_s^*], its Young's modulus stem:[E_s], its Poisson's ratio stem:[\nu_s] and its shear modulus stem:[G_s]
 
-In the end, we take stem:[ \eta_s=0\text{ on }\partial\Omega_s^*] as a boundary condition, which will fix the wall to its extremities.
-
-
+For fixed ends, impose stem:[\eta_s(0,t)=\eta_s(L,t)=0].
+This reduction describes the wall alone. A full volume calculation uses the spatial discretization above.

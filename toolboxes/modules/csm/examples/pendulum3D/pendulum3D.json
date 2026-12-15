@@ -41,9 +41,9 @@
     {
         "Solid":
         {
-            "E":"128e6",		// N/mm^2
+            "E":"128e6", // Pa
             "nu":"0.33",			//
-            "rho":"8920"		// kg/mm^3
+            "rho":"8920" // kg/m^3
         }
     },
     // end::materials[]
@@ -72,7 +72,13 @@
             },
             "Measures":
             {
-            "VolumeVariation":""            
+            "VolumeVariation":"Solid",
+              "Statistics": {
+                  "displacement": {
+                      "type": ["max", "mean"],
+                      "expr": "solid_s_magnitude:solid_s_magnitude"
+                  }
+              }
             }
         }
     }

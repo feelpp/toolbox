@@ -43,6 +43,68 @@ NAMES = {
     "generator": "Case generators",
 }
 
+
+@dataclass(frozen=True)
+class Preview:
+    """Override the study heading or description for a particular result."""
+
+    title: str = ""
+    description: str = ""
+    fragment: str = "results"
+    command: str = ""
+
+
+# Most studies have one result. Name the variant when a page covers several,
+# and make reduced runs explicit alongside the settings from the input file.
+PREVIEWS = {
+    "cantilever": Preview(
+        "Solid cantilever in 3D",
+        "Apply a traction to the end face and locate the highest stresses near the clamp.",
+        "_outputs",
+    ),
+    "cantilever-2d": Preview(
+        "Quickstart cantilever in 2D",
+        "Follow the vertical displacement along a beam under a distributed body force.",
+        "results-2d",
+        "run-2d",
+    ),
+    "solid-csm1": Preview(
+        "CSM1 · Flexible beam",
+        "Measure the tip deflection after four load increments with a Young’s modulus of 1.4 MPa.",
+        "results-csm1",
+    ),
+    "solid-csm2": Preview(
+        "CSM2 · Stiffer beam",
+        "Increase Young’s modulus to 5.6 MPa and compare the deflection under the same load.",
+        "results-csm2",
+    ),
+    "solid-csm3": Preview(
+        "CSM3 · Transient motion",
+        "Estimate the oscillation frequency from the vertical motion of the tip.",
+        "results-csm3",
+    ),
+    "solid-sheet-rounded": Preview(
+        "T9 · Rounded corner",
+        "Examine how the stress spreads around the fillet of the gusset plate.",
+        "results-rounded",
+    ),
+    "solid-sheet-sharp": Preview(
+        "T9 · Sharp corner",
+        "Use the same CFG with a different mesh and compare the stress at a fixed point.",
+        "results-sharp",
+        "command-line-sharp",
+    ),
+    "solid-pendulum-3d-start": Preview(
+        description="Check the direction and symmetry of the first three steps through 0.03 s.",
+    ),
+    "solid-winch": Preview(
+        description="Compare the P1 solution with exact rigid rotation through 0.003 rad.",
+    ),
+    "solid-suspension": Preview(
+        description="Relate the P1 deflection history over 6.2 s to the period of the applied load.",
+    ),
+}
+
 # The key is the full fpp selector. Each entry must resolve to a single CFG
 # in the launcher release catalog and to a published result in the manual.
 RUNS = {
@@ -87,9 +149,9 @@ TOPICS = {
         ),
         Topic(
             "Torsion and concentrated loads",
-            "Inspect the twist of the bar and the displacement near a point force separately.",
+            "Check the end rotation of the bar at 3 rad. On the square, diagnose a missing point load.",
             "torsionbar point-force",
-            studies="torsion-bar/index",
+            studies="torsion-bar/index point-force/index",
         ),
         Topic(
             "Solenoid",
@@ -99,9 +161,9 @@ TOPICS = {
         ),
         Topic(
             "Pendulum and rotating winch",
-            "Track the motion of the moving end over time.",
+            "Compare the 2D history with the 3D startup. Check the winch against rigid rotation.",
             docs="pendulum2D pendulum3D rotating-winch",
-            studies="pendulum2D/index rotating-winch/index",
+            studies="pendulum2D/index pendulum3D/index rotating-winch/index",
         ),
         Topic(
             "Bracing and frames",

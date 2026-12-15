@@ -68,13 +68,13 @@
             },
             "Measures":
             {
-                "VolumeVariation":"load",
+                "VolumeVariation":"omega",
                 "Statistics":
                 {
                     "disp":
                     {
                         "type":"max",
-                        "field":"displacement",
+                        "expr":"solid_s_magnitude:solid_s_magnitude",
                         "markers":"load"
                     }
 	            }

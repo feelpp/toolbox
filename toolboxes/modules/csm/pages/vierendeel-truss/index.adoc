@@ -1,92 +1,170 @@
-= Vierendeel truss
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/csm/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/csm/examples
-ifdef::env-github,env-browser,env-vscode[:imagesdir: ../../images/]
+= A Vierendeel frame under a parabolic load
+:stem: latexmath
 :page-tags: case
 :page-illustration: vierendeel-truss/image4.png
-:description: We simulate the deformation of a Vierendeel truss made of steel.
+:description: Integrate the normal traction on an aluminium frame and check the symmetry of its displacement and stress fields.
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
+:case-src: {study-src}/vierendeel-truss
 
-== Introduction
+[[_introduction]]
+*How much force does a parabolic pressure exert on the top chord?*
+A Vierendeel frame carries load through its chords and posts without diagonal braces.
+Here a slotted plate forms the frame.
+The three-dimensional xref:theory.adoc#_linear_elasticity[linear elasticity model] resolves the rounded corners of the slots.
 
-A Vierendeel truss is a lightweight deep beam or girder structural concept.
-The goal of this exercise is to determine the deformation and stress state of the aluminium Vierendeel truss shown below, in particular the maximum stress around the lightening holes.
+[[_modelgeometry]]
+== Geometry
 
-== Running the case
+The {case-src}/Plate.geo[Gmsh geometry] builds one half of the section, reflects it about stem:[x=0] and extrudes it through 5 mm.
+The outside dimensions are 200 mm by 125 mm.
+Each of the four openings has semicircular ends of radius 12.5 mm.
+All coordinates passed to the solver are in metres.
 
-The command line to run this case is
-
-
-[[command-line2D]]
-[source,mpirun]
-----
-feelpp_toolbox_solid --config-file Plate.cfg
-----
-
-NOTE: The report of the execution of the command above is available xref:vierendeel-truss/solid-information.adoc[here].
-
-== Model/Geometry
-
-First, we need to build the model, which we are going to do using the Gmsh-software.
-
-The overall dimensions of the model are: 200x125x5 mm.
-
-Dimensions in the Gmsh-model are in meters.
-
-The finished geometry and the meshed model with 2 mm mesh-size:
-
-image:vierendeel-truss/image1.png[image,width=578,height=289]
-
+.Mesh of the plate with four openings.
+image::vierendeel-truss/image1.png[alt="Discretisation of the two chords and the vertical posts between the slots.",width=650]
 
 == Materials and boundary conditions
 
 === Materials
 
-The beam is made of steel, so we need to use the following data:
-
-* E = 69 GPa
-* nu = 0.3
-* rho = 2712 kg/m^3^
+The aluminium region `omega` has stem:[E=69\times10^9] Pa, stem:[\nu=0.3] and density 2,712 kg/m³.
+This static solve applies no body force.
 
 === Boundary conditions
 
-Both ends of the truss are fixed and the force is applied to the upper surface. In this case we will apply max. 10000 N force to the upper surface (named „force”) as a function of x.
+Clamp both end faces marked `fixed`.
+On the straight upper face `force`, the scalar xref:theory.adoc#boundary-data[normal traction] is
 
-image:vierendeel-truss/image2.png[image,width=568,height=286]
+[stem]
+++++
+q(x)=-q_0\bigl(1-(x/a)^2\bigr),
+++++
 
-image:vierendeel-truss/image3.png[image,width=509,height=279]
+where stem:[q_0=10\,000] Pa and stem:[a=0.0875] m.
+With stem:[x] in metres, the JSON coefficient stem:[q_0/a^2] is approximately 1,306,122.449 Pa/m².
+The pressure vanishes at the ends of the strip and reaches 10 kPa at the centre.
+Multiplying by the thickness stem:[b=0.005] m and integrating gives the vertical force,
+
+[stem]
+++++
+\begin{aligned}
+ F_y &= b\int_{-a}^{a} q(x)\,dx\\
+     &= -\tfrac43 ab q_0 \simeq -5.83\ \mathrm N .
+\end{aligned}
+++++
+
+Each clamp should therefore carry about 2.92 N upwards.
+
+== Data files
+
+For a manual run, keep the {case-src}/Plate.cfg[CFG], {case-src}/Plate.json[JSON model] and {case-src}/Plate.geo[geometry] together.
+`Meshes.solid.Import` requests a mesh size of 0.002 m.
+The CFG selects a steady solve with quadratic P2 displacement elements and symmetric elimination at the clamps.
+
+== Running the case
+
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+
+[[command-line2D]]
+[source,bash,role=wrap]
+----
+fpp run solid vierendeel
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native command
+[%collapsible]
+====
+With `feelpp_toolbox_solid` on your path, run this command from the directory containing `Plate.cfg`.
+Use a fresh destination for each run.
+
+[source,bash,role=wrap]
+----
+feelpp_toolbox_solid \
+  --config-file "$PWD/Plate.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/vierendeel-truss/Plate/P2" \
+  --solid.pc-type=lu
+----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:vierendeel-truss/Plate.cfg
+fpp list solid --all
+----
+====
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
+
+The command uses LU in place of GAMG.
+The mesh includes the thickness, so this is a three-dimensional calculation.
 
 == Results
 
+[[results]]
+Open `np_1/solid.exports/Export.case` under the chosen directory.
+The JSON requests displacement, von Mises and Tresca criteria, and principal stresses.
+The point probe in the commented part of the JSON is inactive.
+
 === Displacement
 
-Maximum displacement: 1.498e-07 m
+Plot the vertical displacement along the loaded strip at mid-thickness.
+The profile should be even about the centre, while the horizontal component should change sign under reflection.
 
-NOTE: In the lower picture a scale factor was used to make the displacement easy to see. The distorted state is indicated by the wireframe model.
+[[_von_mises_criterions]]
+=== Stress around the openings
 
+Locate the high-stress regions at the slot ends and near each clamp.
+Compare symmetric locations and repeat on a finer mesh before interpreting a local peak.
 
-image:vierendeel-truss/image4.png[]
+=== Deflection of the frame
 
-image:vierendeel-truss/image5.png[]
+The largest displacement occurs near the centreline at (0, 100, 0) mm. Its vertical component is −0.14983 µm. The displacement in the deformed view is magnified to make this small motion visible.
 
-=== Von-Mises Criterions
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Largest exported nodal displacement |0.00014983 mm
+|Peak cell von Mises criterion |0.10483 MPa
+|===
 
-Maximum stress: 1.046e+05 Pa
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
 
-image:vierendeel-truss/image6.png[]
+image::results/solid-vierendeel.png[alt="The frame bends under the parabolic load and concentrates stress near the openings.",width=944]
 
-=== Model 3D
+https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb39/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
 
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5ad505b7b0e9574027047d88/download]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    }
-  ]
-}
-----
+One Slurm task with one MPI rank and one CPU took 48 s. The memory request was 16 GiB. Peak process memory was 3,789 MiB.
+The recipe records the solver options and the hashes of the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb33/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb3c/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb36/download[Full-size figure (PNG)]
+
+[[_model_3d]]
+.Earlier displacement and stress fields
+[%collapsible]
+====
+The earlier study reported a maximum displacement magnitude of stem:[1.498\times10^{-7}] m, or 0.1498 µm.
+
+.Displacement and magnified deformed wireframe from the earlier study.
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::vierendeel-truss/image4.png[alt="Earlier displacement plot of the loaded plate."]
+a|image::vierendeel-truss/image5.png[alt="Earlier wireframe with magnified deflection."]
+|===
+
+The earlier study reported a maximum von Mises stress of stem:[1.046\times10^5] Pa.
+
+.Earlier von Mises stress field in Pa.
+image::vierendeel-truss/image6.png[alt="Stress distribution around the openings and near the end restraints.",width=650]
+
+Download the https://girder.math.unistra.fr/api/v1/file/5ad505b7b0e9574027047d88/download[archived frame (VTK.js)] to examine the earlier fields.
+====

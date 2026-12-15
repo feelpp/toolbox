@@ -1,96 +1,212 @@
-= Effect of sheet rounding
-:page-vtkjs: true
+= Rounding the inside corner of a gusset plate
+:stem: latexmath
 :page-tags: case
 :page-illustration: sheet-rounding/image7.png
-:description: We simulate the effect of sheet rounding on a gusset plate.
+:description: Compare the deflection and stress of two gusset plates under identical bearing pressure, with a sharp corner or a fillet.
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
+:case-src: {study-src}/sheet-rounding
 
-== Introduction
+[[_introduction]]
+*How much does an inside fillet stiffen a gusset plate?*
+Solve the same xref:theory.adoc#_linear_elasticity[linear elasticity problem] on two meshes.
+Compare the displacement and stress near the bend, keeping the material, plate thickness and load fixed.
 
-The 10 mm thick steel gusset plate shown has four identical embossed bolt holes.
-The inside perimeters of the two lower holes are completely fixed against displacement.
-The bolt load acting downward on the upper holes bears on the lower hal fon the inside edge of the hole.
-Determine the deformation and stress of the gusset plate.
-Check the effect of the rounding.
+[[_modelgeometry]]
+== Two geometries
 
-== Model/Geometry
+The L-shaped plate has two 120 mm arms, a thickness of 10 mm and four holes of radius 5 mm.
+Each Gmsh file scales the planar sketch by ten before extruding it.
+The default {case-src}/T9_3.geo[rounded plate] has a 20 mm inside radius.
+The {case-src}/T9_1.geo[sharp plate] has a re-entrant corner at the intersection of the arms.
 
+.Original plate and its four bolt holes.
+image::sheet-rounding/image1.png[alt="Mesh of the L-shaped plate with a sharp inside corner.",width=580]
 
-NOTE: First, we need to build the model, which we are going to do using the Gmsh-software.
-
-
-The finished original geometry and the meshed model with 2 mm mesh-size:
-
-image:sheet-rounding/image1.png[]
-
-== Materials and boundary conditionas
+[[_materials_and_boundary_conditionas]]
+== Materials and boundary conditions
 
 === Materials
 
-The beam is made of steel, so we need to use the following data:
-
-* stem:[E = 210 GPa -> 210e3 N/mm^2]
-* stem:[\nu = 0.3]
-* stem:[\rho = 7870 kg/m^3 -> 7870e-9 kg/mm^3]
+Both geometries use `Materials.omega` with stem:[E=210\,000] N/mm² and stem:[\nu=0.3].
+The solve is static, with no body force.
 
 === Boundary conditions
 
-The plate is fixed with two bolts (where would be contact between the plate and bolts named `fixed`).
-The force is applied, where the other two bolts press down the plate (named `load`).
+Clamp the full inner surfaces of the two lower holes, marked `fixed`.
+The lower semicylinders of the two upper holes carry `load`.
+The JSON sets `normal_stress.load` to `-1e3` N/mm².
+This scalar multiplies the xref:theory.adoc#boundary-data[local normal], so the traction direction varies around each hole.
 
-|====
-a| image:sheet-rounding/image2.png[] a| image:sheet-rounding/image3.png[]
-|====
+The horizontal components cancel by symmetry over each semicylinder.
+The projected area of each semicylinder is stem:[10\times 10=100] mm².
+Multiplying by the pressure gives the downward force per hole,
 
+[stem]
+++++
+|F_y|=1\,000\times 100\ \mathrm N=100\ \mathrm{kN}.
+++++
+
+CAUTION: This high pressure illustrates the difference between geometries in a linear model.
+The calculation omits yielding, large rotations and explicit bolt contact.
+It cannot establish an allowable load for the plate.
+
+== Data files
+
+For a manual run, keep the {case-src}/T9.cfg[CFG], {case-src}/T9.json[JSON model] and both geometry files in one directory.
+The CFG selects a three-dimensional P2 solve with a nominal mesh size of 2 mm.
+The two commands below use LU and keep the output directories separate.
+
+== Running the case
+
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+Start with the rounded corner.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid sheet-rounded
+----
+
+For the sharp corner, the launcher selects `T9_1.geo` and a separate output directory.
+
+[[command-line-sharp]]
+[source,bash,role=wrap]
+----
+fpp run solid sheet-sharp
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native commands
+[%collapsible]
+====
+With `feelpp_toolbox_solid` on your path, run these commands from the directory containing `T9.cfg`.
+Use a fresh destination for each run.
+
+[source,bash,role=wrap]
+----
+feelpp_toolbox_solid \
+  --config-file "$PWD/T9.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/sheet-rounding/T9_3/P2" \
+  --solid.pc-type=lu
+----
+
+[source,bash,role=wrap]
+----
+feelpp_toolbox_solid \
+  --config-file "$PWD/T9.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/sheet-rounding/T9_1/P2" \
+  --solid.pc-type=lu \
+  --solid.mesh.filename="$PWD/T9_1.geo"
+----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:sheet-rounding/T9.cfg
+fpp list solid --all
+----
+====
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
 == Results
 
-We provide Displacement and Von-Mises Criterions
+[[results]]
+Read `Statistics_displacement_max` in the CSV under `np_1/solid.measures/` for each geometry.
+The `pointD` probe samples the vertical normal stress at stem:[(12,0,0)] mm in the scaled geometry.
+This local value and the peak von Mises stress answer different questions.
+For a spatial comparison, apply a common colour range to both stress fields.
 
-=== Original geometry
+=== T9 with the fillet
 
-Maximum displacement: 9.629 mm Maximum stress: 11 890 MPa
+[[results-rounded]]
+The prescribed load is a numerical exercise. The large stresses exceed the range in which ordinary structural steel can be treated as linearly elastic.
 
-|====
-a| image:sheet-rounding/image4.png[] a| image:sheet-rounding/image5.png[]
-|====
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Sampled displacement maximum |7.8459 mm
+|Normal stress at D |−1.3096 MPa
+|Largest exported nodal displacement |7.8523 mm
+|Peak cell von Mises criterion |7003.2 MPa
+|===
 
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5ad500edb0e9574027047d7b/download]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    }
-  ]
-}
-----
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
 
-=== Modified geometry (rounding)
+image::results/solid-sheet-rounded.png[alt="The fillet spreads the high stresses over the curved transition.",width=944]
 
-Maximum displacement: 7.852 mm Maximum stress: 7 047 MPa
+https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbac9/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
 
-|====
-a| image:sheet-rounding/image6.png[] a| image:sheet-rounding/image7.png[]
-|====
+One Slurm task with one MPI rank and one CPU took 55 s. The memory request was 12 GiB. Peak process memory was 4,426 MiB.
+The recipe records the solver options and the hashes of the archived inputs.
 
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5ad500eeb0e9574027047d7e/download]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    }
-  ]
-}
-----
+https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbac3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbacc/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbac6/download[Full-size figure (PNG)]
+
+=== T9 with the sharp corner
+
+[[results-sharp]]
+At this resolution, removing the fillet raises the largest nodal displacement by about 23%. The stress peak at a sharp corner is mesh sensitive. Compare a stress at a fixed location away from the corner during refinement.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Sampled displacement maximum |9.6242 mm
+|Normal stress at D |1.8754 MPa
+|Largest exported nodal displacement |9.6321 mm
+|Peak cell von Mises criterion |11764 MPa
+|===
+
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
+
+image::results/solid-sheet-sharp.png[alt="The sharp inside corner localises the peak stress.",width=944]
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6e22db54981c18bbad8/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
+
+One Slurm task with one MPI rank and one CPU took 54 s. The memory request was 12 GiB. Peak process memory was 4,340 MiB.
+The recipe records the solver options and the hashes of the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbad2/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e22db54981c18bbadb/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbad5/download[Full-size figure (PNG)]
+
+[[_original_geometry]]
+.Earlier results with a sharp corner
+[%collapsible]
+====
+The original study reported a maximum displacement of 9.629 mm and a peak von Mises stress of 11,890 MPa.
+Download the https://girder.math.unistra.fr/api/v1/file/5ad500edb0e9574027047d7b/download[sharp-corner scene (VTK.js)].
+
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::sheet-rounding/image4.png[alt="Earlier displacement plot for the sharp corner."]
+a|image::sheet-rounding/image5.png[alt="Earlier stress concentration at the sharp corner."]
+|===
+====
+
+[[_modified_geometry_rounding]]
+.Earlier results with a fillet
+[%collapsible]
+====
+The corresponding values in the earlier study were 7.852 mm and 7,047 MPa.
+The historical maximum displacement fell by about 18.5% with the fillet.
+Download the https://girder.math.unistra.fr/api/v1/file/5ad500eeb0e9574027047d7e/download[rounded-corner scene (VTK.js)].
+
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::sheet-rounding/image6.png[alt="Earlier displacement plot for the filleted plate."]
+a|image::sheet-rounding/image7.png[alt="Earlier stress distribution around the fillet."]
+|===
+====
 
 === Effects of rounding
 
-* The deformation of the gusset plane is smaller (-18%).
-* The maximum stress is also smaller (-41%).
+The sharp corner can produce a singular stress field, so the peak depends on the mesh.
+Repeat both runs with a smaller element size and compare stresses along a path a fixed distance from the corner.
+This separates the change in load transfer from the effect of resolving a narrower stress peak.

@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import posixpath
@@ -22,8 +23,13 @@ from topics import NAMES, RUNS
 ROOT = Path(__file__).resolve().parents[2]
 MODULES = ROOT / "toolboxes/modules"
 TAG = "v0.112.0"
-LAUNCHER = "1d85bd7bbd14ed169e6b53e44345241510cd5891"
+LAUNCHER = "8e16e3b2cb20fa3dfff844d09d080e5ad171ebce"
 STUDIES = "9d31707637dab91949cfb8b078cec587e496cb24"
+# A squash can drop the input commit from the local history. Check the content
+# by its tree ID and reserve the commit ID for the permanent source links.
+SOLID_STUDIES = "d63ee06fe24ce720903b77b01998411afc43d284"
+SOLID_FOLDER = "toolboxes/modules/csm/examples"
+SOLID_TREE = "7887f2365054c329b9f408b9bc0ff5fad9c76c1a"
 RENAMES = {"solid": "csm", "fluid": "cfd", "coefficientformpdes": "cfpdes"}
 
 
@@ -108,6 +114,12 @@ def cases(
     if not solver:
         files = {p: v for p, v in files.items() if "/examples/" in p}
         current = tree(repo, "HEAD", folder)
+        if ref == STUDIES and repo == ROOT:
+            if git(repo, "rev-parse", f"HEAD:{SOLID_FOLDER}").decode().strip() != SOLID_TREE:
+                raise ValueError("Solid inputs have changed. Review the pinned Solid tree.")
+            prefix = SOLID_FOLDER + "/"
+            files = {path: obj for path, obj in files.items() if not path.startswith(prefix)}
+            files.update({path: obj for path, obj in current.items() if path.startswith(prefix)})
         if files != {p: v for p, v in current.items() if "/examples/" in p}:
             raise ValueError("Study inputs have changed. Review the pinned study revision.")
         if git(
@@ -158,6 +170,48 @@ def cases(
     return result, set(files)
 
 
+def solid_results() -> dict[str, dict]:
+    """Return one record per measured variant, including both T9 geometries."""
+    manifest = Path(__file__).with_name("solid-results.json")
+    return json.loads(manifest.read_text(encoding="utf-8"))
+
+
+def check_solid_commands(examples: dict[str, dict], paths: set[str]) -> None:
+    """Compare the launcher with the reviewed inputs and recorded solver options."""
+    results = solid_results()
+    expected = {key.replace("-", " ", 1) for key in results}
+    actual = {name for name in examples if name.startswith("solid ")} - RUNS.keys()
+    if expected != actual:
+        raise ValueError(f"Unmatched Solid commands: {sorted(expected ^ actual)}")
+    for key, result in results.items():
+        name = key.replace("-", " ", 1)
+        case = examples[name]
+        path = result["cfg"]
+        manual = path.startswith(SOLID_FOLDER + "/")
+        installed = "/usr/share/feelpp/data/testcases/" + path
+        if (
+            path not in paths
+            or case["config"] != (path if manual else installed)
+            or case["program"] != "feelpp_toolbox_solid"
+            or case.get("options", []) != result["options"]
+            or ("input_archive" in case) != manual
+        ):
+            raise ValueError(f"Check the Solid recipe for {name}")
+        if not manual:
+            continue
+        archive = case["input_archive"]
+        cfg = ROOT / path
+        if (
+            archive["file"] != result["archive_id"]
+            or archive["sha256"] != result["archive_sha256"]
+            or cfg.name not in archive["files"]
+        ):
+            raise ValueError(f"Check the input archive for {name}")
+        for filename, digest in archive["files"].items():
+            if hashlib.sha256(cfg.with_name(filename).read_bytes()).hexdigest() != digest:
+                raise ValueError(f"Check {filename} for {name}")
+
+
 def inventory(repo: Path) -> tuple[list[Case], set[str]]:
     """Join verified runs by exact packaged path and check their published manual anchors."""
     launch = json.loads(git(repo, "show", f"{LAUNCHER}:ops/cli/src/feelpp/simulate/release.json"))
@@ -177,6 +231,7 @@ def inventory(repo: Path) -> tuple[list[Case], set[str]]:
         commands[path] = name
     solver, sources = cases(repo, TAG, "Solver", commands)
     docs, studies = cases(ROOT, STUDIES, "Study", {})
+    check_solid_commands(launch["examples"], {c.path for c in solver + docs if c.module == "csm"})
     matched = set()
     for case in solver:
         if case.command:

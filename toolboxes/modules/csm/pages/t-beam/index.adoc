@@ -1,114 +1,168 @@
-= T-beam
-:page-vtkjs: true
-:page-viewer: true
-:page-jupyter: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/csm/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/csm/examples
-ifdef::env-github,env-browser,env-vscode[:imagesdir: ../../images/]
-:jupyter-language-name: python
-:jupyter-language-version: 3.8
-:url-ipywidgets: https://ipywidgets.readthedocs.io/en/stable/
+= Bending of a clamped T-beam
+:stem: latexmath
 :page-tags: case
 :page-illustration: t-beam/image7.png
-:description: We simulate a T-beam deformation under load
+:description: Convert a pressure to a resultant force and check the deflection of a T-beam clamped at both ends.
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
+:case-src: {study-src}/t-beam
 
-== Introduction
+[[_introduction]]
+*How far does the flange bend under a uniform pressure?*
+Model the web, the flange and their fillets as one three-dimensional solid.
+The xref:theory.adoc#_linear_elasticity[linear elasticity equations] give the displacement throughout the beam.
+The end restraints carry the full applied load.
 
-Tee Section, also known as T beam or T bar, is a structural beam with a “T” shaped cross section.
-Tee section is generally made of plain carbon steel.
-Manufacturing methods of “T” sections are hot rolling, extrusion and plate welding.
-T bars are often used for general fabrication.
+[[_modelgeometry]]
+== Cross-section and span
 
-== Running the case
+The stem:[z] axis runs along the 2,000 mm span.
+The cross-section is 300 mm wide and 150 mm deep.
+A 10 mm web joins the 15 mm flange through two fillets of radius 20 mm.
+The {case-src}/beam.geo[Gmsh geometry] extrudes this section and labels the resulting volume `omega`.
 
-The command line to run this case is
-
-[[command-line]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_solid --case "github:{repo:toolbox,path:examples/modules/csm/examples/t-beam}"
-----
-
-
-NOTE: The report of the execution of the command above is available xref:t-beam/solid-information.adoc[here].
-
-== Data files
-
-The case data files are available in Github link:{uri-data}/t-beam/[here]
-
-* link:{uri-data}/t-beam/beam.cfg[CFG file] - [link:{uri-data-edit}/t-beam/beam.cfg[Edit the file]]
-* link:{uri-data}/t-beam/beam.json[JSON file] - [link:{uri-data-edit}/t-beam/beam.json[Edit the file]]
-
-
-
-
-
-== Model/Geometry
-
-First, we need to build the model, which we are going to do using the Gmsh-software.
-
-image:t-beam/image1.png[image,width=210,height=202]In this case we will use the following data:
-
-* h = 150 mm
-* B = 300 mm
-* t1 = 10 mm
-* t2 = 15 mm
-* r = 20 mm
-* l = 2000 mm
-
-The finished geometry and the meshed model with 10 mm mesh-size:
-
-image:t-beam/image2.png[image,width=604,height=289]
+.T-section before extrusion and mesh along the span.
+[cols="1,2",frame=none,grid=none]
+|===
+a|image::t-beam/image1.png[alt="T-section with rounded transitions between the flange and web."]
+a|image::t-beam/image2.png[alt="Three-dimensional mesh of the extruded beam."]
+|===
 
 == Materials and boundary conditions
 
 === Materials
 
-The beam is made of steel, so we need to use the following data:
-
-* E = 210 GPa
-* nu = 0.3
-* rho = 7870 kg/m^3^
+Use millimetres and newtons throughout.
+`Materials.omega` sets stem:[E=210\,000] N/mm² and stem:[\nu=0.3].
+The static problem has no body force, so the density has no effect on the deflection.
 
 === Boundary conditions
 
-Both ends of the beam are fixed and the force is applied to the upper surface, in the center of the beam. In this case we will apply 50000 N force to the upper surface (named „load”).
+Both end sections carry `fixed`, with all three displacement components set to zero.
+On the upper face, `normal_stress.load` applies a scalar traction of `-5e4/1e6` N/mm² along the xref:theory.adoc#boundary-data[outward normal].
+The sign pushes the flange down.
+The loaded area is stem:[300\times 2\,000=600\,000] mm².
+The corresponding global force is
 
-image:t-beam/image3.png[image,width=604,height=286]
+[stem]
+++++
+\begin{aligned}
+ F_y &= -0.05\times 600\,000\ \mathrm N\\
+     &= -30\,\mathrm{kN}.
+\end{aligned}
+++++
 
-image:t-beam/image4.png[image,width=509,height=358]
+Symmetry gives an upward reaction of 15 kN at each end.
+
+== Data files
+
+For a manual run, keep the {case-src}/beam.cfg[CFG], {case-src}/beam.json[JSON model] and {case-src}/beam.geo[geometry] together.
+`Meshes.solid.Import` requests a mesh size of 10 mm.
+The CFG selects a steady solve with P1 displacements and symmetric elimination of the prescribed degrees of freedom.
+
+== Running the case
+
+xref:case-catalog.adoc#install-solid[Install the Solid launcher] and start in a fresh directory.
+The launcher verifies the study inputs from Girder and keeps a copy under `inputs/` in the output directory.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+fpp run solid t-beam
+----
+
+Append `--dry-run` to inspect the solver options and the destination under `./feelppdb/`.
+To reuse the files from the extracted ZIP, append `--inputs ./inputs` from the directory containing that folder.
+
+.Equivalent native command
+[%collapsible]
+====
+With `feelpp_toolbox_solid` on your path, run this command from the directory containing `beam.cfg`.
+Use a fresh destination for each run.
+
+[source,bash,role=wrap]
+----
+feelpp_toolbox_solid \
+  --config-file "$PWD/beam.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/t-beam/P1" \
+  --solid.pc-type=lu
+----
+====
+
+.Find this input with fpp
+[%collapsible]
+====
+See the xref:case-catalog.adoc#find-solid[scan instructions] for the source revisions and GitHub CLI setup.
+Saving a bookmark is optional and leaves the run settings unchanged.
+
+[source,bash,role=wrap]
+----
+fpp solid scan --online --add toolbox:t-beam/beam.cfg
+fpp list solid --all
+----
+====
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
+
+The command uses LU in place of the GAMG preconditioner selected in the CFG.
 
 == Results
 
+[[results]]
+Read `Statistics_disp_max` in the CSV under `np_1/solid.measures/`.
+It measures the largest displacement magnitude on `load`.
+The separate `volume_variation` column gives the relative change in volume of `omega`.
+
 === Displacement
 
-Maximum displacement: 0.4854 mm
+Plot the vertical component along the centreline of the top flange.
+The curve should be symmetric about midspan and vanish at both ends.
+Compare the magnitude over the loaded face with the maximum over the entire mesh.
+The two searches cover different sets of points.
 
-NOTE: In the lower picture a 100x scale factor was used to make the displacement easy to see.
+[[_von_mises_criterions]]
+=== Stress near the supports and fillets
 
+Inspect the von Mises criterion in MPa alongside the principal stresses and the Tresca criterion.
+Compare a section near a support with the midspan section.
+To assess mesh sensitivity, refine through the 10 mm web and around each fillet, then compare deflection and stress separately.
 
-image:t-beam/image5.png[]
+=== Midspan deflection
 
-image:t-beam/image6.png[]
+The largest nodal displacement occurs at (−150, 135, 1000) mm, on the flange edge at midspan. Its vertical component is −0.44056 mm.
+Gmsh flagged one poorly shaped tetrahedron. Check element quality and repeat on a finer mesh before drawing conclusions about the peak stress.
 
-=== Von-Mises Criterions
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Sampled displacement maximum |0.44036 mm
+|Largest exported nodal displacement |0.44056 mm
+|Peak cell von Mises criterion |90.571 MPa
+|===
 
-Maximum stress: 99,75 MPa
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
 
-image:t-beam/image7.png[]
+image::results/solid-t-beam.png[alt="The flange deflects at midspan and the end restraints concentrate stress.",width=944]
 
-=== 3D Visualisation
+https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb19/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
 
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5ad503e0b0e9574027047d84/download]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    }
-  ]
-}
-----
+One Slurm task with one MPI rank and one CPU took 17 s. The memory request was 12 GiB. Peak process memory was 1,274 MiB.
+The recipe records the solver options and the hashes of the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb13/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb1c/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d512db54981c18bbb16/download[Full-size figure (PNG)]
+
+[[_3d_visualisation]]
+.Earlier visualisation
+[%collapsible]
+====
+The original study reported a maximum displacement of 0.4854 mm and a peak von Mises stress of 99.75 MPa.
+These are historical values.
+The displacement view magnifies the motion by a factor of 100.
+
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::t-beam/image6.png[alt="Earlier displacement plot with deflection magnified one hundred times."]
+a|image::t-beam/image7.png[alt="Earlier distribution of von Mises stress along the beam."]
+|===
+
+Download the https://girder.math.unistra.fr/api/v1/file/5ad503e0b0e9574027047d84/download[earlier T-beam scene (VTK.js)].
+====

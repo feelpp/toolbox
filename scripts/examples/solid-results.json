@@ -1,0 +1,326 @@
+{
+  "solid-csm1": {
+    "study": "TurekHron",
+    "cfg": "toolboxes/solid/cases/TurekHron/csm1.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/turek-hron/solid-2d-p2-csm1/v0.112.0/r01",
+    "folder_id": "6b20f6de2db54981c18bba44",
+    "archive_id": "6b20f6de2db54981c18bba47",
+    "archive_sha256": "7a60a83df24518888260c3d9b5eafedc28d0e7e882e849071916a810a6a498c5",
+    "scene_id": "6b20f6de2db54981c18bba4d",
+    "scene_sha256": "df61648774e394618bd5c8c6a1e3b7bbe3cf947d7b8d6fd9803ec835800bb873",
+    "recipe_id": "6b20f6de2db54981c18bba50",
+    "recipe_sha256": "0e09b381695127b4fcc41fcd7c29d332ee2f06695a5f52200037b6d9b9e4f2e2",
+    "figure_id": "6b20f6de2db54981c18bba4a",
+    "figure_sha256": "5cdd0b965c89b0c0b19d2911744732c5ab219b5f89e06024968ed640f2bb01a0"
+  },
+  "solid-csm2": {
+    "study": "TurekHron",
+    "cfg": "toolboxes/solid/cases/TurekHron/csm2.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/turek-hron/solid-2d-p2-csm2/v0.112.0/r01",
+    "folder_id": "6b20f6de2db54981c18bba53",
+    "archive_id": "6b20f6de2db54981c18bba56",
+    "archive_sha256": "5751f545ba950b35bffd0afe52767cb99d2d318071efe8d5e1cbcaeb88ba0154",
+    "scene_id": "6b20f6de2db54981c18bba5c",
+    "scene_sha256": "7a4c9e7707003f7bcd1fabdd6a4070ef34fb7ddd3b76140489c9c3c3750597a5",
+    "recipe_id": "6b20f6de2db54981c18bba5f",
+    "recipe_sha256": "8443f267e44bed024f1f6fd2a05f61fbc602d5427fc62f7960cf7ab0105166db",
+    "figure_id": "6b20f6de2db54981c18bba59",
+    "figure_sha256": "cabe06a2372226ca9aa1ba79d6c5cc62bb1e6ae4d9fbc67e3f0463f1f3f33474"
+  },
+  "solid-csm3": {
+    "study": "TurekHron",
+    "cfg": "toolboxes/solid/cases/TurekHron/csm3.cfg",
+    "options": [],
+    "folder": "csm/turek-hron/solid-2d-p1-csm3/v0.112.0/r01",
+    "folder_id": "6b20f6de2db54981c18bba62",
+    "history": {
+      "samples": 1002,
+      "end_s": 10.01,
+      "maximum_mm": 1.8205470210745094,
+      "t_max_s": 5.3
+    },
+    "archive_id": "6b20f6de2db54981c18bba65",
+    "archive_sha256": "ec013d15d01a18ebbf580f39b9c686e62601f276dbe86e7dfd4f5bc3b4ee5f69",
+    "scene_id": "6b20f6df2db54981c18bba6b",
+    "scene_sha256": "dbe66fe5a3c6aeac2a93185429bccd586ea03bb83b3fbef6172d8231ca19048f",
+    "recipe_id": "6b20f6df2db54981c18bba6e",
+    "recipe_sha256": "66eb0effdc51eb34bdcc887bc4593a5c7e31beb10c7d90ebfe1559d36a41ac6c",
+    "figure_id": "6b20f6de2db54981c18bba68",
+    "figure_sha256": "1b2dc6caa66b0941140ea38fee07d7d244cf88faf7df8e6ca4d9e4f303d9692a"
+  },
+  "solid-le10": {
+    "study": "NAFEMS-le10",
+    "cfg": "toolboxes/solid/cases/NAFEMS-LE10/le10.cfg",
+    "options": [],
+    "folder": "csm/nafems-le10/solid-3d-p1/v0.112.0/r01",
+    "folder_id": "6b20f6df2db54981c18bba72",
+    "archive_id": "6b20f6df2db54981c18bba75",
+    "archive_sha256": "5797084101ac719c8acb504e17ca425bc181cca581c3ffae9b07d8fcd3f9e004",
+    "scene_id": "6b20f6df2db54981c18bba7b",
+    "scene_sha256": "bbe0527bfbb6b61baae9496f22123196c9fdec8079adb635333036fec3588523",
+    "recipe_id": "6b20f6df2db54981c18bba7e",
+    "recipe_sha256": "2cd5e32907b043c6a0082414e4a658e523ad085a5a8e5bbdad7dfbc1516f5cdf",
+    "figure_id": "6b20f6df2db54981c18bba78",
+    "figure_sha256": "68a40342d66d73833df101fa74840380cfcf5bb266a4f4d3ffe33af15dd0ed46"
+  },
+  "solid-pendulum-2d": {
+    "study": "pendulum2D",
+    "cfg": "toolboxes/modules/csm/examples/pendulum2D/pendulum2D.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/pendulum/solid-2d-p2/v0.112.0/r01",
+    "folder_id": "6b20f6df2db54981c18bba81",
+    "history": {
+      "samples": 1001,
+      "end_s": 10.0,
+      "maximum_mm": 4321.358184550565,
+      "t_max_s": 7.9
+    },
+    "archive_id": "6b20f6df2db54981c18bba84",
+    "archive_sha256": "ce32dd5f675d94cabff16a55256e0aa34753d3d4076b5ca59d71dcb8d5162a56",
+    "scene_id": "6b20f6df2db54981c18bba8a",
+    "scene_sha256": "f74eb899d45843c48932be6a1825e9757e267caba55064a4db900da3f4dab216",
+    "recipe_id": "6b20f6df2db54981c18bba8d",
+    "recipe_sha256": "f39eaa82267af501435df5a0cb8fc701b173eea78c351e47a675d4282cddd7cf",
+    "figure_id": "6b20f6df2db54981c18bba87",
+    "figure_sha256": "39c2f433371885854e45719cabd831930ae5cc7707344cf2425c84eb97fa6f6d"
+  },
+  "solid-pendulum-3d-start": {
+    "study": "pendulum3D",
+    "cfg": "toolboxes/modules/csm/examples/pendulum3D/pendulum3D.cfg",
+    "options": [
+      "--solid.pc-type=lu",
+      "--ts.time-final=0.031"
+    ],
+    "folder": "csm/pendulum/solid-3d-p2-start-0.03s/v0.112.0/r01",
+    "folder_id": "6b20f6e02db54981c18bba90",
+    "history": {
+      "samples": 4,
+      "end_s": 0.03,
+      "maximum_mm": 3.164431527062689,
+      "t_max_s": 0.03
+    },
+    "archive_id": "6b20f6e02db54981c18bba93",
+    "archive_sha256": "8dfce55f1cb43e39be929f2e43e05b29232687d0b849cfd78dc65f44958d54c0",
+    "scene_id": "6b20f6e02db54981c18bba99",
+    "scene_sha256": "0bfdd9e10ca74ffde973e2a1cf29fe4cdc1c45a4c9a7f4091d30c076028abf03",
+    "recipe_id": "6b20f6e02db54981c18bba9c",
+    "recipe_sha256": "4a388287dfdd58f735a200fcedeb0163b9af939c389d2239f1ae03d3e1ed995a",
+    "figure_id": "6b20f6e02db54981c18bba96",
+    "figure_sha256": "0173ebde96c2a0e55030af3ad8ff7f63bc19ff1c2f52fa0b441a2b9564c31231"
+  },
+  "solid-ribs": {
+    "study": "ribs",
+    "cfg": "toolboxes/modules/csm/examples/ribs/disk.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/ribs/solid-3d-p1/v0.112.0/r01",
+    "folder_id": "6b20f6e02db54981c18bbaa0",
+    "archive_id": "6b20f6e02db54981c18bbaa3",
+    "archive_sha256": "6d2b4dd6de8bf0da863ad7ba1995e7ee878d91b8bbfe114dfffa909b20bbf30d",
+    "scene_id": "6b20f6e02db54981c18bbaa9",
+    "scene_sha256": "ffbafe9e545ae39d5a92a769c791934912a4ad6387c294ae0c66d929586a4600",
+    "recipe_id": "6b20f6e02db54981c18bbaac",
+    "recipe_sha256": "461ace8e86c16398a371c31d3fafa72d615de24350715c2d45f7c29bc84ce719",
+    "figure_id": "6b20f6e02db54981c18bbaa6",
+    "figure_sha256": "bca716be61becc6f32d117204bc2329b82406d1cc432dd626bb0705840f1bd03"
+  },
+  "solid-sensor": {
+    "study": "sensor",
+    "cfg": "toolboxes/modules/csm/examples/sensor/sensor.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/sensor/solid-3d-p1/v0.112.0/r01",
+    "folder_id": "6b20f6e02db54981c18bbab0",
+    "history": {
+      "samples": 13,
+      "end_s": 0.6,
+      "maximum_mm": 1.7464161229130082,
+      "t_max_s": 0.3
+    },
+    "archive_id": "6b20f6e12db54981c18bbab3",
+    "archive_sha256": "32f91630250b446f2da0f87128247c0de2403a2db9a59aad5da04f1d1438a39c",
+    "scene_id": "6b20f6e12db54981c18bbab9",
+    "scene_sha256": "b2ddaf03519142f6123d50e23b9ebf42a472de46af50a048abc01c2afbeb7593",
+    "recipe_id": "6b20f6e12db54981c18bbabc",
+    "recipe_sha256": "7ee71ab651ba2f6bbe58aeab3377e46e7392d4aa8a396b88a9f512c703bafa1a",
+    "figure_id": "6b20f6e12db54981c18bbab6",
+    "figure_sha256": "c2ff6ad7627675573014a732cd12274de11c7d60f7db0ed85efe5fd219a1d3f8"
+  },
+  "solid-sheet-rounded": {
+    "study": "sheet-rounding",
+    "cfg": "toolboxes/modules/csm/examples/sheet-rounding/T9.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/sheet-rounding/solid-3d-p2-rounded/v0.112.0/r01",
+    "folder_id": "6b20f6e12db54981c18bbac0",
+    "archive_id": "6b20f6e12db54981c18bbac3",
+    "archive_sha256": "0ac608129e3bd9582ee807e2ade29047ad555eb892c4f7c7d8f5c6a33a65c2db",
+    "scene_id": "6b20f6e12db54981c18bbac9",
+    "scene_sha256": "bd8f1e01aada16b9fc0fb758a90bd954954338559742bc58b3f9a0be8de233ec",
+    "recipe_id": "6b20f6e12db54981c18bbacc",
+    "recipe_sha256": "7bf647af5f4025c54e40729bb85f132bab86d18979bce5f3ce99e31b6a4fceac",
+    "figure_id": "6b20f6e12db54981c18bbac6",
+    "figure_sha256": "208951700e7470cf8d3db2c681beeb40b1c879aa168a3aa683e856bc7b26960a"
+  },
+  "solid-sheet-sharp": {
+    "study": "sheet-rounding",
+    "cfg": "toolboxes/modules/csm/examples/sheet-rounding/T9.cfg",
+    "options": [
+      "--solid.pc-type=lu",
+      "--solid.mesh.filename=$cfgdir/T9_1.geo"
+    ],
+    "folder": "csm/sheet-rounding/solid-3d-p2-sharp/v0.112.0/r01",
+    "folder_id": "6b20f6e12db54981c18bbacf",
+    "archive_id": "6b20f6e12db54981c18bbad2",
+    "archive_sha256": "347b6b1f02b744a8d36328919ef4c5f70b5ed440a553992356afd076aa9dad60",
+    "scene_id": "6b20f6e22db54981c18bbad8",
+    "scene_sha256": "818da8078fffeda9faadd35db0ed7ddd778f56b49ad533688a435a2c40114ffe",
+    "recipe_id": "6b20f6e22db54981c18bbadb",
+    "recipe_sha256": "3e841b99a0837ac4e08919673c5f901eacd15a4107c481ede6e9d080b325a9b4",
+    "figure_id": "6b20f6e12db54981c18bbad5",
+    "figure_sha256": "ae703902bdde8e85d3f89e13ae6915e9bdd7b653f3cb851297299b1ae1bc0dab"
+  },
+  "solid-solenoid": {
+    "study": "solenoid",
+    "cfg": "toolboxes/solid/cases/Solenoid/sol.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/solenoid/solid-3d-p1/v0.112.0/r01",
+    "folder_id": "6b20f6e22db54981c18bbadf",
+    "archive_id": "6b210d4f2db54981c18bbae3",
+    "archive_sha256": "d0f332771df31872b336efed4fad45b9b5916492e409a065dc26c9ebdb230fed",
+    "scene_id": "6b210d502db54981c18bbae9",
+    "scene_sha256": "b10c8f10e6d6b1ac36684739388823f8a00b64b52a4bdc4dd2603ffa6b524fba",
+    "recipe_id": "6b210d502db54981c18bbaec",
+    "recipe_sha256": "d14a9681086649bccefaeece1a95193c30bb6fbd2b489c11acb77dfc18068474",
+    "figure_id": "6b210d4f2db54981c18bbae6",
+    "figure_sha256": "ee56a3c3efbfbdb963f4919867ac3cee9e0397a01723442c079c50a801603585"
+  },
+  "solid-spring": {
+    "study": "spring",
+    "cfg": "toolboxes/modules/csm/examples/spring/spring.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/spring/solid-3d-p1/v0.112.0/r01",
+    "folder_id": "6b210d502db54981c18bbaf0",
+    "archive_id": "6b210d502db54981c18bbaf3",
+    "archive_sha256": "9889d4a32ebaa3b231fe2385f5756930b14cc8320b6f4482543dd6fe6c53b811",
+    "scene_id": "6b210d502db54981c18bbaf9",
+    "scene_sha256": "9019e8834850fb5406ff39944cda772368dd61e2500de0d093edf4cead2ba329",
+    "recipe_id": "6b210d502db54981c18bbafc",
+    "recipe_sha256": "11d497af6a2e2daa5ae2022886fb30fc91c394b44079b954744a711295897ba7",
+    "figure_id": "6b210d502db54981c18bbaf6",
+    "figure_sha256": "51428d57f498933e257bc4767c37d27b571a59a3d8823e9a6f6fdde1f462baa5"
+  },
+  "solid-suspension": {
+    "study": "suspension",
+    "cfg": "toolboxes/modules/csm/examples/suspension/suspension.cfg",
+    "options": [
+      "--solid.pc-type=lu",
+      "--case.discretization=P1"
+    ],
+    "folder": "csm/suspension/solid-3d-p1/v0.112.0/r01",
+    "folder_id": "6b210d502db54981c18bbb00",
+    "history": {
+      "samples": 63,
+      "end_s": 6.2,
+      "maximum_mm": 1.5342089467867348,
+      "t_max_s": 5.5
+    },
+    "archive_id": "6b210d502db54981c18bbb03",
+    "archive_sha256": "38a1b2fc62a7bab25790ab7db4f94644d980bcd77e0d9777d58ecbb2ea6b1805",
+    "scene_id": "6b210d502db54981c18bbb09",
+    "scene_sha256": "4593cbaf729ac542c909609755a015ba7612535ffc9a8de456c7ba1e63916196",
+    "recipe_id": "6b210d512db54981c18bbb0c",
+    "recipe_sha256": "06fdbbfbdcd543cd4a630a04fc8b0cda27fa53cd10e0ce0010abc4d36898859c",
+    "figure_id": "6b210d502db54981c18bbb06",
+    "figure_sha256": "f14beac57a1b96b63969fac62e125ed122c9d6b2ac004e66d7d7e55e1a70afab"
+  },
+  "solid-t-beam": {
+    "study": "t-beam",
+    "cfg": "toolboxes/modules/csm/examples/t-beam/beam.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/t-beam/solid-3d-p1/v0.112.0/r01",
+    "folder_id": "6b210d512db54981c18bbb10",
+    "archive_id": "6b210d512db54981c18bbb13",
+    "archive_sha256": "b761a7e9b1dbbae83524e410b8f8ab3ff65be40aafaec4761d97995e78a5b333",
+    "scene_id": "6b210d512db54981c18bbb19",
+    "scene_sha256": "d5223d2b20b4e8b4686bc7b5bb705a1f0507ce55881e5324682b2d02dee3175c",
+    "recipe_id": "6b210d512db54981c18bbb1c",
+    "recipe_sha256": "13d7502c7ddaf60b19f584ab2863755c93d37941f46ccd18ef4c76c83d16aae4",
+    "figure_id": "6b210d512db54981c18bbb16",
+    "figure_sha256": "6d3ac7e63e670ce8391e0517df5ad50dd2d98f53726586b2587ea8c5e2c5892f"
+  },
+  "solid-torsion": {
+    "study": "torsion-bar",
+    "cfg": "toolboxes/solid/cases/torsionbar/torsionbar.cfg",
+    "options": [
+      "--solid.pc-type=lu",
+      "--solve-quasi-static.variable-step=0.1"
+    ],
+    "folder": "csm/torsion-bar/solid-3d-p1-step-0.1/v0.112.0/r01",
+    "folder_id": "6b210d512db54981c18bbb20",
+    "archive_id": "6b210d512db54981c18bbb23",
+    "archive_sha256": "c8dab0ce90de492f9208f05c471babd4bd691150747567e3767b78cfacb8c350",
+    "scene_id": "6b210d512db54981c18bbb29",
+    "scene_sha256": "102b6a1ed27bdcdc4578daa51cb9c1273e716e177dcfd852d0909bc31ac233d6",
+    "recipe_id": "6b210d512db54981c18bbb2c",
+    "recipe_sha256": "8a8450a8bb9f3dd23e94b622266552888ba43edbf0592c35bb650a93aac5f0e7",
+    "figure_id": "6b210d512db54981c18bbb26",
+    "figure_sha256": "14d4fa3654086d3aa4ed34cdd4238470b9f157f41f88fcc1ee7c9d6dd680a208"
+  },
+  "solid-vierendeel": {
+    "study": "vierendeel-truss",
+    "cfg": "toolboxes/modules/csm/examples/vierendeel-truss/Plate.cfg",
+    "options": [
+      "--solid.pc-type=lu"
+    ],
+    "folder": "csm/vierendeel-truss/solid-3d-p2/v0.112.0/r01",
+    "folder_id": "6b210d522db54981c18bbb30",
+    "archive_id": "6b210d522db54981c18bbb33",
+    "archive_sha256": "294cf060beb9401e3317e503bcd901be247576a29c84d2cfe2935dc974061821",
+    "scene_id": "6b210d522db54981c18bbb39",
+    "scene_sha256": "5ceb512e1aead43ba9c7f5f26a0a170f3354710508ac3b8cf945e91db71cd1ec",
+    "recipe_id": "6b210d522db54981c18bbb3c",
+    "recipe_sha256": "1f7194cf2a6cceb7dbba6808a3e1ab3d4c9df9af7d95731eddc6d88358b728bb",
+    "figure_id": "6b210d522db54981c18bbb36",
+    "figure_sha256": "30114e9b0b0d453bb609bafa20ad5957e3cc0e08db992f9ba366b03e7e2afb7c"
+  },
+  "solid-winch": {
+    "study": "rotating-winch",
+    "cfg": "toolboxes/modules/csm/examples/rotating-winch/biele.cfg",
+    "options": [
+      "--solid.pc-type=lu",
+      "--case.discretization=P1",
+      "--solve-quasi-static.variable-step=0.001",
+      "--solid.json.merge_patch={\"Parameters\":{\"rotation\":{\"value\":\"0.003\"}}}",
+      "--solid.snes-line-search-type=basic",
+      "--solid.snes-maxit=20"
+    ],
+    "folder": "csm/rotating-winch/solid-3d-p1-0.003rad/v0.112.0/r01",
+    "folder_id": "6b210d522db54981c18bbb3f",
+    "archive_id": "6b210d522db54981c18bbb42",
+    "archive_sha256": "c833b1e5dd204ee918a189764cedcf029979fb1670d3b1f738561974b9e25cb0",
+    "scene_id": "6b210d522db54981c18bbb48",
+    "scene_sha256": "b09f32a7f07a315f26ba461846a2ac7c56d62a469c4bdac256ef5d4a1be0e3d9",
+    "recipe_id": "6b210d522db54981c18bbb4b",
+    "recipe_sha256": "9f9aa1b31b4394d03080bf711b0af4cabafba77a03fd62533861da0503d5b541",
+    "figure_id": "6b210d522db54981c18bbb45",
+    "figure_sha256": "3f9480a25049e818ab04525536fad1073ce69413528e50079f105fcc82a3eb40"
+  }
+}
