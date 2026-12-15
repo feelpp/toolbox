@@ -2,27 +2,17 @@
 
 == Notations
 
-In the thermo-electric model, we have 4 parameters
+The xref:manual.adoc#release-case[2D test] defines two conducting materials.
 
-* stem:[\sigma] the electrical conductivity
-* stem:[k] the thermal conductivity
-* stem:[T_c] the water cooling temperature
-* stem:[h] the heat transfer coefficient
-
-NOTE: These parameters can be scalars of fields. 
-
-We gather in the following table parameter ranges, nominal values as well as units for stem:[\sigma, k, T_c, h].
-
-.Table of parameters for the simulation
+[cols="1,2,2",options="header"]
 |===
-| Parameters | Ranges |  Nominal value | Units
-| stem:[\sigma] | stem:[[52.10^{6};58.10^{6}]] | stem:[53\cdot 10^{6}] | stem:[S \cdot m^{-1}]
-| stem:[k] | stem:[[360;380]]| stem:[370] | stem:[W\cdot m^{-1} \cdot K^{-1}$]
-| stem:[T_c] | stem:[[293;310]] | stem:[300] | K
-| stem:[h] | stem:[[70000;90000]] | stem:[850000] | stem:[W \cdot m^{-2} \cdot K^{-1}]
+|Region |Electrical conductivity `sigma` (S/m) |Thermal conductivity `k` (W/(m·K))
+|`OmegaTE` |`53e6` |`100+350*(x*x+y*y):x:y`
+|`OmegaTE2` |`89e6` |`370`
 |===
 
-In the linear case, we first solve for stem:[V] and then  for stem:[T] using stem:[V] to compute the Joule effect that generates heat inside stem:[\Omega].
+Inspect `PostProcess.thermoelectric.Exports.fields` for `heat.temperature`, `electric.electric-potential` and `electric.electric-field`.
+Use the xref:theory.adoc[power balance] to interpret the fields.
 
 == Running the Thermo-electric application
 
@@ -41,7 +31,8 @@ case_dir=/usr/share/feelpp/data/testcases/toolboxes/thermoelectric/cases/test
 feelpp_toolbox_thermoelectric --config-file "$case_dir/test-thermoelectric.cfg"
 ----
 
-The case directory in the Feel++ repository is `toolboxes/thermoelectric/test`.
+The inputs are in `toolboxes/thermoelectric/cases/test` in the source tree.
+The CFG sets the relative output directory to `toolboxes/thermoelectric/test`.
 For a container, use a writable mount and pass its absolute path inside the container with `--directory` to keep the results on the host.
 
 See the xref:thermoelectric.adoc[command reference] for the available options.
