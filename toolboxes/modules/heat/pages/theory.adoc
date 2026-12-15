@@ -1,9 +1,16 @@
-:stem: latexmath
-:page-pseudocode: [“radiative”]
-
 = Heat Transfer Theory
+:stem: latexmath
+:page-pseudocode: ["radiative"]
+:page-tags: manual
+:description: Heat transport, boundary fluxes and variational formulations
 
-Assumptions
+The xref:manual.adoc#release-case[thermo2d example] uses the transient convection–diffusion equation below.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp[weak form] adds a prescribed `flux` value stem:[g] to the right-hand side.
+With the outward normal stem:[\boldsymbol n], this gives stem:[k\nabla T\cdot\boldsymbol n=g].
+Positive stem:[g] supplies heat to the domain. The outward conductive flux is stem:[-g].
+For convective exchange, the outward flux is stem:[h(T-T_{\rm ext})].
+
+.Prerequisites
 
 * [x] you are familiar with heat transfer and have read the xref:introduction.adoc[introduction].
 * [x] you have read the xref:units.adoc[notations, units] and xref:glossary.adoc[glossary].
@@ -224,6 +231,8 @@ AU = F
 WARNING: Radiative heat transfer is not yet available in the toolboxes. An application implementing radiative heat is currently available in feelpp/doc/manual/heat.
 
 Let stem:[\partial\Omega_D] and stem:[\partial \Omega_N] be the portions of the boundary where Dirichlet and Neumann boundary conditions are applied, respectively. Let us write the variational formulation of the heat equation: find stem:[T \in H^1((0,T);H^1(\Omega))] such that, for all stem:[\phi \in H^1_{0,\partial \Omega_D}(\Omega)]
+
+NOTE: The following enclosure formulation is mathematical background. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp[standard Heat boundary parser] registers temperature, flux and convective flux conditions.
 
 [[heat_eq_variational]]
 ====

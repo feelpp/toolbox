@@ -4,8 +4,27 @@
 :page-illustration: pass:[toolboxes::manual.svg]
 
 [.lead]
-Welcome to the Heat Transfer toolbox. 
+Use a prescribed velocity for thermal advection or xref:heatfluid:manual.adoc[couple the velocity to the flow equations].
 
+[[release-case]]
+== Transient heat transport in Feel++ 0.112.0
+
+[cols="2,3",options="header"]
+|===
+|Model or quantity |Setting and source
+
+|Transport and diffusion
+|In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/cases/thermo2d/thermo2d.json[thermo2d JSON model], `Models.heat.setup.convection` supplies a velocity. `mymat1.k` depends on `heat_T` and `mymat2.k` is a tensor. Both materials define `rho` and `Cp`.
+
+|Initial and boundary values
+|`InitialConditions.heat.temperature.Expression` distinguishes the two materials and their interface. `BoundaryConditions.heat` combines `temperature`, `flux` and `convective_heat_flux`.
+
+|Time integration
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/cases/thermo2d/thermo2d.cfg[CFG file] selects 2D P1, `heat.time-stepping=Theta` and `ts.time-step=0.025` up to `ts.time-final=10`. The entry under `[heat.bdf]` only sets the BDF order.
+|===
+
+See xref:theory.adoc[the governing equations] and xref:heat.adoc[the command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/main_ht.cpp[C++ driver] selects the compiled variants.
+For builds with Python bindings, see the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heat/__init__.py[`heat` factory].
 
 include::toolbox.adoc[leveloffset=+1]
-
