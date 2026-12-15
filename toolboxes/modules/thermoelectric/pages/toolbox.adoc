@@ -26,20 +26,22 @@ In the linear case, we first solve for stem:[V] and then  for stem:[T] using ste
 
 == Running the Thermo-electric application
 
-Using link:../02-docker/index.adoc[Docker],
-you can run Feel++ model application and in particular the thermo-electric model using the following command
+The packaged test solves a two-dimensional problem with first-order elements.
+Use the same executable for both dimensions.
+The test configuration selects `case.dimension=2` and `case.discretization=P1`.
+It reads the JSON model and geometry from the configuration directory.
 
-.Docker command
-[source,console]
+On Debian or Ubuntu, install `feelpp-toolboxes-thermoelectric` and `feelpp-toolboxes-data` from the same Feel++ release.
+For a container, choose a https://docs.feelpp.org/user/latest/install/containers.html[Docker or Apptainer image] with the solver and data installed.
+Run the command in the environment where the files are available.
+
+[source,bash,role=wrap]
 ----
-$ docker run -it -v $HOME/feel:/feel feelpp/feelpp-toolboxes:latest
+case_dir=/usr/share/feelpp/data/testcases/toolboxes/thermoelectric/cases/test
+feelpp_toolbox_thermoelectric --config-file "$case_dir/test-thermoelectric.cfg"
 ----
 
-Then type the following command in docker environment to run the model
+The case directory in the Feel++ repository is `toolboxes/thermoelectric/test`.
+For a container, use a writable mount and pass its absolute path inside the container with `--directory` to keep the results on the host.
 
-.Running Thermo-Electric model
-[source,console]
-----
-$ cd Testcases/models/thermoelectric/test
-$ mpirun -np 4 /usr/local/bin/feelpp_toolbox_thermoelectric_3d --config-file model.cfg
-----
+See the xref:thermoelectric.adoc[command reference] for the available options.
