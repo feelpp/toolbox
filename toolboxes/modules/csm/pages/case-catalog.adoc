@@ -4,7 +4,7 @@
 :page-illustration: fa-solid fa-flask
 :description: Find the input files, compare variants and follow the related studies.
 :solver-src: https://github.com/feelpp/feelpp/blob/v0.112.0
-:study-src: https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284
 
 xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
 
@@ -17,7 +17,7 @@ Open a result for the measurements, interactive view and downloadable files.
 * xref:manual.adoc#solid-cantilever[Cantilever deflection and stress] · `fpp run solid cantilever` · link:#solver-cantilever-cantilever[Inputs]
 
 *Solver inputs* come from Feel++ v0.112.0. *Study inputs* come from the documentation repository.
-Only cases with a result link have a verified run here. Related studies may use different inputs.
+The other Solid studies use the native driver. Each gives the exact settings and measured range. The point force is a diagnostic only.
 
 == Cantilever bending
 
@@ -42,7 +42,7 @@ xref:NAFEMS-le1/index.adoc[NAFEMS LE1 plate] · xref:NAFEMS-le10/index.adoc[NAFE
 
 Follow the free tip as the beam moves under its own weight.
 
-xref:TurekHron/index.adoc[Turek Hron CSM Benchmark]
+xref:TurekHron/index.adoc[Turek–Hron beam under gravity]
 
 .Solver inputs
 * anchor:solver-turekhron-csm1[]link:{solver-src}/toolboxes/solid/cases/TurekHron/csm1.cfg[csm1.cfg] · 2D · P2 · link:{solver-src}/toolboxes/solid/cases/TurekHron/csm1.json[csm1.json]
@@ -51,9 +51,9 @@ xref:TurekHron/index.adoc[Turek Hron CSM Benchmark]
 
 == Torsion and concentrated loads
 
-Inspect the twist of the bar and the displacement near a point force separately.
+Check the end rotation of the bar at 3 rad. On the square, diagnose a missing point load.
 
-xref:torsion-bar/index.adoc[Torsion Bar Benchmarks]
+xref:torsion-bar/index.adoc[Torsion of a square bar] · xref:point-force/index.adoc[Point force on a clamped square]
 
 .Solver inputs
 * anchor:solver-torsionbar-torsionbar[]link:{solver-src}/toolboxes/solid/cases/torsionbar/torsionbar.cfg[torsionbar.cfg] · P1 · link:{solver-src}/toolboxes/solid/cases/torsionbar/torsionbar.json[torsionbar.json]
@@ -63,16 +63,16 @@ xref:torsion-bar/index.adoc[Torsion Bar Benchmarks]
 
 Locate the largest radial displacement in the coil.
 
-xref:solenoid/index.adoc[Solenoïd Benchmark]
+xref:solenoid/index.adoc[Radial displacement of a solenoid]
 
 .Solver inputs
 * anchor:solver-solenoid-sol[]link:{solver-src}/toolboxes/solid/cases/Solenoid/sol.cfg[sol.cfg] · link:{solver-src}/toolboxes/solid/cases/Solenoid/sol.json[sol.json]
 
 == Pendulum and rotating winch
 
-Track the motion of the moving end over time.
+Compare the 2D history with the 3D startup. Check the winch against rigid rotation.
 
-xref:pendulum2D/index.adoc[2D Pendulum] · xref:rotating-winch/index.adoc[Rotating winch]
+xref:pendulum2D/index.adoc[Two-dimensional pendulum] · xref:pendulum3D/index.adoc[Three-dimensional pendulum] · xref:rotating-winch/index.adoc[Rigid rotation of a winch link]
 
 .Study inputs
 * anchor:study-pendulum2d-pendulum2d[]link:{study-src}/toolboxes/modules/csm/examples/pendulum2D/pendulum2D.cfg[pendulum2D.cfg] · 2D · P2 · link:{study-src}/toolboxes/modules/csm/examples/pendulum2D/pendulum2D.json[pendulum2D.json]
@@ -83,7 +83,7 @@ xref:pendulum2D/index.adoc[2D Pendulum] · xref:rotating-winch/index.adoc[Rotati
 
 Compare deformation and stress concentrations in the ribs, T-beam and truss.
 
-xref:ribs/index.adoc[Bracing with ribs] · xref:t-beam/index.adoc[T-beam] · xref:vierendeel-truss/index.adoc[Vierendeel truss]
+xref:ribs/index.adoc[Stiffening an angle bracket with ribs] · xref:t-beam/index.adoc[Bending of a clamped T-beam] · xref:vierendeel-truss/index.adoc[A Vierendeel frame under a parabolic load]
 
 .Study inputs
 * anchor:study-ribs-disk[]link:{study-src}/toolboxes/modules/csm/examples/ribs/disk.cfg[disk.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/ribs/disk.json[disk.json]
@@ -94,21 +94,21 @@ xref:ribs/index.adoc[Bracing with ribs] · xref:t-beam/index.adoc[T-beam] · xre
 
 Relate the applied load to the displacement of the supports and the spring.
 
-xref:spring/index.adoc[Spring] · xref:suspension/index.adoc[Suspension Mechanics]
+xref:spring/index.adoc[Extension of a helical spring] · xref:suspension/index.adoc[A suspension arm under a sinusoidal traction]
 
 .Study inputs
-* anchor:study-spring-spring[]link:{study-src}/toolboxes/modules/csm/examples/spring/spring.cfg[spring.cfg] · link:{study-src}/toolboxes/modules/csm/examples/spring/spring.json[spring.json]
+* anchor:study-spring-spring[]link:{study-src}/toolboxes/modules/csm/examples/spring/spring.cfg[spring.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/spring/spring.json[spring.json]
 * anchor:study-suspension-suspension[]link:{study-src}/toolboxes/modules/csm/examples/suspension/suspension.cfg[suspension.cfg] · P2 · link:{study-src}/toolboxes/modules/csm/examples/suspension/suspension.json[suspension.json]
 
 == Sensor and sheet rounding
 
 Inspect local deformation and the effect of geometry on peak stress.
 
-xref:sensor/index.adoc[Sensor] · xref:sheet-rounding/index.adoc[Effect of sheet rounding]
+xref:sensor/index.adoc[A strain gauge support under opposing loads] · xref:sheet-rounding/index.adoc[Rounding the inside corner of a gusset plate]
 
 .Study inputs
 * anchor:study-sensor-sensor[]link:{study-src}/toolboxes/modules/csm/examples/sensor/sensor.cfg[sensor.cfg] · P1 · link:{study-src}/toolboxes/modules/csm/examples/sensor/sensor.json[sensor.json]
-* anchor:study-sheet-rounding-t9[]link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9.cfg[T9.cfg] · link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9.json[T9.json] · link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9_3.geo[GEO]
+* anchor:study-sheet-rounding-t9[]link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9.cfg[T9.cfg] · 3D · P2 · link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9.json[T9.json] · link:{study-src}/toolboxes/modules/csm/examples/sheet-rounding/T9_3.geo[GEO]
 
 == Related code and models
 

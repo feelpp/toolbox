@@ -24,6 +24,11 @@ MODULES = ROOT / "toolboxes/modules"
 TAG = "v0.112.0"
 LAUNCHER = "1d85bd7bbd14ed169e6b53e44345241510cd5891"
 STUDIES = "9d31707637dab91949cfb8b078cec587e496cb24"
+# A squash can drop the input commit from the local history. Check the content
+# by its tree ID and reserve the commit ID for the permanent source links.
+SOLID_STUDIES = "d63ee06fe24ce720903b77b01998411afc43d284"
+SOLID_FOLDER = "toolboxes/modules/csm/examples"
+SOLID_TREE = "7887f2365054c329b9f408b9bc0ff5fad9c76c1a"
 RENAMES = {"solid": "csm", "fluid": "cfd", "coefficientformpdes": "cfpdes"}
 
 
@@ -108,6 +113,12 @@ def cases(
     if not solver:
         files = {p: v for p, v in files.items() if "/examples/" in p}
         current = tree(repo, "HEAD", folder)
+        if ref == STUDIES and repo == ROOT:
+            if git(repo, "rev-parse", f"HEAD:{SOLID_FOLDER}").decode().strip() != SOLID_TREE:
+                raise ValueError("Solid inputs have changed. Review the pinned Solid tree.")
+            prefix = SOLID_FOLDER + "/"
+            files = {path: obj for path, obj in files.items() if not path.startswith(prefix)}
+            files.update({path: obj for path, obj in current.items() if path.startswith(prefix)})
         if files != {p: v for p, v in current.items() if "/examples/" in p}:
             raise ValueError("Study inputs have changed. Review the pinned study revision.")
         if git(

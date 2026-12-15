@@ -1,0 +1,122 @@
+= Three-dimensional pendulum
+:stem: latexmath
+:page-tags: case
+:page-illustration: pendulum/mesh3D.png
+:description: Check a swinging triangular prism against its hinge line, out-of-plane symmetry and initial direction of motion.
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
+:case-src: {study-src}/pendulum3D
+
+*Does a flexible pendulum move uniformly through its thickness?*
+The prism in this study has the same initial inclination as the xref:pendulum2D/index.adoc[2D pendulum].
+The three-dimensional mesh lets you compare the motion on either side of the midplane.
+
+== Geometry and support
+
+The {case-src}/pendulum3D.geo[geometry] starts with a triangle of height 3 m and base 1 m.
+It rotates the triangle by 45° about the positive stem:[z] axis through its apex.
+Extrusion by 1 m along stem:[z] produces the volume `Solid`.
+
+.The triangular section is extruded along the rotation axis.
+image::pendulum/mesh3D.png[alt="Tetrahedral mesh of the inclined triangular prism.",width=500]
+
+The marker `AxeFixed` covers the edge through the apex from stem:[z=0] to stem:[z=1] m.
+The model fixes all three displacement components along that edge only.
+The prism can rotate about the edge, while the remaining boundary is traction-free.
+
+== Mathematical problem
+
+The xref:theory.adoc#_equations[dynamic solid equation] balances inertia and internal stress against the weight of the material.
+
+[stem]
+++++
+\rho_0\ddot{\boldsymbol{\eta}}-\operatorname{Div}P
+=(0,-\rho_0 g,0).
+++++
+
+The xref:theory.adoc#_saint_venant_kirchhoff[Saint-Venant–Kirchhoff model] separates rigid rotation from deformation.
+The material and loading are symmetric about stem:[z=0.5] m, so a symmetric solution has matching in-plane motions on opposite faces and opposite out-of-plane motions.
+
+== Data files
+
+Keep the {case-src}/pendulum3D.cfg[CFG], {case-src}/pendulum3D.json[JSON] and {case-src}/pendulum3D.geo[Gmsh file] together.
+
+* `Materials.Solid` sets `E=128e6` Pa, `nu=0.33` and `rho=8920` kg/m³ in SI units.
+* `Models.solid.setup.body-forces` uses `{0,-gravity*8920,0}:gravity` with `gravity=9.80665` m/s².
+  The density in the load must agree with the inertial density.
+* `case.dimension=3` and `case.discretization=P2` select quadratic displacement elements on tetrahedra.
+  The CFG requests a 0.01 s step and a 10 s final time with the xref:theory.adoc#time-integration[default Newmark scheme].
+
+== Run a short startup test
+
+Use `--ts.time-final=0.031` to request only the first few increments.
+The final sampled time depends on the fixed time step.
+Check it in the output before plotting.
+
+With `feelpp_toolbox_solid` on your path, run this command from the directory containing `pendulum3D.cfg`.
+Use a fresh destination for each run.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+feelpp_toolbox_solid \
+  --config-file "$PWD/pendulum3D.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/pendulum3D" \
+  --solid.pc-type=lu \
+  --ts.time-final=0.031
+----
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
+
+The full 10 s study requires a separate run without that override.
+Estimate its memory, runtime and export size from the short run before reserving resources.
+
+== Post-processing
+
+In `np_1/solid.exports/Export.case`, follow the midpoint of the free edge on each triangular face.
+The points share the reference coordinates stem:[x=3/\sqrt{2}] m and stem:[y=-3/\sqrt{2}] m.
+Use stem:[z=0] and stem:[z=1] m respectively.
+
+* Plot the two vertical displacement histories on the same axes.
+  Check that gravity initially pulls both points down.
+* Sum the two out-of-plane components and compare the residual with the in-plane displacement scale.
+  A non-symmetric tetrahedral mesh can introduce small differences.
+* Use the von Mises field to locate concentrations near the support.
+  It is a criterion derived from the first Piola–Kirchhoff stress.
+  The line restraint makes a local stress maximum sensitive to refinement.
+
+== Results
+
+[[results]]
+Check that `AxeFixed` stays fixed and that the spatial maximum of displacement magnitude grows from zero during startup.
+Use `np_1/solid.measures/values.csv` for the recorded statistics and the field export for the two face probes.
+The `volume_variation` column gives the relative change in volume of `Solid`.
+A pure rotation leaves this quantity at zero even when the displacement is large.
+The short interval tests the initial motion only.
+A measured period requires several oscillations with adequate time resolution.
+
+=== First three time steps
+
+At 0.03 s the two midpoints have vertical displacements of −3.16218 and −3.16219 mm.
+Their out-of-plane components nearly cancel, with a sum of about 1.48 × 10⁻⁶ mm. This comparison checks the initial symmetry. It gives no estimate of the period.
+
+The table summarizes the spatial maximum of displacement magnitude over 4 samples from 0 to 0.03 s.
+The time average uses trapezoidal integration over this interval.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Minimum |0 mm at 0 s
+|Maximum |3.1644 mm at 0.03 s
+|Time average |1.0166 mm
+|Last sample |3.1644 mm at 0.03 s
+|===
+
+image::results/solid-pendulum-3d-start.png[alt="The maximum displacement grows from zero to 3.164 mm over the first three steps.",width=944]
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba99/download[Explore the fields at 0.03 s (VTK.js),role=vtk-scene]
+
+One Slurm task with one MPI rank and one CPU took 59 s. The memory request was 14 GiB. Peak process memory was 1,182 MiB.
+The archive contains all 4 measurement rows and the EnSight frame at 0.03 s. Rerun the case to inspect other field snapshots.
+Run the command in the recipe from the extracted directory to use the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba93/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba9c/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba96/download[Full-size figure (PNG)]

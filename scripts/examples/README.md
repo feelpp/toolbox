@@ -20,6 +20,32 @@ runs a solver, executes a generator or downloads a scene. The unit tests work
 without a solver clone. Review the generated diff and build both the standalone
 manual and the book before publishing.
 
+## Solid studies
+
+The tagged cases live under `toolboxes/solid/cases/` in Feel++. The other
+inputs are in the current manual's `toolboxes/modules/csm/examples/`.
+Pin the latter with `SOLID_STUDIES` for source links and `SOLID_TREE`
+for offline validation. Obtain the tree with
+`git rev-parse HEAD:toolboxes/modules/csm/examples` after committing the
+reviewed inputs. The tree survives a squash. The original `STUDIES` pin
+still identifies the other modules and the unchanged historical copies.
+
+The cantilever and LE1 have launcher selectors. The remaining studies use
+the native Solid driver. Keep the point-load diagnostic separate until a
+loaded displacement and a force balance have been verified.
+
+For each new native result, record the case, exact overrides, Girder revision,
+file IDs and SHA-256 digests in `solid-results.json`. Check the archive
+and scene by anonymous download before updating the record. The tests
+match the committed figure, links, effective options and sampled time
+window without downloading anything.
+
+Use seconds in a scene only for physical time. For a load sweep keep the
+step-to-load mapping in the archive and label the final load in the scene
+title. Omit the scene's `time` key. For transient runs retain every CSV
+sample, the last frame and the limits of the recorded interval. Distinguish
+point probes and spatial statistics from extrema over exported mesh nodes.
+
 ## Add a case
 
 1. Inspect the tracked CFG and its dependencies in the intended revision.

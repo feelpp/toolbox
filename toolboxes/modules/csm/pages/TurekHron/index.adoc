@@ -1,258 +1,274 @@
-= Turek Hron CSM Benchmark
+= Turek–Hron beam under gravity
 :stem: latexmath
-ifdef::env-github,env-browser,env-vscode[:imagesdir: ../../images/]
 :page-tags: benchmark
 :page-illustration: TurekHron/TurekHronCSM3_disp.png
-:description: We validate our fluid-structure interaction solver with the Turek Hron CSM benchmark.
+:description: Compare the two static beam deflections with the transient tip motion in the three Turek–Hron solid benchmarks.
+:solid-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:case-src: {solid-src}/solid/cases/TurekHron
 
-In order to validate our fluid-structure interaction solver, we realize here a benchmark on the deformation of an elastic structure, initially proposed by <<TurekHron>>.
+*What happens to the tip of a flexible beam when its stiffness or loading history changes?*
+Compare <<csm1,CSM1>> and <<csm2,CSM2>> at the same final load, then follow the oscillations in <<csm3,CSM3>>.
+The three cases use the solid part of the <<TurekHron,Turek–Hron benchmark>>.
+The xref:cfd:TurekHron/index.adoc[flow] and xref:fsi:TurekHron/index.adoc[coupled fluid–structure] problems are separate experiments.
 
-Computer codes, used for the acquisition of results, are from <<Chabannes>>.
+[[_problem_description]]
+== Beam and support
 
-NOTE: This benchmark is linked to the xref:cfd:TurekHron/index.adoc[Turek Hron CFD] and xref:fsi:TurekHron/index.adoc[Turek Hron FSI ] benchmarks.
-
-== Problem Description
-
-We consider a solid structure, composed of a hyperelastic bar, bound to one of his extremity stem:[\Gamma_F^*] to a rigid stationary circular structure. We denote stem:[\Gamma_{L}^*=\partial\Omega_s^* \backslash \Gamma_F^*] the other boundaries.
-The geometry can be represented as follows
+The {case-src}/csm.geo[geometry] describes a beam 0.02 m high attached to a circular support of radius 0.05 m centred at stem:[(0.2,0.2)] m.
+The centreline spans 0.35 m from the curved clamp to the free end.
+Track *point A* at stem:[(0.6,0.2)] m, halfway up the tip.
 
 [[img-geometry1]]
-.Geometry of the Turek & Hron CSM benchmark
-image::TurekHron/TurekHronCSMGeometry.png[alt="CSM Geometry", width="500", align="center"]
+.The curved left edge follows the rigid support.
+image::TurekHron/TurekHronCSMGeometry.png[alt="Turek–Hron beam with a curved clamp and the control point at the free end.",width=500]
 
-stem:[\Omega_s^*] represent the initial domain, before any deformations. We denote stem:[\Omega^t_s] the domain obtained during the deformations application, at the time t.
+In the reference configuration the xref:theory.adoc#_equations[balance of momentum] reads
 
-By xref:toolboxes:csm:theory.adoc#_equations[ the Newton's second law], we can describe the fundamental equation of the solid mechanic in a Lagrangian frame.
-Furthermore, we will suppose that the hyperelastic material follows a xref:toolboxes:csm:theory.adoc#_saint_venant_kirchhoff[ compressible Saint-Venant-Kirchhoff model].
-The xref:toolboxes:csm:theory.adoc#_notations_and_units[ Lamé coefficients], used in this model, are deduced from the Young's modulus stem:[E_s] and the Poisson's ratio stem:[\nu_s] of the material.
+[stem]
+++++
+\rho_0\ddot{\boldsymbol{\eta}}-\operatorname{Div}P
+= -\rho_0 g\,\boldsymbol e_y.
+++++
 
-
-We observe, during this simulation, the displacement of stem:[A], on the stem:[x] and stem:[y] axis, when the elastic structure is subjected to its own weight, and compare our results to the reference ones given Turek and Hron.
-
-In the first two cases, CSM1 and CSM2, we want to determine the steady state condition. To find it, a quasi-static algorithm is used, which increase at each step the gravity parameter.
-
-For the third cases, CSM3, we realise a transient simulation, where we will observe the comportment of stem:[A] subjected to its weight during a given time span.
+The JSON block `Models.solid.setup` selects `Hyper-Elasticity` with `StVenantKirchhoff`.
+The xref:theory.adoc#_saint_venant_kirchhoff[Saint-Venant–Kirchhoff law] includes finite rotations through the deformation gradient.
+Static equilibrium drops the acceleration term.
 
 === Boundary conditions
 
-We set
-
-* on stem:[\Gamma_{F}^*], a condition that imposes this boundary to be fixed : stem:[\boldsymbol{\eta}_s=0]
-
-* on stem:[\Gamma_{L}^*], a condition that lets these boundaries be free from constraints :
-  stem:[(\boldsymbol{F}_s\boldsymbol{\Sigma}_s)\boldsymbol{ n }^*_s=\boldsymbol{0}]
-
-where stem:[\boldsymbol{n}_s^*] is the outer unit normal vector from stem:[\partial \Omega_s^*].
+* `fixed-wall` imposes zero displacement on the curved left edge.
+* `free-wall` carries zero traction on both long sides and the end face.
 
 === Initial conditions
 
-The source term stem:[\boldsymbol{f}_s], chosen in order to set in motion the elastic structure, is define by
-
-[stem]
-++++
-\boldsymbol{f}_s=(0,-\rho^*_s g)
-++++
-
-where stem:[g] is a gravitational constant.
-
-The reference document <<TurekHron>>  doesn't specify the time interval used to obtain their results.
-In our case, it's chosen as stem:[\lbrack0,10\rbrack].
+CSM3 starts from the reference shape at rest.
+Its gravity parameter is constant throughout the transient.
+The static cases start from zero gravity and increase the load in four increments.
+A load increment has no physical duration.
 
 == Inputs
 
-The following table displays the various fixed and variables
-parameters of this test-case.
-
-.Fixed and Variable Input Parameters
-|===
-| Name |Description | Nominal Value | Units
-
-|stem:[g]| gravitational constant | 2 | stem:[m / s^2]
-|stem:[l] | elastic structure length | stem:[0.35]  |stem:[m]
-|stem:[h] | elastic structure height | stem:[0.02]  |stem:[m]
-|stem:[r] | cylinder radius | stem:[0.05]  |stem:[m]
-|stem:[C] | cylinder center coordinates | stem:[(0.2,0.2)]|stem:[m]
-|stem:[A] | control point coordinates | stem:[(0.2,0.2)]|stem:[m]
-|stem:[B] | point coordinates | stem:[(0.15,0.2)]|stem:[m]
-|stem:[E_s] | Young's modulus | stem:[1.4\times 10^6]  | stem:[kg / ms^2]
-|stem:[\nu_s] | Poisson's ratio | stem:[0.4]  |dimensionless
-|stem:[\rho^*_s] | density | stem:[1000]  |stem:[kg/ m^3]
-|===
-
-As for solvers we used, Newton's method is chosen for the non-linear part and a direct method based on LU decomposition is selected for the linear part.
-
-== Outputs
-
-As described before, we have
-
-[stem]
-++++
-\rho^*_s \frac{\partial^2\boldsymbol{\eta}_s}{\partial t^2} - \nabla \cdot (\boldsymbol{F}_s\boldsymbol{\Sigma}_s) = \boldsymbol{f}^t_s
-++++
-
-We search the displacement stem:[\boldsymbol{\eta}_s], on stem:[\Omega_s^*], which will satisfy this equation.
-
-In particular, the displacement of the point stem:[A] is the one that interests us.
-
-== Discretization
-
-To realize these tests, we made the choice to used Finite Elements Method, with Lagrangian elements of order stem:[N] to discretize space.
-
-Newmark-beta method, presented into <<Chabannes>> papers, is the one we used for the time discretization. We used this method with stem:[\gamma=0.5] and stem:[\beta=0.25].
-
-=== Solvers
-
-Here are the different solvers ( linear and non-linear ) used during results acquisition.
-
-[cols="1,1"]
-.KSP configuration
-|===
-|type|gmres
-|relative tolerance|1e-13
-|max iteration|1000
-|reuse preconditioner| true
-|===
-
-[cols="1,1"]
-.SNES configuration
-|===
-|relative tolerance|1e-8
-|steps tolerance|1e-8
-|max iteration|500
-|max iteration with reuse|10
-|reuse jacobian|false
-|reuse jacobian rebuild at first Newton step|true
-|===
-
-[cols="1,1"]
-.KSP in SNES configuration
-|===
-|relative tolerance|1e-5
-|max iteration|500
-|reuse preconditioner| CSM1/CSM2 : false \| CSM3 : true
-|reuse preconditioner rebuild at first Newton step|true
-|===
-
-[cols="1,1"]
-.Preconditioner configuration
-|===
-|type|lu
-|package|mumps
-|===
-
-
-== Implementation
-
-To realize the acquisition of the benchmark results, code files contained and using the Feel++ library will be used. Here is a quick look to the different location of them.
-
-First at all, the main code can be found in
-
-----
-    feelpp/applications/models/solid
-----
-
-The configuration file for the CSM3 case, the only one we work on, is located at
-
-----
-    feelpp/applications/models/solid/TurekHron
-----
-
-The result files are then stored by default in
-
-----
-    feel/applications/models/solid/TurekHron/csm3/"OrderDisp""Geometric_order"/"processor_used"
-----
-
-Like that, for the CSM3 case executed on 8 processors, with a stem:[P_1] displacement approximation space and a geometric order of 1, the path is
-
-----
-    feel/applications/models/solid/TurekHron/csm3/P1G1/np_8
-----
-
-
-At least, to retrieve results that interested us for the benchmark and to generate graphs, we use a Python script located at
-
-----
-    feelpp-benchmarking-book/CFD/Turek-Hron/postprocess_cfd.py
-----
-
-== Results
+All three variants set `nu=0.4` and `rho=1e3` kg/m³ in `Materials.beam`.
+The expression `body-forces` multiplies `gravity` by the literal density `1e3`.
+At stem:[g=2] m/s², the vertical force is −2,000 N/m³.
+If you vary the density, update that expression as well.
 
 === CSM1
 
-|===
-|stem:[N_{elt}]|stem:[N_{dof}]|stem:[x]  displacement stem:[\lbrack\times 10^{-3}\rbrack]|stem:[y] displacement stem:[\lbrack\times 10^{-3}\rbrack]
-2+^.^|Reference <<TurekHron>>|-7.187|-66.10
-|1061|4620 (stem:[P_2])|-7.039|-65.32
-|4199|17540 (stem:[P_2])|-7.047|-65.37
-|16495|67464 (stem:[P_2])|-7.048|-65.37
-|1061|10112 (stem:[P_3])|-7.046|-65.36
-|1906|17900 (stem:[P_3])|-7.049|-65.37
-|1061|17726 (stem:[P_4])|-7.048|-65.37
-
-|===
-
-All the files used  for this case can be found in this https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron[rep] [ https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm.geo[geo file], https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm1.cfg[config file], https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm1.json[json file] ]
+[[csm1]]
+The {case-src}/csm1.json[CSM1 model] sets Young’s modulus to 1.4 MPa.
+In the {case-src}/csm1.cfg[CFG], `solve-quasi-static=1` advances `gravity` in steps of 0.5 m/s².
+The last step gives the equilibrium position of A at full load.
 
 === CSM2
 
-|===
-|stem:[N_{elt}]|stem:[N_{dof}]|stem:[x]  displacement stem:[\lbrack\times 10^{-3}\rbrack]|stem:[y] displacement stem:[\lbrack\times 10^{-3}\rbrack]
-2+^.^|Reference <<TurekHron>>|-0.4690|-16.97
-|1061|4620 (stem:[P_2])|-0.459|-16.77
-|4201|17548 (stem:[P_2])|-0.459|-16.77
-|16495|67464 (stem:[P_2])|-0.459|-16.78
-|1061|10112 (stem:[P_3])|-0.4594|-16.78
-|16475|150500 (stem:[P_3])| -0.460|-16.78
-|1061|17726 (stem:[P_4])|-0.460|-16.78
-|===
-
-All the files used  for this case can be found in this https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron[rep] [https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm.geo[geo file], https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm2.cfg[config file], https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm2.json[json file]].
+[[csm2]]
+The {case-src}/csm2.json[CSM2 model] raises the modulus to 5.6 MPa.
+The {case-src}/csm2.cfg[CFG] keeps the same continuation steps.
+The stiffer beam should deflect less.
+Finite rotations mean the solution need not be exactly one quarter of the CSM1 displacement.
 
 === CSM3
-The results of the CSM3 benchmark are detailed below.
 
-.Results for CSM3
+[[csm3]]
+The {case-src}/csm3.json[CSM3 model] uses the softer material again.
+The {case-src}/csm3.cfg[CFG] sets `time-step=0.01` s and `time-final=10.01` s.
+Look for the last accepted time in the measurements before quoting an observation interval.
+
+== Discretization
+
+All variants import `csm.geo` with target size 0.004 m.
+The static problems use quadratic P2 displacements.
+CSM3 uses P1 displacements and explicitly selects `time-stepping=Theta`.
+The {solid-src}/feel/feelmodels/modelcore/options.cpp#L307-L314[default value of θ] is 0.5.
+For a time refinement study, keep the same mesh and approximation order.
+
+=== Solvers
+
+The static CFG files request GAMG.
+The two commands below use LU for the linear corrections to reproduce the reference jobs.
+CSM3 already requests LU with `ksp-type=preonly`.
+Check nonlinear convergence at each load or time step before interpreting the fields.
+
+[[_implementation]]
+== Run the three cases
+
+Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html[package guide].
+The P2 cases require a build with second-order elements.
+Use a fresh destination for each experiment.
+
+[source,bash,role=wrap]
+----
+cases=/usr/share/feelpp/data/testcases/toolboxes/solid/cases/TurekHron
+out="$PWD/feelppdb/toolboxes/solid/TurekHron"
+feelpp_toolbox_solid --config-file "$cases/csm1.cfg" \
+  --solid.pc-type=lu --directory "$out/csm1/P2G1"
+feelpp_toolbox_solid --config-file "$cases/csm2.cfg" \
+  --solid.pc-type=lu --directory "$out/csm2/P2G1"
+feelpp_toolbox_solid --config-file "$cases/csm3.cfg" \
+  --directory "$out/csm3/P1G1"
+----
+
+The last command requests the entire transient.
+For a short startup study, choose a separate directory and record any change to `--ts.time-final`.
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
+
+[[_outputs]]
+== Post-processing
+
+Under each one-rank output directory, read `np_1/solid.measures/values.csv` for the point measurements and `np_1/solid.exports/Export.case` for fields.
+
+* *Static deflection.* Use the last values of `Points_pointA_field_displacement_0` and `Points_pointA_field_displacement_1`.
+  Multiply by 1,000 to convert metres to millimetres. Keep the signs.
+  The horizontal component measures the retraction of the tip as the beam bends.
+* *Transient motion.* Plot both components at A against physical time.
+  The JSON also requests velocity, acceleration, the magnitude of acceleration and the maximum displacement magnitude over `free-wall`.
+  Distinguish the maximum over that boundary from the signed displacement at A.
+  Check which columns and arrays the selected time scheme produced.
+* *Frequency.* Select several resolved cycles and divide the number of cycles by the elapsed time between corresponding peaks.
+  Give the time interval and sample spacing. For shorter records, report the observed extrema and their times instead.
+
+== Results
+
+[[results]]
+The two static JSON checkers compare each signed component with the following reference values using a relative tolerance of 0.1.
+
+[cols="2,2,2",options="header",role="striped compact"]
 |===
-|stem:[\Delta t]|stem:[N_{elt}]|stem:[N_{dof}]|stem:[x]  displacement stem:[\lbrack\times 10^{-3}\rbrack]|stem:[y] displacement stem:[\lbrack\times 10^{-3}\rbrack]
-|/ 2+^.^|Reference <<TurekHron>>|−14.305 ± 14.305 [1.0995]|−63.607 ± 65.160 [1.0995]
-|===
-|===
-.4+^|0.02|4199|17536(stem:[P_2])|-14.585 ± 14.590 [1.0953]|-63.981 ± 65.521 [1.0930]
-|4199|38900(stem:[P_3])|-14.589 ± 14.594 [1.0953]|-63.998 ± 65.522 [1.0930]
-|1043|17536(stem:[P_4])|-14.591 ± 14.596 [1.0953]|-64.009 ± 65.521 [1.0930]
-|4199|68662(stem:[P_4])|-14.590 ± 14.595 [1.0953]|-64.003 ± 65.522 [1.0930]
-|===
-|===
-.4+^|0.01|4199|17536(stem:[P_2])|-14.636 ± 14.640 [1.0969]|-63.937 ± 65.761 [1.0945]
-|4199|38900(stem:[P_3])|-14.642 ± 14.646 [1.0969]|-63.949 ± 65.771 [1.0945]
-|1043|17536(stem:[P_4])|-14.645 ± 14.649 [1.0961]|-63.955 ± 65.778 [1.0945]
-|4199|68662(stem:[P_4])|-14.627 ± 14.629 [1.0947]|-63.916 ± 65.739 [1.0947]
-|===
-|===
-.4+^|0.005|4199|17536(stem:[P_2])|-14.645 ± 14.645 [1.0966]|-64.083 ± 65.521 [1.0951]
-|4199|38900(stem:[P_3])|-14.649 ± 14.650 [1.0966]|-64.092 ± 65.637 [1.0951]
-|1043|17536(stem:[P_4])|-14.652 ± 14.653 [1.0966]|-64.099 ± 65.645 [1.0951]
-|4199|68662(stem:[P_4])|-14.650 ± 14.651 [1.0966]|-64.095 ± 65.640 [1.0951]
+|Variant |Horizontal (mm) |Vertical (mm)
+|CSM1 |−7.187 |−66.10
+|CSM2 |−0.469 |−16.97
 |===
 
-.x and y displacements
-image::TurekHron/fullviewCSM.png[]
+=== CSM1 at full load
 
-All the files used  for this case can be found in this https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron[rep] [ https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm.geo[geo file], https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm3.cfg[config file], https://github.com/feelpp/feelpp/tree/develop/applications/models/solid/TurekHron/csm3.json[json file] ]
+Both components at A pass the JSON checks after four gravity increments. The horizontal displacement is negative because the beam bends back towards its support.
 
-=== Conclusion
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Horizontal at A |−7.1768 mm
+|Vertical at A |−66.045 mm
+|Largest exported nodal displacement |66.526 mm
+|Peak cell von Mises criterion |0.031012 MPa
+|===
 
-To obtain these data, we used several different mesh refinements and different polynomial approximations for the displacement on the time interval stem:[\lbrack 0,10 \rbrack].
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
 
-Our results are pretty similar to those from Turek and Hron, despite a small gap. This gap can be caused by the difference between our time interval and the one used for the reference acquisitions.
+image::results/solid-csm1.png[alt="The flexible beam bends downwards with the largest stresses near the attachment.",width=944]
 
+https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba4d/download[Download the fields at full gravity (VTK.js)]
 
-== Bibliography
+The scene stores 4 as the last load increment. Some viewers display that number in seconds. Use the load history in the archive to interpret the field.
+
+One Slurm task with one MPI rank and one CPU took 7 s. The memory request was 6 GiB. Peak process memory was 616 MiB.
+The archive contains the load history and the last EnSight frame.
+Run the command in the recipe from the extracted directory to use the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba47/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba50/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba4a/download[Full-size figure (PNG)]
+
+=== CSM2 at full load
+
+Both components pass the checks. The magnitude of the vertical tip displacement is about 26% of its CSM1 value.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Horizontal at A |−0.46827 mm
+|Vertical at A |−16.959 mm
+|Largest exported nodal displacement |16.98 mm
+|Peak cell von Mises criterion |0.03109 MPa
+|===
+
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
+
+image::results/solid-csm2.png[alt="The stiffer beam deflects less under the same load.",width=944]
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba5c/download[Download the fields at full gravity (VTK.js)]
+
+The scene stores 4 as the last load increment. Some viewers display that number in seconds. Use the load history in the archive to interpret the field.
+
+One Slurm task with one MPI rank and one CPU took 8 s. The memory request was 6 GiB. Peak process memory was 616 MiB.
+The archive contains the load history and the last EnSight frame.
+Run the command in the recipe from the extracted directory to use the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba56/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba5f/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba59/download[Full-size figure (PNG)]
+
+=== CSM3 time history
+
+The vertical trace has 11 local maxima from 0.87 to 9.74 s. Ten cycles over 8.87 s give approximately 1.13 Hz.
+This estimate uses sampled peaks with a spacing of 0.01 s. The historical time integrator and mesh are different.
+
+The table summarizes the vertical displacement at A over 1,002 samples from 0 to 10.01 s.
+The time average uses trapezoidal integration over this interval.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Minimum |−121.63 mm at 0.45 s
+|Maximum |1.8205 mm at 5.3 s
+|Time average |−59.698 mm
+|Last sample |−88.371 mm at 10.01 s
+|===
+
+image::results/solid-csm3.png[alt="The vertical oscillation of point A is larger than its horizontal motion.",width=944]
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba6b/download[Explore the fields at 10.01 s (VTK.js),role=vtk-scene]
+
+One Slurm task with one MPI rank and one CPU took 111 s. The memory request was 6 GiB. Peak process memory was 616 MiB.
+The archive contains all 1,002 measurement rows and the EnSight frame at 10.01 s. Rerun the case to inspect other field snapshots.
+Run the command in the recipe from the extracted directory to use the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba65/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba6e/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6de2db54981c18bba68/download[Full-size figure (PNG)]
+
+.Earlier mesh study and transient benchmark
+[%collapsible]
+====
+Earlier calculations used several polynomial orders and a Newmark time integration scheme described in <<Chabannes>>.
+The P2 equilibrium results below show the influence of mesh refinement.
+The element count varies slightly between the two variants.
+
+[cols="2,2,2",options="header",role="striped compact"]
+|===
+|Variant |Elements |Vertical (mm)
+|CSM1 |1,061 |−65.32
+|CSM1 |4,199 |−65.37
+|CSM1 |16,495 |−65.37
+|CSM2 |1,061 |−16.77
+|CSM2 |4,201 |−16.77
+|CSM2 |16,495 |−16.78
+|===
+
+On the finest listed meshes the horizontal displacements were −7.048 mm and −0.459 mm.
+Earlier P3 and P4 tests gave vertical values close to −65.37 mm and −16.78 mm.
+
+For CSM3 the published reference reports horizontal motion of −14.305 ± 14.305 mm and vertical motion of −63.607 ± 65.160 mm at 1.0995 Hz.
+The historical P2 tests on 4,199 elements gave the following vertical oscillations.
+
+[cols="2,3,2",options="header",role="striped compact"]
+|===
+|Step (s) |Vertical (mm) |Frequency (Hz)
+|0.020 |−63.981 ± 65.521 |1.0930
+|0.010 |−63.937 ± 65.761 |1.0945
+|0.005 |−64.083 ± 65.521 |1.0951
+|===
+
+.Earlier displacement histories at A.
+image::TurekHron/fullviewCSM.png[alt="Historical traces of horizontal and vertical tip motion over time."]
+
+These summaries are historical comparisons. The shipped transient uses P1 and the theta scheme.
+====
+
+[[_conclusion]]
+=== Interpreting the comparison
+
+Use the static cases to isolate the stiffness change.
+For the transient, a short trace can show the initial fall but cannot determine the long-term oscillation frequency.
+State the mesh, time integrator and observation window alongside any frequency estimate.
+
+[[_bibliography]]
+== References
 
 [bibliography]
-.References for this benchmark
-- [[[TurekHron]]] S. Turek and J. Hron, _Proposal for numerical benchmarking of fluid-structure interaction between an elastic object and laminar incompressible flow_, Lecture Notes in Computational Science and Engineering, 2006.
-
-- [[[Chabannes]]] Vincent Chabannes, _Vers la simulation numérique des écoulements sanguins_, Équations aux dérivées partielles [math.AP], Université de Grenoble, 2013.
-
+* [[[TurekHron]]] S. Turek and J. Hron, _Proposal for Numerical Benchmarking of Fluid–Structure Interaction Between an Elastic Object and Laminar Incompressible Flow_, Lecture Notes in Computational Science and Engineering, 2006.
+* [[[Chabannes]]] V. Chabannes, _Vers la simulation numérique des écoulements sanguins_, PhD thesis, Université de Grenoble, 2013.

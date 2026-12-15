@@ -1,126 +1,131 @@
-= Bracing with ribs
-:page-vtkjs: true
-:page-viewer: true
-:page-jupyter: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/csm/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/csm/examples
-ifdef::env-github,env-browser,env-vscode[:imagesdir: ../../images/]
-:jupyter-language-name: python
-:jupyter-language-version: 3.8
-:url-ipywidgets: https://ipywidgets.readthedocs.io/en/stable/
+= Stiffening an angle bracket with ribs
+:stem: latexmath
 :page-tags: case
 :page-illustration: ribs/image7.png
-:description: We study the stiffening effects of ribs on a plate.
+:description: Measure the displacement of the loaded pads on a ribbed bracket and compare the earlier studies with and without ribs.
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
+:case-src: {study-src}/ribs
 
+[[_introduction]]
+*Does a stiffer bracket also have a lower peak stress?*
+Use the xref:theory.adoc#_linear_elasticity[linear elasticity model] to examine how the ribs transfer load across the bend.
+The supplied mesh represents the ribbed bracket.
+An earlier comparison below shows how the displacement and stress changed when ribs were added.
 
-== Introduction
+[[_modelgeometry]]
+== Bracket and attachment pads
 
-The ribs have stiffening effect. So the plates are supplied with different ribs.
+The part spans 38.1 mm along each coordinate axis.
+Three pads on one leg support the bracket and three on the other leg carry the load.
+The mesh contains 29,648 nodes and 119,770 tetrahedra.
 
-== Running the case
-
-The command line to run this case is
-
-[[command-line]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_solid --case "github:{repo:toolbox,path:examples/modules/csm/examples/ribs}"
-----
-
-NOTE: The report of the execution of the command above is available xref:t-beam/solid-information.adoc[here].
-
-== Data files
-
-The case data files are available in Github link:{uri-data}/ribs/[here]
-
-* link:{uri-data}/ribs/disk.cfg[CFG file] - [link:{uri-data-edit}/ribs/disk.cfg[Edit the file]]
-* link:{uri-data}/ribs/disk.json[JSON file] - [link:{uri-data-edit}/ribs/disk.json[Edit the file]]
-
-
-== Model/Geometry
-
-The first step is to create the model of the plate, which we can simply do in the Creo Parametric program. With this program was the fastest and easiest way to create the model.
-The finished geometry (Creo) and the meshed model (Gmsh):
-
-|====
-a| image:ribs/image2.png[] a| image:ribs/image4.png[]
-|====
+.CAD view and tetrahedral mesh from the original study.
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::ribs/image2.png[alt="Angle bracket with reinforced bend and attachment holes."]
+a|image::ribs/image4.png[alt="Tetrahedral mesh of the bracket."]
+|===
 
 == Materials and boundary conditions
 
-===  Materials
+=== Materials
 
-The beam is made of steel, so we need to use the following data:
-
-* E = 210 GPa -> 210e3 N/mm^2^
-* nu = 0.3
-* rho = 7800 kg/m^3^ -> 7800e-9 kg/mm^3^
-
-[source,json]
-----
-include::example$ribs/disk.json[tags=materials]
-----
+`Materials.omega` specifies stem:[E=210\,000] N/mm² and stem:[\nu=0.4].
+The density is stem:[7\,800\times10^{-9}] kg/mm³.
+Only the elastic constants enter this static test without gravity.
 
 === Boundary conditions
 
-The plate is fixed with three screws (yellow -> named `fixed`). The force is applied, where are the other three srews (green -> named `load`).
+On the three pads marked `fixed`, all displacement components vanish.
+The scalar `normal_stress.load` applies 1 N/mm² along the xref:theory.adoc#boundary-data[outward normal] to the other three pads.
+Their combined area on the mesh is about 173.73 mm², so the resultant has magnitude 173.73 N.
+The model represents the applied loads and restraints directly at the pads.
+It omits screw preload and contact between parts.
 
-[source,json]
+== Data files
+
+Save the {case-src}/disk.cfg[CFG] and {case-src}/disk.json[JSON model] in the same directory.
+`Meshes.solid.Import` retrieves the https://girder.math.unistra.fr/api/v1/file/5b1fd71cb0e9570499f66be5/download[ribbed mesh] from Girder.
+The CFG selects a steady three-dimensional P1 solve with symmetric elimination of the prescribed degrees of freedom.
+
+== Running the case
+
+With `feelpp_toolbox_solid` on your path, run this command from the directory containing `disk.cfg`.
+Use a fresh destination for each run.
+
+[[command-line]]
+[source,bash,role=wrap]
 ----
-include::example$ribs/disk.json[tags=boundaryconditions]
+feelpp_toolbox_solid \
+  --config-file "$PWD/disk.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/ribs/disk2/P1" \
+  --solid.pc-type=lu
 ----
 
-== Results (Displacement and Von-Mises Criterions)
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
+
+The command overrides GAMG with LU for the linear system.
+
+[[_results_displacement_and_von_mises_criterions]]
+== Results
+
+[[results]]
+Read `Statistics_loaded_surface_max` and `Statistics_loaded_surface_mean` in the CSV under `np_1/solid.measures/`.
+They describe the maximum and area average of the displacement magnitude on the loaded pads.
+The `volume_variation` column measures the relative change in volume of the whole bracket.
+
+In the exported fields, locate the maximum von Mises stress, then inspect the bend and the rib ends separately.
+A local concentration at a restraint can dominate the maximum.
+Use a common colour range and comparable mesh refinement to compare two designs.
+
+=== Measured response with ribs
+
+The displacement maximum on the loaded pads is smaller than the largest nodal value over the whole part. Keep the same region and measurement method when comparing designs.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Maximum on loaded pads |0.36099 mm
+|Mean on loaded pads |0.19709 mm
+|Largest exported nodal displacement |0.40209 mm
+|Peak cell von Mises criterion |600.57 MPa
+|===
+
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
+
+image::results/solid-ribs.png[alt="The surface displacement and stress concentration on the ribbed bracket.",width=944]
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaa9/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
+
+One Slurm task with one MPI rank and one CPU took 21 s. The memory request was 12 GiB. Peak process memory was 1,860 MiB.
+Run the command in the recipe from the extracted directory to use the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaa3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaac/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bbaa6/download[Full-size figure (PNG)]
 
 === Without ribs
 
-Maximum displacement: 0.6501 mm Maximum stress: 512.4 MPa
+The original study reported 0.6501 mm maximum displacement and 512.4 MPa maximum von Mises stress.
+This geometry is available here as an https://girder.math.unistra.fr/api/v1/file/5ad4a6f5b0e9574027047d6a/download[archived scene (VTK.js)].
 
-|====
-a| image:ribs/image5.png[] a| image:ribs/image6.png[]
-|====
-
-.3D Model without ribs.
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5ad4a6f5b0e9574027047d6a/download]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    }
-  ]
-}
-----
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::ribs/image5.png[alt="Earlier displacement field on the unreinforced bracket."]
+a|image::ribs/image6.png[alt="Earlier von Mises stress field without ribs."]
+|===
 
 === With ribs
 
-Maximum displacement: 0.528 mm Maximum stress: 599.1 MPa
+The https://girder.math.unistra.fr/api/v1/file/5ad4a6f5b0e9574027047d6d/download[earlier ribbed scene (VTK.js)] accompanies reported maxima of 0.528 mm and 599.1 MPa.
 
-|====
-a| image:ribs/image7.png[] a| image:ribs/image8.png[]
-|====
-
-.3D Model with ribs.
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5ad4a6f5b0e9574027047d6d/download]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    }
-  ]
-}
-----
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::ribs/image7.png[alt="Earlier displacement field with ribs."]
+a|image::ribs/image8.png[alt="Earlier von Mises stress field with ribs."]
+|===
 
 === Summary
 
-The deformation of the plate is smaller (-18%) with ribs.
-
-The maximum stress bigger, but in the bend where the plate would break, there is smaller.
-
+In this historical comparison the maximum displacement decreased by 18.8% and the peak stress increased by 16.9%.
+The displacement suggests greater stiffness under the same load.
+A strength assessment would also require the location of each peak, a mesh study and a material limit.
+Use the two earlier runs together for this comparison, since the current CFG supplies only the ribbed geometry.

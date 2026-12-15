@@ -14,7 +14,7 @@ from collections import Counter
 from itertools import groupby
 from pathlib import Path, PurePosixPath
 
-from sources import LAUNCHER, MODULES, STUDIES, TAG, Case, inventory
+from sources import LAUNCHER, MODULES, SOLID_STUDIES, STUDIES, TAG, Case, inventory
 from topics import NAMES, OPTIONAL, RELATED, RUNS, TOPICS, Topic
 
 EXTRA = {"advection", "alemesh", "levelset", "generator"}
@@ -59,7 +59,7 @@ def select(topic: Topic, cases: list[Case]) -> list[Case]:
 def study(module: str, page: str) -> str:
     """Link to the current edition of a study, including those without a local CFG."""
     source = MODULES / module / "pages" / (page + ".adoc")
-    heading = re.search(r"^(?:=|#) +(.+)$", source.read_text(), re.M)
+    heading = re.search(r"^(?:=|#) +(.+)$", source.read_text(), re.MULTILINE)
     if not heading:
         raise ValueError(f"Missing title for {source}")
     label = LABELS.get(module + "/" + page, heading[1].strip())
@@ -110,6 +110,7 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
         "generator": "Thermal case generators",
         "cfpdes": "Examples of coefficient form PDEs",
     }.get(module, NAMES[module] + " examples")
+    study_ref = SOLID_STUDIES if module == "csm" else STUDIES
     lines = [
         GENERATED,
         f"= {title}",
@@ -117,7 +118,7 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
         ":page-illustration: fa-solid fa-flask",
         ":description: Find the input files, compare variants and follow the related studies.",
         f":solver-src: https://github.com/feelpp/feelpp/blob/{TAG}",
-        f":study-src: https://github.com/feelpp/toolbox/blob/{STUDIES}",
+        f":study-src: https://github.com/feelpp/toolbox/blob/{study_ref}",
         "",
     ]
     back = "xref:ROOT:examples.adoc[All Toolbox examples]"
@@ -155,7 +156,10 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
     lines.extend(
         [
             origin,
-            "Only cases with a result link have a verified run here. Related studies may use different inputs."
+            "The other Solid studies use the native driver. Each gives the exact settings and measured range. "
+            "The point force is a diagnostic only."
+            if module == "csm"
+            else "Only cases with a result link have a verified run here. Related studies may use different inputs."
             if verified
             else "These inputs have no verified launcher run here.",
             "",
@@ -235,7 +239,7 @@ def index(cases: list[Case]) -> str:
         "",
         '[cols="6,3,2",options="header",role="striped compact"]',
         "|===",
-        "|Model |CFG |Runs",
+        "|Model |CFG |fpp runs",
     ]
     for module, name in NAMES.items():
         dest, page = location(module)
@@ -250,11 +254,11 @@ def index(cases: list[Case]) -> str:
         "|===",
         "",
         f"Counts cover {len(cases)} configuration paths, including {aliases} aliases, templates, solver settings and older tests.",
-        "Several configurations can describe variants of one problem. The table counts a run only when the exact inputs have a linked result.",
+        "Several configurations can describe variants of one problem. The last column counts examples with a verified fpp command. The xref:csm:case-catalog.adoc[Solid studies] also include native runs.",
         "",
         "== Read or reproduce a case",
         "",
-        f"* *Solver inputs* come from https://github.com/feelpp/feelpp/tree/{TAG}/toolboxes[Feel++ {TAG}]. *Study inputs* accompany the https://github.com/feelpp/toolbox/tree/{STUDIES}/toolboxes/modules[Toolboxes Manual]. Keep each set together, even when filenames match.",
+        f"* *Solver inputs* come from https://github.com/feelpp/feelpp/tree/{TAG}/toolboxes[Feel++ {TAG}]. *Study inputs* accompany the https://github.com/feelpp/toolbox/tree/{STUDIES}/toolboxes/modules[Toolboxes Manual], with updated files linked in the xref:csm:case-catalog.adoc[Solid catalog]. Keep each set together, even when filenames match.",
         "* Start with the xref:parametrized-simulation-using-cfg-files.adoc[CFG]. Follow its xref:modeling-analysis-using-json-files.adoc[JSON files] in order. Check mesh paths, materials and required plugins. The links list files referenced directly from the configuration. A multiplier shows consecutive references to the same file.",
         f"* https://docs.feelpp.org/user/latest/install/start.html[Install fpp] for the https://github.com/feelpp/feelpp/blob/{LAUNCHER}/ops/cli/src/feelpp/simulate/release.json[verified examples]. Use a clean directory or set `--output`. Append `--dry-run` to inspect the command.",
         "* For a cluster, check `fpp info` first. Use `--slurm` for an interactive run or `--slurm sbatch` to submit a job. The reference runs used one MPI rank and one CPU. Measure scaling before reserving more.",

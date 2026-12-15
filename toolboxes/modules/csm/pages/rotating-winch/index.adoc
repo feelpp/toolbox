@@ -1,185 +1,165 @@
-= Rotating winch
-:page-vtkjs: true
-:page-viewer: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/csm/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/csm/examples
+= Rigid rotation of a winch link
+:stem: latexmath
 :page-tags: case
 :page-illustration: rotating-winch/image1.png
-:description: We simulate the rotation around the center of one of the holes in a winch.
+:description: Check the first three small rotations of a Saint-Venant–Kirchhoff link against an exact rigid motion.
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
+:case-src: {study-src}/rotating-winch
 
-==  Introduction
+[[_introduction]]
+*How accurately can a finite-strain solver reproduce rigid motion?*
+Rotate one end of a link while allowing the other end to move in the same plane.
+The resulting rigid motion tests the finite-strain formulation against an exact solution.
 
-Simulate the rotation around the center of one of the holes in a winch.
+[[_modelgeometry]]
+== Geometry
 
-(18 degree ~ 18°/180°*π = 0.31415 -> 0.3)
+The https://girder.math.unistra.fr/api/v1/file/5b1f8707b0e9570499f66bd0/download[mesh of the winch link] has 18,488 nodes and 77,112 tetrahedra.
+The two bore centres are 105 mm apart.
+The rotation axis is parallel to stem:[z] and passes close to the centre of the left bore.
 
-== Running the case
+.Mesh of the two bores and the connecting arm.
+image::rotating-winch/image1.png[alt="Meshed link with one bore at each end.",width=640]
 
-The command line to run this case is
-
-[[command-line]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_solid --case "github:{repo:toolbox,path:examples/modules/csm/examples/rotating-winch}"
-----
-
-== Data files
-
-The case data files are available in Github link:{uri-data}/rotating-winch/[here]
-
-* link:{uri-data}/rotating-winch/biele.cfg[CFG file] - [link:{uri-data-edit}/rotating-winch/biele.cfg[Edit the file]]
-* link:{uri-data}/rotating-winch/biele.json[JSON file] - [link:{uri-data-edit}/rotating-winch/biele.json[Edit the file]]
-
-
-== Model/Geometry
-
-The first step is to create the model of the object, which we can simply do in the Inventor program. With this program was the fastest and easiest way to create the model.
-
-The finished geometry (Inventor) and the meshed model (Gmsh):
-
-image:rotating-winch/image1.png[1.png,width=604,height=283]
-
-==  Materials and boundary conditions
+== Materials and boundary conditions
 
 === Materials
 
-The beam is made of copper, so we need to use the following data:
-
-* E = 124 GPa -> 124e3 N/mm^2^
-* nu = 0.33
-* rho = 8920 kg/m^3^ -> 8920e-9 kg/mm^3 ^
-
-[source,json]
-----
-include::example$rotating-winch/biele.json[tags=materials]
-----
+`Models.solid.setup` selects `Hyper-Elasticity` with `StVenantKirchhoff`.
+`Materials.copper` assigns stem:[E=124\,000] N/mm² and stem:[\nu=0.33] to `omega`.
+This is a quasi-static calculation without inertia.
 
 === Parameters
 
-[source,json]
-----
-include::example$rotating-winch/biele.json[tags=parameters]
-----
+The {case-src}/biele.json[JSON model] sets the pivot to stem:[(A,B)=(-3.8,0.17)] mm.
+The nominal target `rotation` is 0.30 rad, about 17.19°, in ten increments of 0.03 rad.
+The continuation variable measures angle. Each step solves a static equilibrium problem.
+
+IMPORTANT: The first 0.03 rad increment failed to converge in the nominal test.
+The verified calculation below covers only 0.003 rad, about 0.172°, in three increments of 0.001 rad.
+Its accuracy applies to that interval alone.
 
 === Boundary conditions
 
-The center of one of the holes in a winch is fixed.
+On the right bore, `displacement.load` imposes the full rigid rotation.
+For a reference point stem:[\boldsymbol X] and stem:[\boldsymbol C=(A,B,0)], the prescribed displacement is
 
-[source,json]
+[stem]
+++++
+\boldsymbol u(\boldsymbol X) =
+  \bigl(\boldsymbol R_z(\theta)-\boldsymbol I\bigr)
+  (\boldsymbol X-\boldsymbol C).
+++++
+
+On the left bore, `displacement.fixed` sets only the stem:[z] component to zero.
+Both in-plane components remain free.
+Clamping this bore in all three directions would change the problem and introduce strain.
+
+== Data files
+
+Save the {case-src}/biele.cfg[CFG] and {case-src}/biele.json[JSON model] together.
+The CFG retrieves the mesh from Girder and sets `solve-quasi-static=1` with `variable-symbol=rotation`.
+It defaults to P2, while the command below selects a three-dimensional P1 discretisation and LU.
+Even P1 elements can represent the affine displacement of a rigid rotation exactly.
+
+== Running the case
+
+The command sets the smaller target with a JSON merge patch, leaving `biele.json` unchanged.
+It selects the basic SNES line search and allows up to 20 nonlinear iterations per increment.
+
+With `feelpp_toolbox_solid` on your path, run this command from the directory containing `biele.cfg`.
+Use a fresh destination for each run.
+
+[[command-line]]
+[source,bash,role=wrap]
 ----
-include::example$rotating-winch/biele.json[tags=boundaryconditions]
+feelpp_toolbox_solid \
+  --config-file "$PWD/biele.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/rotating-winch/biele/P1" \
+  --solid.pc-type=lu \
+  --case.discretization=P1 \
+  --solve-quasi-static.variable-step=0.001 \
+  '--solid.json.merge_patch={"Parameters":{"rotation":{"value":"0.003"}}}' \
+  --solid.snes-line-search-type=basic \
+  --solid.snes-maxit=20
 ----
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
 == Results
 
+[[results]]
+The rigid motion satisfies the prescribed displacement on both bores.
+Its deformation gradient is stem:[\boldsymbol F=\boldsymbol R_z(\theta)].
+The xref:theory.adoc#_saint_venant_kirchhoff[Saint-Venant–Kirchhoff law] therefore gives
 
-IMPORTANT: The result were run in time (a whole period, but on the pictures can be seen only a half period).
+[stem]
+++++
+\begin{aligned}
+ \boldsymbol E &= \tfrac12(\boldsymbol F^\mathsf{T}\boldsymbol F-\boldsymbol I)
+                =\boldsymbol 0,\\
+ \det\boldsymbol F &= 1 .
+\end{aligned}
+++++
 
+The exact solution has zero stress and zero relative volume change.
+Inspect the exported von Mises criterion computed from the first Piola–Kirchhoff stress and read `volume_variation` under `np_1/solid.measures/`.
+Any numerical residual should be interpreted relative to the stiffness and solver tolerances.
 
 === Displacement
 
-The following pictures were made every 0.06 radians. The maximum rotation is 0.3 radians.
+A point at perpendicular distance stem:[r] from the axis moves through a chord of length stem:[2r\sin(\theta/2)].
+At stem:[r=105] mm and stem:[\theta=0.003] rad the chord is about 0.315 mm.
+For comparison with `Statistics_displacement_max`, use the largest radius in the mesh, including the outer edge of the bore.
+The three rows of `np_1/solid.measures/values.csv` correspond in order to 0.001, 0.002 and 0.003 rad.
+The last row reports 0.35502 mm for the maximum and a relative volume change of about stem:[1.35\times10^{-12}].
+A separate search over the 18,488 exported nodes gives 0.35513 mm.
+For a direct accuracy check, evaluate the exact displacement at each exported node and compute the Euclidean norm of the difference from the numerical vector there.
+The largest nodal error is stem:[2.61\times10^{-8}] mm at the final angle.
 
-|====
-a| image:rotating-winch/image5.png[image] a| image:rotating-winch/image6.png[image] a| image:rotating-winch/image7.png[image]
-a| image:rotating-winch/image8.png[image] a| image:rotating-winch/image9.png[image] a| image:rotating-winch/image10.png[image]
-|====
+=== Rigid motion check
 
-=== 3D model
+The comparison evaluates the exact rotation at every exported node and takes the largest norm of the difference. The tiny stress scale shows the numerical residual of a rigid motion.
 
-++++
-		<div id="root" style="margin: auto; width: 100%; height: 600px;      padding: 10px;"></div>
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Maximum rigid motion error |2.61 × 10⁻⁸ mm
+|Relative volume change |1.35 × 10⁻¹²
+|Largest exported nodal displacement |0.35513 mm
+|Peak cell von Mises criterion |0.00011696 MPa
+|===
 
-		<script>
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
 
-			var containerId = 'root';
+image::results/solid-winch.png[alt="Displacement increases with radius and the remaining stress is small compared with the elastic modulus.",width=944]
 
-			var data = [
-                        {"filePath":"examples/csm/rotating-winch/np_24/solid.exports/Export.case","expirationDate":"2020-01-19 10:59:35","dataLoadSignature":"3fef1f5c091a4ef5f2deb1ac4449e51f0a4eb8ed92ceb46f18847ab2164a9a7417d75cbccceca790ae6dec9a60ebd36ecbd0f4ef7b045b0327843f5cc448f7b415b3dca54a101eea4a2a19360f2a44cd39b61bad2c4470064c99c0cf5bc3750e54e9005c43c63e0771638e2baf1c6cbf4017995b282bc21583f11af23a296b9b4b854281b5faf827bfb9c40058955869"},
-			];
+[[root]]
+https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb48/download[Download the fields at 0.003 rad (VTK.js)]
 
-			var configuration = {
-				connection: {
-                                        sessionManagerURL: 'http://viewer.feelpp.org:80/paraview',
-					timeout: 60,
-				},
-				render: {
-					quality: {
-						still: 100,
-						interactive: 75,
-					},
-					ratio: {
-						still: 1,
-						interactive: 0.75,
-					},
-				},
-				statisticsDisplayStatus: true,
-				visualizationParameterEditor: {
-					displayStatus: true,
-					initialOpenStatus: false,
-					sections: {
-						view: {
-							enableStatus: true,
-							initialOpenStatus: true,
-						},
-						colorMap: {
-							enableStatus: true,
-							initialOpenStatus: false,
-						},
-						camera: {
-							enableStatus: true,
-							initialOpenStatus: false,
-						},
-						legend: {
-							enableStatus: true,
-							initialOpenStatus: false,
-						},
-						grid: {
-							enableStatus: true,
-							initialOpenStatus: false,
-						},
-						filters: {
-							enableStatus: true,
-							initialOpenStatus: false,
-						},
-						others: {
-							enableStatus: true,
-							initialOpenStatus: false,
-						},
-					},
-				},
-				screenShot: {
-					format: 'png',
-					quality: 1,
-				},
-			};
+The scene stores 3 as the last load increment. Some viewers display that number in seconds. Use the load history in the archive to interpret the field.
 
-			var viewer = new Cemosis.Viewer(containerId, data[0].dataLoadSignature, configuration);
-		</script>
+One Slurm task with one MPI rank and one CPU took 41 s. The memory request was 8 GiB. Peak process memory was 1,446 MiB.
+The archive contains the load history and the last EnSight frame.
+Run the command in the recipe from the extracted directory to use the archived inputs.
 
+https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb42/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb4b/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d522db54981c18bbb45/download[Full-size figure (PNG)]
 
-++++
+[[_3d_model]]
+=== Earlier rotation sequence
 
-.3D Model of rotating winch.
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5ac72882b0e9574027047897/download]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    },
-    {
-      "scene": "pid"
-    }
-  ],
-  "geometry": [
-    {
-      "scene": "geo_initial",
-      "name": "solid"
-    }
-  ]
-}
-----
+The original images show the progression from 0 to 0.30 rad in intervals of 0.06 rad.
+They illustrate a much larger angular range than the three verified increments.
+They do not establish convergence of the current model at 0.30 rad.
+
+[cols="1,1,1",frame=none,grid=none]
+|===
+a|image::rotating-winch/image5.png[alt="Initial configuration at zero rotation."]
+a|image::rotating-winch/image6.png[alt="Rotation of 0.06 rad."]
+a|image::rotating-winch/image7.png[alt="Rotation of 0.12 rad."]
+a|image::rotating-winch/image8.png[alt="Rotation of 0.18 rad."]
+a|image::rotating-winch/image9.png[alt="Rotation of 0.24 rad."]
+a|image::rotating-winch/image10.png[alt="Rotation of 0.30 rad."]
+|===
+
+Download the https://girder.math.unistra.fr/api/v1/file/5ac72882b0e9574027047897/download[earlier winch scene (VTK.js)].

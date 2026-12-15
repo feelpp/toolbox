@@ -1,305 +1,187 @@
-= Sensor
-:experimental:
-:page-vtkjs: true
-:page-jupyter: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/csm/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/csm/examples
-ifdef::env-github,env-browser,env-vscode,backend-jupyter[:imagesdir: ../../images/]
-:jupyter-language-name: python
-:jupyter-language-version: 3.8
-:url-ipywidgets: https://ipywidgets.readthedocs.io/en/stable/
+= A strain gauge support under opposing loads
+:stem: latexmath
 :page-tags: case
-:page-illustration: sensor/minmaxvonmises.png
-:description: We simulate the rotation around the center of one of the holes in a winch.
+:page-illustration: sensor/image5.png
+:description: Follow the transient deformation of a sensor body driven by equal and opposite sinusoidal tractions.
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
+:case-src: {study-src}/sensor
 
-== Introduction
+[[_introduction]]
+*Can a sensor body deform when the applied forces nearly cancel?*
+Clamp the middle of the part and apply opposing tractions at the two ends.
+The spacing between the loads allows them to create a couple.
+The calculation describes the mechanical response.
+Predicting a gauge signal would also require its position, orientation and gauge factor.
 
-Presentation of the basic for force measurement with strain gauges.
+[[_modelgeometry]]
+== Geometry
 
-A *strain gauge* is a device used to measure strain on an object. The most common type of strain gauge consists of an insulating flexible backing which supports a metallic foil pattern. The gauge is attached to the object by a suitable adhesive. As the object is deformed, the foil is deformed, causing its electrical resistance to change. This resistance change, usually measured using a Wheatstone bridge, is related to the strain by the quantity known as the _gauge factor_.
+The https://girder.math.unistra.fr/api/v1/file/5b1fd8b6b0e9570499f66beb/download[mesh on Girder] spans 40 × 44 × 10 mm.
+It contains 12,014 nodes and 52,268 tetrahedra.
 
-[.grid]
-CAD representation of a strain gauge::
-  image:sensor/image1.png[width=200,height=200]
-Representation of a strain gauge::
-  image:sensor/image2.png[width=200,height=200]
-Strain gauge::
-  image:sensor/image3.png[width=200,height=200]
-
-
-== Running the case
-
-===  Command line
-
-The command line to run this case is
-
-[[command-line]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_solid --case "github:{repo:toolbox,path:examples/modules/csm/examples/sensor}"
-----
-
-
-NOTE: The report of the execution of the command above is available xref:sensor/solid.information.adoc[here].
-
-
-=== Python interface
-
-We start with the {feelpp} environment.
-
-[source,python]
-----
-from feelpp import *
-from feelpp.toolboxes.core import *
-from feelpp.toolboxes.solid import *
-
-# create the application
-# create a feelppdb subdirectory where the results are stored
-app = Environment(['feelpp_toolbox_solid'], opts= toolboxes_options("solid"),config=localRepository(""))
-----
-
-Next we download the study configuration and simulate it
-
-[source,python]
-----
-sensorcfg=feelpp.download("github:{repo:toolbox,path:examples/modules/csm/examples/sensor/}", worldComm=app.worldCommPtr())[0] # <1>
-sensorcfg+='/sensor.cfg' # <2>
-if os.path.exists(sensorcfg): # <3>
-  app.setConfigFile(sensorcfg) # <4>
-  s = solid(dim=3) # <5>
-  # get displacement and von-mises measures from the model
-  ok,meas=simulate(s) # <6>
-  if ok:
-    # export in paraview format
-    s.exportResults() # <7>
-----
-<1> download the configuration file
-<2> add the configuration file to the study
-<3> check if the configuration file exists
-<4> set the configuration file
-<5> create the solid mechanics model
-<6> simulate the model and get the resulting measures from the PostProcessing section
-<7> export the results
-
-[%collapsible.result]
-.Results
-====
-----
-[ Starting Feel++ ] application feelpp_toolbox_solid version 0.1 date 2022-Nov-07
- . feelpp_toolbox_solid files are stored in /scratch/jupyter/feelppdb/np_1
- .. logfiles :/scratch/jupyter/feelppdb/np_1/logs
-Reading /scratch/jupyter/feelppdb/downloads/sensor/sensor.cfg...
-solid(3,1)
-[modelProperties] Loading Model Properties : "/scratch/jupyter/feelppdb/downloads/sensor/sensor.json"
-[loadMesh] Loading Gmsh compatible mesh: "/scratch/jupyter/feelppdb/downloads/solid/meshes/sensor.msh"
-[loadMesh] Loading Gmsh compatible mesh: "/scratch/jupyter/feelppdb/downloads/solid/meshes/sensor.msh" done
-============================================================
-
-time simulation: 0.05s/0.61s with step: 0.05
-============================================================
-
- 0 solid SNES Function norm 4.324537e+02
- 1 solid SNES Function norm 3.894843e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 2 solid SNES Function norm 3.511776e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 3 solid SNES Function norm 3.103868e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 4 solid SNES Function norm 2.657841e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 5 solid SNES Function norm 2.165992e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 6 solid SNES Function norm 1.624799e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 7 solid SNES Function norm 1.621619e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 8 solid SNES Function norm 6.411767e-03
-  Linear solve converged due to CONVERGED_RTOL iterations 11
- 9 solid SNES Function norm 6.553165e-06
-  Linear solve converged due to CONVERGED_RTOL iterations 10
- 10 solid SNES Function norm 9.171302e-10
-  Linear solve converged due to CONVERGED_RTOL iterations 12
-============================================================
-
-time simulation: 0.1s/0.61s with step: 0.05
-============================================================
-
- 0 solid SNES Function norm 4.056531e+02
- 1 solid SNES Function norm 3.653160e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 2 solid SNES Function norm 3.265140e+02
-  Linear solve converged due to CONVERGED_RTOL iterations 9
- 3 solid SNES Function norm 2.843344e+02
-...
-
-time simulation: 0.44999999999999996s/0.61s with step: 0.05
-----
-====
-
-== Data files
-
-The case data files are available in Github link:{uri-data}/sensor/[here]
-
-* link:{uri-data}/sensor/sensor.cfg[CFG file] - [link:{uri-data-edit}/sensor/sensor.cfg[Edit the file]]
-* link:{uri-data}/sensor/sensor.json[JSON file] - [link:{uri-data-edit}/sensor/sensor.json[Edit the file]]
-
-== Model/Geometry
-
-The first step is to create the model of the object, which we can simply do in the Creo Parametric program. With this program was the fastest and easiest way to create the model.
-
-The finished geometry (Creo) and the meshed model (Gmsh):
-
-[.grid]
-CAD representation of a strain gauge::
-  image:sensor/image4.png[thumb,width=302,height=268]
-Mesh representation of a strain gauge::
-  image:sensor/image5.png[thumb,width=302,height=279]
+.Sensor body and finite element mesh.
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::sensor/image4.png[alt="CAD model of the sensor body with the central support."]
+a|image::sensor/image5.png[alt="Tetrahedral mesh resolving the holes and thinner sections."]
+|===
 
 == Materials and boundary conditions
 
 === Materials
 
-The beam is made of steel, so we need to use the following data:
-
-* latexmath:[E = 205 GPa -> 205e3 N/mm^2]
-* latexmath:[nu = 0.3]
-* latexmath:[rho = 7850 kg/m^3 -> 7850e-9 kg/mm^3]
+The JSON selects `Hyper-Elasticity` and the xref:theory.adoc#_saint_venant_kirchhoff[Saint-Venant–Kirchhoff law].
+`Materials.omega` sets stem:[E=205\,000] N/mm² and stem:[\nu=0.3].
+With millimetres, newtons and seconds, the mass unit is the tonne.
+The density `7850e-12` t/mm³ corresponds to 7,850 kg/m³ and enters the inertia term.
 
 === Boundary conditions
 
-The object is fixed in the middle. Holes have opposite sinusodal forces.
+`displacement.fixed` sets all three components to zero in the middle.
+The two `normal_stress` entries specify xref:theory.adoc#boundary-data[vector tractions] in N/mm²,
 
-[.grid]
-CAD representation of a strain gauge::
-  image:sensor/image6.png[thumb,width=306,height=283]
-Mesh representation of a strain gauge::
-  image:sensor/image7.png[thumb,width=287,height=283]
+[stem]
+++++
+\begin{aligned}
+ \boldsymbol t_{\mathrm{load1}}&=(0,100\sin(5t),0),\\
+ \boldsymbol t_{\mathrm{load2}}&=-\boldsymbol t_{\mathrm{load1}} .
+\end{aligned}
+++++
 
+The direction follows the global stem:[y] axis across each curved surface.
+The area of each loaded patch is approximately 149.19 mm², giving a peak force of about 14.92 kN per patch.
+The first load maximum occurs at stem:[t=\pi/10\simeq0.314] s.
+The complete loading period is stem:[2\pi/5\simeq1.257] s.
+
+== Data files
+
+Keep the {case-src}/sensor.cfg[CFG] and {case-src}/sensor.json[JSON model] together.
+`Meshes.solid.Import` retrieves the mesh from Girder.
+The case uses three-dimensional P1 displacement elements and the xref:theory.adoc#time-integration[Newmark scheme].
+The requested end time is 0.61 s, with steps of 0.05 s.
+The last grid time at or below this limit is 0.60 s, just before the first half-period ends.
+
+== Running the case
+
+=== Command line
+
+With `feelpp_toolbox_solid` on your path, run this command from the directory containing `sensor.cfg`.
+Use a fresh destination for each run.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+feelpp_toolbox_solid \
+  --config-file "$PWD/sensor.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/sensor/P1" \
+  --solid.pc-type=lu
+----
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
+
+The command uses LU for the linear solves inside the nonlinear iteration.
+
+[[_python_interface]]
+=== Plot the measurements with Python
+
+`PostProcess.solid.Measures.Statistics.displacement` records the spatial maximum and mean of `solid_s_magnitude` at each sample.
+Save the code below as `plot_displacement.py`.
+It reads the CSV from a completed solve and needs only Matplotlib in addition to the Python standard library.
+
+[source,python]
+----
+import csv
+import math
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+
+with Path(sys.argv[1]).open(newline="", encoding="utf-8") as stream:
+    samples = list(csv.DictReader(stream))
+
+time = [float(row["time"]) for row in samples]
+peak = [float(row["Statistics_displacement_max"]) for row in samples]
+mean = [float(row["Statistics_displacement_mean"]) for row in samples]
+if not time or not all(map(math.isfinite, time + peak + mean)):
+    raise ValueError("Expected finite time and displacement samples")
+
+i = peak.index(max(peak))
+print(f"Largest sampled displacement {peak[i]:.5g} mm at {time[i]:.4g} s")
+
+fig, ax = plt.subplots(layout="constrained")
+ax.plot(time, peak, "o-", label="Spatial maximum")
+ax.plot(time, mean, "s-", label="Spatial mean")
+ax.set(xlabel="Time (s)", ylabel="Displacement magnitude (mm)")
+ax.legend()
+plt.show()
+----
+
+[source,bash,role=wrap]
+----
+uv run --no-project --with matplotlib plot_displacement.py \
+  feelppdb/toolboxes/solid/sensor/P1/np_1/solid.measures/values.csv
+----
+
+For a solver embedded in a Python application, the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/solid/__init__.py[Solid Python interface] selects the same element space with `solid(dim=3, orderDisp=1)`.
+That interface requires the compiled Solid bindings.
 
 == Results
 
-IMPORTANT: The result were run in time (half whole period, but on the pictures can be seen only a quarter period).
-
-[source,python]
-----
-import pandas as pd
-df=pd.DataFrame(meas)
-print(df.head())
-
-# prepare for plotting
-import plotly.graph_objects as go
-----
-
-[%collapsible.result]
-.Results
-====
-----
-Paraview files are in /scratch/jupyter/feelppdb/np_1/np_1/solid.exports
-   Statistics_disp_max  Statistics_disp_mean_0  Statistics_disp_mean_1  \
-0             0.000000                0.000000                0.000000
-1             0.423963                0.000030                0.000024
-2             0.823267                0.000058                0.000047
-3             1.147965                0.000077                0.000067
-4             1.425199                0.000096                0.000084
-
-   Statistics_disp_mean_2  Statistics_disp_min  Statistics_von-mises_max  \
-0                0.000000             0.000000                  0.000000
-1               -0.000017            -0.424049                986.291965
-2               -0.000033            -0.823410               1926.227644
-3               -0.000046            -1.148120               2715.268042
-4               -0.000058            -1.425366               3380.035626
-
-   Statistics_von-mises_mean  Statistics_von-mises_min  time
-0                   0.000000                  0.000000  0.00
-1                  76.661865                  0.000664  0.05
-2                 149.031439                  0.003552  0.10
-3                 208.581334                  0.002816  0.15
-4                 259.019382                  0.004327  0.20
-----
-====
+[[results]]
+Check the time range and the last recorded sample before interpreting the curves.
+A peak over these samples estimates the maximum during the recorded part of the motion.
 
 === Displacement
 
-[.grid]
-displacement at latexmath:[t=0.1s]::
-  image:sensor/image8.png[]
-displacement at latexmath:[t=0.2s]::
-  image:sensor/image9.png[]
-displacement at latexmath:[t=0.3s]::
-  image:sensor/image10.png[]
-displacement at latexmath:[t=0.4s]::
-  image:sensor/image11.png[]
-displacement at latexmath:[t=0.5s]::
-  image:sensor/image12.png[]
+Compare the sampled peak time with the first crest of the traction.
+Halve the time step to see how much the sampling affects the observed peak and its timing.
+A gauge aligned with a unit direction stem:[\boldsymbol a] measures strain along that direction.
+For small strains the corresponding model observable is stem:[\boldsymbol a^\mathsf{T}\boldsymbol\varepsilon\boldsymbol a] averaged over the gauge footprint.
 
+[[_von_mises_criterions]]
+=== Stress distribution
 
-.Plot the max of the displacement over time
-[source,python]
-----
-fig = go.Figure()
-fig.add_trace(go.Scatter(x=df["time"], y=df["Statistics_disp_max"], name="max disp"))
-fig.add_trace(go.Scatter(x=df["time"], y=df["Statistics_disp_min"], name="min disp"))
-fig.update_layout(legend_title_text='Max displacement over time')
-fig.show()
-----
+Open `np_1/solid.exports/Export.case` to inspect the exported von Mises criterion in N/mm².
+Solid computes it from the first Piola–Kirchhoff stress.
+Use the same colour range across frames and check whether the peak lies near the clamp or in a flexible section.
 
-[%collapsible.result]
-.Results
-====
-image:sensor/minmaxdisp.png[]
-====
+=== Measured response
 
-=== Von-Mises Criterions
+The largest sample at 0.30 s is the one closest to the first traction crest at 0.314 s. The sample spacing cannot resolve a smaller phase shift. The final field shows the unloading part of the motion.
 
-[.grid]
-Von-Mises criterion at latexmath:[t=0.1s]::
-  image:sensor/image13.png[image]
-Von-Mises criterion  at latexmath:[t=0.2s]::
-  image:sensor/image14.png[image]
-Von-Mises criterion  at latexmath:[t=0.3s]::
-  image:sensor/image15.png[image]
-Von-Mises criterion  at latexmath:[t=0.4s]::
-  image:sensor/image16.png[image]
-Von-Mises criterion  at latexmath:[t=0.5s]::
-  image:sensor/image17.png[image]
+The table summarizes the spatial maximum of displacement magnitude over 13 samples from 0 to 0.6 s.
+The time average uses trapezoidal integration over this interval.
 
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Minimum |0 mm at 0 s
+|Maximum |1.7464 mm at 0.3 s
+|Time average |1.1638 mm
+|Last sample |0.25471 mm at 0.6 s
+|===
 
-On the displacement and stress diagrams, it can be clearly seen that this object is perfectly suited as a sensor.
+image::results/solid-sensor.png[alt="The sampled displacement magnitude peaks at 0.30 s and falls by the end of the record.",width=944]
 
-.Plot the max of the von-mises criterion over time
-[source,python]
-----
-fig = go.Figure()
-fig.add_trace(go.Scatter(x=df["time"], y=df["Statistics_von-mises_max"],name="max"))
-fig.add_trace(go.Scatter(x=df["time"], y=df["Statistics_von-mises_min"],name="min"))
-fig.add_trace(go.Scatter(x=df["time"], y=df["Statistics_von-mises_mean"],name="mean"))
-fig.update_layout(legend_title_text='Von-Mises min,mean and max over time')
-fig.show()
-----
+https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbab9/download[Explore the fields at 0.6 s (VTK.js),role=vtk-scene]
 
-[%collapsible.result]
-.Results
-====
-image:sensor/minmaxvonmises.png[]
-====
+One Slurm task with one MPI rank and one CPU took 132 s. The memory request was 12 GiB. Peak process memory was 1,128 MiB.
+The archive contains all 13 measurement rows and the EnSight frame at 0.6 s. Rerun the case to inspect other field snapshots.
+Run the command in the recipe from the extracted directory to use the archived inputs.
 
-=== 3D Model
+https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbab3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbabc/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e12db54981c18bbab6/download[Full-size figure (PNG)]
 
-NOTE: this section is available only in html, it is not supported in jupyter notebooks. It displays the 3D model of the object.
+[[_3d_model]]
+=== Earlier sensor fields
 
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5ad4bff6b0e9574027047d77/download]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    },
-    {
-      "scene": "pid"
-    }
-  ]
-}
-----
+The following views at 0.30 s illustrate the earlier calculation.
+Use the current CSV for quantitative comparisons with the input above.
+
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::sensor/image10.png[alt="Earlier displacement field at 0.30 seconds."]
+a|image::sensor/image15.png[alt="Earlier von Mises criterion at 0.30 seconds."]
+|===
+
+Download the https://girder.math.unistra.fr/api/v1/file/5ad4bff6b0e9574027047d77/download[earlier sensor scene (VTK.js)].

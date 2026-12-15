@@ -1,273 +1,189 @@
-= Solenoïd Benchmark
+= Radial displacement of a solenoid
+:stem: latexmath
 :page-tags: benchmark
 :page-illustration: solenoid/solenoid.png
-:description: We solve the equilibrium equation in a solenoid crossed by an electric current. An analytical solution exists in cylindrical coordinates.
+:description: Compare a finite coil under a prescribed radial body force with the plane strain solution of a long hollow cylinder.
+:solid-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:case-src: {solid-src}/solid/cases/Solenoid
 
-An analytical solution of the elasticity equation exists in an infinitely long solenoid. Such a geometry has the advantage to be axisymetrical, we can first expresse the solution with cylindrical coordinates. +
-
-== Running the case
-
-The command line to run this case is
-
-[[command-line]]
-[source,sh]
-----
-mpirun -np 4 feelpp_toolbox_solid --case "github:{path:toolboxes/solid/Solenoid}"
-----
-
-++++
-<button class="btn" data-clipboard-target="#command-line">
-Copy command line to clipboard
-</button>
-<button class="btn" data-clipboard-text="github:{path:toolboxes/solid/Solenoid}">
-Copy case option to clipboard
-</button>
-++++
+*How far does a hollow cylinder expand under a radial body force?*
+Measure the displacement halfway along the solenoid and compare its radial profile with an analytical model for a very long cylinder.
 
 == Definition
 
-=== Equilibrium equation in cylindrical coordinates
+The xref:theory.adoc#_linear_elasticity[linear elasticity equations] describe the static response of the coil.
+An azimuthal current density and an axial magnetic field motivate a radial Lorentz force.
+Here `Models.solid.setup.body-forces` prescribes that force directly.
+The Solid run requires no electromagnetic solve.
 
-The analytical solution comes from the link:../../ElectroMagnetism/index.adoc[electromagnetism equations], indeed this case of a soleinoid crossed by an electric current can model the behaviour of a resistive magnet. The volumic forces stem:[\mathbf{f}] of the equilibrium equation are consequently dependent on the current density stem:[\mathbf{J}] and the induced magnetic field stem:[\mathbf{B}],
-which gives :
-[stem]
-++++
-\nabla\cdot\bar{\bar{\sigma}} + \mathbf{J}\times\mathbf{B} = \mathbf{0}
-++++
+=== Geometry
 
-We will use the following notations:
-[stem]
-++++
-\mathbf{u} =
-\begin{pmatrix}
-u \\
-v \\
-w \\
-\end{pmatrix}
-\quad
-\mathbf{J} =
-\begin{pmatrix}
-J_{r} \\
-J_{\theta} \\
-J_{z} \\
-\end{pmatrix},
-\quad
-\mathbf{B} =
-\begin{pmatrix}
-B_{r} \\
-B_{\theta} \\
-B_{z} \\
-\end{pmatrix},
-\quad
-\text{and}
-\quad
-\bar{\bar{\sigma}} =
-\begin{pmatrix}
-\sigma_{r r} & \sigma_{r \theta} & \sigma_{r z} \\
-\sigma_{\theta r} & \sigma_{\theta \theta} & \sigma_{\theta z} \\
-\sigma_{z r} & \sigma_{z \theta} & \sigma_{z z} \\
-\end{pmatrix}
-++++
+The {case-src}/sol.geo[geometry] extrudes an annulus in two equal sections.
+The inner and outer radii are stem:[r_1=1] m and stem:[r_2=2] m.
+The cylinder is 20 m long along stem:[z].
+The internal surface `Middle` lies at stem:[z=10] m.
 
-We consider here that the current distribution in the soleinoid is uniform. That means that stem:[J_{\theta}] is constant, and stem:[J_r = J_z = 0].
-The volumic forces stem:[\mathbf{J} \times \mathbf{B}] becomes :
-[stem]
-++++
-\mathbf{J}\times\mathbf{B} =
-\begin{pmatrix}
-J_{\theta} B_z \\
-0 \\
-- J_{\theta} B_r
-\end{pmatrix}
-++++
+=== Boundary conditions
 
-The revwriting of the equilibrium equation in cylindrical coordinates gives :
-[stem]
-++++
-\left\{
-\begin{array}{l}
-\displaystyle{ \frac{\partial \sigma_{rr}}{\partial r}
-+ \frac{1}{r}\frac{\partial \sigma_{r\theta}}{\partial \theta}
-+ \frac{\partial \sigma_{rz}}{\partial z}
-+ \frac{1}{r}( \sigma_{rr} - \sigma_{\theta \theta} )
-+  J_{\theta} B_z = 0 }\\[0.4cm]
-\displaystyle{ \frac{\partial \sigma_{\theta r}}{\partial r}
-+ \frac{1}{r}\frac{\partial \sigma_{\theta \theta}}{\partial \theta}
-+ \frac{\partial \sigma_{\theta z}}{\partial z}
-+ \frac{2}{r} \sigma_{\theta r} = 0 }\\[0.4cm]
-\displaystyle{ \frac{\partial \sigma_{zr}}{\partial r}
-+ \frac{1}{r}\frac{\partial \sigma_{\theta z}}{\partial \theta}
-+ \frac{\partial \sigma_{zz}}{\partial z}
-+ \frac{1}{r} \sigma_{rz}
-- J_{\theta} B_r = 0 }\\
-\end{array}
-\right.
-++++
+The {case-src}/sol.json[JSON model] fixes all three displacement components on `Bottom` and `Top`.
+The cylindrical walls `Rint` and `Rext` carry zero traction.
+These end restraints prevent radial expansion near the ends.
+The midplane is the appropriate section for comparison with the long-cylinder model.
 
-The axisymetrical properties of this geometries means that the displacement is invariant with respect to stem:[\theta]. +
-Furthermore, the soleinoid we consider has the particularity to be infinitely long, so there is no displacement along stem:[z] axis. +
-We can consequently get rid of all derivatives stem:[\frac{\partial \cdot}{\partial \theta}] and stem:[\frac{\partial \cdot}{\partial z}]. +
-Finally, we shall note that components stem:[\sigma_{\theta r}] and stem:[\sigma_{zr}] of the stress tensor stem:[\bar{\bar{\sigma}}] are expressed from Hooke's law only from the components stem:[v] and stem:[w] of the displacement vector stem:[\mathbf{u}], which nullify the two last equations.
+== Inputs
 
-Thus, the equilibrium equation is reduced to:
-[stem]
-++++
--\sigma_{\theta \theta} + \frac{\partial}{\partial r}(r \sigma_{rr}) = -r J_{\theta} B_z
-++++
-We need to express this equation in terms of the displacement stem:[\mathbf{u}], This can be done using Hooke's law which links the stress tensor to the tensor of small deformation by:
+The region `Omega` has Young’s modulus 2.1 MPa and Poisson’s ratio 0.33.
+With stem:[r=\sqrt{x^2+y^2}] in metres and stem:[\boldsymbol e_r=(x/r,y/r,0)], the prescribed force per unit volume is
 
 [stem]
 ++++
-\bar{\bar{\sigma}}=2\mu\bar{\bar{\varepsilon}} + \lambda Tr(\bar{\bar{\varepsilon}})Id
+\begin{aligned}
+ \boldsymbol f &= f_r(r)\boldsymbol e_r,\\
+ f_r(r)&=50\,000+100\,000(r-1).
+\end{aligned}
 ++++
-where stem:[\mu] and stem:[\lambda] are the Lamé coefficients, and the tensor of small deformation is given in cylindrical coordinates by:
+
+The force points outwards. Its magnitude increases from 50,000 N/m³ at the bore to 150,000 N/m³ at the outer wall.
+The hole excludes stem:[r=0], where the formula for the radial direction would be undefined.
+
+[[_equilibrium_equation_in_cylindrical_coordinates]]
+== Equilibrium in cylindrical coordinates
+
+Assume axisymmetry and zero axial strain far from the ends.
+Write stem:[\boldsymbol{\eta}=u(r)\boldsymbol e_r].
+The radial and circumferential strains are stem:[u'] and stem:[u/r].
+With the xref:toolbox.adoc#_materials[Lamé coefficients] and stem:[M=\lambda+2\mu], the two stresses are
 
 [stem]
 ++++
-\bar{\bar{\varepsilon}} = \frac{1}{2}(\nabla \mathbf{u} + \nabla \mathbf{u}^T) =
-\begin{pmatrix}
-\frac{\partial u}{\partial r}
-& \frac{1}{2}\left( \frac{1}{r}\frac{\partial u}{\partial \theta} - \frac{v}{r} + \frac{\partial v}{\partial r} \right)
-& \frac{1}{2} \left( \frac{\partial u}{\partial z} + \frac{\partial w}{\partial r} \right) \\
-\frac{1}{2}\left( \frac{1}{r}\frac{\partial u}{\partial \theta} - \frac{v}{r} + \frac{\partial v}{\partial r} \right)
-& \frac{1}{r}\frac{\partial v}{\partial \theta} + \frac{u}{r}
-& \frac{1}{2} \left( \frac{1}{r}\frac{\partial w}{\partial \theta} + \frac{\partial v}{\partial z} \right) \\
-\frac{1}{2} \left( \frac{\partial u}{\partial z} + \frac{\partial w}{\partial r} \right)
-& \frac{1}{2} \left( \frac{1}{r}\frac{\partial w}{\partial \theta} + \frac{\partial v}{\partial z} \right)
-& \frac{\partial w}{\partial z}
-\end{pmatrix}
+\begin{aligned}
+\sigma_{rr} &= M u'+\lambda u/r,\\
+\sigma_{\theta\theta} &= \lambda u'+M u/r.
+\end{aligned}
 ++++
 
-Then, using the last two definitions and the properties of the solenoid (axisymmetric and infinitely long), we can rewrite the equilibrium equation as:
+Radial equilibrium gives
+
 [stem]
 ++++
-\frac{\partial}{\partial r}\left( r \frac{\partial u}{\partial r} \right) - \frac{u}{r} =
-- \frac{(1+\nu)(1-2\nu)}{E(1-\nu)}r J_{\theta} B_z
+\frac{d\sigma_{rr}}{dr}
++\frac{\sigma_{rr}-\sigma_{\theta\theta}}{r}+f_r=0.
 ++++
 
 === Analytical solution
 
-We want to find an analytical solution of the form :
-[stem]
-++++
-u_{cyl}(r) = C_1 r + \frac{C_2}{r} + u_p(r)
-++++
-where stem:[C_1] and stem:[C_2] are constants, and stem:[u_p(r)] a particular solution of the equilibrium equation in cylindrical coordinates.
-
-From Ampére's theorem and considering that the soleinoid is axisymetrical and infinitely long, we deduce that stem:[B_r = 0], and stem:[B_z] depends only on stem:[r], such that :
-[stem]
-++++
-B_z(r_1) - B_z(r) = \frac{1}{\mu} \int_{r_1}^r J_{\theta} dr
-++++
-with stem:[r_1] the internal radius of the soleinoid.
-
-For a uniform distribution of current in the solenoid (stem:[j_{\theta}] constant), we deduce that stem:[B_z] can be expressed as :
-[stem]
-++++
-B_z(r) = B_z(r_1) - \frac{\Delta B_z}{\alpha - 1} \left( \frac{r}{r_1} - 1 \right)
-++++
-
-Replacing stem:[b_z] with his expression in the equilibrium equation, this gives :
-[stem]
-++++
- \frac{\partial}{\partial r}\left( r \frac{\partial u}{\partial r} \right) - \frac{u}{r} =
-- \frac{(1+\nu)(1-2\nu)}{E(1-\nu)}r J_{\theta} \left( B_z(r_1) - \frac{\Delta B_z}{\alpha - 1} \left( \frac{r}{r_1} - 1 \right) \right)
-++++
-where stem:[r_2] is the external radius, stem:[\alpha = \frac{r_2}{r_1}] and stem:[\Delta b_z = B_z(r_1) - B_z(r_2)].
-
-A particular solution stem:[u_p(r)] for this equation is given by:
-[stem]
-++++
-u_p(r) = \frac{(1+\nu)(1-2\nu)}{E(1-\nu)}r_1 J_{\theta} \left[ -\frac{r_1}{3}\left( B_z(r_1) + \frac{\Delta B_z}{\alpha - 1} \right)
-\left( \frac{r}{r_1}\right)^2 + \frac{r_1}{8}\frac{\Delta B_z}{\alpha - 1} \left( \frac{r}{r_1}\right)^3 \right]
-++++
-
-The constants stem:[C_1] and stem:[C_2] are set by the boundary conditions, we consider here that there is no surface forces. That gives stem:[\bar{\bar{\sigma}}\cdot\mathbf{n} = 0] on internal and external radius, that is stem:[\sigma_{rr}(r_1)=\sigma_{rr}(r_2)=0].
-
-Using the definition of stem:[u_{cyl}] in
-[stem]
-++++
-\sigma_{rr} = \frac{E}{(1+\nu)(1-2\nu)} \left[ (1-\nu)\frac{\partial u}{\partial r} + \nu \frac{u}{r} \right]
-++++
-we can solve the system to find the constants:
-[stem]
-++++
-\begin{align}
-C_1 = \frac{(1+\nu)(1-2\nu)}{E(1-\nu)}J_{\theta}r_1 &\left[
-\left( B_z(r_1) + \frac{\Delta B_z}{\alpha - 1}\right) \left( \frac{2 - \nu}{3} \right)
-\left( 1 - \frac{r_2^2}{(r_2^2 - r_1^2)}\left( 1 - \frac{r_2}{r_1} \right) \right) \right. \\
-&+ \left. \frac{\Delta B_z}{\alpha - 1}\left( \frac{2\nu - 3}{8} \right)
-\left( 1 - \frac{r_2^2}{(r_2^2 - r_1^2)} \left( 1 - \left( \frac{r_2}{r_1} \right)^2 \right) \right) \right]
-\end{align}
-++++
+Write stem:[f_r=a+br] with stem:[a=-50\,000] N/m³ and stem:[b=100\,000] N/m⁴.
+Substitution gives a scalar equation for the long cylinder.
 
 [stem]
 ++++
-C_2 = \frac{-r_1^3 r_2^2 J_{\theta}}{(r_2^2 - r_1^2)}\frac{(1+\nu)}{E(1-\nu)}
-\left[ \left( B_z(r_1) + \frac{\Delta B_z}{\alpha - 1}\right) \left( \frac{2 - \nu}{3} \right)\left( 1 - \frac{r_2}{r_1} \right)
-+\frac{\Delta B_z}{\alpha - 1}\left( \frac{2\nu - 3}{8} \right)\left( 1 - \left( \frac{r_2}{r_1} \right)^2 \right)  \right]
+M\left(u''+\frac{u'}r-\frac{u}{r^2}\right)=-(a+br).
 ++++
 
-The final step is to translate this analytical solution stem:[u_{cyl}(r)] into cartesian coordinates to obtain the analytical cartesian displacement stem:[\mathbf{u}_{cart}]:
+The radial displacement is
+
 [stem]
 ++++
-\mathbf{u}_{cart}(x,y)=
-\begin{pmatrix}
-  cos( \theta )u_{cyl}(\sqrt{x^2 + y^2})\\
-  sin( \theta )u_{cyl}(\sqrt{x^2 + y^2})\\
-  0
-\end{pmatrix}
-=
-\begin{pmatrix}
-  \frac{x}{\sqrt{x^2 + y^2}}u_{cyl}(\sqrt{x^2 + y^2}) \\
-  \frac{y}{\sqrt{x^2 + y^2}}u_{cyl}(\sqrt{x^2 + y^2}) \\
-  0
-\end{pmatrix}
+\begin{aligned}
+u(r)&=C_1r+C_2/r+v(r),\\
+v(r)&=-\frac{a r^2}{3M}-\frac{b r^3}{8M}.
+\end{aligned}
 ++++
 
-=== Geometry
+Determine the two constants by setting the radial stress to zero on both cylindrical walls.
+For each stem:[r_i] in stem:[\{r_1,r_2\}], solve one row of the following two-by-two system.
 
-We use a solenoïd of thickness one with stem:[r_1=1] and stem:[r_2=2] and with a length sufficiently important (stem:[l=10\,r_2]) so that the influence of the top and of the bottom of the geometry, which are supposed not to exist, is close to zero. +
+[stem]
+++++
+\begin{aligned}
+ &b_i=-M v'(r_i)-\lambda\frac{v(r_i)}{r_i},\\
+ &(M+\lambda)C_1-\frac{2\mu}{r_i^2}C_2=b_i.
+\end{aligned}
+++++
 
-=== Boundary conditions
+This reference satisfies the wall conditions exactly. It has no clamped end faces.
 
-The boundary conditions taken into account for the analytical solution have to be reproduced for the simulation. That means null pressure forces on internal and external radius, and displacement set to zero (Dirichlet) on the top and on the bottom to keep only the radial component.
+== Running the case
 
-We set:
+The {case-src}/sol.cfg[CFG] selects a steady solve with the {solid-src}/solid/main_sm.cpp#L140-L145[default 3D P1 elements].
+The JSON requests `hsize=0.1` m.
+The following command overrides the configured GAMG preconditioner with LU.
 
-- stem:[\mathbf{u} = 0] on stem:[\Gamma_{top}\cup\Gamma_{bottom}]
-- stem:[\bar{\bar{\sigma}}\cdot \mathbf{n} = 0] on stem:[\Gamma_{int}\cup\Gamma_{ext}]
-- stem:[\mathbf{f} = 
-\begin{pmatrix}
-\frac{x}{\sqrt{x^2+y^2}}5000(10+20(\sqrt{x^2+y^2}-1))\\
-\frac{y}{\sqrt{x^2+y^2}}5000(10+20(\sqrt{x^2+y^2}-1))\\
-0
-\end{pmatrix}] in stem:[\Omega]
+Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html#apt[package guide].
+Use a fresh working directory.
 
-== Inputs
+[[command-line]]
+[source,bash,role=wrap]
+----
+cases=/usr/share/feelpp/data/testcases/toolboxes/solid/cases
+feelpp_toolbox_solid \
+  --config-file "$cases/Solenoid/sol.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/Solenoid" \
+  --solid.pc-type=lu
+----
 
-We use the following parameters:
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
 
-.Inputs
-|===
-|Name |Value
+The https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/quickstart/elasticity/cases/solenoid/solenoid.cfg[Quickstart solenoid] uses a different driver and mesh size.
+Use `Solenoid/sol.cfg` for this study.
 
-|stem:[E] | stem:[2.1e^6]
-|stem:[\nu] | stem:[0.33]
-|stem:[\mathbf{f}] |stem:[\begin{pmatrix}
-\frac{x}{\sqrt{x^2+y^2}}5000(10+20(\sqrt{x^2+y^2}-1))\\
-\frac{y}{\sqrt{x^2+y^2}}5000(10+20(\sqrt{x^2+y^2}-1))\\
-0
-\end{pmatrix}]
-|===
+[[_output]]
+== Extract a radial profile
 
-== Output
+Open `np_1/solid.exports/Export.case` under the selected output directory.
+The JSON requests displacement, von Mises stress, Tresca stress and principal stresses.
+Use the displacement vector to compute
 
-We compare the radial component of the displacement on the segment stem:[z=l/2], stem:[y=0] and stem:[x\in \lbrack 1,2\rbrack ].
+[stem]
+++++
+u_r=(x\eta_x+y\eta_y)/r.
+++++
+
+In ParaView, sample the line from stem:[(1,0,10)] to stem:[(2,0,10)] m.
+On this line stem:[u_r=\eta_x].
+Compare the simulated values and the analytical profile at the same radii.
+Record the largest absolute difference and its location.
+A polygonal mesh can put a sample exactly at a wall outside the last valid element. Inspect the valid samples before taking a maximum.
 
 == Results
 
-Here are the analytical and the computed stem:[x] component of the displacement. This has been obtain with a characteristic size of stem:[0.1] and stem:[646 233] dofs. +
-image:solenoid/solenoid.png[alt=""]
+[[results]]
+Check the outward direction and the radial shape of the solution.
+On the symmetry plane, axial motion should be small compared with radial expansion.
+To assess mesh sensitivity, refine the 3D mesh with the same length and restraints.
+To study end effects, vary the length separately and move the sampling line to the new midplane.
 
-We can see that the errors grows as we approach the external radius. But the max of the error is stem:[5e^{-4}] and it converges as the characteristic size decreases.
+=== Midplane profile
+
+All 101 samples at intervals of 0.01 m along the radial line are inside the mesh.
+The largest difference from the analytical model occurs at the outer wall, at stem:[r=2] m. The largest displacement at either clamp is below 10⁻¹⁵ m.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Largest nodal radial motion |105.65 mm
+|Largest midplane axial motion |0.2881 mm
+|Largest sampled profile error |0.4777 mm
+|Largest exported nodal displacement |106.32 mm
+|Peak cell von Mises criterion |0.28753 MPa
+|===
+
+image::results/solid-solenoid.png[alt="Comparison of the 3D radial displacement with the plane strain solution at 101 points.",width=944]
+
+https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbae9/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
+
+One Slurm task with one MPI rank and one CPU took 197 s. The memory request was 12 GiB. Peak process memory was 13,853 MiB.
+The peak exceeded the request. Allow at least 16 GiB on a system that enforces memory limits.
+Run the command in the recipe from the extracted directory to use the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b210d4f2db54981c18bbae3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaec/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d4f2db54981c18bbae6/download[Full-size figure (PNG)]
+
+.Earlier profile comparison
+[%collapsible]
+====
+The historical study compared a mesh of 646,233 degrees of freedom with the analytical radial solution.
+Its reported maximum difference was about 0.0005 m.
+That observation depends on both mesh resolution and the approximation of a finite cylinder by an infinite one.
+
+image::solenoid/solenoid.png[alt="Historical comparison of analytical and simulated displacement across the thickness of the coil."]
+====

@@ -1,0 +1,86 @@
+= Point force on a clamped square
+:stem: latexmath
+:page-tags: case
+:page-illustration: pass:[toolboxes::manual.svg]
+:description: Diagnose a missing point load by comparing the intended nodal force, the boundary condition reader and the exported displacement.
+:solid-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:case-src: {solid-src}/solid/cases/point-force
+
+*How can a solver finish successfully while the square remains motionless?*
+This example exposes a mismatch between the supplied JSON and the boundary conditions supported by Solid.
+
+IMPORTANT: The {solid-src}/feel/feelmodels/solid/solidmechanicsboundaryconditions.cpp#L119-L165[Solid boundary condition reader] in Feel++ 0.112.0 has no handler for `point_force`.
+Use this case to diagnose the missing load. For a working traction example, see the xref:cantilever/index.adoc#solid-3d[Solid cantilever].
+
+== Mathematical problem
+
+The {case-src}/point_force.geo[mesh] covers the unit square.
+The `fixed` marker spans the left edge at stem:[x=0].
+The `tip` marker identifies the single vertex stem:[(1,1)].
+
+The intended load is a downward force on that vertex.
+For a discrete test displacement stem:[\boldsymbol v_h] vanishing on the clamp, the right-hand side of the xref:theory.adoc#_linear_elasticity[linear elasticity] problem would be
+
+[stem]
+++++
+\ell(\boldsymbol v_h)=-10\,v_{h,y}(1,1).
+++++
+
+This is a force applied at a node. A uniform traction on a boundary segment would instead require an integral over its length.
+
+== Inputs and implementation
+
+The {case-src}/point_force.cfg[CFG] selects a steady two-dimensional P1 problem with an LU preconditioner.
+The option `save-solution=false` disables the extra solution file. Field export is configured separately.
+
+The {case-src}/point_force.json[JSON] imports the mesh with `hsize=0.25` and assigns `E=1e5`, `nu=0.3` and `rho=1` to `solid`.
+The file does not specify a unit system.
+Under `BoundaryConditions.solid`, compare the two entries.
+
+* `displacement.fixed` sets both displacement components to zero.
+* `point_force.tip-load` specifies `markers=["tip"]`, `expr="{0,-10}"` and `quantity="total"`.
+
+The reader accepts displacement, `normal_stress` and Robin conditions.
+The {solid-src}/feel/feelmodels/solid/solidmechanicsassembly.hpp#L320-L348[traction assembly] integrates over marked faces.
+Renaming the key while keeping a point marker would still omit the intended nodal term.
+
+== A working point load in Quickstart
+
+The standalone Elasticity Quickstart uses a different input reader.
+Its https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/quickstart/elasticity/cases/cantilever-point-load/cantilever_point_load.cfg[cantilever CFG] applies a total force of `{0,-100}` and a moment of 20 at `tip` on a beam of length 10 and height 1.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/quickstart/elasticity/qs_elasticity.cpp#L194-L209[Quickstart assembly] evaluates the work of the `[point-force]` load at marked points and handles `[point-moment]` separately.
+Use it to study concentrated loading. The geometry and the two applied loads differ from the square above.
+
+== Run the diagnostic
+
+The following command tests the input reader only. It cannot produce a loaded reference solution.
+
+Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html#apt[package guide].
+Use a fresh working directory.
+
+[[command-line]]
+[source,bash,role=wrap]
+----
+cases=/usr/share/feelpp/data/testcases/toolboxes/solid/cases
+feelpp_toolbox_solid \
+  --config-file "$cases/point-force/point_force.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/point-force"
+----
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
+
+[[results]]
+== Check the exported field
+
+The model requests `displacement` in `PostProcess.solid.Exports.fields`.
+With only the clamp active and no body force, the homogeneous problem has zero displacement throughout.
+Inspect the vertical displacement at `tip` and the maximum displacement magnitude over the square.
+In the diagnostic run with the native `0.112.0-1` packages, the program exited with status zero and all 90 scalar entries in the EnSight displacement vector were exactly zero.
+This field is consistent with the unloaded problem.
+
+The diagnostic used one Slurm task, one MPI rank and one CPU for 5 s with 4 GiB requested.
+A zero field cannot serve as a loaded reference result.
+
+For a future implementation of the point load, first check that the vertical reaction at `fixed` balances all 10 force units.
+Then compare displacement at a fixed location away from the loaded vertex under mesh refinement.
+An idealized point force introduces a stress singularity, so peak stress at the vertex is unsuitable as a convergence target.

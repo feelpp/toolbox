@@ -1,126 +1,139 @@
-= Spring
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/csm/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/csm/examples
-ifdef::env-github,env-browser,env-vscode[:imagesdir: ../../images/]
+= Extension of a helical spring
+:stem: latexmath
 :page-tags: case
 :page-illustration: spring/spring_von_mises.png
-:description: We simulate the extension of a steel coil spring.
+:description: Stretch a seven-turn spring by 8 mm under gravity and separate the imposed motion from the support reactions.
+:study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
+:case-src: {study-src}/spring
 
-== Description
-
-In this example, we simulate the extension of a steel coil spring.
-
-== Running the case
-
-The command line to run this case is
-[[command-line]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_solid --case "github:{repo:toolbox,path:examples/modules/csm/examples/spring}"
-----
-
-
-NOTE: The report of the execution of the command above is available xref:spring/solid-information.adoc[here].
-
-== Data files
-
-The case data files are available in Github link:{uri-data}/spring/[here]:
-
-* link:{uri-data}/spring/spring.json[JSON file] - [link:{uri-data-edit}/spring/spring.json[Edit the file]]
-* link:{uri-data}/spring/spring.cfg[CFG file] - [link:{uri-data-edit}/spring/spring.cfg[Edit the file]]
-
+[[_description]]
+*How much force does it take to hold a spring at a prescribed extension?*
+The input fixes the upper end and moves the lower end down by 8 mm.
+The force needed to hold the spring in this position is a reaction to the specified displacement.
 
 == Geometry
 
-The geometry consists of a 7-turn coil spring.
-The spring is 4.5cm long and its radius is 1cm.
-The wire's radius is 1mm.
+The https://girder.math.unistra.fr/api/v1/file/5b03dfcbb0e957402704806d/download[mesh on Girder] represents seven turns.
+The CFG applies `mesh.scale=1e-2` when importing it.
+In the resulting reference mesh, the axial extent is approximately 45.1 mm and the outside diameter is about 12.1 mm.
+Check these lengths before applying a displacement in metres.
 
-image:spring/spring_mesh.png[50%]
-
-The mesh is available on link:https://girder.math.unistra.fr/api/v1/file/5b03dfcbb0e957402704806d/download[Girder]
+.Tetrahedral mesh of the helical wire.
+image::spring/spring_mesh.png[alt="Seven turns of the helix and the two terminal sections.",width=430]
 
 == Input parameters
 
-=== Model & Toolbox
+[[_model_toolbox]]
+=== Elastic model
 
-The model used is the linear elasticity described in the CSM toolbox, see xref:toolboxes:csm:manual.adoc[Computational Solid Dynamics]
+The xref:theory.adoc#_linear_elasticity[linear elasticity equations] describe static equilibrium of the wire.
+The imposed extension is about 18% of the initial coil height.
+Examine rotations of the turns before using the small-deformation approximation for a design calculation.
 
 === Materials
 
-The coil spring is entirely made of steel.
-
-[options="header"]
-|===
-| Name |Description | Value | Unit |
-| stem:[E_s] | Young's modulus | stem:[210 \times 10^6]  | stem:[kg.m^{-1}.s^{-2}] |
-| stem:[\nu_s] | Poisson's ration | stem:[0.33]  | stem:[dimensionless] |
-| stem:[\rho_s] | density | stem:[7850] | stem:[kg/m^3] |
-|===
-
-[source,json,indent=0]
-----
-include::example$spring/spring.json[tags=materials]
-----
-
-We also need gravity:
-
-[source,json,indent=0]
-----
-include::example$spring/spring.json[tags=params]
-----
+`Materials.lumenVolume` specifies stem:[E=210\times10^6] Pa, stem:[\nu=0.33] and density 7,850 kg/m³.
+The modulus in the file is *210 MPa*.
+A model with a modulus of 210 GPa would be a thousand times stiffer for the same geometry and Poisson’s ratio.
 
 === Boundary conditions
 
-The top and bottom ends of the spring are were the boundary conditions are applied.
-More precisely, we apply boundary conditions on the corresponding surfaces.
-We also apply gravity as a volumic force on the whole domain.
-
 ==== Top end
 
-We apply a Dirichlet boundary condition here: the spring is considered attached to a fixed body on this surface.
-This means the displacement is zero on this surface.
+`displacement.markerTop` fixes all components on the upper end face.
 
 ==== Bottom end
 
-On this end, we also impose the displacement, but this time it is non-zero.
-This model the application of a certain pulling force along the spring axis which stretches it by 8mm.
+`displacement.markerBottom` imposes stem:[\boldsymbol u=(0,0,-d)] with `dispImposed` set to stem:[d=0.008] m.
+The two transverse components are constrained here as well.
 
-==== Volumic force
+[[_volumic_force]]
+==== Self-weight
 
-Gravity is applied as a volumic force on all the elements of the mesh.
+`Models.solid.setup.body-forces` specifies `{0,0,-gravity*7850}:gravity`.
+With `gravity=9.80665` m/s², the body force is about 77.0 kN/m³ downwards.
+If you vary the density, update the factor in this expression as well as `rho`.
 
-[source,json,indent=0]
+== Data files
+
+Keep the {case-src}/spring.cfg[CFG] and {case-src}/spring.json[JSON model] together.
+`Meshes.solid.Import` retrieves the mesh from Girder.
+The case uses three-dimensional P1 displacement elements.
+
+== Running the case
+
+With `feelpp_toolbox_solid` on your path, run this command from the directory containing `spring.cfg`.
+Use a fresh destination for each run.
+
+[[command-line]]
+[source,bash,role=wrap]
 ----
-include::example$spring/spring.json[tags=bc]
+feelpp_toolbox_solid \
+  --config-file "$PWD/spring.cfg" \
+  --directory "$PWD/feelppdb/toolboxes/solid/spring" \
+  --solid.pc-type=lu
 ----
+
+See the xref:solid.adoc[Solid command reference] and the guides to xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
+
+The command overrides GAMG with LU.
 
 == Results
 
-The fields of interest are the displacement, the von Mises yield criterion and the parallel process id (pid).
-The pid helps to see how the mesh was partitioned for parallel processing.
-In the 3D view below, when selecting the pid in the first dropdown list, each color corresponds to a subdomain assigned to and processed by a CPU core.
+[[results]]
+Open `np_1/solid.exports/Export.case` under the chosen directory.
+First check the end displacements in metres.
+Then inspect the von Mises criterion in Pa along the inside and outside of the helix.
+The `pid` field identifies the process owning each element in a partitioned mesh.
 
-[source,json]
-----
-include::example$spring/spring.json[tags=params]
-----
+=== Force and stiffness
 
+For a force measurement, integrate the vertical component of the reaction traction on `markerBottom`.
+The exported displacement and von Mises fields alone do not provide this resultant.
+A second run with `dispImposed=0` and the same gravity gives the preload.
+With stem:[R_z(d)] the vertical force exerted on the spring at the lower end, the incremental axial stiffness is
 
-[source,json]
-----
-include::example$spring/spring.json[tags=export]
-----
+[stem]
+++++
+k=\frac{|R_z(d)-R_z(0)|}{d}\quad [\mathrm{N/m}] .
+++++
 
-=== Pictures
+Use separate output directories and the same mesh for both runs.
 
-In the following pictures, displacement is expressed in stem:[m]. The von Mises yield criterion in dimensionless.
+=== Extension under the prescribed displacement
 
-image:spring/spring_displacement.png[50%]
-image:spring/spring_von_mises.png[50%]
+The largest nodal displacement is close to the imposed 8 mm. Gravity also acts along the wire. The maximum over the entire spring can therefore exceed the prescribed displacement of the end face.
 
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Value
+|Largest exported nodal displacement |8.0081 mm
+|Peak cell von Mises criterion |3.297 MPa
+|===
 
-=== 3D viewer
+The table uses the full export. The colour scales in surface views cover only the visible mesh boundary.
 
-IMPORTANT: Missing vtkjs...
+image::results/solid-spring.png[alt="The bottom turns move downwards while the upper end remains fixed.",width=944]
+
+https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaf9/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
+
+One Slurm task with one MPI rank and one CPU took 12 s. The memory request was 10 GiB. Peak process memory was 960 MiB.
+Run the command in the recipe from the extracted directory to use the archived inputs.
+
+https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaf3/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbafc/download[Run recipe and checksums (JSON)] · https://girder.math.unistra.fr/api/v1/file/6b210d502db54981c18bbaf6/download[Full-size figure (PNG)]
+
+[[_pictures]]
+=== Earlier fields
+
+[cols="1,1",frame=none,grid=none]
+|===
+a|image::spring/spring_displacement.png[alt="Earlier displacement magnitude in metres."]
+a|image::spring/spring_von_mises.png[alt="Earlier von Mises criterion in pascals."]
+|===
+
+[[_3d_viewer]]
+=== Inspect the turns
+
+Start with the undeformed mesh and apply the displacement at unit scale.
+Check the motion at both end faces, then look for the turns where the stress is highest.
+Nearby turns can pass through one another in this model because it has no contact constraint.

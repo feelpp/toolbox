@@ -87,9 +87,9 @@ TOPICS = {
         ),
         Topic(
             "Torsion and concentrated loads",
-            "Inspect the twist of the bar and the displacement near a point force separately.",
+            "Check the end rotation of the bar at 3 rad. On the square, diagnose a missing point load.",
             "torsionbar point-force",
-            studies="torsion-bar/index",
+            studies="torsion-bar/index point-force/index",
         ),
         Topic(
             "Solenoid",
@@ -99,9 +99,9 @@ TOPICS = {
         ),
         Topic(
             "Pendulum and rotating winch",
-            "Track the motion of the moving end over time.",
+            "Compare the 2D history with the 3D startup. Check the winch against rigid rotation.",
             docs="pendulum2D pendulum3D rotating-winch",
-            studies="pendulum2D/index rotating-winch/index",
+            studies="pendulum2D/index pendulum3D/index rotating-winch/index",
         ),
         Topic(
             "Bracing and frames",
