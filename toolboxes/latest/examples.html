@@ -416,14 +416,14 @@ Each reference run includes a command, measurements, a 3D view and the data.</p>
 <tr>
 <th class="tableblock halign-left valign-top">Model</th>
 <th class="tableblock halign-left valign-top">CFG</th>
-<th class="tableblock halign-left valign-top">Runs</th>
+<th class="tableblock halign-left valign-top">fpp runs</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="csm/case-catalog.html" class="xref page">Solid mechanics</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">9 + 10</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">19</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="cfd/case-catalog.html" class="xref page">Fluid mechanics</a></p></td>
@@ -499,7 +499,7 @@ Each reference run includes a command, measurements, a 3D view and the data.</p>
 </table>
 <div class="paragraph">
 <p>Counts cover 235 configuration paths, including 4 aliases, templates, solver settings and older tests.
-Several configurations can describe variants of one problem. The table counts a run only when the exact inputs have a linked result.</p>
+The last column counts verified fpp commands. Two <a href="csm/case-catalog.html" class="xref page">Solid</a> commands share the T9 configuration. The point force remains a diagnostic.</p>
 </div>
 </div>
 </div>
@@ -509,13 +509,13 @@ Several configurations can describe variants of one problem. The table counts a 
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Solver inputs</strong> come from <a href="https://github.com/feelpp/feelpp/tree/v0.112.0/toolboxes">Feel++ v0.112.0</a>. <strong>Study inputs</strong> accompany the <a href="https://github.com/feelpp/toolbox/tree/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules">Toolboxes Manual</a>. Keep each set together, even when filenames match.</p>
+<p><strong>Solver inputs</strong> come from <a href="https://github.com/feelpp/feelpp/tree/v0.112.0/toolboxes">Feel++ v0.112.0</a>. <strong>Study inputs</strong> accompany the <a href="https://github.com/feelpp/toolbox/tree/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules">Toolboxes Manual</a>, with updated files linked in the <a href="csm/case-catalog.html" class="xref page">Solid catalog</a>. Keep each set together, even when filenames match.</p>
 </li>
 <li>
 <p>Start with the <a href="parametrized-simulation-using-cfg-files.html" class="xref page">CFG</a>. Follow its <a href="modeling-analysis-using-json-files.html" class="xref page">JSON files</a> in order. Check mesh paths, materials and required plugins. The links list files referenced directly from the configuration. A multiplier shows consecutive references to the same file.</p>
 </li>
 <li>
-<p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install fpp</a> for the <a href="https://github.com/feelpp/feelpp/blob/1d85bd7bbd14ed169e6b53e44345241510cd5891/ops/cli/src/feelpp/simulate/release.json">verified examples</a>. Use a clean directory or set <code>--output</code>. Append <code>--dry-run</code> to inspect the command.</p>
+<p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install fpp</a> for the <a href="https://github.com/feelpp/feelpp/blob/8e16e3b2cb20fa3dfff844d09d080e5ad171ebce/ops/cli/src/feelpp/simulate/release.json">verified examples</a>. Use a clean directory or set <code>--output</code>. Append <code>--dry-run</code> to inspect the command.</p>
 </li>
 <li>
 <p>For a cluster, check <code>fpp info</code> first. Use <code>--slurm</code> for an interactive run or <code>--slurm sbatch</code> to submit a job. The reference runs used one MPI rank and one CPU. Measure scaling before reserving more.</p>
