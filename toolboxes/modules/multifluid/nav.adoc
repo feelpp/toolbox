@@ -1,1 +1,1 @@
-//* xref:index.adoc[Multifluid Flow]
+* xref:index.adoc[Multifluid Flow]

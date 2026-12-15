@@ -9,6 +9,8 @@
 Use the electric potential to compute the Joule heat source and the resulting temperature.
 If the conductivity depends on temperature, the electric problem also depends on the heat solution.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Joule heating
 

@@ -14,6 +14,8 @@
 [.lead]
 Welcome to the documentation of the {feelpp} Toolboxes.
 
+xref:examples.adoc[Browse examples by Toolbox] to find model files, run a simulation with `fpp` or explore a reference result in 3D.
+
 == Introduction
 
 {feelpp} provides a powerful environment for modeling and solving scientific and engineering problems. With {feelpp} toolboxes, you can extend conventional single-physics models into multiphysics simulations without requiring deep knowledge of mathematics or numerical analysis.

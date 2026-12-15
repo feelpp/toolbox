@@ -1,0 +1,5 @@
+* xref:examples.adoc[Examples by Toolbox]
+** xref:advection-examples.adoc[Advection]
+** xref:alemesh-examples.adoc[Moving meshes]
+** xref:levelset-examples.adoc[Level sets]
+** xref:generator-examples.adoc[Case generators]

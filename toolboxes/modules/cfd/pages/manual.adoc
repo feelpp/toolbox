@@ -7,6 +7,8 @@
 [.lead]
 Choose a flow model, boundary data and finite element pair for the velocity and pressure.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Turek–Hron CFD1
 

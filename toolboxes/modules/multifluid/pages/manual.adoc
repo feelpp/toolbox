@@ -6,6 +6,8 @@
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/CMakeLists.txt[0.112.0 build] disables `FEELPP_TOOLBOXES_ENABLE_MULTIFLUID` by default.
 Verify that your build includes the fluid, advection, level-set and multifluid components.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Two-fluid drop
 
