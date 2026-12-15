@@ -1,0 +1,7 @@
+= Coefficient Form PDEs Command Reference
+:page-tags: manual
+:description: Run feelpp_toolbox_coefficientformpdes and look up its options and examples.
+:page-illustration: pass:[toolboxes::manual.svg]
+:no-theory:
+
+include::ROOT:partial$command-reference.adoc[]

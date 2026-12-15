@@ -1,5 +1,6 @@
+= Electric Conduction Command Reference
 :page-tags: manual
-:description: Electrostatics toolbox application manual
+:description: Run feelpp_toolbox_electric and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/electric/electric.adoc[]
+include::ROOT:partial$command-reference.adoc[]

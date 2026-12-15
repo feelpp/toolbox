@@ -1,5 +1,6 @@
+= Heat Transfer Command Reference
 :page-tags: manual
-:description: Heat transfer toolbox application manual
+:description: Run feelpp_toolbox_heat and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/heat/heat.adoc[]
+include::ROOT:partial$command-reference.adoc[]

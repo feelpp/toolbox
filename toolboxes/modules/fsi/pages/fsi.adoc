@@ -1,5 +1,6 @@
+= Fluid–Structure Interaction Command Reference
 :page-tags: manual
-:description: Fluid Structure Interaction application manual
+:description: Run feelpp_toolbox_fsi and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/fsi/fsi.adoc[]
+include::ROOT:partial$command-reference.adoc[]

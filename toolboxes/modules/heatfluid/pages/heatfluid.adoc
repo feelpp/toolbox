@@ -1,5 +1,6 @@
+= Coupled Heat and Fluid Flow Command Reference
 :page-tags: manual
-:description: Electrostatics toolbox application manual
+:description: Run feelpp_toolbox_heatfluid and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/heatfluid/heatfluid.adoc[]
+include::ROOT:partial$command-reference.adoc[]

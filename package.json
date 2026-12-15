@@ -41,7 +41,7 @@
     "handlebars": "^4.7.7",
     "handlebars-utils": "^1.0.6",
     "@djencks/asciidoctor-template": "^0.0.3",
-    "@feelpp/asciidoctor-remote-include-processor": "^0.0.6",
+    "@feelpp/asciidoctor-extensions": "1.1.0",
     "asciidoctor-emoji": "^0.4.2"
   },
   "devDependencies": {
