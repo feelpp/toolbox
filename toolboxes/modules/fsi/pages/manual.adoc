@@ -6,6 +6,8 @@
 [.lead]
 Exchange velocity and traction between fluid and solid subproblems on a moving interface.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Elastic cavity
 

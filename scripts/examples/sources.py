@@ -1,0 +1,200 @@
+# SPDX-FileContributor: Christophe Prud'homme <christophe.prudhomme@feelpp.org>
+#
+# SPDX-FileCopyrightText: 2026 University of Strasbourg
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""Read the pinned example trees locally. Never execute the case files."""
+
+from __future__ import annotations
+
+import json
+import os
+import posixpath
+import re
+import subprocess
+from dataclasses import dataclass
+from io import BytesIO
+from pathlib import Path, PurePosixPath
+
+from topics import NAMES, RUNS
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULES = ROOT / "toolboxes/modules"
+TAG = "v0.112.0"
+LAUNCHER = "1d85bd7bbd14ed169e6b53e44345241510cd5891"
+STUDIES = "9d31707637dab91949cfb8b078cec587e496cb24"
+RENAMES = {"solid": "csm", "fluid": "cfd", "coefficientformpdes": "cfpdes"}
+
+
+def git(repo: Path, *args: str, data: bytes = b"") -> bytes:
+    """Read local Git objects, including symlinks, without following them on disk."""
+    return subprocess.check_output(
+        ["git", "-C", repo, *args], input=data, env={**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+    )
+
+
+def tree(repo: Path, ref: str, folder: str) -> dict[str, tuple[str, str]]:
+    """Return repository paths mapped to Git modes and object IDs."""
+    files = {}
+    for entry in git(repo, "ls-tree", "-rz", ref, "--", folder).split(b"\0"):
+        if entry:
+            header, name = entry.decode().split("\t", 1)
+            mode, kind, oid = header.split()
+            if kind == "blob":
+                files[name] = (mode, oid)
+    return files
+
+
+def read_configs(repo: Path, files: dict[str, tuple[str, str]]) -> dict[str, str]:
+    """Read only CFG blobs in one batch, preserving duplicates and input order."""
+    configs = {k: v[1] for k, v in files.items() if k.endswith(".cfg")}
+    request = "".join(oid + "\n" for oid in configs.values())
+    stream = BytesIO(git(repo, "cat-file", "--batch", data=request.encode()))
+    result = {}
+    for path, oid in configs.items():
+        actual, kind, size = stream.readline().decode().split()
+        if actual != oid or kind != "blob":
+            raise ValueError(f"Unexpected object for {path}")
+        result[path] = stream.read(int(size)).decode()
+        stream.read(1)
+    return result
+
+
+@dataclass(frozen=True)
+class Case:
+    """A tracked path and its direct dependencies, independent of any execution."""
+
+    module: str
+    source: str
+    path: str
+    relative: str
+    inputs: tuple[str, ...]
+    settings: tuple[str, ...]
+    issues: tuple[str, ...]
+    command: str = ""
+    alias: str = ""
+
+
+def parse(text: str, path: str) -> tuple[list[str], list[str], list[str]]:
+    """Extract explicit CFG settings and direct files in order, without inferring defaults."""
+    files, settings, issues = [], [], []
+    if not text.strip():
+        issues.append("Empty configuration")
+    for line in text.splitlines():
+        line = line.partition("#")[0].strip()
+        if not line or line.startswith((";", "//")):
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip()
+        if key == "case.dimension" and value in ("1", "2", "3"):
+            settings.append(value + "D")
+        if key == "case.discretization" and re.fullmatch(r"[a-zA-Z0-9]+", value):
+            settings.append(value)
+        for match in re.finditer(r"""\$cfgdir/([^\s"']+\.(?:json|geo|msh))\b""", value):
+            files.append(posixpath.normpath(posixpath.join(posixpath.dirname(path), match[1])))
+        if re.search(r"\.(?:json|geo|msh)\b", value) and "$cfgdir/" not in value:
+            issues.append("Check the external file path")
+    return files, settings, list(dict.fromkeys(issues))
+
+
+def cases(
+    repo: Path, ref: str, source: str, commands: dict[str, str]
+) -> tuple[list[Case], set[str]]:
+    """Enumerate both standard case folders and CFGs outside them."""
+    solver = source == "Solver"
+    folder = "toolboxes" if solver else "toolboxes/modules"
+    files = tree(repo, ref, folder)
+    if not solver:
+        files = {p: v for p, v in files.items() if "/examples/" in p}
+        current = tree(repo, "HEAD", folder)
+        if files != {p: v for p, v in current.items() if "/examples/" in p}:
+            raise ValueError("Study inputs have changed. Review the pinned study revision.")
+        if git(
+            repo,
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            "toolboxes/modules/*/examples/",
+        ):
+            raise ValueError("Commit or review pending changes to study inputs first.")
+    result = []
+    configs = read_configs(repo, files)
+    for path, text in configs.items():
+        parts = path.removeprefix(folder + "/").split("/")
+        module = RENAMES.get(parts[0], parts[0])
+        if module not in NAMES:
+            raise ValueError(f"Unmapped toolbox: {path}")
+        relative = "/".join(parts[2:] if parts[1] in ("cases", "examples") else parts[1:])
+        if files[path][0] == "120000":
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(path), text))
+            if target not in configs or files[target][0] == "120000":
+                raise ValueError(f"Invalid or chained alias: {path}")
+            result.append(Case(module, source, path, relative, (), (), (), alias=target))
+            continue
+        inputs, settings, issues = parse(text, path)
+        for dep in inputs:
+            if dep not in files:
+                issues.append("Missing " + PurePosixPath(dep).name)
+        if path.endswith(("/pc.cfg", "/pmm_gamg_gamg.cfg")):
+            issues.append("Solver settings only")
+        if module == "generator":
+            issues.append("Generate inputs first")
+        if "/attic/" in path:
+            issues.append("Unmaintained")
+        result.append(
+            Case(
+                module,
+                source,
+                path,
+                relative,
+                tuple(inputs),
+                tuple(settings),
+                tuple(issues),
+                commands.get(path, ""),
+            )
+        )
+    return result, set(files)
+
+
+def inventory(repo: Path) -> tuple[list[Case], set[str]]:
+    """Join verified runs by exact packaged path and check their published manual anchors."""
+    launch = json.loads(git(repo, "show", f"{LAUNCHER}:ops/cli/src/feelpp/simulate/release.json"))
+    if (
+        launch["release"] != TAG
+        or launch["commit"] != git(repo, "rev-parse", TAG + "^{commit}").decode().strip()
+    ):
+        raise ValueError("Launcher and solver revisions disagree")
+    commands = {}
+    for name in RUNS:
+        example = launch["examples"][name]
+        path = example["config"].removeprefix("/usr/share/feelpp/data/testcases/")
+        if path in commands:
+            raise ValueError(f"Review distinct run variants for {path}")
+        if name == "fluid cfd3-start" and "--ts.time-final=0.1" not in example["options"]:
+            raise ValueError("Wrong CFD3 time window")
+        commands[path] = name
+    solver, sources = cases(repo, TAG, "Solver", commands)
+    docs, studies = cases(ROOT, STUDIES, "Study", {})
+    matched = set()
+    for case in solver:
+        if case.command:
+            manual = (MODULES / case.module / "pages/manual.adoc").read_text()
+            anchor = "[[" + case.command.replace(" ", "-") + "]]"
+            section = manual.split(anchor)[-1].split("\n[[")[0]
+            if (
+                case.issues
+                or manual.count(anchor) != 1
+                or f"\nfpp run {case.command}\n" not in section
+                or "role=vtk-scene" not in section
+                or "Inputs and results (ZIP)" not in section
+            ):
+                raise ValueError(f"Review the published result for {case.command}")
+            matched.add(case.command)
+    if matched != set(RUNS):
+        raise ValueError(f"Missing packaged commands: {set(RUNS) - matched}")
+    related = set()
+    for folder in ("python/notebooks", "mor", "feelpp/quickstart"):
+        related.update(tree(repo, TAG, folder))
+    return solver + docs, sources | studies | related

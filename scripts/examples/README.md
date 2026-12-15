@@ -1,0 +1,51 @@
+# Maintain the Toolbox example catalog
+
+The catalog is committed AsciiDoc. Antora can publish both editions of the book
+and the standalone manual without fetching a solver checkout or running a case.
+
+## Rebuild and check
+
+From the Toolbox repository, use Python 3.10 or later and a local Feel++ clone
+with the solver tag and the launcher commit in `sources.py`. The current
+Toolbox clone also needs the pinned study commit. Use a full clone for these checks.
+
+```sh
+python3 scripts/examples/catalog.py --feelpp ../feelpp
+python3 scripts/examples/catalog.py --feelpp ../feelpp --check
+python3 -m unittest discover -s scripts/examples
+```
+
+The generator reads Git objects locally. It never follows filesystem symlinks,
+runs a solver, executes a generator or downloads a scene. The unit tests work
+without a solver clone. Review the generated diff and build both the standalone
+manual and the book before publishing.
+
+## Add a case
+
+1. Inspect the tracked CFG and its dependencies in the intended revision.
+   The solver scope is `toolboxes/` in Feel++. The documentation scope is
+   `toolboxes/modules/*/examples/` here. Keep the historical `examples/modules`
+   component separate. Count aliases, templates and solver option files as
+   paths. Do not equate these counts with completed simulations.
+2. Add the directory, study page and a question about the physical result to
+   the appropriate topic in `topics.py`. Directories include all descendants.
+   Assign each configuration once. A study without a CFG can stand alone.
+   Use `RELATED` for notebooks, tests and other drivers outside the two case
+   collections. The generator checks their paths but does not execute them.
+3. Review the CFG links in order. The scanner follows literal `$cfgdir` paths
+   to JSON, GEO and MSH files. An absent local file may need to be generated
+   or obtained separately. Review nested model references, markers, plugins,
+   solver defaults, remeshing events and command overrides by hand.
+4. Add a verified selector to `RUNS` only after a reference run. Match the
+   installed input path, model layers, driver, numerical settings and time
+   interval to the launcher. Place the command, measurements, run resources,
+   interactive scene and reproduction archive under its anchor in the manual.
+   Validate the data and scene with the book's figure checks.
+5. Regenerate and review the catalog. Check the index, the module card and the
+   result link on mobile. Recheck sample values, units and the time window.
+   An outline, a test input and a reference result need different labels.
+
+When updating revisions, verify the release tag against the launcher manifest.
+If a documentation input changes, pin a commit containing the reviewed files
+before regenerating. Recheck aliases and archived copies at that revision.
+A matching CFG name alone never establishes that two runs are equivalent.

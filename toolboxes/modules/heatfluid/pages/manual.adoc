@@ -7,6 +7,8 @@
 [.lead]
 Use the velocity to transport heat and the temperature to compute buoyancy.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Natural convection in a cavity
 

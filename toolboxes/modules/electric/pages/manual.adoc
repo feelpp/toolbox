@@ -8,6 +8,8 @@
 The Electrostatics toolbox solves a steady charge-conservation conduction model for the electric potential.
 It is often coupled in our applications with the xref:thermoelectric:manual.adoc[Thermoelectric toolbox] to model Joule heating.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Quarter-turn conductor
 

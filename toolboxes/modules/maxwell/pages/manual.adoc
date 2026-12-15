@@ -11,6 +11,8 @@ The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/CMakeLists.txt[0.11
 This optional driver solves a magnetostatic problem.
 The xref:resistive-magnets-coupling.adoc[coupled magnet model] and xref:mqs/AV.adoc[quasi-static formulation] describe broader models.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Magnetostatic test
 

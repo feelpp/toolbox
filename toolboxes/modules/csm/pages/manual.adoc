@@ -8,6 +8,8 @@
 Choose the constitutive law, loading and discretization for a solid.
 The xref:fsi:manual.adoc[FSI manual] covers coupling to a moving fluid.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Cantilever bending
 

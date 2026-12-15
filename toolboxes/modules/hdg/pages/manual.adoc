@@ -8,6 +8,8 @@ The xref:theory.adoc[hybrid formulation] solves for an element field, its flux o
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/CMakeLists.txt[0.112.0 build] enters the HDG application directory when HDG is enabled and the C++ compiler is Clang.
 Check which binaries are installed before choosing an example.
 
+Browse the xref:case-catalog.adoc[examples and input files] for this model.
+
 [[release-case]]
 == Choosing an HDG solver
 
