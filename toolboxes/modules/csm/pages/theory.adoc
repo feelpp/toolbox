@@ -3,102 +3,78 @@
 :description: Computational Solid Mechanics modeling theory
 :page-illustration: pass:[toolboxes::manual.svg]
 
+The xref:manual.adoc#release-case[cantilever example] uses the small-strain equation below.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelvf/solidmecfirstpiolakirchhoff.hpp[stress implementation] also distinguishes finite-strain models.
+
 == Notations and units
 
-|===
-| Notation | Quantity | Unit
-|stem:[\boldsymbol{\eta}_s]|displacement|stem:[m]
-|stem:[\rho_s]|density|stem:[kg.m^{-3}]
-|stem:[\lambda_s]|first Lamé coefficients|stem:[N.m^{-2}]
-|stem:[\mu_s]|second Lamé coefficients|stem:[N.m^{-2}]
-|stem:[E_s]|Young modulus|stem:[kg.m^{-1}.s^{-2}]
-|stem:[\nu_s]|Poisson's ratio|dimensionless
-|stem:[\boldsymbol{F}_s]|deformation gradient|
-|stem:[\boldsymbol{\Sigma}_s]| second Piola-Kirchhoff tensor |
-|stem:[f_s^t]|body force|
-|===
+Let stem:[\boldsymbol{\eta}] be the displacement in metres and let stem:[\nabla] refer to the reference coordinates.
+The deformation gradient stem:[F], right Cauchy–Green tensor stem:[C] and Green–Lagrange strain stem:[E] are dimensionless.
 
-* strain tensor stem:[\boldsymbol{F}_s = \boldsymbol{I} + \nabla \boldsymbol{\eta}_s]
-* Cauchy-Green tensor stem:[\boldsymbol{C}_s = \boldsymbol{F}_s^{T} \boldsymbol{F}_s]
-* Green-Lagrange tensor
 [stem]
 ++++
-\begin{align}
-  \boldsymbol{E}_s &= \frac{1}{2} \left( \boldsymbol{C}_s - \boldsymbol{I} \right)  \\
-   &= \underbrace{\frac{1}{2} \left( \nabla \boldsymbol{\eta}_s + \left(\nabla
-   \boldsymbol{\eta}_s\right)^{T} \right)}_{\boldsymbol{\epsilon}_s}
-  + \underbrace{\frac{1}{2} \left(\left(\nabla \boldsymbol{\eta}_s\right)^{T}
-  \nabla \boldsymbol{\eta}_s \right)}_{\boldsymbol{\gamma}_s}
-\end{align}
+ F=I+\nabla\boldsymbol{\eta},\qquad C=F^T F,\qquad
+ E=\tfrac12(C-I)=\varepsilon+\tfrac12(\nabla\boldsymbol{\eta})^T\nabla\boldsymbol{\eta},
+ \qquad \varepsilon=\tfrac12(\nabla\boldsymbol{\eta}+\nabla\boldsymbol{\eta}^T).
 ++++
-
 
 == Equations
 
-Newton's second law allows us to define the fundamental equation of solid mechanics, as follows 
+With reference density stem:[\rho_0] in kg/m³, body force per reference volume stem:[\boldsymbol f] in N/m³ and first Piola–Kirchhoff stress stem:[P] in Pa, momentum balance reads
+
 [stem]
 ++++
-  \rho^*_{s} \frac{\partial^2 \boldsymbol{\eta}_s}{\partial t^2}
-  - \nabla \cdot \left(\boldsymbol{F}_s \boldsymbol{\Sigma}_s\right)
-  =    \boldsymbol{f}^t_s
+ \rho_0\ddot{\boldsymbol{\eta}}-\operatorname{Div}P=\boldsymbol f,\qquad
+ P=FS,\qquad P\boldsymbol N=\boldsymbol t \ \text{on the loaded reference surface}.
 ++++
+
+Here stem:[S] is the second Piola–Kirchhoff stress and stem:[\boldsymbol N] is the outward reference normal.
+The steady problem drops the acceleration term.
 
 === Linear elasticity
 
+To first order in the displacement gradient, the stress for an isotropic elastic solid is
+
 [stem]
 ++++
-\begin{align}
-\boldsymbol{F}_s &= \text{Identity} \\
-\boldsymbol{\Sigma}_s &=\lambda_s tr( \boldsymbol{\epsilon}_s)\boldsymbol{I} +
-2\mu_s\boldsymbol{\epsilon}_s
-\end{align}
+ \sigma=\lambda\,\operatorname{tr}(\varepsilon) I+2\mu\varepsilon .
 ++++
+
+In the cantilever, the prescribed displacement vanishes on the support.
+A traction of stem:[-10000/0.02] Pa in the second coordinate direction represents a 10 kN downward load over 0.02 m².
+Integrating the support reaction should balance the applied force in static equilibrium.
 
 === Hyperelasticity
 
 ==== Saint-Venant-Kirchhoff
-[stem]
-++++
-\boldsymbol{\Sigma}_s=\lambda_s tr( \boldsymbol{E}_s)\boldsymbol{I} +
-2\mu_s\boldsymbol{E}_s
-++++
+
+The `StVenantKirchhoff` law uses stem:[S=\lambda\,\operatorname{tr}(E)I+2\mu E].
+The finite-strain term in stem:[E] and the factor stem:[F] in stem:[P=FS] both enter the momentum balance.
 
 ==== Neo-Hookean
-[stem]
-++++
-\boldsymbol{\Sigma}_s= \mu_s J^{-2/3}(\boldsymbol{I} - \frac{1}{3}
-\text{tr}(\boldsymbol{C}) \ \boldsymbol{C}^{-1})
-++++
+
+For the decoupled three-dimensional law let stem:[J=\det F>0] and let stem:[\kappa] denote the bulk modulus.
+With shear modulus stem:[\mu], the isochoric energy and second Piola stress are
 
 [stem]
 ++++
-\boldsymbol{\Sigma}_s^ = \boldsymbol{\Sigma}_s^\text{iso} +
-\boldsymbol{\Sigma}_s^\text{vol}
+ W_{\rm iso}=\frac{\mu}{2}(J^{-2/3}\operatorname{tr} C-3),\qquad
+ S_{\rm iso}=\mu J^{-2/3}\left(I-\tfrac13\operatorname{tr}(C)C^{-1}\right).
 ++++
 
-===== Isochoric part : stem:[\boldsymbol{\Sigma}_s^\text{iso}]
+Add stem:[S_{\rm vol}=J W'_{\rm vol}(J) C^{-1}] to obtain stem:[S].
+The two choices of `volumetric-strain-energy` give the following contributions.
 
-[cols="1,1,1", options="header"]
-.Isochoric law
+[cols="1,2,2",options="header"]
 |===
-| Name | stem:[\mathcal{W}_S(J_s)] | stem:[\boldsymbol{\Sigma}_s^{\text{iso}}]
-| Neo-Hookean | | stem:[\mu_s J^{-2/3}(\boldsymbol{I} - \frac{1}{3} \text{tr}(\boldsymbol{C}) \ \boldsymbol{C}^{-1}) ]
+|Setting |Energy per reference volume |First Piola contribution
+|`classic` |stem:[\kappa(J-1)^2/2] |stem:[\kappa J(J-1)F^{-T}]
+|`simo1985` |stem:[\kappa(\ln J)^2/2] |stem:[\kappa\ln(J)F^{-T}]
 |===
-
-===== Volumetric part : stem:[\boldsymbol{\Sigma}_s^\text{vol}]
-
-[cols="1,1,1", options="header"]
-.Volumetric law
-|===
-| Name | stem:[\mathcal{W}_S(J_s)] | stem:[\boldsymbol{\Sigma}_s^\text{vol}]
-| classic | stem:[\frac{\kappa}{2} \left( J_s - 1 \right)^2] |
-| simo1985 | stem:[\frac{\kappa}{2} \left( ln(J_s) \right)] |
-|===
-
 
 === Axisymmetric reduced model
 
-Here, we are interested in a 1D reduced model, named _generalized string_.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/solid/solidmechanics1dreduced.cpp[generalized string] reduces the wall motion to one dimension.
 
 The axisymmetric form, which will interest us here, is a tube of length stem:[L] and radius stem:[R_0]. It is oriented following the stem:[z] axis and stem:[r] represents the radial axis. The reduced domain, named stem:[\Omega_s^*] is represented by the dotted line. So, the radial displacement stem:[\eta_s] is calculated in the domain stem:[\Omega_s^*=\lbrack0,L\rbrack].
 
@@ -110,7 +86,7 @@ image::ReduceModel.png[caption="Figure 1 : ", title="Geometry of the reduced mod
 The mathematical problem associated to this reduced model can be described as 
 [stem]
 ++++
- \rho^*_s h \frac{\partial^2 \eta_s}{\partial t^2} - k G_s h \frac{\partial^2 \eta_s}{\partial x^2} + \frac{E_s h}{1-\nu_s^2} \frac{\eta_s}{R_0^2} - \gamma_v \frac{\partial^3 \eta}{\partial x^2 \partial t} = f_s.
+ \rho^*_s h \frac{\partial^2 \eta_s}{\partial t^2} - k G_s h \frac{\partial^2 \eta_s}{\partial z^2} + \frac{E_s h}{1-\nu_s^2} \frac{\eta_s}{R_0^2} - \gamma_v \frac{\partial^3 \eta_s}{\partial z^2 \partial t} = f_s.
 ++++
  
 where stem:[\eta_s] is the radial displacement that satisfies this equation, stem:[k] is the Timoshenko's correction factor, and stem:[\gamma_v] is a viscoelasticity parameter. The material is defined by its density stem:[\rho_s^*], its Young's modulus stem:[E_s], its Poisson's ratio stem:[\nu_s] and its shear modulus stem:[G_s]
