@@ -4,6 +4,11 @@
 :page-illustration: pass:[toolboxes::manual.svg]
 
 
+In the xref:manual.adoc#release-case[elastic cavity] compare velocity and force on the same interface.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fsi/fsiinterpolation.cpp[interface transfer] relates the two discrete fields.
+Use a common configuration and opposite outward normals before summing tractions.
+Zero relative velocity and zero net interface force provide two independent checks.
+
 The Fluid Structure models are formed from the combination of a xref:csm:manual.adoc[Solid model] and a xref:cfd:manual.adoc[Fluid model].
 
 == Definitions
@@ -118,7 +123,7 @@ and
 ++++
 \boldsymbol{D}\left(\boldsymbol{u}_{f}\right) = \frac{1}{2}\left( \nabla_{\mathbf{x}} \boldsymbol{u}_{f} + \left( \nabla_{\mathbf{x}} \boldsymbol{u}_{f} \right)^{T} \right)
 ++++
-and where latexmath:[$\boldsymbol{f}_t$] is the volumic force density, latexmath:[\rho_f] the blood density and latexmath:[\mu_f] the blood viscosity.
+and where stem:[\boldsymbol{f}_t] is the volumic force density, latexmath:[\rho_f] the blood density and latexmath:[\mu_f] the blood viscosity.
 
 Consider now a nearly incompressible hyperelastic structure.
 We use, in this case, a displacement-pressure formulation following a Saint Venant-Kirchhoff material law.
@@ -172,7 +177,7 @@ In order to have a complete fluid-structure model, we need to add to the solid m
   \boldsymbol{\varphi}_s^t  - \mathcal{A}_{f}^t = \boldsymbol{0} , \quad \text{ on } \Gamma_{fsi}^* \times \left[t_i,t_f \right] \quad \boldsymbol{(3)}
 ++++
 
-stem:[\boldsymbol{(1)}, \boldsymbol{(2)}, \boldsymbol{(3)}] are the fluid-struture coupling conditions, respectively velocities continuity, constraint continuity and geometric continuity.
+stem:[\boldsymbol{(1)}, \boldsymbol{(2)}, \boldsymbol{(3)}] are the fluid–structure coupling conditions. They enforce velocity continuity, traction balance and geometric compatibility.
 
 === Fluid structure coupling conditions with 1D reduced model
 

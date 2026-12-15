@@ -4,11 +4,31 @@
 :page-illustration: pass:[toolboxes::manual.svg]
 
 [.lead]
-Welcome to the Fluid Structure Interaction toolbox
+Exchange velocity and traction between fluid and solid subproblems on a moving interface.
 
-Fluid Structure Interaction (FSI) is a toolbox for the simulation of fluid-structure interaction problems. It is based on the partitioned approach, where the fluid and the structure are solved separately and the coupling is performed by exchanging the forces between the two solvers. The fluid solver is based on the Navier-Stokes equations, while the structure solver is based on the  equations of elasticity. The coupling is performed using different schemes (explicit, semi-implicit) and the Arbitrary Lagrangian Eulerian mapping.
+[[release-case]]
+== Elastic cavity in Feel++ 0.112.0
 
+[cols="2,3",options="header"]
+|===
+|Model or quantity |Setting and source
+
+|Domains and interface
+|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/cases/cavity2d/cavity2d.json[JSON file] assigns `Navier-Stokes` to `Fluid` and `Hyper-Elasticity` to `Solid`. `Models.fsi.setup.interface` names `fsi-wall`.
+
+|Mesh motion
+|`Meshes.fluid.MeshMotion` restricts the moving mesh to `Fluid`. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/cases/cavity2d/cavity2d.cfg[CFG file] sets `conforming-interface=true` in `[fsi]`.
+
+|Coupling
+|Use the active settings `coupling-type=Semi-Implicit` and `coupling-bc=robin-robin`. The descriptive `directory` string in this case mentions a different method and does not select it.
+
+|Executable
+|Pick `feelpp_toolbox_fsi_2d` for this cavity. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/CMakeLists.txt[build targets] separate the two dimensions.
+|===
+
+See xref:theory.adoc[the governing equations] and xref:fsi.adoc[the command reference].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fsi/main_fsi.cpp[C++ driver] selects the compiled variants.
+
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/CMakeLists.txt[Python build list] leaves the FSI binding disabled.
 
 include::toolbox.adoc[leveloffset=+1]
-
-
