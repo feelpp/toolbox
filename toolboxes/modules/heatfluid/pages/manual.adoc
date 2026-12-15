@@ -31,4 +31,37 @@ See xref:theory.adoc[the governing equations] and xref:heatfluid.adoc[the comman
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/main_heatfluid.cpp[C++ driver] selects the compiled variants.
 For builds with Python bindings, see the {python-source}[`heatfluid` factory].
 
+include::ROOT:partial$fpp-run.adoc[]
+
+[[heatfluid-cavity]]
+=== Check the wall heat transfer
+
+[source,bash,role=wrap]
+----
+fpp run heatfluid cavity
+----
+
+The reference job took 14 s with a 4 GiB memory request.
+
+Switch between the dimensionless temperature and speed to locate the boundary layers.
+The following statistics in `heatfluid.measures/values.csv` refer to `hot_wall`.
+
+[cols="3,2,2",options="header",role="striped compact"]
+|===
+|Nusselt number |Computed |Reference
+|Wall integral |4.51574 |4.510
+|Minimum |0.73368 |0.773
+|Maximum |7.69913 |7.636
+|===
+
+All three checks pass at a relative tolerance of 0.1.
+For the velocity profiles, plot the horizontal and vertical centreline CSV files against their coordinates.
+The rows sample positions in the cavity at one steady state.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba31/download[Download the heatfluid cavity scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba2b/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba2e/download[Run details and checksums (JSON)]
+
+Open `heatfluid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/heatfluid/NaturalConvection/cavity/2d_laminar/np_1/` after a default run.
+
 include::toolbox.adoc[leveloffset=+1]

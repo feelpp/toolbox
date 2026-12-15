@@ -31,4 +31,61 @@ The {python-source}[`cfpdes` factory] is imported from `feelpp.toolboxes.cfpdes`
 
 See the xref:toolbox.adoc[Bratu configuration] for a minimal model block.
 
+include::ROOT:partial$fpp-run.adoc[]
+
+[[cfpdes-bratu]]
+=== Run the Bratu problem
+
+[source,bash,role=wrap]
+----
+fpp run cfpdes bratu
+----
+
+The reference job took 6 s with a 4 GiB memory request.
+
+Choose *Mesh* to relate the solution to the triangular grid.
+The zero Dirichlet condition is visible around the square.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Nodal solution |Computed value
+|Minimum |0
+|Maximum |0.07807
+|===
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9ef/download[Download the cfpdes bratu scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9e9/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ec/download[Run details and checksums (JSON)]
+
+Open `cfpdes.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/coefficientformpdes/bratu/square/np_1/` after a default run.
+
+[[cfpdes-advection-skew]]
+=== Inspect skew advection
+
+[source,bash,role=wrap]
+----
+fpp run cfpdes advection-skew
+----
+
+The reference job took 2 s with a 4 GiB memory request.
+
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg[skew-advection case] uses `unusual-gls` stabilization.
+Compare the extrema with the boundary data before changing the mesh or stabilization.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Nodal solution |Computed value
+|Minimum |−0.02861
+|Maximum |1.10603
+|===
+
+The values outside the interval [0, 1] are retained in the colour scale.
+These extrema describe this mesh and discretization.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9fc/download[Download the cfpdes advection-skew scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9f6/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9f9/download[Run details and checksums (JSON)]
+
+Open `cfpdes.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/coefficientformpdes/adr/FrancaValentin/advection_skew/case1/np_1/` after a default run.
+
 include::partial$introduction.adoc[]

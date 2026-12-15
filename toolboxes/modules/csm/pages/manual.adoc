@@ -32,4 +32,70 @@ See xref:theory.adoc[the governing equations] and xref:solid.adoc[the command re
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/main_sm.cpp[C++ driver] selects the compiled variants.
 For builds with Python bindings, see the {python-source}[`solid` factory].
 
+include::ROOT:partial$fpp-run.adoc[]
+
+[[solid-cantilever]]
+=== Run the cantilever
+
+[source,bash,role=wrap]
+----
+fpp run solid cantilever
+----
+
+The batch job took 23 s, including a 22 s solver step. Slurm did not report peak memory for this job.
+
+In the 3D view, change the deformation factor to compare the unloaded and displaced shapes.
+The factor scales the geometry alone. The field values are independent of it.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Reference result
+
+|Area-weighted mean vertical displacement of the free end
+|−0.929 mm
+
+|Maximum von Mises stress over the volume
+|31.75 MPa
+|===
+
+Use the volume export in ParaView for stress inside the beam.
+The interactive view shows only the surface.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6952db54981c18bb9ba/download[Download the solid cantilever scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b1fff6c2db54981c18bb9b1/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b2000262db54981c18bb9b7/download[Run details and checksums (JSON)]
+
+Open `solid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/solid/cantilever/np_1/` after a default run.
+
+[[solid-le1]]
+=== Check the NAFEMS LE1 plate
+
+[source,bash,role=wrap]
+----
+fpp run solid le1
+----
+
+The reference job took 8 s with a 4 GiB memory request.
+
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/solid/cases/NAFEMS-LE1/le1.cfg[LE1 configuration] selects quadratic displacement elements and a displacement–pressure formulation.
+The output directory retains its historical `P1G1` name.
+
+[cols="3,2,2",options="header",role="striped compact"]
+|===
+|Quantity |Computed |Reference
+
+|Normal stress σᵧᵧ at point D
+|92.681 MPa
+|92.7 MPa
+|===
+
+The solver compares σᵧᵧ in `solid.measures/values.csv` with the LE1 reference. The check passes with a relative error of 0.000210 against a tolerance of 0.01.
+The colour map shows von Mises stress, a different quantity whose maximum is 86.36 MPa.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9c7/download[Download the solid le1 scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6952db54981c18bb9c1/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6952db54981c18bb9c4/download[Run details and checksums (JSON)]
+
+Open `solid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/solid/NAFEMS/le1/P1G1/np_1/` after a default run.
+
 include::toolbox.adoc[leveloffset=+1]

@@ -1,0 +1,17 @@
+https://docs.feelpp.org/user/latest/install/start.html[Install the fpp launcher] once.
+Run each command in a fresh working directory, or use `--output` to choose a new destination.
+
+.On a cluster
+[%collapsible]
+====
+Use a shared directory and check `fpp info`.
+For a short run, append `--slurm` to the command below.
+For a longer run, append `--slurm sbatch` to submit a batch job.
+Both modes support native Feel++ and Apptainer.
+Add `--dry-run` to review the job before submitting it.
+
+The reference runs used one node, one MPI rank and one allocated CPU.
+The launcher requests one task. Start with one CPU for these cases.
+Reported times are elapsed job times on the reference system.
+A memory request records the reservation. Peak memory was unavailable.
+====

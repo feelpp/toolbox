@@ -33,6 +33,37 @@ See xref:theory.adoc[the governing equations] and xref:thermoelectric.adoc[the c
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/main_thermoelectric.cpp[C++ driver] selects the compiled variants.
 For builds with Python bindings, see the {python-source}[`thermoelectric` factory].
 
+include::ROOT:partial$fpp-run.adoc[]
+
+[[thermoelectric-test]]
+=== Inspect Joule heating
+
+[source,bash,role=wrap]
+----
+fpp run thermoelectric test
+----
+
+The reference job took 6 s with a 4 GiB memory request.
+
+Compare the temperature with the volumetric Joule losses.
+The electric model acts on `OmegaTE` and `OmegaTE2`. Heat conduction also extends into the other materials.
+
+[cols="3,2",options="header",role="striped compact"]
+|===
+|Quantity |Maximum in the export
+|Nodal temperature |1,352.49 K
+|Cell Joule losses |1.98702 × 10⁶ W/m³
+|===
+
+The example prescribes zero temperature on `outerHT` and `rightTE2`.
+Interpret these values in the context of this numerical test.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba24/download[Download the thermoelectric test scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba1e/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba21/download[Run details and checksums (JSON)]
+
+Open `thermoelectric.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/thermoelectric/test/np_1/` after a default run.
+
 * xref:toolboxes:thermoelectric:index.adoc#benchmarks[> Benchmarks]
 * xref:toolboxes:thermoelectric:index.adoc#cases[> Cases]
 

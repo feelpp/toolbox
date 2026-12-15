@@ -28,4 +28,41 @@ See xref:theory.adoc[the governing equations] and xref:heat.adoc[the command ref
 The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/main_ht.cpp[C++ driver] selects the compiled variants.
 For builds with Python bindings, see the {python-source}[`heat` factory].
 
+include::ROOT:partial$fpp-run.adoc[]
+
+[[heat-thermo2d]]
+=== Track temperature and heat loss
+
+[source,bash,role=wrap]
+----
+fpp run heat thermo2d
+----
+
+The reference job took 205 s with a 4 GiB memory request. For an unattended run, add `--slurm sbatch` and allow a margin when choosing the time limit.
+
+The probe `ptA` is at (−0.6, 0.6) m. Positive heat flow leaves the domain through `MarkerRobin`, per unit depth.
+The heat flow peaks early, while the probe is still close to its initial temperature.
+
+image::heat-thermo2d.svg[alt="Heat flow peaks at 0.65 s. The probe reaches its highest temperature at the last recorded time.",link=self]
+
+[cols="2,2,2",options="header",role="striped compact"]
+|===
+|Statistic |Temperature at A (K) |Robin heat flow (W/m)
+
+|Time mean |296.720 |457.107
+|Minimum |292.99998 at 0.35 s |≈ 0 at 0 s
+|Maximum |298.308 at 9.975 s |537.909 at 0.65 s
+|Last value |298.308 |426.672
+|===
+
+The means use trapezoidal integration of the 400 samples in `heat.measures/values.csv`, divided by the recorded duration.
+Although the CFG specifies 10 s, the final sample and the EnSight frame in the ZIP are at 9.975 s.
+Compare `Normal_Heat_Flux_onRobin` with the two integrated Robin expressions in the CSV to check the flux independently.
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba09/download[Download the heat thermo2d scene (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba03/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba06/download[Run details and checksums (JSON)]
+
+Open `heat.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/heat/thermo2d/P1G1/np_1/` after a default run.
+
 include::toolbox.adoc[leveloffset=+1]
