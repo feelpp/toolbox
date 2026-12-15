@@ -15,9 +15,6 @@
 <link rel="icon" href="../../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
-<script src="../../../../_/js/vendor/tabs-block-extension.js"></script>
-<script src="../../../../_/js/vendor/tabs-block-behavior.js"></script>
-
 
   <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2" charset="utf-8"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7" charset="utf-8"></script>
@@ -117,9 +114,11 @@ MathJax.Hub.Config({
     <div id="topbar-nav" class="navbar-menu">
       <div class="navbar-end">
         <div class="navbar-item search hide-for-print">
-          <form class="search">
-            <i class="fa-solid fa-search"></i>
-            <input type="text" placeholder="Search Toolboxes Manual" class="query" id="search-query">
+          <form class="search" role="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>
+            </svg>
+            <input type="text" placeholder="Search Toolboxes Manual" class="query" id="search-query" aria-label="Search documentation" autocomplete="off">
           </form>
         </div>
         <div class="navbar-item has-dropdown is-hoverable">
@@ -143,15 +142,15 @@ MathJax.Hub.Config({
               <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-discussion-closed"></span>
               <span>Discussions</span>
             </a>
-            <a class="navbar-item has-icon" href="https://github.com/feelpp" target="_blank" rel="noopener">
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/toolbox" target="_blank" rel="noopener">
               <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-mark-github"></span>
               <span>Source</span>
             </a>
-            <a class="navbar-item has-icon" href="https://twitter.com/feelpp" target="_blank" rel="noopener">
-              <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-hash"></span>
-              <span>Tweets</span>
+            <a class="navbar-item has-icon" href="https://linkedin.com/company/feelpp" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../../_/img/social-icon/LinkedIn_black.svg"></span>
+              <span>LinkedIn</span>
             </a>
-            <a class="navbar-item has-icon" href="https://github.com/feelpp/book.feelpp.org/issues/new">
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/toolbox/issues" target="_blank" rel="noopener">
               <span class="icon"><img src="../../../../_/img/octicons-16.svg#view-bug"></span>
               <span>Issues</span>
             </a>
@@ -162,6 +161,16 @@ MathJax.Hub.Config({
         <div class="navbar-item">
           <a class="navbar-brand"  href="https://www.cemosis.fr">
             <img class="cemosis-logo"  src="../../../../_/img/cemosis-logo.svg" alt="Cemosis logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.cnrs.fr">
+            <img class="cnrs-logo" src="../../../../_/img/logo-cnrs.svg" alt="CNRS logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.unistra.fr">
+            <img class="unistra-logo" src="../../../../_/img/unistra-logo.svg" alt="Université de Strasbourg logo"/>
           </a>
         </div>
       </div>
@@ -857,7 +866,7 @@ ICs.</p>
 <p>As the periodicity helps to dissipate the heat in both directions of the PCB, the reference results
 are attended to be lower than the results obtained with Feel++ on these testcases.</p>
 </div>
-<div id="ploty_20d3a334-f10e-46f9-953d-3357d322f4d9"></div>
+<div id="ploty_8babe2b3-9467-4115-bc83-3891a0ede27b"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -898,7 +907,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_20d3a334-f10e-46f9-953d-3357d322f4d9', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_8babe2b3-9467-4115-bc83-3891a0ede27b', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1080,7 +1089,7 @@ else GitHub can refuse the access.</p>
 </tr>
 </tbody>
 </table>
-<div id="ploty_62e7691b-b54c-4aa4-95e7-6a4db8a942bc"></div>
+<div id="ploty_cb03af66-816d-4e91-9d42-6a8970bb1303"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1121,7 +1130,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_62e7691b-b54c-4aa4-95e7-6a4db8a942bc', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_cb03af66-816d-4e91-9d42-6a8970bb1303', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1190,7 +1199,7 @@ gmsh.hsize=1e-3</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="ploty_45e735a5-5e7f-40ac-8cc0-f17f5d2c2ff0"></div>
+<div id="ploty_e8f4f0a0-e95f-4db9-84bf-862de58df4a4"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1231,7 +1240,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_45e735a5-5e7f-40ac-8cc0-f17f5d2c2ff0', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_e8f4f0a0-e95f-4db9-84bf-862de58df4a4', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1300,7 +1309,7 @@ gmsh.hsize=2e-4</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="ploty_b33ea5cd-72da-4627-b0d3-aa668f95dcec"></div>
+<div id="ploty_12a0c437-e490-4107-ad1e-1946ea7f21be"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1341,7 +1350,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_b33ea5cd-72da-4627-b0d3-aa668f95dcec', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_12a0c437-e490-4107-ad1e-1946ea7f21be', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1410,7 +1419,7 @@ gmsh.hsize=1e-4</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="ploty_9b21d5ef-5a44-48ba-95f1-4b3c6ede808f"></div>
+<div id="ploty_9b358f20-6be6-40df-9d14-305e30dd5663"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1451,7 +1460,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_9b21d5ef-5a44-48ba-95f1-4b3c6ede808f', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_9b358f20-6be6-40df-9d14-305e30dd5663', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1519,7 +1528,7 @@ const layout = {
 </tr>
 </tbody>
 </table>
-<div id="ploty_c18efada-5201-4f50-b013-6e85ff1af0c5"></div>
+<div id="ploty_94b36fa5-dad2-4a10-939c-1a05988bb23e"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1560,7 +1569,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_c18efada-5201-4f50-b013-6e85ff1af0c5', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_94b36fa5-dad2-4a10-939c-1a05988bb23e', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1732,7 +1741,7 @@ order=2</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="ploty_388f7813-dfea-40f1-ae45-3bda428a0df2"></div>
+<div id="ploty_f29a2f6f-b549-4759-b71f-fc3f3f9af551"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1773,7 +1782,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_388f7813-dfea-40f1-ae45-3bda428a0df2', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_f29a2f6f-b549-4759-b71f-fc3f3f9af551', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1842,7 +1851,7 @@ velocity-convection={0,(2e-3+2e-3&lt;x)*(x&lt;2e-3+4e-3)*1e-3*(3/2/(4e-3-2e-3))*
 </tr>
 </tbody>
 </table>
-<div id="ploty_ff813d43-e203-4699-81f4-4e6177d9677b"></div>
+<div id="ploty_36b962df-dacf-4410-b5b3-863a1c756ba6"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1883,7 +1892,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_ff813d43-e203-4699-81f4-4e6177d9677b', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_36b962df-dacf-4410-b5b3-863a1c756ba6', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1988,20 +1997,21 @@ stabilization-gls=0</code></pre>
           <span>© 2026 Cemosis, Université de Strasbourg</span>
       </div>
       <div class="footer-terms-links">
-        <a href="https://www.cemosis.fr/terms-of-use">Terms of Use</a>
-        <a href="https://www.cemosis.fr/privacy-policy">Privacy Policy</a>
-        <a href="https://www.cemosis.fr/cookie-policy">Cookie Policy</a>
-        <a href="https://www.cemosis.fr/support-policy">Support Policy</a>
+        <a href="terms-of-use.html">Terms of Use</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="cookie-policy.html">Cookie Policy</a>
+        <a href="support-policy.html">Support Policy</a>
       </div>
     </div>
   </div>
 </footer>
-<script id="site-script" src="../../../../_/js/site.js" data-ui-root-path="../../../../_"></script>
+<script id="site-script" src="../../../../_/js/site.js" data-site-url="https://feelpp.github.io/toolbox" data-site-root-path="../../../.." data-ui-root-path="../../../../_"></script>
 
 
 <!-- Font Awesome JS removed to use webfont icons only -->
 <script async src="../../../../_/js/vendor/highlight.js"></script>
 
+<script src="../../../../_/js/vendor/lunr.js"></script>
 
 <script type="text/javascript">
 function toggleFullScreen() {

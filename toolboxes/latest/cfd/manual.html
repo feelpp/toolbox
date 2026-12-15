@@ -15,9 +15,6 @@
 <link rel="icon" href="../../../_/img/favicon.ico" type="image/x-icon">
 <script>!function(l,p){if(l.protocol!==p&&l.host=="docs.antora.org"){l.protocol=p}else if(/\.gitlab\.io$/.test(l.host)){l.replace(p+"//docs.antora.org"+l.pathname.substr(l.pathname.indexOf("/",1))+l.search+l.hash)}}(location,"https:")</script>
 
-<script src="../../../_/js/vendor/tabs-block-extension.js"></script>
-<script src="../../../_/js/vendor/tabs-block-behavior.js"></script>
-
 
 
 <script type="text/x-mathjax-config">
@@ -115,9 +112,11 @@ MathJax.Hub.Config({
     <div id="topbar-nav" class="navbar-menu">
       <div class="navbar-end">
         <div class="navbar-item search hide-for-print">
-          <form class="search">
-            <i class="fa-solid fa-search"></i>
-            <input type="text" placeholder="Search Toolboxes Manual" class="query" id="search-query">
+          <form class="search" role="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>
+            </svg>
+            <input type="text" placeholder="Search Toolboxes Manual" class="query" id="search-query" aria-label="Search documentation" autocomplete="off">
           </form>
         </div>
         <div class="navbar-item has-dropdown is-hoverable">
@@ -141,15 +140,15 @@ MathJax.Hub.Config({
               <span class="icon"><img src="../../../_/img/octicons-16.svg#view-discussion-closed"></span>
               <span>Discussions</span>
             </a>
-            <a class="navbar-item has-icon" href="https://github.com/feelpp" target="_blank" rel="noopener">
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/toolbox" target="_blank" rel="noopener">
               <span class="icon"><img src="../../../_/img/octicons-16.svg#view-mark-github"></span>
               <span>Source</span>
             </a>
-            <a class="navbar-item has-icon" href="https://twitter.com/feelpp" target="_blank" rel="noopener">
-              <span class="icon"><img src="../../../_/img/octicons-16.svg#view-hash"></span>
-              <span>Tweets</span>
+            <a class="navbar-item has-icon" href="https://linkedin.com/company/feelpp" target="_blank" rel="noopener">
+              <span class="icon"><img src="../../../_/img/social-icon/LinkedIn_black.svg"></span>
+              <span>LinkedIn</span>
             </a>
-            <a class="navbar-item has-icon" href="https://github.com/feelpp/book.feelpp.org/issues/new">
+            <a class="navbar-item has-icon" href="https://github.com/feelpp/toolbox/issues" target="_blank" rel="noopener">
               <span class="icon"><img src="../../../_/img/octicons-16.svg#view-bug"></span>
               <span>Issues</span>
             </a>
@@ -160,6 +159,16 @@ MathJax.Hub.Config({
         <div class="navbar-item">
           <a class="navbar-brand"  href="https://www.cemosis.fr">
             <img class="cemosis-logo"  src="../../../_/img/cemosis-logo.svg" alt="Cemosis logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.cnrs.fr">
+            <img class="cnrs-logo" src="../../../_/img/logo-cnrs.svg" alt="CNRS logo"/>
+          </a>
+        </div>
+        <div class="navbar-item">
+          <a class="navbar-brand" href="https://www.unistra.fr">
+            <img class="unistra-logo" src="../../../_/img/unistra-logo.svg" alt="Université de Strasbourg logo"/>
           </a>
         </div>
       </div>
@@ -395,6 +404,159 @@ MathJax.Hub.Config({
 <p>See <a href="theory.html" class="xref page">the governing equations</a> and <a href="fluid.html" class="xref page">the command reference</a>.
 The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/main_fm.cpp">C++ driver</a> selects the compiled variants.
 For builds with Python bindings, see the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/fluid/__init__.py"><code>fluid</code> factory</a>.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://docs.feelpp.org/user/latest/install/start.html">Install the fpp launcher</a> once.
+Run each command in a fresh working directory, or use <code>--output</code> to choose a new destination.</p>
+</div>
+<details>
+<summary class="title">On a cluster</summary>
+<div class="content">
+<div class="paragraph">
+<p>Use a shared directory and check <code>fpp info</code>.
+For a short run, append <code>--slurm</code> to the command below.
+For a longer run, append <code>--slurm sbatch</code> to submit a batch job.
+Both modes support native Feel++ and Apptainer.
+Add <code>--dry-run</code> to review the job before submitting it.</p>
+</div>
+<div class="paragraph">
+<p>The reference runs used one node, one MPI rank and one allocated CPU.
+The launcher requests one task. Start with one CPU for these cases.
+Reported times are elapsed job times on the reference system.
+A memory request records the reservation. Peak memory was unavailable.</p>
+</div>
+</div>
+</details>
+<div class="sect2">
+<h3 id="fluid-cfd1"><a class="anchor" href="#fluid-cfd1"></a>1.1. Check the steady forces</h3>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd1</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The reference job took 7 s with a 4 GiB memory request.</p>
+</div>
+<div class="paragraph">
+<p>Read <code>fluid.measures/values.csv</code> to compare drag and lift on <code>wall2</code>.
+The signs follow the outward normal of the fluid domain. Forces are per unit depth.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Force</th>
+<th class="tableblock halign-left valign-top">Computed (N/m)</th>
+<th class="tableblock halign-left valign-top">Reference (N/m)</th>
+<th class="tableblock halign-left valign-top">Relative error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drag</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−14.21155</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−14.29</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.00552</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lift</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−1.11944</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−1.119</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.000392</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Both errors are below the configured tolerance of 0.1.
+The same file records the pressure at A (17.63 Pa) and B (147.79 Pa).</p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d4/download" class="vtk-scene">Download the fluid cfd1 scene (.vtkjs)</a></p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ce/download">Inputs and results (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d1/download">Run details and checksums (JSON)</a></p>
+</div>
+<div class="paragraph">
+<p>Open <code>fluid.exports/Export.case</code> from the ZIP or find it under <code>./feelppdb/toolboxes/fluid/TurekHron/cfd1/P2P1G1/np_1/</code> after a default run.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="fluid-cfd3-start"><a class="anchor" href="#fluid-cfd3-start"></a>1.2. Inspect start-up and mesh adaptation</h3>
+<div class="listingblock wrap">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cfd3-start</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The reference job took 60 s with a 4 GiB memory request.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.cfg">CFD3 configuration</a> loads <code>cfd3.json</code> and <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json">cfd3_meshadapt.json</a>.
+Under <code>Meshes.fluid.MeshAdaptation</code>, <code>events.after_import</code> requests adaptation before the first solve.
+The metric takes the smaller of two target sizes derived from wall distances.
+In this run MMG2D changed the mesh from 6,974 to 20,910 triangles.
+Turn on <strong>Mesh</strong> to inspect the refinement around the obstacle.
+The second entry uses <code>AAevents</code>, so its time-step trigger is inactive.</p>
+</div>
+<div class="paragraph">
+<p>The launcher sets <code>--ts.time-final=0.1</code>.
+These 11 samples cover the first 0.1 s of the two-second inlet ramp.
+They cannot establish a periodic lift or drag.</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/fluid-cfd3-start.svg"><img src="_images/fluid-cfd3-start.svg" alt="Drag falls from zero to −8.53 N/m while lift rises to 0.0684 N/m over the first 0.1 s."></a>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch striped compact">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Statistic</th>
+<th class="tableblock halign-left valign-top">Drag (N/m)</th>
+<th class="tableblock halign-left valign-top">Lift (N/m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time mean</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−3.80063</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.031205</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Minimum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">−8.53046 at 0.1 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 at 0 s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 at 0 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.06840 at 0.1 s</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The means use trapezoidal integration over the recorded interval divided by its duration.
+The ZIP contains all 11 samples in <code>fluid.measures/values.csv</code> and the EnSight frame at 0.1 s.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9e1/download" class="vtk-scene">Download the fluid cfd3-start scene (.vtkjs)</a></p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9db/download">Inputs and results (ZIP)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9de/download">Run details and checksums (JSON)</a></p>
+</div>
+<div class="paragraph">
+<p>Open <code>fluid.exports/Export.case</code> from the ZIP or find it under <code>./feelppdb/toolboxes/fluid/TurekHron/cfd3/P2P1G1/np_1/</code> after a default run.</p>
+</div>
 </div>
 </div>
 </div>
@@ -1362,20 +1524,21 @@ Documentation pending
           <span>© 2026 Cemosis, Université de Strasbourg</span>
       </div>
       <div class="footer-terms-links">
-        <a href="https://www.cemosis.fr/terms-of-use">Terms of Use</a>
-        <a href="https://www.cemosis.fr/privacy-policy">Privacy Policy</a>
-        <a href="https://www.cemosis.fr/cookie-policy">Cookie Policy</a>
-        <a href="https://www.cemosis.fr/support-policy">Support Policy</a>
+        <a href="terms-of-use.html">Terms of Use</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="cookie-policy.html">Cookie Policy</a>
+        <a href="support-policy.html">Support Policy</a>
       </div>
     </div>
   </div>
 </footer>
-<script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script id="site-script" src="../../../_/js/site.js" data-site-url="https://feelpp.github.io/toolbox" data-site-root-path="../../.." data-ui-root-path="../../../_"></script>
 
 
 <!-- Font Awesome JS removed to use webfont icons only -->
 <script async src="../../../_/js/vendor/highlight.js"></script>
 
+<script src="../../../_/js/vendor/lunr.js"></script>
 
 <script type="text/javascript">
 function toggleFullScreen() {
