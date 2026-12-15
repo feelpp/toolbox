@@ -1,65 +1,73 @@
 = 3. Parametrized Simulations using CFG files
 :page-tags: manual
 :page-illustration: pass:[toolboxes::manual.svg]
-:description:  We present here the use of CFG files  that allow to configure the command line or options associated to a simulation.
+:description: Choose a Toolbox executable, load the JSON model and configure the numerical solve.
 
-The Model CFG (`.cfg`) files allow to pass command line options to {feelpp} applications. In particular, it allows to
+Use a CFG file for run options and a xref:modeling-analysis-using-json-files.adoc[JSON file] for the model, materials, mesh and outputs.
+Keep the inputs together. The variable `$cfgdir` refers to the directory containing the CFG.
 
-* setup the output directory
-* setup the mesh
-* setup the time stepping
-* define the solution strategy and configure the linear/non-linear algebraic solvers.
-* other options specific to the toolbox used
+== From the command to the model
+
+From the Feel++ 0.112.0 source root with the solver installed, run the xref:cfd:manual.adoc#release-case[CFD1 case].
+
+[source,shell,role=wrap]
+----
+feelpp_toolbox_fluid --config-file toolboxes/fluid/cases/TurekHron/cfd1.cfg
+----
+
+The following example uses the configuration syntax for new files.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.cfg[shipped CFG] still uses the older `filename` option.
+Both forms load the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json[CFD1 model].
 
 [source,ini]
 ----
-directory=toolboxes/fluid/TurekHron/cfd3/P2P1G1 <1>
+directory=toolboxes/fluid/TurekHron/cfd1/P2P1G1
+case.dimension=2
+case.discretization=P2P1G1
 
-case.dimension=2 <2>
-case.discretization=P2P1G1 <3>
+[fluid]
+json.filename=$cfgdir/cfd1.json
+solver=Newton
+pc-type=lu
+----
 
-[fluid] <4>
-filename=$cfgdir/cfd3.json <5>
+* `directory` controls the case output. It does not select the mesh, model or discretization.
+* The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/main_fm.cpp[Fluid driver] reads `case.dimension` and `case.discretization` before it creates the solver. Keep them outside `[fluid]`.
+* In `[fluid]`, `solver` is the nonlinear strategy and `pc-type` is the linear preconditioner. The JSON file supplies `Meshes.fluid.Import.filename` and `hsize`.
 
-mesh.filename=$cfgdir/cfd.geo <6>
-gmsh.hsize=0.03 <7>
+== Loading multiple JSON files
 
-solver=Newton <8>
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp[option declarations] mark `filename` as deprecated.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelbase.cpp[loader] reads it first if present, then appends the entries from `json.filename`.
+Use one spelling per input to avoid loading the same file twice.
 
-pc-type=lu <9>
+The transient https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.cfg[CFD3 case] adds https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json[mesh adaptation] to the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.json[base model].
+These lines are an excerpt from that case.
 
-bdf.order=2 <10>
+[source,ini]
+----
+[fluid]
+json.filename=$cfgdir/cfd3.json
+json.filename=$cfgdir/cfd3_meshadapt.json
+time-stepping=Theta
 
 [ts]
-time-step=0.01 <11>
-time-final=10 <12>
+time-step=0.01
+time-final=10
 ----
 
-<1> the directory where the results are stored
-<2> the dimension (2d/3d) of the application
-<3> the discretization choosen (specific to the toolbox)
-<4> the prefix of option
-<5> the path of the json file
-<6> the path of geo/mesh file
-<7> characterist size of the mesh
-<8> type of non linear solver (specific to fluid toolbox)
-<9> type of preconditioner
-<10> order of BDF time scheme (specific to fluid toolbox)
-<11> time step
-<12> time final
+The BDF order stored separately in this case applies when BDF is selected.
+It does not switch the active Theta scheme.
 
-If the mesh file is stored on a remote storage as Girder, the `mesh.filename` option in the previous listing can be replaced by
-[source,ini]
-----
-mesh.filename=girder:{file:5af862d6b0e9574027047fc8}
-----
-where `5af862d6b0e9574027047fc8` is the id of the mesh file in the Girder platform. All options for Girder access are listed here :
+== Choosing the prefix
 
-|===
-| Option | Default value | Description
+Check the command reference for the model.
+The xref:csm:manual.adoc#release-case[Solid example] uses `[solid]`, the xref:thermoelectric:manual.adoc#release-case[Joule heating example] uses `[thermo-electric]` and the xref:heatfluid:manual.adoc#release-case[cavity] uses `[heat-fluid]`.
+The xref:fsi:fsi.adoc[FSI driver] selects the dimension through the executable name.
 
-| `url` | https://girder.math.unistra.fr | url of a Girder platform
-| `file` | <no default value> | one or several file id(s)
-| `api_key` | <no default value> | an authentication key
-|===
+== Remote meshes
 
+For a mesh stored in Girder, use a Girder descriptor in the mesh input supported by your toolbox.
+For example, replace the local import path in the JSON file with `girder:{file:<file-id>}` using the actual file identifier.
+Check access to the data before submitting a job.
+Keep authentication credentials outside shared configuration files.
