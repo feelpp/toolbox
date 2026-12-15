@@ -1,7 +1,13 @@
 ifndef::command-dir[:command-dir: {docname}]
 ifndef::model-section[:model-section:]
 
+ifdef::command-by-dimension[]
+Use `feelpp_toolbox_{docname}_2d` for 2D cases and `feelpp_toolbox_{docname}_3d` for 3D cases.
+See the xref:manual.adoc{model-section}[model manual] to set up a case.
+endif::[]
+ifndef::command-by-dimension[]
 Use `feelpp_toolbox_{docname}` to run a case described in the xref:manual.adoc{model-section}[model manual].
+endif::[]
 ifndef::no-theory[]
 See the xref:theory.adoc[theory] for the governing equations.
 endif::[]

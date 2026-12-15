@@ -74,7 +74,7 @@ IMPORTANT: Each `scene` option corresponds to the entries in Paraview' left pane
 
 == An example with Asciidoc in the {feelpp} book
 
-The example of {vtkjs} visualization below is taken from xref:toolboxes:csm:torsion-bar/README.adoc[the Torsion Bar] example.
+The {vtkjs} visualization below shows the xref:toolboxes:csm:torsion-bar/index.adoc[torsion bar benchmark].
 
 .3D Model of the torsion of a NeoHookean Beam.
 [vtkjs,https://girder.math.unistra.fr/api/v1/file/5a687a58b0e9570150cb252d/download]
