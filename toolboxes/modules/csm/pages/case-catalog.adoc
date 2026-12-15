@@ -23,7 +23,7 @@ Only cases with a result link have a verified run here. Related studies may use 
 
 Compare the mean displacement of the free end with the largest stress in the volume.
 
-xref:cantilever/index.adoc[Cantilever CSM Benchmark]
+xref:cantilever/index.adoc[Cantilever bending in 2D and 3D]
 
 .Solver inputs
 * anchor:solver-cantilever-cantilever[]link:{solver-src}/toolboxes/solid/cases/cantilever/cantilever.cfg[cantilever.cfg] · P1 · link:{solver-src}/toolboxes/solid/cases/cantilever/cantilever.json[cantilever.json] · xref:manual.adoc#solid-cantilever[View result]

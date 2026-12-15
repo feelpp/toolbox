@@ -13,6 +13,9 @@ Browse the xref:case-catalog.adoc[examples and input files] for this model.
 [[release-case]]
 == Cantilever bending
 
+Follow the xref:cantilever/index.adoc#solid-3d[3D cantilever study] to derive the end traction and compare the computed deflection with beam theory.
+The xref:cantilever/index.adoc#quickstart-2d[2D Quickstart beam] uses a different geometry, stiffness and load.
+
 [cols="1,2",options="header",role="striped compact"]
 |===
 |Model |Setting and source
