@@ -242,6 +242,7 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
                 (
                     "Use the xref:ROOT:fpp-studies.adoc[external catalog] for the four "
                     "xref:prey-predator/index.adoc[population runs], "
+                    "xref:taylor-green-vortex/index.adoc[Taylor–Green transport], "
                     "xref:reaction-diffusion/index.adoc[reaction and diffusion], "
                     "xref:cahn-hilliard/index.adoc[phase separation] and the "
                     "xref:heat/ISO_10211_2007/index.adoc[thermal bridge]."
