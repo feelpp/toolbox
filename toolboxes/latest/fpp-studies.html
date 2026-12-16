@@ -603,6 +603,21 @@ fpp run cfpdes predator-pilot --output feelppdb/early</code></pre>
 </div>
 </div>
 <div class="paragraph">
+<p>Compare <a href="cfpdes/taylor-green-vortex/index.html" class="xref page">Taylor–Green transport</a> at three Péclet numbers in a square and a cube.
+The final command checks a finer 3D grid over the first 0.2 time units.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes taylor-2d-pe10
+fpp run cfpdes taylor-2d-pe30
+fpp run cfpdes taylor-2d-pe50
+fpp run cfpdes taylor-3d-pe10
+fpp run cfpdes taylor-3d-pe30
+fpp run cfpdes taylor-3d-pe50
+fpp run cfpdes taylor-3d-pe30-fine</code></pre>
+</div>
+</div>
+<div class="paragraph">
 <p>Explore <a href="cfpdes/cahn-hilliard/index.html" class="xref page">Cahn–Hilliard phase separation</a> in a square and a cube.
 The first two runs start near a uniform mixture. The third uses the sine wave supplied with the solver.</p>
 </div>
