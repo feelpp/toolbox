@@ -1,500 +1,336 @@
-= 2D Advection-diffusion with Taylor-Green Vortex
+= Taylor–Green advection and diffusion in 2D and 3D
 Hassan Ballout, Luca Berti, Christophe Prud'homme
 :page-tags: case
-:page-illustration: taylor-green-vortex/combined_figure.png
-:description: We simulate the 2D Taylor-Green vortex.
+:page-illustration: taylor-green-vortex/transport-2d.png
+:description: Compare passive tracer transport at three Péclet numbers on a square and in a cube. Follow the mass lost to the absorbing wall and test the sensitivity to mesh size.
 :stem: latexmath
 :page-jupyter: true
 :jupyter-language-name: python
-:jupyter-language-version: 3.8
+:jupyter-language-version: 3.11
 :page-parent: index.adoc
+:cf-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:dataset: https://girder.math.unistra.fr/api/v1/file
+:original: https://github.com/feelpp/toolbox/blob/700b7e795cfae83e607ea4e858c46d4290c25c61/toolboxes/modules/cfpdes/pages/taylor-green-vortex/index.adoc
 
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc#scalar-balance[Theory] · xref:manual.adoc#input-map[JSON and CFG] · xref:coefficientformpdes.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-xref:index.adoc[CFPDE gallery] · xref:manual.adoc[Manual]
+anchor:_introduction[]How much of a contaminant reaches an absorbing wall when vortices stir the fluid?
+Start with three identical pulses. At stem:[t=2.5] the square retains *67.58%* of the initial mass at Péclet number 10 and *89.00%* at 50.
+The velocity stays the same. Reducing diffusion makes it harder for the tracer to reach the wall.
 
-This Python study creates its input files in the notebook. The figures come from the original study. The plots illustrate the original notebook, which has no matching export in the reference datasets.
+Use *Play* or drag the time slider. Choose two Péclet numbers to compare them at the same instant.
+Select *3D · Cube* and move the cut from stem:[z=0] towards stem:[z=0.58] to find the upper pulse.
+The graph and the percentages refer to the whole domain, including the part hidden by the cut.
 
-[.lead]
-This page can be downloaded as a pdf file or as a Jupyter notebook file by clicking on the corresponding icons in the toolbar.
-It exemplifies the usage of the Coefficient form PDE toolbox in Python.
+xref:attachment$transport/index.html[Open the viewer] · <<_solving_the_problem_and_exporting_the_results,Run with fpp>> · <<datasets,Download the data>>
 
-== Introduction
+[pass]
+++++
+<iframe src="../_attachments/transport/index.html" title="Taylor–Green concentration, time controls and transport measurements" style="border:0;width:100%;height:1150px;display:block" loading="lazy"></iframe>
+++++
 
-We study the solution of a 2D advection-diffusion equation (used to model the dispersion of a contaminant) in presence of a Taylor-Green vortex stem:[\beta(x,t)]. The problem can be solved for different values of the diffusion coefficient stem:[\mu].
+The two views share a fixed concentration scale from −0.005 to 1. *Rescale both fields at each time* reveals late features on a scale shared by the two views at that instant.
+Select *Minimum at vertices* to see small negative numerical values. They are retained in the data.
 
-== Advection-diffusion with Taylor-Green Vortex
+[[_advection_diffusion_with_taylor_green_vortex]]
+== What transports the tracer?
 
-The problem is defined on the spatial domain stem:[\Omega = (-1, 1)^2] with Dirichlet boundary stem:[\Gamma_D := (-1, 1) \times \{-1\}] and Neumann boundary stem:[\Gamma_N := \partial\Omega \setminus \Gamma_D]. The governing parametric PDE (pPDE) can be described as follows:
+The prescribed flow carries a passive scalar stem:[u] whose concentration has no effect on the velocity.
+Only the scalar equation is solved. The velocity is steady, including in the three-dimensional extension.
+All coordinates, times and coefficients below are dimensionless.
+Use the box half-width and the reference speed as the length and velocity scales.
+The Péclet number stem:[\mathrm{Pe}] is the ratio of advective to diffusive transport at these scales, so the diffusivity is stem:[\mu=1/\mathrm{Pe}].
 
 [stem]
 ++++
-\begin{align}
-    &\partial_t c - \mu\Delta c + \beta \cdot \nabla c = 0 &&\text{in } \Omega \times (0, T), \\
-    &\nabla c(x, t; \mu) \cdot n = 0 &&\text{on } \Gamma_N \times (0, T), \\
-    &c(x, t; \mu) = 0 &&\text{on } \Gamma_D \times (0, T), \\
-    &c(x, 0; \mu) = c_0(x; \mu) &&\text{in } \Omega.
-\end{align}
+ \partial_t u+\boldsymbol\beta\cdot\nabla u-\mu\Delta u=0
+ \qquad\text{in }\Omega=(-1,1)^d,\quad d\in\{2,3\}.
 ++++
 
-Where, the velocity field stem:[\beta := (\sin(\pi x_1) \cos(\pi x_2), -\cos(\pi x_1) \sin(\pi x_2))^{\top}], stem:[x = (x_1, x_2)], is a solenoidal field. The initial condition, stem:[c_0(\cdot; \mu): \Omega \rightarrow \mathbb{R}], is given by the sum of three Wendland functions stem:[\bar{\psi}_{2,1}^i] of radius 0.4 and centers located at stem:[(-0.6, -0.6)], stem:[(0, 0)] and stem:[(0.6, 0.6)].
-The Wendland functions are radial functions with compact support on the unit ball, and stem:[\psi_{2,1}(r)] has the following closed form
+Write stem:[s_a=\sin(\pi a)] and stem:[k_a=\cos(\pi a)] for each coordinate stem:[a].
+The two prescribed fields from the {original}[original Python study] are
 
 [stem]
 ++++
-\psi_{2,1}(r)=(3r + 1) \max \{0,(1-r)^3\}.
+ \boldsymbol\beta_2 =
+ \begin{pmatrix}s_x k_y\\-k_x s_y\end{pmatrix},\qquad
+ \boldsymbol\beta_3 =
+ \begin{pmatrix}
+ s_x k_y k_z\\
+ -\tfrac12 k_x s_y k_z\\
+ -\tfrac12 k_x k_y s_z
+ \end{pmatrix}.
 ++++
 
-Appropriate transformations have been applied to stem:[\psi_{2,1}(r)] in order to get the scaled and translated Wendland functions stem:[\bar{\psi}_{2,1}^i].
+In the cube, the three diagonal derivatives have a common factor stem:[\pi k_x k_y k_z] and weights stem:[1,-1/2,-1/2].
+Their sum is zero. Both flows are divergence-free and tangent to every wall.
+The 3D flow also carries tracer across horizontal planes through its third component.
 
-The velocity field stem:[\beta], the initial condition stem:[c_0(\cdot; \mu)], and the boundaries are illustrated in the following figure.
+=== Initial concentration
 
-[.text-center]
-image::taylor-green-vortex/initial_condition.png[width=80%, align="center"]
+Let stem:[\mathbf a_i] have every coordinate equal to stem:[a_i\in\{-0.6,0,0.6\}].
+With radius stem:[R=0.4] and scaled distance stem:[r_i=\|\mathbf x-\mathbf a_i\|/R], set
 
+[stem]
+++++
+ u(\mathbf x,0)=\sum_{i=1}^{3}(1+3r_i)\max(1-r_i,0)^3.
+++++
 
+The supports are three disks in the square and three balls in the cube. Each has peak concentration 1.
+The lower pulse just touches the absorbing wall with value zero. No source replenishes the tracer.
 
-== Configuring the simulation
+[[_geometry_and_mesh]]
+=== Walls and weak form
 
-=== Setting up the Feel++ Environment
+Let stem:[\boldsymbol n] be the outward unit normal and stem:[\mathbf J=u\boldsymbol\beta-\mu\nabla u] the total flux.
 
-To set up the {feelpp} environment, we create an environment and set the associated repository for the results. 
+[cols="1,2,2,2",options="header"]
+|===
+|Gmsh marker |Square |Cube |Condition
+|`Gamma_D` |Bottom edge stem:[y=-1] |Bottom face stem:[z=-1] |Absorbing wall, stem:[u=0]
+|`Gamma_N` |Other three edges |Other five faces |Zero diffusive flux, stem:[\mu\nabla u\cdot\boldsymbol n=0]
+|`Omega` |Whole surface |Whole volume |Initial pulses, advection and diffusion
+|===
 
-.Set the {feelpp} environment with a global repository
-[source, python]
+For a test function stem:[v] that vanishes on the absorbing wall, the xref:theory.adoc#scalar-balance[coefficient form] gives
+
+[stem]
+++++
+ (\partial_t u,v)+(\boldsymbol\beta\cdot\nabla u,v)+\mu(\nabla u,\nabla v)=0,
+++++
+
+where parentheses denote integrals of products over the domain. The zero Neumann condition removes the diffusive boundary term on the other walls.
+The {cf-src}/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp[solver assembly] uses the velocity dotted with the gradient of the trial function.
+
+[[_configuring_the_simulation]]
+== From the equation to the input files
+
+anchor:_defining_model_properties[]The CFG selects the dimension and time grid. Its `cfpdes.filename` points to `$cfgdir/tracer.json`.
+The JSON declares the equation under `Models.cfpdes.equations`. The equation key is `tracer`, its unknown is named `concentration` and its symbol is `u`.
+
+[cols="2,3",options="header"]
+|===
+|Input |Role in this study
+|`Parameters.Pe` |10, 30 or 50. The corresponding values of stem:[\mu] are 0.1, 1/30 and 0.02.
+|`Models.tracer.setup.coefficients` |`d` multiplies the time derivative, `c` sets the diffusivity, `beta` is the velocity and `f` is zero.
+|`Meshes.cfpdes.Import` |Load `square.geo` or `cube.geo` from the same directory.
+|`InitialConditions.tracer.concentration` |Evaluate the radial profiles on `Omega` using two or three coordinates.
+|`BoundaryConditions.tracer.Dirichlet.sink` |Bind `Gamma_D` to `expr` equal to zero.
+|`BoundaryConditions.tracer.Neumann.insulated` |Bind `Gamma_N` to `expr` equal to zero. See the xref:manual.adoc#_boundary_conditions[boundary keywords].
+|`PostProcess.cfpdes` |Export `tracer.concentration` and integrate mass, squared concentration and outward diffusive flux.
+|===
+
+[[_example_using_the_json_file]]
+=== Velocity in the cube
+
+The 3D file uses the following coefficients. The suffixes name the symbols used in each expression.
+
+[source,json,role=wrap]
 ----
-import sys
-import feelpp
-import feelpp.toolboxes.core as tb
-from feelpp.toolboxes.cfpdes import * 
-
-sys.argv = ["feelpp_cfpdes_Taylor_Green"] 
-e = feelpp.Environment(sys.argv,
-                        opts=tb.toolboxes_options("coefficient-form-pdes", "cfpdes"),
-                        config=feelpp.globalRepository("cfpdes-Taylor_Green"))
-----
-
-[%collapsible.result]
-.Results
-====
-----
-[ Starting Feel++ ] application feelpp_cfpdes_Taylor_Green
- . feelpp_cfpdes_Taylor_Green files are stored in /home/feelppdb/cfpdes-Taylor_Green/np_1
- .. logfiles :/home/feelppdb/cfpdes-Taylor_Green/np_1/logs
-----
-====
-
-=== Geometry and Mesh
-
-We will construct a geometric domain for our Finite Element Model. 
-
-In the 2D case, the domain is a square with side lengths of 2 units, centered at the origin, and can be represented as `[-1,1]`^2^
-. The bottom edge is designated as the Dirichlet boundary (stem:[\Gamma_D]), while the left, top, and right edges form the Neumann boundary (stem:[\Gamma_N]).
-
-We propose also the creation of a 3D case, where the domain is the cube `[-1,1]`^3^. One face of the cube is assigned as the Dirichlet boundary (stem:[\Gamma_D]), and the rest of the faces form the Neumann boundary (stem:[\Gamma_N]).
-
-Both the 2D and 3D geometries allow for customization of mesh sizes.
-
-[source, python]
-----
-def generateGeometry(filename, dim=2, hsize=0.1):
-    """create gmsh mesh
-
-    Args:
-        filename (str): name of the file
-        dim (int): dimension of the mesh
-        hsize (float): mesh size
-    """
-    geo = """SetFactory("OpenCASCADE");
-    h = {};
-    dim = {};
-    """.format(hsize, dim)
-    if dim == 2:
-        geo += """
-        Rectangle(1) = {-1, -1, 0, 2, 2, 0};
-        Characteristic Length{ PointsOf{ Surface{1}; } } = h;
-        Physical Curve("Gamma_D") = {1};
-        Physical Curve("Gamma_N") = {2,3,4};
-        Physical Surface("Omega") = {1};
-        """
-    elif dim == 3:
-        geo += """
-        Box(1) = {-1, -1, -1, 2, 2, 2};
-        Characteristic Length{ PointsOf{ Volume{1}; } } = h;
-        Physical Surface("Gamma_D") = {5};
-        Physical Surface("Gamma_N") = {1,2,3,4,6};
-        Physical Volume("Omega") = {1};
-        """
-    with open(filename, 'w') as f:
-        # Write the string to the file
-        f.write(geo)
-
-def getMesh(filename, hsize=0.05, dim=2, verbose=False):
-    """create mesh
-
-    Args:
-        filename (str): name of the file
-        hsize (float): mesh size
-        dim (int): dimension of the mesh
-        verbose (bool): verbose mode
-    """
-    import os
-    for ext in [".msh",".geo"]:
-        f = os.path.splitext(filename)[0] + ext
-        if os.path.exists(f):
-            os.remove(f)
-    if verbose:
-        print(f"generate mesh {filename} with hsize={hsize} and dimension={dim}")
-    generateGeometry(filename=filename, dim=dim, hsize=hsize)
-    mesh = feelpp.load(feelpp.mesh(dim=dim, realdim=dim), filename, hsize)
-    return mesh
+{
+  "d": "1",
+  "c": "1/Pe:Pe",
+  "beta": "{sin(pi*x)*cos(pi*y)*cos(pi*z),-0.5*cos(pi*x)*sin(pi*y)*cos(pi*z),-0.5*cos(pi*x)*cos(pi*y)*sin(pi*z)}:x:y:z",
+  "f": "0"
+}
 ----
 
-=== Defining Model Properties
+[[_time_scheme]]
+=== Spatial and time discretization
 
-The next step is to define the model properties. We achieve this by creating a JSON file containing the following information:
+The square uses continuous quadratic elements (`Pch2`) with a target mesh size of 0.04, as in the notebook.
+The cube uses continuous linear elements (`Pch1`) on a Cartesian grid subdivided into tetrahedra.
+No additional stabilization is enabled. The local indicator stem:[\|\boldsymbol\beta\|_\infty h/(2\mu)] grows with element size and Péclet number.
+A small target size alone does not ensure nonnegative concentrations.
 
-- The PDE coefficients, which follow the format: stem:[d \frac{\partial u}{\partial t} + \nabla \cdot (-c \nabla u - \alpha u + \gamma) + \beta \cdot \nabla u + a u = f], more details about the coefficients can be found in the xref:theory.adoc[CFPDEs documentation^].
-- The approximation space (e.g., continuous piecewise polynomial finite elements stem:[P^k \text{ for } k=0,1,2])
-- Domain and boundary conditions, using the markers defined previously in the geometry file.
-- Initial condition
-- Post-processing (e.g., exporting the solution, computing the error, ...)
+[cols="2,2,2,1,1",options="header"]
+|===
+|Grid |Elements |Scalar unknowns |Largest edge |Last field
+|Square |5,826 triangles |11,853 |0.05384 |2.5
+|Cube, 24 divisions per axis |82,944 tetrahedra |15,625 |0.14434 |2.5
+|Cube, 36 divisions per axis |279,936 tetrahedra |50,653 |0.09623 |0.2
+|===
 
-More details about modelling using JSON files can be found in the xref:ROOT:modeling-analysis-using-json-files.adoc[JSON documentation^].
+anchor:_example_using_the_cfg_file[]All runs request xref:manual.adoc#_time_scheme[second-order BDF] with step 0.01.
+The {cf-src}/coefficientformpdes/main.cpp[driver] writes the initial state, and the exporter saves a field every five steps.
 
-In the following code, we created a lambda function called `Taylor_Green_json` to generate the JSON file depending on the polynomial order `k` and the diffusion coefficient stem:[\mu=\frac{1}{Pe}]. 
-
-[source, python]
+[source,ini]
 ----
-Taylor_Green_json = lambda order,dim=2,mu=(1/30),name="c":  {
-    "Name": "Taylor_Green",
-    "ShortName": "Taylor_Green",
-    "Models":
-    {
-        f"cfpdes-{dim}d":
-        {
-            "equations":"AdvDiff"
-        },
-        "AdvDiff":{
-            "setup":{
-                "unknown":{
-                    "basis":f"Pch{order}",
-                    "name":f"{name}",
-                    "symbol":"c"
-                },
-                "coefficients":{
-                    "d":"1.",
-                    "c":f"{mu}",
-                    "beta":"{sin(pi*x)*cos(pi*y),-cos(pi*x)*sin(pi*y)}:x:y" if dim==2 else "{sin(pi*x)*cos(pi*y)*cos(pi*z),-0.5*cos(pi*x)*sin(pi*y)*cos(pi*z),-0.5*cos(pi*x)*cos(pi*y)*sin(pi*z)}:x:y:z",
-                    "f":"0."
-                }
-            }
-        }
-    },
-    
-    "Materials":
-    {
-        "Omega":
-        {
-            "markers":["Omega"]
-        }
-    },
-    "BoundaryConditions":
-    {
-        "AdvDiff":
-        {
-            "Dirichlet":
-            {
-                "g":
-                {
-                    "markers":["Gamma_D"],
-                    "expr":"0"
-                }
-            },
-            "Neumann":{
-                "m":
-                {
-                    "markers":["Gamma_N"],
-                    "expr":"0"
-                }
-            }
-        }
-    },
-    "InitialConditions":
-    {
-        "AdvDiff":
-        {
-            f"{name}":
-            {
-                "Expression":
-                {
-                    "wendland":
-                    {
-                        "markers":["Omega"],
-                        "expr":"((1-2.5*sqrt((x+0.6)^2+(y+0.6)^2))>0)*(1-2.5*sqrt((x+0.6)^2+(y+0.6)^2))^3*(3*(2.5*sqrt((x+0.6)^2+(y+0.6)^2))+1)+((1-2.5*sqrt((x)^2+(y)^2))>0)*(1-2.5*sqrt((x)^2+(y)^2))^3*(3*(2.5*sqrt((x)^2+(y)^2))+1)+((1-2.5*sqrt((x-0.6)^2+(y-0.6)^2))>0)*(1-2.5*sqrt((x-0.6)^2+(y-0.6)^2))^3*(3*(2.5*sqrt((x-0.6)^2+(y-0.6)^2))+1):x:y" if dim==2 else "((1-2.5*sqrt((x+0.6)^2+(y+0.6)^2+(z+0.6)^2))>0)*(1-2.5*sqrt((x+0.6)^2+(y+0.6)^2+(z+0.6)^2))^3*(3*(2.5*sqrt((x+0.6)^2+(y+0.6)^2+(z+0.6)^2))+1)+((1-2.5*sqrt((x)^2+(y)^2+(z)^2))>0)*(1-2.5*sqrt((x)^2+(y)^2+(z)^2))^3*(3*(2.5*sqrt((x)^2+(y)^2+(z)^2))+1)+((1-2.5*sqrt((x-0.6)^2+(y-0.6)^2+(z-0.6)^2))>0)*(1-2.5*sqrt((x-0.6)^2+(y-0.6)^2+(z-0.6)^2))^3*(3*(2.5*sqrt((x-0.6)^2+(y-0.6)^2+(z-0.6)^2))+1):x:y:z"
-                    }
-                }
-            }
-        } 
-    },
-    "PostProcess":
-    {
-        f"cfpdes-{dim}d":
-        {
-            "Exports":
-            {
-                "fields":["all"]
-            }
-        }
-    }
-}   
-----
-==== Example: Using the JSON File
-
-Let's use the `Taylor_Green_json` function to generate a JSON file with specific parameters:
-
-- Polynomial order: 2
-- Dimension: 2
-- Mu: 1/30
-
-[source, python]
-----
-Taylor_Green_json(order=2, dim=2, mu=1/30, name="c")
-----
-
-[%collapsible.result]
-.Results
-====
-----
-{'Name': 'Taylor_Green',
- 'ShortName': 'Taylor_Green',
- 'Models': {'cfpdes-2d': {'equations': 'AdvDiff'},
-  'AdvDiff': {'setup': {'unknown': {'basis': 'Pch2',
-     'name': 'c',
-     'symbol': 'c'},
-    'coefficients': {'d': '1.',
-     'c': '0.03333333333333333',
-     'beta': '{sin(pi*x)*cos(pi*y),-cos(pi*x)*sin(pi*y)}:x:y',
-     'f': '0.'}}}},
- 'Materials': {'Omega': {'markers': ['Omega']}},
- 'BoundaryConditions': {'AdvDiff': {'Dirichlet': {'g': {'markers': ['Gamma_D'],
-     'expr': '0'}},
-   'Neumann': {'m': {'markers': ['Gamma_N'], 'expr': '0'}}}},
- 'InitialConditions': {'AdvDiff': {'c': {'Expression': {'wendland': {'markers': ['Omega'],
-      'expr': '((1-2.5*sqrt((x+0.6)^2+(y+0.6)^2))>0)*(1-2.5*sqrt((x+0.6)^2+(y+0.6)^2))^3*(3*(2.5*sqrt((x+0.6)^2+(y+0.6)^2))+1)+((1-2.5*sqrt((x)^2+(y)^2))>0)*(1-2.5*sqrt((x)^2+(y)^2))^3*(3*(2.5*sqrt((x)^2+(y)^2))+1)+((1-2.5*sqrt((x-0.6)^2+(y-0.6)^2))>0)*(1-2.5*sqrt((x-0.6)^2+(y-0.6)^2))^3*(3*(2.5*sqrt((x-0.6)^2+(y-0.6)^2))+1):x:y'}}}}},
- 'PostProcess': {'cfpdes-2d': {'Exports': {'fields': ['all']}}}}
-----
-====
-
-=== Time Scheme
-
-The time scheme is defined in a `.cfg` file.
-
-The Model CFG (.cfg) files allow to pass command line options to Feel++ applications. In particular, it allows to
-
-- setup the output directory
-
-- setup the mesh
-
-- setup the time scheme
-
-- define the solution strategy and configure the linear/non-linear algebraic solvers.
-
-and other options that are specific to the toolbox being used.
-
-For further details, see the xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG documentation].
-
-[source, python]
-----
-Taylor_Green_cfg = lambda time_order=2, t0=0, T=0.2, dt=0.1: f"""
-case.dimensions=2
-[cfpdes]
-#filename=$cfgdir/Taylor_Green.json
-pc-type=gamg
-ksp-converged-reason=
-#verbose=1
-#solver=Newton
-snes-monitor=1
-reuse-prec=1
-#use-cst-matrix=0
-#use-cst-vector=0
-#snes-line-search-type=l2#basic
-[cfpdes.AdvDiff]
-#time-stepping=Theta
-#stabilization=1
-#stabilization.type=unusual-gls #supg#unusual-gls #gls
-[cfpdes.AdvDiff.bdf]
-order={time_order}
+[cfpdes.tracer]
+time-stepping=BDF
+bdf.order=2
 
 [ts]
-time-initial={t0}
-time-step={dt}
-time-final={T}
-restart.at-last-save=true
-"""
+time-initial=0
+time-step=0.01
+time-final=2.51
+
+[exporter]
+freq=5
 ----
 
-==== Example: Using the CFG File
+The full runs have 51 saved fields at intervals of 0.05, ending at 2.5.
+Their `values.csv` includes one more row at 2.51. The figures and comparisons stop at the last available field.
+The fine grid uses `time-final=0.201` to cover the first five saved times through 0.2.
 
-In this scheme, we use a Backward Differentiation Formula (BDF) of order 2. The time step is 0.01 and the final time is T=2.5s.
+[[_solving_the_problem_and_exporting_the_results]]
+== Run the examples
 
-[source, python]
+anchor:_setting_up_the_feel_environment[]Follow the xref:ROOT:fpp-studies.adoc[installation and external catalog guide]. These commands were checked with the native Ubuntu 24.04 packages.
+Start in a fresh directory. The preview shows the driver, inputs and output directory.
+
+[source,bash]
 ----
-cfg_str = Taylor_Green_cfg(time_order=2, t0=0, T=2.5, dt=0.01)
-with open("Taylor_Green.cfg", "w") as f:
-    f.write(cfg_str)
-----
-
-
-== Solving the Problem and Exporting the Results
-
-To solve the problem, we define a function called `SolveTG` which takes the mesh size, JSON and cfg files as inputs, initializes the problem (mesh, properties, and configuration), solves it iteratively for each time step, and exports the results.
-
-[source, python]
-----
-def SolveTG(hsize, json, cfg, dim=2, verbose=False, measure=False):
-    if verbose:
-        print(f"Solving the Taylor green vortex advection-diffusion problem for hsize = {hsize}...")
-    
-    feelpp.Environment.setConfigFile(cfg)
-    AdvDiff = cfpdes(dim=dim, keyword=f"cfpdes-{dim}d")
-    AdvDiff.setMesh(getMesh(f"omega-{dim}d.geo", hsize=hsize, dim=dim, verbose=verbose))
-    AdvDiff.setModelProperties(json)
-    AdvDiff.init(buildModelAlgebraicFactory=True)
-    AdvDiff.printAndSaveInfo()
-    measures = []
-    AdvDiff.startTimeStep()
-    
-    if AdvDiff.isStationary():
-        AdvDiff.solve()
-        AdvDiff.exportResults()
-    else:   
-        while not AdvDiff.timeStepBase().isFinished():
-            if AdvDiff.worldComm().isMasterRank():
-                print("============================================================\n")
-                print(f"time simulation: {AdvDiff.time()} s\n")
-                print("============================================================\n")
-            
-            AdvDiff.solve()
-            AdvDiff.exportResults()
-            
-            if measure:
-                measures.append(AdvDiff.postProcessMeasures().values())
-            AdvDiff.updateTimeStep()
-            
-    if measure:
-        return measures
+fpp list cfpdes --online
+fpp run cfpdes taylor-2d-pe30 --dry-run
+fpp run cfpdes taylor-2d-pe30
+fpp run cfpdes taylor-3d-pe30
 ----
 
-=== Example Usage
+anchor:_example_usage[]Run the two ends of the Péclet sweep and the shorter 3D mesh check separately.
 
-Now, let's see an example of how to use the `SolveTG` function to solve the Taylor-Green Vortex problem with specific parameters.
-
-- `0.04`: Mesh size.
-- `order=2`: Order of the polynomial used in the approximation space.
-- `dim=2`: Dimension of the problem.
-- `mu=1/30`: Value of the diffusion coefficient stem:[\mu].
-- `"Taylor_Green.cfg"`: The name of the configuration file that we generated in the previous section.
-
-[source, python]
+[source,bash]
 ----
-SolveTG(0.04, Taylor_Green_json(order=2, dim=2, mu=1/30, name="c"), "Taylor_Green.cfg")
+fpp run cfpdes taylor-2d-pe10
+fpp run cfpdes taylor-2d-pe50
+fpp run cfpdes taylor-3d-pe10
+fpp run cfpdes taylor-3d-pe50
+fpp run cfpdes taylor-3d-pe30-fine
 ----
 
-[NOTE]
+Each run has its own CFG directory below `feelppdb/toolboxes/coefficientformpdes/taylor-green/`.
+Look for `np_1/cfpdes.exports/Export.case` and `np_1/cfpdes.measures/values.csv`.
+Use `--output` to select another destination.
+
+The recorded runs used Feel++ 0.112.0 and `fpp` with Slurm. Each job requested one MPI rank, one CPU, 8 GiB and ten minutes.
+The square runs took 49–50 s, the cubes 256–258 s and the short refinement 86 s.
+Peak memory was unavailable. These timings describe these runs only.
+
+== Interpret the results
+
+=== Square
+
+At early times all three peaks are visible. The central pulse stretches horizontally.
+At stem:[\mathrm{Pe}=50] the outer peaks remain distinct longer. At stem:[\mathrm{Pe}=10] the concentration spreads more readily towards the absorbing edge.
+
+.Concentration at the four times in the original comparison. Each column has a common scale across the three Péclet numbers.
+image::taylor-green-vortex/transport-2d.png[alt="Three rows compare tracer diffusion on the square at Péclet numbers 10, 30 and 50",link=self]
+
+=== Cube
+
+A horizontal slice can miss two of the three pulses. The vertical plane stem:[x=y] passes through all three initial centers.
+The horizontal coordinate in the figure is stem:[(x+y)/\sqrt{2}] and the vertical coordinate is stem:[z].
+The lower edge is the absorbing face. In the interactive viewer, use *XY section* to inspect other parts of the volume.
+
+.Diagonal section through the cube at the same four times. Each column uses the scale shown below it.
+image::taylor-green-vortex/transport-3d.png[alt="The upper and lower pulses move towards opposite sides as concentration decreases in the middle of the cube",link=self]
+
+=== Mass lost through the wall
+
+Define the mass stem:[m(t)] and the outward diffusive flux stem:[Q(t)] on the absorbing boundary stem:[\Gamma_D].
+Integration of the transport equation gives
+
+[stem]
+++++
+ m(t)=\int_\Omega u\,\mathrm{d}\mathbf x,\qquad
+ Q(t)=-\mu\int_{\Gamma_D}\nabla u\cdot\boldsymbol n\,\mathrm{d}S,
+ \qquad m(0)-m(t)=\int_0^t Q(s)\,\mathrm{d}s .
+++++
+
+Incompressibility and tangency cancel the net advective flux. The absorbing wall permits mass loss even though the fluid cannot cross it.
+The continuous equation also gives stem:[\tfrac12\,\mathrm{d}\|u\|_2^2/\mathrm{d}t=-\mu\|\nabla u\|_2^2].
+The measured norm decreases at every saved step in the six full runs.
+
+[cols="2,1,2,2,2,2",options="header",role="study-runs"]
+|===
+|Domain |Pe |Mass at 2.5 |Retained |Relative stem:[L^2] norm |Flux gap
+|Square |10 |0.203801 |67.58% |0.2795 |+0.13%
+|Square |30 |0.249328 |82.67% |0.3457 |+0.24%
+|Square |50 |0.268410 |89.00% |0.3939 |+0.29%
+|Cube |10 |0.068497 |74.53% |0.1518 |−3.77%
+|Cube |30 |0.080897 |88.03% |0.2107 |−3.17%
+|Cube |50 |0.084812 |92.29% |0.2478 |−1.42%
+|===
+
+Retention is stem:[100\,m(t)/m(0)]. The relative norm is stem:[\|u(t)\|_2/\|u(0)\|_2].
+The flux gap compares the trapezoidal integral of `Statistics_outflux_integrate` at intervals of 0.01 with the measured mass loss.
+Divide their signed difference by the mass loss. A negative gap means that integrating the boundary gradient underestimates the loss.
+
+The initial analytical masses are stem:[3\pi R^2/5] in 2D and stem:[3\cdot 16\pi R^3/105] in 3D.
+The solver gives 0.30159284 and 0.09189901 on the two main meshes.
+The two domains have different initial totals, velocity fields and approximation spaces. Compare the three rows *within* a domain when studying diffusivity.
+
+The solver integrates the finite element solution before export. The 2D EnSight files contain only the vertex samples of the quadratic field.
+Use `Statistics_mass_integrate` and the square root of `Statistics_squared_integrate` from `values.csv` for the two volume measures.
+In 3D, integrating the linear tetrahedral fields independently reproduces both measures to within stem:[10^{-8}] at the saved times.
+
+=== Check the 3D mesh
+
+For nonnegative initial data the continuous concentration stays nonnegative.
+The discrete fields show small undershoots, most visibly in the cube. At Pe 50 the lowest saved vertex value is −0.00452 at stem:[t=0.25].
+Select *3D · Mesh check* for a shorter test at Pe 30 with the same time step.
+Compare *Minimum at vertices* with *Mass retained*. A good global balance can coexist with a local error.
+
+[cols="2,2,2,2",options="header",role="study-runs"]
+|===
+|Divisions per axis |Minimum at 0.15 |Minimum at 0.20 |Mass retained at 0.20
+|24 |−0.003956 |−0.003669 |99.588%
+|36 |−0.000828 |−0.000471 |99.598%
+|===
+
+Refining reduces the negative excursion at these times. Two spatial resolutions and a single time step leave the convergence rate and temporal error undetermined.
+Direct wall fluxes are sensitive to the mesh. Over this short window, the flux gap falls from about 36% to 16% while less than half a percent of the mass has left the cube.
+
+[[datasets]]
+== Reuse the fields and measurements
+
+Select the inputs for a run or download its full archive. Each archive contains one local catalog, the exact inputs, EnSight files, raw solver statistics and scripts for replay.
+The CSV linked here uses the field times. The fields ZIP supplies the viewer.
+Each recipe records the solver version, launcher revision, resources and file digests.
+
+[cols="3,3,2,2,2",options="header",role="study-runs"]
+|===
+|Case |Inputs |Measures |Results |Record
+|`taylor-2d-pe10` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe10/tracer.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe10/tracer.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe10/square.geo[GEO] |xref:attachment$transport/taylor-2d-pe10.csv[CSV] |{dataset}/6b21fba32db54981c18bbbe3/download[Run ZIP] · {dataset}/6b21fba32db54981c18bbbe0/download[Fields ZIP] |{dataset}/6b21fba32db54981c18bbbe9/download[Recipe]
+|`taylor-2d-pe30` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe30/tracer.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe30/tracer.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe30/square.geo[GEO] |xref:attachment$transport/taylor-2d-pe30.csv[CSV] |{dataset}/6b21fba42db54981c18bbbf2/download[Run ZIP] · {dataset}/6b21fba42db54981c18bbbef/download[Fields ZIP] |{dataset}/6b21fba42db54981c18bbbf8/download[Recipe]
+|`taylor-2d-pe50` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe50/tracer.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe50/tracer.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-2d-pe50/square.geo[GEO] |xref:attachment$transport/taylor-2d-pe50.csv[CSV] |{dataset}/6b21fba42db54981c18bbc01/download[Run ZIP] · {dataset}/6b21fba42db54981c18bbbfe/download[Fields ZIP] |{dataset}/6b21fba42db54981c18bbc07/download[Recipe]
+|`taylor-3d-pe10` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe10/tracer.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe10/tracer.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe10/cube.geo[GEO] |xref:attachment$transport/taylor-3d-pe10.csv[CSV] |{dataset}/6b21fba52db54981c18bbc10/download[Run ZIP] · {dataset}/6b21fba42db54981c18bbc0d/download[Fields ZIP] |{dataset}/6b21fba52db54981c18bbc16/download[Recipe]
+|`taylor-3d-pe30` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe30/tracer.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe30/tracer.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe30/cube.geo[GEO] |xref:attachment$transport/taylor-3d-pe30.csv[CSV] |{dataset}/6b21fba52db54981c18bbc1f/download[Run ZIP] · {dataset}/6b21fba52db54981c18bbc1c/download[Fields ZIP] |{dataset}/6b21fba52db54981c18bbc25/download[Recipe]
+|`taylor-3d-pe30-fine` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe30-fine/tracer.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe30-fine/tracer.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe30-fine/cube.geo[GEO] |xref:attachment$transport/taylor-3d-pe30-fine.csv[CSV] |{dataset}/6b21fba52db54981c18bbc2e/download[Run ZIP] · {dataset}/6b21fba52db54981c18bbc2b/download[Fields ZIP] |{dataset}/6b21fba62db54981c18bbc34/download[Recipe]
+|`taylor-3d-pe50` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe50/tracer.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe50/tracer.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/taylor-3d-pe50/cube.geo[GEO] |xref:attachment$transport/taylor-3d-pe50.csv[CSV] |{dataset}/6b21fba62db54981c18bbc3d/download[Run ZIP] · {dataset}/6b21fba62db54981c18bbc3a/download[Fields ZIP] |{dataset}/6b21fba62db54981c18bbc43/download[Recipe]
+|===
+
+To repeat a run offline, extract its archive and add `--catalog v0.112.0/catalog.json` to the matching `fpp run` command in that directory.
+Open `export/Export.case` in ParaView.
+
+[[_visualizing_the_results_in_the_notebook]]
+=== Recompute the comparison
+
+The xref:attachment$taylor-green-vortex/index.ipynb[Python notebook] reads the measurements from the two sweeps and the mesh check. It plots retained mass against time and checks the initial totals.
+To reconstruct the 3D section directly from the Pe 30 archive, run these commands from its root.
+
+[source,bash,role=wrap]
+----
+uv run --python 3.11 --with numpy==2.1.1 --with vtk==9.3.1 \
+  python taylor_series.py . replay
+uv run --python 3.11 --with numpy==2.1.1 --with vtk==9.3.1 --with matplotlib==3.9.2 \
+  python plot_taylor.py 3 tracer.png --run 30 replay/fields.zip
+----
+
+Compare `replay/history.csv` with `history.csv`. The plotting command accepts multiple `--run` pairs from the same dimension and time window.
+
+[%collapsible]
+.Original 2D study and comparison
 ====
-The choice of the mesh size is not arbitrary and is based on the following criteria:
+The {original}[original notebook source] by Hassan Ballout, Luca Berti and Christophe Prud'homme constructs inputs in Python and calls the 2D model with Pe 30.
+Its gallery compares three Péclet numbers. The new runs reuse the pulse profiles, prescribed velocities and four comparison times.
+The historical images have no matching set of raw solver fields for a pointwise error calculation.
+The 3D study executes the previously supplied velocity and initial data on a layered tetrahedral mesh.
 
-- An advection-diffusion problem is said to be *convection-dominated* when the advection term dominates the diffusion term. In this case, the solution and its gradient are not bounded, in other words, the solution is not stable.
-- This phenomenon is captured by the numerical Péclet number stem:[Pe_{num} = \frac{||\beta||_{L^\infty} h}{2 \mu}], where stem:[h] is the mesh size and stem:[||\beta||_{L^\infty}] is the stem:[L^\infty] norm of the velocity field stem:[\beta]. We aim to choose a mesh size such that stem:[Pe_{num} \leq 1].
-
-In our case, we have stem:[||\beta||_{L^\infty} = 1] and stem:[\mu \in P := [1/50, 1/10]]. Therefore, we need to choose stem:[h] such that stem:[h \leq 0.04].
-====
-
-
-== Visualizing the Results in the Notebook
-
-Once the Taylor-Green Vortex problem is solved, it's useful to visualize the results to gain insights into the behavior of the solution over time. In this section, we use `pyvista` library for visualization directly within the notebook. We will be displaying the solution at different time instances.
-
-NOTE: To run this visualization, you need to have the `pyvista` and `xvfbwrapper` Python packages installed.
-
-[source, python]
-----
-import vtk
-import pyvista as pv
-import numpy as np
-import os
-
-try:
-    from xvfbwrapper import Xvfb
-    vdisplay = Xvfb()
-    vdisplay.start()
-except:
-    print("Please install 'xvfbwrapper' Python package")
-    exit(0)
-
-# Define the path to the case file directory
-case_path = os.path.abspath("cfpdes-2d.exports/Export.case")
-
-# Create the EnSight reader
-reader = vtk.vtkEnSightGoldBinaryReader()
-reader.SetCaseFileName(case_path)
-reader.ReadAllVariablesOn()
-reader.Update()
-
-# Extract the number of time steps
-num_time_steps = reader.GetTimeSets().GetItem(0).GetNumberOfTuples()
-
-# Create the Plotter
-plotter = pv.Plotter()
-
-# Specify the desired time steps
-desired_times = [0.2, 0.8, 1.4, 2.0, 2.0]
-
-# Get the time values as a list
-time_values = [reader.GetTimeSets().GetItem(0).GetValue(i) for i in range(num_time_steps)]
-
-# Loop through the desired time steps
-for time in desired_times:
-    closest_time = min(time_values, key=lambda x: abs(x - time))
-
-    # Set the reader's time step
-    reader.SetTimeValue(closest_time)
-    reader.Update()
-
-    # Convert the output to a PyVista mesh
-    mesh = pv.wrap(reader.GetOutput())
-
-    # Rescale the scalar data
-    block_id = 0  
-    block = mesh[block_id]
-    scalars = block.point_data["cfpdes.AdvDiff.c"]
-    scalars /= np.max(np.abs(scalars))
-
-    # Add the rescaled mesh to the Plotter
-    plotter.add_mesh(block, scalars=scalars, cmap="viridis", show_edges=False)
-    plotter.view_xy()
-
-    # Show the plot
-    plotter.show()
-----
-
-[%collapsible%open.result]
-.Results
-====
-time=0.2s
-
-image::taylor-green-vortex/Notebookt02.png[width=50%]
-
-time=0.8s
-
-image::taylor-green-vortex/Notebookt08.png[width=50%]
-
-time=1.4s
-
-image::taylor-green-vortex/Notebookt14.png[width=50%]
-
-time=2.0s
-
-image::taylor-green-vortex/Notebookt2.png[width=50%]
+image::taylor-green-vortex/combined_figure.png[Original 2D Péclet sweep,link=self]
 ====
 
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

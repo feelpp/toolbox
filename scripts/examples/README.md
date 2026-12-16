@@ -35,12 +35,13 @@ After deployment, verify `fpp list --online` and the command without
 The CFPDE gallery links 23 studies to the input inventory. Keep each card,
 its entry under `cfpdes/nav.adoc` and the topic in `topics.py` together.
 The offline tests in `test_fpp_catalog.py` check the local figures,
-the nine external commands, the measurements and their input hashes.
+the external commands, the measurements and their input hashes.
 Keep Girder identifiers and SHA-256 digests in `cfpdes-results.json`.
 Record new outputs in a new revision before updating a published study.
 
-Check the hash before extracting each archive. For the two spinodal runs,
-follow the instructions below. For the remaining archives, run `python replay.py`
+Check the hash before extracting each archive. For Taylor–Green and the two
+spinodal runs, follow the instructions below. For the remaining archives,
+run `python replay.py`
 inside the extracted directory with NumPy and VTK installed. It reads
 the saved EnSight fields or the bridge probe table. For Bratu and
 advection, follow the separate instructions in the unit-square study.
@@ -83,6 +84,43 @@ python -m unittest discover -s scripts/examples -p test_phase_series.py
 ```
 
 The lightweight catalog tests read the CSV files and input references offline.
+
+### Reproduce the Taylor–Green comparison
+
+The square uses P2 concentration and the cube uses P1. Use the solver
+statistics in `values.csv` for the integrated quantities. The vertex samples
+in EnSight cannot recover the quadratic field in the square. Pair every
+fifth statistics row with the corresponding field by time. Preserve
+negative vertex values so readers can see the effect of refinement.
+
+Extract a run ZIP and use Python 3.11, NumPy 2.1, VTK 9.3 and Matplotlib 3.9.
+For the full cube at Pe 30, run from the extracted directory.
+
+```bash
+python taylor_series.py . replay
+cmp history.csv replay/history.csv
+python plot_taylor.py 3 cube.png --run 30 replay/fields.zip
+```
+
+To regenerate a comparison, extract the three full runs of one dimension
+into directories named `pe10`, `pe30` and `pe50`. Repeat the extraction of
+the fields above in each one. From their parent directory, set `scripts`
+to the absolute path of this directory and run
+
+```bash
+python "$scripts/plot_taylor.py" 3 transport-3d.png \
+  --run 10 pe10/replay/fields.zip --run 30 pe30/replay/fields.zip \
+  --run 50 pe50/replay/fields.zip
+```
+
+For the square, use `2 transport-2d.png` and the three square archives.
+The finer cube only covers the first five frames. Keep it separate from
+the full sweeps. Match the replay CSV with `attachments/transport/<name>.csv`
+in the CFPDE module. Check the fields ZIP against the corresponding
+digest in `transport/runs.js`. In the viewer, switch dimensions at a common
+time, change the slice height, then select the mesh check and verify that
+the slider stops at 0.2. To check the measurements offline, run the
+downloadable notebook in the directory containing the seven CSV files.
 
 ### Refresh the VTK.js bundle
 

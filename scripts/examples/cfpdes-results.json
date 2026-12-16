@@ -236,5 +236,187 @@
         "sha256": "8c4dd3c189431f5316af039e12d0ecacc66d12425b300220b0f8b760d5c61dc5"
       }
     }
+  },
+  "taylor-2d-pe10": {
+    "path": "cfpdes/taylor-green-vortex/2d-pe10-p2/v0.112.0/r01",
+    "inputs": {
+      "square.geo": "c5d539a509e8fedde64da208102c40e3e05363b5b941408fdd2c15b4ffcad6f7",
+      "tracer.cfg": "d5c0b8786da9a8b3d26d09c7ca9d39a44c62e8e963c6184eab07d2147458df77",
+      "tracer.json": "15969f8c8fef85b53f8f0bc24be16779c6a969b6ebf00d92f2dafd117cc91f6a"
+    },
+    "files": {
+      "fields": {
+        "id": "6b21fba32db54981c18bbbe0",
+        "sha256": "c97da965190d7931a845878fcc50763b8319a617a8727cba1e3c74050d8ed2a6"
+      },
+      "archive": {
+        "id": "6b21fba32db54981c18bbbe3",
+        "sha256": "50727d7789a952c78ac6375db167c2023b062fcde0f274d857b2814b3beab384"
+      },
+      "figure": {
+        "id": "6b21fba32db54981c18bbbe6",
+        "sha256": "a3bd09601953993c605392d9047b852b21a2ccc496ee733475c8f9efc4700ea0"
+      },
+      "recipe": {
+        "id": "6b21fba32db54981c18bbbe9",
+        "sha256": "517eaaf6f54d6cc540e2eba132b73ad6cb753a39eae39215b2a215b3902d0e4e"
+      }
+    }
+  },
+  "taylor-2d-pe30": {
+    "path": "cfpdes/taylor-green-vortex/2d-pe30-p2/v0.112.0/r01",
+    "inputs": {
+      "square.geo": "c5d539a509e8fedde64da208102c40e3e05363b5b941408fdd2c15b4ffcad6f7",
+      "tracer.cfg": "9033d267ca267c2b85d82b5a596beb4df3e0daab09b6a2fbbc5afe3f53aa4827",
+      "tracer.json": "cca807dc9b716199aacbabfffe56e85c0f8451f9dfa8d8d30b501bc926dbbbd8"
+    },
+    "files": {
+      "fields": {
+        "id": "6b21fba42db54981c18bbbef",
+        "sha256": "c9f054c100bddab2569b9423e6dc9dbc69ecb043ae9ef34b79d8946e73cf170a"
+      },
+      "archive": {
+        "id": "6b21fba42db54981c18bbbf2",
+        "sha256": "b6187481fb9641f6d465ecac8c19eac80c4f58bd748679cdf3726fe10833e9ce"
+      },
+      "figure": {
+        "id": "6b21fba42db54981c18bbbf5",
+        "sha256": "6ae4a0ecfafa9e43b2a32edff2cad2d34ba761d59d0bee03a27b39a6b21bae70"
+      },
+      "recipe": {
+        "id": "6b21fba42db54981c18bbbf8",
+        "sha256": "d3dc4e0a6b3e2628ed0f4262ec02698afbf4db592df89f1c510aa19d6e8cf4f8"
+      }
+    }
+  },
+  "taylor-2d-pe50": {
+    "path": "cfpdes/taylor-green-vortex/2d-pe50-p2/v0.112.0/r01",
+    "inputs": {
+      "square.geo": "c5d539a509e8fedde64da208102c40e3e05363b5b941408fdd2c15b4ffcad6f7",
+      "tracer.cfg": "67c962de1d74c862f8b2209c2b833ead9434ff7d6c3226798ed4219607df9c6f",
+      "tracer.json": "a8600951f3030727a651843adde76c6b7663b108b8b4386b6b7d77323e4fa15b"
+    },
+    "files": {
+      "fields": {
+        "id": "6b21fba42db54981c18bbbfe",
+        "sha256": "620bcd1e1c798437b445f39e69dbb5073200cd43b285420dc0489d3e905920b3"
+      },
+      "archive": {
+        "id": "6b21fba42db54981c18bbc01",
+        "sha256": "58a2ed87bc74fc8f24aa9f40a84cbc6d89fd9b0b3003ad8f4b3716ac2b9f8006"
+      },
+      "figure": {
+        "id": "6b21fba42db54981c18bbc04",
+        "sha256": "4e0899e0f81058ec73233e41b3316d20d613fe4d324c2ed08374d1069ffc2b9c"
+      },
+      "recipe": {
+        "id": "6b21fba42db54981c18bbc07",
+        "sha256": "d6859e14327e6cb9ca8eb8f6c9b66ecdb2fae023ce4d597536c6d3a6d573ea3b"
+      }
+    }
+  },
+  "taylor-3d-pe10": {
+    "path": "cfpdes/taylor-green-vortex/3d-pe10-p1/v0.112.0/r01",
+    "inputs": {
+      "cube.geo": "dd2c11e91e69c583b8e81a7b26cf605e064f2dca20d70c8c5f1092ffd7a54c1c",
+      "tracer.cfg": "f1e662957cfdea90d6c353a4313a2646721b51e2bc154ed5947399ac1edd33e4",
+      "tracer.json": "339770a71c4970b1ac3a5555ef97f205d68410c2e1a885571f9f12c724bb8ea4"
+    },
+    "files": {
+      "fields": {
+        "id": "6b21fba42db54981c18bbc0d",
+        "sha256": "fe07aa9016099319a468b0308119c4ab7541fafce04cc6a275ea7feb6111d642"
+      },
+      "archive": {
+        "id": "6b21fba52db54981c18bbc10",
+        "sha256": "054d07d97ad151dd2feaec39fcbe4c9f170e7c3eb7f60438075f2e9843a10688"
+      },
+      "figure": {
+        "id": "6b21fba52db54981c18bbc13",
+        "sha256": "92b3c40df500e8544b737003519837a13f166b4c5745995083b0ca9308f6d2a2"
+      },
+      "recipe": {
+        "id": "6b21fba52db54981c18bbc16",
+        "sha256": "53217bb0a4827460db93a04581e016664c9683bf7c1b2aa42b7128430687ff3d"
+      }
+    }
+  },
+  "taylor-3d-pe30": {
+    "path": "cfpdes/taylor-green-vortex/3d-pe30-p1/v0.112.0/r01",
+    "inputs": {
+      "cube.geo": "dd2c11e91e69c583b8e81a7b26cf605e064f2dca20d70c8c5f1092ffd7a54c1c",
+      "tracer.cfg": "222d952a3ad29c52efdacd35ce13924862f3d33651e8c6f0e56c3cc1cc84bf49",
+      "tracer.json": "dddb00f801a803f503b700137a718b1d30d387dd68a072df98946902a9873bf9"
+    },
+    "files": {
+      "fields": {
+        "id": "6b21fba52db54981c18bbc1c",
+        "sha256": "1d51e29d1f7307df676ee8145be541aba00eb281cf1d24dc0d33e408b78dd22e"
+      },
+      "archive": {
+        "id": "6b21fba52db54981c18bbc1f",
+        "sha256": "a4d2e520801cc47e6a3ac9ade5097007c11de0bca8625c51aa213b2dcdaa90ab"
+      },
+      "figure": {
+        "id": "6b21fba52db54981c18bbc22",
+        "sha256": "d1d339433942c29dfb243091dab8f717a45659f31f75894dd946e61a8152eb51"
+      },
+      "recipe": {
+        "id": "6b21fba52db54981c18bbc25",
+        "sha256": "3da9e2dffaa748f2965a9446a0359e160e2acba911a4807e3a1281fdc75b785b"
+      }
+    }
+  },
+  "taylor-3d-pe30-fine": {
+    "path": "cfpdes/taylor-green-vortex/3d-pe30-fine-p1/v0.112.0/r01",
+    "inputs": {
+      "cube.geo": "746cf7b965fc7d192c6b7d14851deac08a354bcd7a0b35141ea39f9f5e88283b",
+      "tracer.cfg": "b2369ac7f95836554558eb39168924022278d85b872c5b3bfd1f0da175875f7f",
+      "tracer.json": "243fc14381b939362bb551d8efde5dec681f0372d57ee091614aaaf5c8780ed5"
+    },
+    "files": {
+      "fields": {
+        "id": "6b21fba52db54981c18bbc2b",
+        "sha256": "3e1c01ed0b80e5111e79d2dad8b7aa3176e5672af480bdada029a71beebf0e2e"
+      },
+      "archive": {
+        "id": "6b21fba52db54981c18bbc2e",
+        "sha256": "8113340e9b2c925bde41f281ef4a6ba1accd1fd5a76b0c88d5b3bd6771ab77d3"
+      },
+      "figure": {
+        "id": "6b21fba62db54981c18bbc31",
+        "sha256": "94dd9aa181368d22119cc47bf7e3917750f884c88342db375ccaedd75d55a688"
+      },
+      "recipe": {
+        "id": "6b21fba62db54981c18bbc34",
+        "sha256": "76aeb29fb8d527017589f3b5e6eae6c916b37999b0e1af50ebf996386717fa2a"
+      }
+    }
+  },
+  "taylor-3d-pe50": {
+    "path": "cfpdes/taylor-green-vortex/3d-pe50-p1/v0.112.0/r01",
+    "inputs": {
+      "cube.geo": "dd2c11e91e69c583b8e81a7b26cf605e064f2dca20d70c8c5f1092ffd7a54c1c",
+      "tracer.cfg": "f80cfff18fd00173603e3c16973bbbf3743f0c5cc1d6db6b22ad22a0b182af41",
+      "tracer.json": "46d2ef93e2e4975fabe90e2c517e95c9c43371a2f36df07416fe5d54ee46f86a"
+    },
+    "files": {
+      "fields": {
+        "id": "6b21fba62db54981c18bbc3a",
+        "sha256": "f0ee78219f72c985e43d487e99823bc3ef5a873e780a64bf4b712c6289752dd2"
+      },
+      "archive": {
+        "id": "6b21fba62db54981c18bbc3d",
+        "sha256": "edb029f5df016cc223c05a1c7814daa95e58cdd691d4b2453334ee814f2e6f8f"
+      },
+      "figure": {
+        "id": "6b21fba62db54981c18bbc40",
+        "sha256": "2636135b84c2697445c26883d3887090cab84e3996ecddc3f6b24fd4d58ed071"
+      },
+      "recipe": {
+        "id": "6b21fba62db54981c18bbc43",
+        "sha256": "7e8f8f6676704fdfcd3bf18755d52db57ced7cc9ac6efa0e8a9514795582f3c1"
+      }
+    }
   }
 }

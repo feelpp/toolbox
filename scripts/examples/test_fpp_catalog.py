@@ -85,6 +85,17 @@ class CoefficientFormTests(unittest.TestCase):
         "predator-pilot": (5, 0.25, 50),
     }
 
+    transport: ClassVar[dict] = {
+        # Dimension, Péclet number and retained mass (%) at the last export.
+        "taylor-2d-pe10": (2, 10, 67.58),
+        "taylor-2d-pe30": (2, 30, 82.67),
+        "taylor-2d-pe50": (2, 50, 89.00),
+        "taylor-3d-pe10": (3, 10, 74.53),
+        "taylor-3d-pe30": (3, 30, 88.03),
+        "taylor-3d-pe50": (3, 50, 92.29),
+        "taylor-3d-pe30-fine": (3, 30, 99.598),
+    }
+
     def test_gallery(self):
         """Every tile has a unique target, an image and a route back in Antora."""
         gallery = (self.pages / "index.adoc").read_text()
@@ -114,7 +125,14 @@ class CoefficientFormTests(unittest.TestCase):
         )
         population = (self.data / "populations/motion.js").read_text()
         phase = (self.data / "phase/phase.js").read_text()
+        transport = (self.data / "transport/runs.js").read_text()
+        viewers = {
+            "prey-predator": population,
+            "cahn-hilliard": phase,
+            "taylor-green-vortex": transport,
+        }
         studies = {
+            **dict.fromkeys(self.transport, "taylor-green-vortex"),
             "phase-2d": "cahn-hilliard",
             "spinodal-2d": "cahn-hilliard",
             "spinodal-3d": "cahn-hilliard",
@@ -126,6 +144,10 @@ class CoefficientFormTests(unittest.TestCase):
         for name, folder in studies.items():
             body = (self.pages / folder / "index.adoc").read_text()
             self.assertIn(f"fpp run cfpdes {name}", body)
+            if "{dataset}" in body:
+                base = "https://girder.math.unistra.fr/api/v1/file"
+                self.assertIn(f":dataset: {base}", body.splitlines())
+                body = body.replace("{dataset}", base)
             directory = ROOT / RELEASE / "cfpdes" / name
             files = {
                 f.name: hashlib.sha256(f.read_bytes()).hexdigest()
@@ -134,7 +156,7 @@ class CoefficientFormTests(unittest.TestCase):
             run = manifest[name]
             self.assertEqual(files, run["inputs"])
             self.assertIn(f"/{RELEASE}/", run["path"])
-            temporal = name in self.runs or folder == "cahn-hilliard"
+            temporal = folder in viewers
             roles = ["archive", "recipe", "fields" if temporal else "scene"]
             if name == "phase-2d":
                 roles.append("scene")
@@ -142,9 +164,82 @@ class CoefficientFormTests(unittest.TestCase):
                 resource = run["files"][role]
                 self.assertIn(f"/file/{resource['id']}/download", body)
                 if role == "fields":
-                    viewer = population if name in self.runs else phase
+                    viewer = viewers[folder]
                     self.assertIn(resource["sha256"], viewer)
                     self.assertIn(resource["id"], viewer)
+
+    def test_transport_inputs(self):
+        """Check the absorbing wall, prescribed flow and time grid in both domains."""
+        velocities = {
+            2: "{sin(pi*x)*cos(pi*y),-cos(pi*x)*sin(pi*y)}:x:y",
+            3: ("{sin(pi*x)*cos(pi*y)*cos(pi*z),-0.5*cos(pi*x)*sin(pi*y)*cos(pi*z),"
+                "-0.5*cos(pi*x)*cos(pi*y)*sin(pi*z)}:x:y:z"),
+        }
+        for name, (dim, pe, _) in self.transport.items():
+            with self.subTest(case=name):
+                root = ROOT / RELEASE / "cfpdes" / name
+                cfg = (root / "tracer.cfg").read_text().splitlines()
+                fine = name.endswith("-fine")
+                for line in (
+                    f"case.dimension={dim}", "time-stepping=BDF", "bdf.order=2",
+                    "time-step=0.01", "freq=5",
+                    "time-final=0.201" if fine else "time-final=2.51",
+                ):
+                    self.assertIn(line, cfg)
+                model = json.loads((root / "tracer.json").read_text())
+                self.assertEqual(model["Parameters"]["Pe"], pe)
+                equation = model["Models"]["tracer"]["setup"]
+                self.assertEqual(equation["unknown"]["basis"], "Pch2" if dim == 2 else "Pch1")
+                self.assertEqual(
+                    equation["coefficients"],
+                    {"d": "1", "c": "1/Pe:Pe", "f": "0", "beta": velocities[dim]},
+                )
+                walls = model["BoundaryConditions"]["tracer"]
+                for kind, key, marker in (
+                    ("Dirichlet", "sink", "Gamma_D"), ("Neumann", "insulated", "Gamma_N")
+                ):
+                    self.assertEqual(walls[kind][key], {"expr": "0", "markers": marker})
+                if dim == 3:
+                    geo = (root / "cube.geo").read_text()
+                    self.assertIn("n = 36;" if fine else "n = 24;", geo)
+                    self.assertIn('Physical Surface("Gamma_D") = {1}', geo)
+                else:
+                    geo = (root / "square.geo").read_text()
+                    self.assertIn('Physical Curve("Gamma_D") = {1}', geo)
+
+    def test_transport_series(self):
+        """Match every export, the reported retention and the early mesh comparison."""
+        page = (self.pages / "taylor-green-vortex/index.adoc").read_text()
+        self.assertIn('src="../_attachments/transport/index.html"', page)
+        histories = {}
+        for name, (dim, _, retained) in self.transport.items():
+            with self.subTest(case=name):
+                path = f"transport/{name}.csv"
+                self.assertIn(f"xref:attachment${path}", page)
+                with (self.data / path).open() as stream:
+                    rows = [
+                        {k: float(v) for k, v in row.items()} for row in csv.DictReader(stream)
+                    ]
+                histories[name] = rows
+                fine = name.endswith("-fine")
+                self.assertEqual(len(rows), 5 if fine else 51)
+                initial = 3 * math.pi * (0.4**2 / 5 if dim == 2 else 16 * 0.4**3 / 105)
+                # Interpolation of the compact profiles changes the initial mass slightly.
+                self.assertTrue(math.isclose(rows[0]["mass"], initial, rel_tol=2e-4))
+                for i, row in enumerate(rows):
+                    self.assertTrue(all(map(math.isfinite, row.values())))
+                    self.assertAlmostEqual(row["time"], i / 20, places=12)
+                    self.assertAlmostEqual(row["retained_pct"], 100 * row["mass"] / rows[0]["mass"])
+                    self.assertLessEqual(row["minimum"], row["maximum"])
+                    self.assertGreater(row["l2"], 0)
+                precision = 3 if fine else 2
+                self.assertAlmostEqual(rows[-1]["retained_pct"], retained, places=precision)
+                self.assertIn(f"{retained:.{precision}f}%", page)
+        for name, minimum in (("taylor-3d-pe30", -0.003956), ("taylor-3d-pe30-fine", -0.000828)):
+            self.assertAlmostEqual(histories[name][3]["minimum"], minimum, places=6)
+        lowest = min(histories["taylor-3d-pe50"], key=lambda row: row["minimum"])
+        self.assertAlmostEqual(lowest["minimum"], -0.00452, places=5)
+        self.assertEqual(lowest["time"], 0.25)
 
     def test_phase_series(self):
         """Check each export time, the energy split and the measured mass drift bounds."""
