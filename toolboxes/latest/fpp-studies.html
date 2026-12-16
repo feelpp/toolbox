@@ -603,12 +603,22 @@ fpp run cfpdes predator-pilot --output feelppdb/early</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Try a reaction–diffusion equation, a short <a href="cfpdes/cahn-hilliard/index.html" class="xref page">2D phase separation</a> run or <a href="cfpdes/heat/ISO_10211_2007/index.html" class="xref page">thermal bridge case 2</a>.</p>
+<p>Explore <a href="cfpdes/cahn-hilliard/index.html" class="xref page">Cahn–Hilliard phase separation</a> in a square and a cube.
+The first two runs start near a uniform mixture. The third uses the sine wave supplied with the solver.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes spinodal-2d
+fpp run cfpdes spinodal-3d
+fpp run cfpdes phase-2d</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Try a reaction–diffusion equation or <a href="cfpdes/heat/ISO_10211_2007/index.html" class="xref page">thermal bridge case 2</a>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes reactive-diffusive
-fpp run cfpdes phase-2d
 fpp run cfpdes bridge-iso</code></pre>
 </div>
 </div>
