@@ -212,7 +212,97 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="cfpdes/index.html">Coefficient Form PDEs</a>
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="cfpdes/index.html">Coefficient Form PDEs (CFPDE)</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/coefficientformpdes.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/case-catalog.html">All inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/prey-predator/index.html">Prey and predator waves</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/taylor-green-vortex/index.html">Taylor–Green vortex</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/cahn-hilliard/index.html">Cahn–Hilliard phase separation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/bratu/index.html">Bratu on a square</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/heat/ISO_10211_2007/index.html">Thermal bridge</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/advection-skew/index.html">Oblique advection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/reaction-diffusion/index.html">Reaction and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/drift-diffusion-1/index.html">Drift and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/rotating-hill/index.html">Rotating Gaussian hill</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/skew-supg/index.html">Transport across a skew mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/stokes-cavity/index.html">Stokes flow in a cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/cfd2/index.html">Cylinder and bar</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/forced-convection/index.html">Forced convection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/heat-plate/index.html">Transient heat conduction</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/natural-convection/index.html">Buoyant flow in a tall cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/l-shaped/index.html">Reentrant corners</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/beam/index.html">Linear elasticity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/magnetic/index.html">Magnetostatic potential</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/harmonic/index.html">Harmonic mesh motion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/p-laplacian/index.html">Regularized p-Laplacian</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/two-spaces/index.html">Two equations on one mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/magnet/index.html">Magnet cooling</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/joule/index.html">Two-region Joule heating</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/unit-square.html">Compare the square problems</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfpdes/toolbox.html">Bratu configuration</a>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -417,11 +507,11 @@ Look for the time series under <code>np_1/fluid.measures/</code>.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Run <code>fpp list --help</code> and look for <code>--online</code>.
-If the command is missing, install the launcher once from a Feel++ checkout that includes the external catalog support.</p>
+If the command is missing, install the revision with support for the external catalog.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv tool install --reinstall ./ops/cli
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">uv tool install --reinstall 'https://github.com/feelpp/feelpp/archive/7d76534fcdcc2b65064869c40a7a37f8875cbc92.zip#subdirectory=ops/cli'
 fpp info
 fpp list --online</code></pre>
 </div>
@@ -500,13 +590,16 @@ fpp run fluid step-632.2138775510205-1-longpicard</code></pre>
 <h2 id="_coefficient_form_pdes"><a class="anchor" href="#_coefficient_form_pdes"></a>3. Coefficient form PDEs</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Compare the two <a href="cfpdes/prey-predator/index.html" class="xref page">prey and predator</a> histories in separate directories.
-The pilot ends at time 50. The longer calculation follows the patterns to time 250.</p>
+<p>Compare <a href="cfpdes/prey-predator/index.html" class="xref page">prey and predator densities</a> at the 51 integer times from 0 to 50.
+Keep the mesh size fixed within each pair and halve the time step from 0.5 to 0.25.
+The first run also follows the spiral up to time 250. Give every run a separate output directory.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes predator-pilot --output feelppdb/early
-fpp run cfpdes predator-waves --output feelppdb/patterns</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes predator-waves --output feelppdb/patterns
+fpp run cfpdes predator-h8-dt025 --output feelppdb/h8-dt025
+fpp run cfpdes predator-h5-dt05 --output feelppdb/h5-dt05
+fpp run cfpdes predator-pilot --output feelppdb/early</code></pre>
 </div>
 </div>
 <div class="paragraph">

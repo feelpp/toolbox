@@ -211,7 +211,97 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="index.html">Coefficient Form PDEs</a>
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">Coefficient Form PDEs (CFPDE)</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="coefficientformpdes.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="case-catalog.html">All inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="prey-predator/index.html">Prey and predator waves</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="taylor-green-vortex/index.html">Taylor–Green vortex</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cahn-hilliard/index.html">Cahn–Hilliard phase separation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="bratu/index.html">Bratu on a square</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="heat/ISO_10211_2007/index.html">Thermal bridge</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="advection-skew/index.html">Oblique advection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reaction-diffusion/index.html">Reaction and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="drift-diffusion-1/index.html">Drift and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="rotating-hill/index.html">Rotating Gaussian hill</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="skew-supg/index.html">Transport across a skew mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="stokes-cavity/index.html">Stokes flow in a cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfd2/index.html">Cylinder and bar</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="forced-convection/index.html">Forced convection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="heat-plate/index.html">Transient heat conduction</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="natural-convection/index.html">Buoyant flow in a tall cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="l-shaped/index.html">Reentrant corners</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="beam/index.html">Linear elasticity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="magnetic/index.html">Magnetostatic potential</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="harmonic/index.html">Harmonic mesh motion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="p-laplacian/index.html">Regularized p-Laplacian</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="two-spaces/index.html">Two equations on one mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="magnet/index.html">Magnet cooling</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="joule/index.html">Two-region Joule heating</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="unit-square.html">Compare the square problems</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="toolbox.html">Bratu configuration</a>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -365,7 +455,8 @@ MathJax.Hub.Config({
   <nav class="breadcrumbs" aria-label="breadcrumbs">
   <ul>
     <li><a href="../index.html">Toolboxes Manual</a></li>
-    <li><a href="toolbox.html">Bratu Model Configuration</a></li>
+    <li><a href="index.html">Coefficient Form PDEs (CFPDE)</a></li>
+    <li><a href="toolbox.html">Bratu configuration</a></li>
   </ul>
 </nav>
 
@@ -391,6 +482,9 @@ MathJax.Hub.Config({
 </aside>
 <article class="doc">
 <h1 class="page">Bratu Model Configuration</h1>
+<div class="paragraph">
+<p><a href="index.html" class="xref page">← CFPDE gallery</a></p>
+</div>
 <div class="paragraph">
 <p>The <a href="manual.html#release-case" class="xref page">square example</a> defines one named equation.
 Keep the mesh, material and boundary sections of the linked JSON file when using this model block.</p>
@@ -422,6 +516,8 @@ From the Feel++ source root with the executable on your path, run</p>
 <div class="paragraph">
 <p>See the <a href="coefficientformpdes.html" class="xref page">command reference</a>.</p>
 </div>
+<link rel="stylesheet" href="_attachments/gallery/manual.css">
+<script src="_attachments/gallery/manual.js" defer></script>
 </article>
   </div>
 </main>

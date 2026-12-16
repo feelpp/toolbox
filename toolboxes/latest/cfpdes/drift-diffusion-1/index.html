@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Drift-Diffusion PDE Model Benchmark Specification :: Toolboxes Manual</title>
+    <title>Drift and diffusion :: Toolboxes Manual</title>
     <link rel="canonical" href="https://feelpp.github.io/toolbox/toolboxes/latest/cfpdes/drift-diffusion-1/index.html">
-    <meta name="description" content="We simulate the drift-diffusion PDE in 2D and 3D.">
+    <meta name="description" content="Study a time-dependent drift and the singularity at the origin.">
     <meta name="generator" content="Antora 3.1.4">
 <link rel="stylesheet" href="../../../../_/css/site.css">
 
@@ -212,7 +212,97 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="../index.html">Coefficient Form PDEs</a>
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Coefficient Form PDEs (CFPDE)</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../coefficientformpdes.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../case-catalog.html">All inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../prey-predator/index.html">Prey and predator waves</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../taylor-green-vortex/index.html">Taylor–Green vortex</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../cahn-hilliard/index.html">Cahn–Hilliard phase separation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bratu/index.html">Bratu on a square</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../heat/ISO_10211_2007/index.html">Thermal bridge</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../advection-skew/index.html">Oblique advection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reaction-diffusion/index.html">Reaction and diffusion</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="index.html">Drift and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../rotating-hill/index.html">Rotating Gaussian hill</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../skew-supg/index.html">Transport across a skew mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../stokes-cavity/index.html">Stokes flow in a cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../cfd2/index.html">Cylinder and bar</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../forced-convection/index.html">Forced convection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../heat-plate/index.html">Transient heat conduction</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../natural-convection/index.html">Buoyant flow in a tall cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../l-shaped/index.html">Reentrant corners</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../beam/index.html">Linear elasticity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../magnetic/index.html">Magnetostatic potential</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../harmonic/index.html">Harmonic mesh motion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../p-laplacian/index.html">Regularized p-Laplacian</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../two-spaces/index.html">Two equations on one mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../magnet/index.html">Magnet cooling</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../joule/index.html">Two-region Joule heating</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../unit-square.html">Compare the square problems</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../toolbox.html">Bratu configuration</a>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -366,7 +456,8 @@ MathJax.Hub.Config({
   <nav class="breadcrumbs" aria-label="breadcrumbs">
   <ul>
     <li><a href="../../index.html">Toolboxes Manual</a></li>
-    <li><a href="index.html">Drift-Diffusion PDE Model Benchmark Specification</a></li>
+    <li><a href="../index.html">Coefficient Form PDEs (CFPDE)</a></li>
+    <li><a href="index.html">Drift and diffusion</a></li>
   </ul>
 </nav>
 
@@ -391,135 +482,48 @@ MathJax.Hub.Config({
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">Drift-Diffusion PDE Model Benchmark Specification</h1>
-<div class="sect1">
-<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>1. Introduction</h2>
+<h1 class="page">Drift and diffusion</h1>
+<div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>The drift-diffusion partial differential equation (PDE) describes the distribution of particles under the influence of diffusion and a drift velocity field. It often appears in physics, for instance in semiconductor device modeling or population dynamics.</p>
+<p><a href="../index.html" class="xref page">← CFPDE gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">Model setup</a> · <a href="../case-catalog.html" class="xref page">All configurations</a></p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_mathematical_formulation"><a class="anchor" href="#_mathematical_formulation"></a>2. Mathematical Formulation</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>The drift-diffusion equation in 2D and 3D is given by:</p>
+<p>Study a time-dependent drift and the singularity at the origin.</p>
 </div>
-<div class="stemblock">
+<div class="imageblock">
 <div class="content">
-\[\frac{\partial \rho}{\partial t} = \nabla \cdot (D \nabla \rho - \rho \mathbf{v}),\]
+<img src="../_images/gallery/drift.svg" alt="Drift and diffusion" width="610">
 </div>
-</div>
-<div class="paragraph">
-<p>where \(\rho(\mathbf{x}, t)\) is the density of the particles at position \(\mathbf{x}\) and time \(t\), \(D\) is the diffusion coefficient, and \(\mathbf{v}(\mathbf{x}, t)\) is the drift velocity.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_problem_specification"><a class="anchor" href="#_problem_specification"></a>3. Problem Specification</h2>
-<div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p>Geometry: A unit square for 2D or a unit cube for 3D.</p>
-</li>
-<li>
-<p>Initial condition: A Gaussian distribution centered at the origin, \(\rho(\mathbf{x}, 0) = \exp(-||\mathbf{x}||^2)\).</p>
-</li>
-<li>
-<p>Drift velocity: \(\mathbf{v}(\mathbf{x}, t) = -\frac{\mathbf{x}}{||\mathbf{x}||^2} \alpha(t)\), where \(\alpha(t) = \sin(t)\).</p>
-</li>
-<li>
-<p>Boundary conditions: Dirichlet boundary conditions, \(\rho = 0\) on the boundary of the square/cube.</p>
-</li>
-<li>
-<p>Diffusion coefficient: \(D = 1\).</p>
-</li>
-</ul>
+<div class="title">Figure 1. Model sketch</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_numerical_scheme"><a class="anchor" href="#_numerical_scheme"></a>4. Numerical Scheme</h2>
+<h2 id="_specify_the_benchmark"><a class="anchor" href="#_specify_the_benchmark"></a>1. Specify the benchmark</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A finite difference method is used to discretize the PDE.</p>
+<p>On a unit square or cube consider the density \(\rho\) and its flux \(\boldsymbol j=-D\nabla\rho+\rho\boldsymbol v\).
+The balance is \(\partial_t\rho+\nabla\cdot\boldsymbol j=0\).
+The proposed drift \(\boldsymbol v=-\boldsymbol x\sin(t)/\|\boldsymbol x\|^2\) points towards the origin for positive \(\sin(t)\).
+The sketch shows the drift direction away from the singular point. The diffusivity is \(D=1\).</p>
 </div>
 <div class="paragraph">
-<p>We discretize our domain into a grid of size \(\Delta x\), and we choose a time step \(\Delta t\). At each time step, we update the density at each grid point \(x_{i,j}\) (in 2D) or \(x_{i,j,k}\) (in 3D).</p>
+<p>The earlier specification sets zero boundary values and starts with \(\exp(-\|\boldsymbol x\|^2)\).
+The initial trace is nonzero and the velocity is undefined at the origin.
+Specify a treatment of both before discretization. A regularized drift requires recording its length scale and checking sensitivity to that scale.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_input_data"><a class="anchor" href="#_input_data"></a>5. Input Data</h2>
+<h2 id="_before_a_run"><a class="anchor" href="#_before_a_run"></a>2. Before a run</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>For our benchmark, we will consider the following:</p>
+<p>The suggested mesh spacing is 0.01 and time step is 0.001 up to model time 1.
+No dedicated CFG accompanies this proposal. A future study should report minimum density, total mass and outward flux on successive meshes.</p>
 </div>
-<div class="ulist">
-<ul>
-<li>
-<p>Diffusion coefficient: \(D = 1\)</p>
-</li>
-<li>
-<p>Domain: a unit square or cube with grid size \(\Delta x = 0.01\).</p>
-</li>
-<li>
-<p>Time: from \(t = 0\) to \(t = 1\) with a time step of \(\Delta t = 0.001\).</p>
-</li>
-<li>
-<p>Initial density: a Gaussian, \(\rho(\mathbf{x}, 0) = \exp(-||\mathbf{x}||^2)\).</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_code_snippet"><a class="anchor" href="#_code_snippet"></a>6. Code Snippet</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Below is a basic Feel++ code snippet for the 2D case.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-c++ hljs" data-lang="c++">#include &lt;feel/feel.hpp&gt;
-
-using namespace Feel;
-
-int main(int argc, char**argv )
-{
-    Environment env( _argc=argc, _argv=argv,
-                     _desc=makeOptions(),
-                     _about=about(_name="myapp",
-                                  _author="Your Name",
-                                  _email="your.email@domain.com"));
-
-    auto mesh = unitSquare();
-    auto Vh = Pch&lt;1&gt;( mesh );
-    auto u = Vh-&gt;element();
-    auto v = Vh-&gt;element();
-    auto D = 1.0;
-    auto rho = exp(-norm2(P()));
-    auto alpha = sin(t);
-    auto drift_velocity = -P()/norm2(P())*alpha;
-
-    auto l = form1( _test=Vh );
-    l = integrate(_range=elements(mesh), _expr= id(v)*rho );
-
-    auto a = form2( _trial=Vh, _test=Vh);
-    a = integrate(_range=elements(mesh),
-                  _expr=D*gradt(u)*trans(grad(v)) - id(v)*dot(grad(u), drift_velocity) );
-
-    a.solve(_rhs=l, _solution=u);
-
-    // Proceed with the time stepping
-}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Please note that the code above is a simplified example and it doesn&#8217;t cover all the steps of a proper simulation such as the time-stepping loop, updating the right-hand side, and boundary conditions.</p>
-</div>
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
 </div>
 </div>
 </article>

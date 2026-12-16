@@ -212,7 +212,97 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
-    <a class="nav-link" href="../index.html">Coefficient Form PDEs</a>
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Coefficient Form PDEs (CFPDE)</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../theory.html">Theory</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../manual.html">JSON and CFG</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../coefficientformpdes.html">Command</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../case-catalog.html">All inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../prey-predator/index.html">Prey and predator waves</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="index.html">Taylor–Green vortex</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../cahn-hilliard/index.html">Cahn–Hilliard phase separation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bratu/index.html">Bratu on a square</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../heat/ISO_10211_2007/index.html">Thermal bridge</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../advection-skew/index.html">Oblique advection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reaction-diffusion/index.html">Reaction and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../drift-diffusion-1/index.html">Drift and diffusion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../rotating-hill/index.html">Rotating Gaussian hill</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../skew-supg/index.html">Transport across a skew mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../stokes-cavity/index.html">Stokes flow in a cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../cfd2/index.html">Cylinder and bar</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../forced-convection/index.html">Forced convection</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../heat-plate/index.html">Transient heat conduction</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../natural-convection/index.html">Buoyant flow in a tall cavity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../l-shaped/index.html">Reentrant corners</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../beam/index.html">Linear elasticity</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../magnetic/index.html">Magnetostatic potential</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../harmonic/index.html">Harmonic mesh motion</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../p-laplacian/index.html">Regularized p-Laplacian</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../two-spaces/index.html">Two equations on one mesh</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../magnet/index.html">Magnet cooling</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../joule/index.html">Two-region Joule heating</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../unit-square.html">Compare the square problems</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../toolbox.html">Bratu configuration</a>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -366,7 +456,8 @@ MathJax.Hub.Config({
   <nav class="breadcrumbs" aria-label="breadcrumbs">
   <ul>
     <li><a href="../../index.html">Toolboxes Manual</a></li>
-    <li><a href="index.html">2D Advection-diffusion with Taylor-Green Vortex</a></li>
+    <li><a href="../index.html">Coefficient Form PDEs (CFPDE)</a></li>
+    <li><a href="index.html">Taylor–Green vortex</a></li>
   </ul>
 </nav>
 
@@ -400,6 +491,12 @@ MathJax.Hub.Config({
 <h1 class="page">2D Advection-diffusion with Taylor-Green Vortex</h1>
 <div id="preamble">
 <div class="sectionbody">
+<div class="paragraph">
+<p><a href="../index.html" class="xref page">CFPDE gallery</a> · <a href="../manual.html" class="xref page">Manual</a></p>
+</div>
+<div class="paragraph">
+<p>This Python study creates its input files in the notebook. The figures come from the original study. The plots illustrate the original notebook, which has no matching export in the reference datasets.</p>
+</div>
 <div class="paragraph lead">
 <p>This page can be downloaded as a pdf file or as a Jupyter notebook file by clicking on the corresponding icons in the toolbar.
 It exemplifies the usage of the Coefficient form PDE toolbox in Python.</p>
@@ -566,7 +663,7 @@ def getMesh(filename, hsize=0.05, dim=2, verbose=False):
 <div class="ulist">
 <ul>
 <li>
-<p>The PDE coefficients, which follow the format: \(d \frac{\partial u}{\partial t} + \nabla \cdot (-c \nabla u - \alpha u + \gamma) + \beta \cdot \nabla u + a u = f\), more details about the coefficients can be found in the <a href="https://docs.feelpp.org/user/latest/python/pyfeelpptoolboxes/cfpdes.index.html" target="_blank" rel="noopener">CFPDEs documentation</a>.</p>
+<p>The PDE coefficients, which follow the format: \(d \frac{\partial u}{\partial t} + \nabla \cdot (-c \nabla u - \alpha u + \gamma) + \beta \cdot \nabla u + a u = f\), more details about the coefficients can be found in the <a href="../theory.html" class="xref page">CFPDEs documentation^</a>.</p>
 </li>
 <li>
 <p>The approximation space (e.g., continuous piecewise polynomial finite elements \(P^k \text{ for } k=0,1,2\))</p>
@@ -583,7 +680,7 @@ def getMesh(filename, hsize=0.05, dim=2, verbose=False):
 </ul>
 </div>
 <div class="paragraph">
-<p>More details about modelling using JSON files can be found in the <a href="https://docs.feelpp.org/toolboxes/0.109/modeling-analysis-using-json-files.html" target="_blank" rel="noopener">JSON documentation</a>.</p>
+<p>More details about modelling using JSON files can be found in the <a href="../../modeling-analysis-using-json-files.html" class="xref page">JSON documentation^</a>.</p>
 </div>
 <div class="paragraph">
 <p>In the following code, we created a lambda function called <code>Taylor_Green_json</code> to generate the JSON file depending on the polynomial order <code>k</code> and the diffusion coefficient \(\mu=\frac{1}{Pe}\).</p>
@@ -753,7 +850,7 @@ def getMesh(filename, hsize=0.05, dim=2, verbose=False):
 <p>and other options that are specific to the toolbox being used.</p>
 </div>
 <div class="paragraph">
-<p>For further details, see the <a href="https://docs.feelpp.org/toolboxes/0.109/parametrized-simulation-using-cfg-files.html">CFG documentation</a>.</p>
+<p>For further details, see the <a href="../../parametrized-simulation-using-cfg-files.html" class="xref page">CFG documentation</a>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
