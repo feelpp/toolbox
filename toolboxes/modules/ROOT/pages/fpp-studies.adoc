@@ -17,11 +17,11 @@ Look for the time series under `np_1/fluid.measures/`.
 == Check the installation
 
 Run `fpp list --help` and look for `--online`.
-If the command is missing, install the launcher once from a Feel++ checkout that includes the external catalog support.
+If the command is missing, install the revision with support for the external catalog.
 
 [source,bash]
 ----
-uv tool install --reinstall ./ops/cli
+uv tool install --reinstall 'https://github.com/feelpp/feelpp/archive/7d76534fcdcc2b65064869c40a7a37f8875cbc92.zip#subdirectory=ops/cli'
 fpp info
 fpp list --online
 ----
@@ -85,13 +85,16 @@ fpp run fluid step-632.2138775510205-1-longpicard
 
 == Coefficient form PDEs
 
-Compare the two xref:cfpdes:prey-predator/index.adoc[prey and predator] histories in separate directories.
-The pilot ends at time 50. The longer calculation follows the patterns to time 250.
+Compare xref:cfpdes:prey-predator/index.adoc[prey and predator densities] at the 51 integer times from 0 to 50.
+Keep the mesh size fixed within each pair and halve the time step from 0.5 to 0.25.
+The first run also follows the spiral up to time 250. Give every run a separate output directory.
 
 [source,bash]
 ----
-fpp run cfpdes predator-pilot --output feelppdb/early
 fpp run cfpdes predator-waves --output feelppdb/patterns
+fpp run cfpdes predator-h8-dt025 --output feelppdb/h8-dt025
+fpp run cfpdes predator-h5-dt05 --output feelppdb/h5-dt05
+fpp run cfpdes predator-pilot --output feelppdb/early
 ----
 
 Try a reaction–diffusion equation, a short xref:cfpdes:cahn-hilliard/index.adoc[2D phase separation] run or xref:cfpdes:heat/ISO_10211_2007/index.adoc[thermal bridge case 2].

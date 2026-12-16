@@ -6,7 +6,9 @@
 :solver-src: https://github.com/feelpp/feelpp/blob/v0.112.0
 :study-src: https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24
 
-xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
+xref:index.adoc[CFPDE gallery] · xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
+
+Use the xref:ROOT:fpp-studies.adoc[external catalog] for the four xref:prey-predator/index.adoc[population runs], xref:reaction-diffusion/index.adoc[reaction and diffusion], xref:cahn-hilliard/index.adoc[phase separation] and the xref:heat/ISO_10211_2007/index.adoc[thermal bridge].
 
 == Run and inspect
 
@@ -23,6 +25,8 @@ Only cases with a result link have a verified run here. Related studies may use 
 
 Inspect the peak of the nonlinear solution on the square.
 
+xref:bratu/index.adoc[Bratu on a square]
+
 .Solver inputs
 * anchor:solver-bratu-square-bratu[]link:{solver-src}/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg[bratu.cfg] · 2D · link:{solver-src}/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json[bratu.json] · xref:manual.adoc#cfpdes-bratu[View result]
 
@@ -30,7 +34,7 @@ Inspect the peak of the nonlinear solution on the square.
 
 Follow transported profiles and inspect steep layers for oscillations.
 
-xref:drift-diffusion-1/index.adoc[Drift-Diffusion PDE Model Benchmark Specification] · xref:taylor-green-vortex/index.adoc[2D Advection-diffusion with Taylor-Green Vortex]
+xref:advection-skew/index.adoc[Oblique advection] · xref:reaction-diffusion/index.adoc[Reaction and diffusion] · xref:rotating-hill/index.adoc[Rotating Gaussian hill] · xref:skew-supg/index.adoc[Transport across a skew mesh] · xref:drift-diffusion-1/index.adoc[Drift and diffusion] · xref:taylor-green-vortex/index.adoc[2D Advection-diffusion with Taylor-Green Vortex]
 
 .Solver inputs
 * anchor:solver-adr-francavalentin-advection-skew[]link:{solver-src}/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg[advection_skew.cfg] · 2D · link:{solver-src}/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json[advection_skew.json] · link:{solver-src}/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/square.geo[GEO] · xref:manual.adoc#cfpdes-advection-skew[View result]
@@ -42,7 +46,7 @@ xref:drift-diffusion-1/index.adoc[Drift-Diffusion PDE Model Benchmark Specificat
 
 Track interface evolution for the phase field and population histories for the reaction system.
 
-xref:cahn-hilliard/index.adoc[Mixed Form Cahn-Hilliard PDE Model in 2D and 3D] · xref:prey-predator/index.adoc[Prey-Predator model]
+xref:cahn-hilliard/index.adoc[Cahn–Hilliard phase separation] · xref:prey-predator/index.adoc[Spiral waves in a prey–predator system]
 
 .Solver inputs
 * anchor:solver-cahn-hilliard-ch[]link:{solver-src}/toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.cfg[ch.cfg] · 2D · link:{solver-src}/toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.json[ch.json]
@@ -51,6 +55,8 @@ xref:cahn-hilliard/index.adoc[Mixed Form Cahn-Hilliard PDE Model in 2D and 3D] �
 == Elliptic equations
 
 Compare the solution on a square with the singular behavior near a reentrant corner. Inspect how regularization enters the p-Laplacian.
+
+xref:l-shaped/index.adoc[Reentrant corners] · xref:p-laplacian/index.adoc[Regularized p-Laplacian] · xref:two-spaces/index.adoc[Two equations on one mesh]
 
 .Solver inputs
 * anchor:solver-laplace-l-shape-l-shape-3d[]link:{solver-src}/toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape-3d.cfg[l-shape-3d.cfg] · 3D · link:{solver-src}/toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape-3d.json[l-shape-3d.json]
@@ -62,7 +68,7 @@ Compare the solution on a square with the singular behavior near a reentrant cor
 
 Inspect velocity and pressure in the coefficient form of the flow equations.
 
-xref:fluid/index.adoc[Fluid model (outline)]
+xref:stokes-cavity/index.adoc[Stokes flow in a cavity] · xref:cfd2/index.adoc[Cylinder and bar] · xref:fluid/index.adoc[Fluid model (outline)]
 
 .Solver inputs
 * anchor:solver-fluid-turekhron-cfd2[]link:{solver-src}/toolboxes/coefficientformpdes/cases/fluid/TurekHron/cfd2.cfg[cfd2.cfg] · 2D · link:{solver-src}/toolboxes/coefficientformpdes/cases/fluid/TurekHron/cfd2.json[cfd2.json]
@@ -72,7 +78,7 @@ xref:fluid/index.adoc[Fluid model (outline)]
 
 Check heat flux through a thermal bridge and compare the coupling terms in the convection cases.
 
-xref:heat/ISO_10211_2007/index.adoc[Thermal bridge benchmark] · xref:heat/index.adoc[Heat model (outline)]
+xref:heat/ISO_10211_2007/index.adoc[Thermal bridge benchmark] · xref:heat-plate/index.adoc[Transient heat conduction] · xref:natural-convection/index.adoc[Buoyant flow in a tall cavity] · xref:forced-convection/index.adoc[Forced convection] · xref:heat/index.adoc[Heat model (outline)]
 
 .Solver inputs
 * anchor:solver-heat-thermalbridgeseniso10211-thermo2dcase2[]link:{solver-src}/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.cfg[thermo2dCase2.cfg] · 2D · P1 · link:{solver-src}/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.json[thermo2dCase2.json]
@@ -86,6 +92,8 @@ xref:heat/ISO_10211_2007/index.adoc[Thermal bridge benchmark] · xref:heat/index
 
 Compare potential and temperature for the coupled problem and inspect the magnetic formulation on the square.
 
+xref:magnetic/index.adoc[Magnetostatic potential] · xref:magnet/index.adoc[Magnet cooling] · xref:joule/index.adoc[Two-region Joule heating]
+
 .Solver inputs
 * anchor:solver-thermoelectric-electromagnets-hl-31-h1-hl-31-h1[]link:{solver-src}/toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1.cfg[HL-31_H1.cfg] · link:{solver-src}/toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1.json[HL-31_H1.json]
 * anchor:solver-thermoelectric-electromagnets-hl-31-h1-hl-31-h1-nonlinear[]link:{solver-src}/toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1_nonlinear.cfg[HL-31_H1_nonlinear.cfg] · link:{solver-src}/toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1_nonlinear.json[HL-31_H1_nonlinear.json]
@@ -97,7 +105,7 @@ Compare potential and temperature for the coupled problem and inspect the magnet
 
 Distinguish physical displacement from the extension of a boundary displacement into a mesh.
 
-xref:solid/index.adoc[Solid model (outline)]
+xref:beam/index.adoc[Linear elasticity] · xref:harmonic/index.adoc[Harmonic mesh motion] · xref:solid/index.adoc[Solid model (outline)]
 
 .Solver inputs
 * anchor:solver-linear-elasticity-linear-elasticity[]link:{solver-src}/toolboxes/coefficientformpdes/cases/linear-elasticity/linear-elasticity.cfg[linear-elasticity.cfg] · 2D · link:{solver-src}/toolboxes/coefficientformpdes/cases/linear-elasticity/linear-elasticity.json[linear-elasticity.json]

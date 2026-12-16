@@ -1,0 +1,41 @@
+= Buoyant flow in a tall cavity
+:description: Follow the coupling between temperature and velocity in the MIT benchmark.
+:page-tags: case
+:page-illustration: gallery/hot.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Follow the coupling between temperature and velocity in the MIT benchmark.
+
+.Model sketch
+image::gallery/hot.svg[alt="Buoyant flow in a tall cavity",width=610]
+
+[[case-inputs]]
+== Follow the thermal forcing into the momentum equation
+
+`cfd2d.cfg` loads `cfd2d.json`, whose `Meshes.cfpdes.Import` selects `cfd2d.geo` with `hsize=0.03`.
+The cavity `Omega` is one unit wide and eight high.
+`BoundaryConditions.heat.Dirichlet` sets `wall_hot` on the left to 0.5 and `wall_cold` on the right to −0.5.
+The horizontal edges `insulated` have no imposed heat flux. Every wall has zero velocity.
+
+`Models.cfpdes.equations` couples `momentum`, `mass` and `heat` using `Pchv2` velocity, `Pch1` pressure and `Pch2` temperature.
+With `Ra=3.4e5` and `Pr=0.71` the model sets stem:[\mu=\sqrt{Pr/Ra}] and stem:[k=1/\sqrt{Ra\,Pr}].
+Read the sign of the vertical source directly from `momentum.setup.coefficients.f`. With the supplied parameters it reduces to stem:[-9.81T].
+The CFG requests `ts.time-step=0.5` and `ts.time-final=1500`.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heatfluid/NaturalConvection/MIT_benchmark_2001/cfd2d.cfg[cfd2d.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heatfluid/NaturalConvection/MIT_benchmark_2001/cfd2d.json[cfd2d.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heatfluid/NaturalConvection/MIT_benchmark_2001/cfd2d.geo[cfd2d.geo]
+
+== Compare the transient fields
+
+Check the side-wall traces and the last saved time before comparing periods.
+Use `heat.temperature` and `momentum.velocity` at a fixed interior point, for example stem:[(0.25,4)], to track the relation between temperature and vertical speed.
+This probe requires post-processing. The JSON requests field exports and supplies no heat-transfer history.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

@@ -1,38 +1,77 @@
-= Thermal Bridge ISO_10211_2007
-:case
-:page-vtkjs: true
-:page-viewer: true
+= Thermal bridge
+:description: Check nine temperatures and the heat entering a four-material wall against the model targets.
 :page-tags: benchmark
-:page-illustration: pass:[toolboxes::wip/wip-1.svg]
-:description: We simulate a thermal bridge benchmark defined in the ISO 10211 standard
+:page-illustration: gallery/bridge.png
+:stem: latexmath
+:page-parent: index.adoc
 
-==  Introduction
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
 
+How much heat enters through the warm face of a composite wall?
+The section is 500 mm wide and 47.5 mm high. A thin aluminium path bypasses part of the insulation.
 
-== Running the case
+.Temperature near the left edge, on the full vertical scale
+image::gallery/bridge.png[alt="Temperature at the left of the thermal bridge",link=self]
 
-Use the xref:ROOT:fpp-studies.adoc[Toolbox catalog] to run the two-dimensional case 2.
+== Heat balance and material data
 
-[source,bash]
+Solve stem:[-\nabla\cdot(k\nabla T)=0] with continuous temperature and matching normal flux at interfaces.
+The four material markers map to concrete, wood, insulation and aluminium.
+Their conductivities in W/(m K) are respectively 1.15, 0.12, 0.029 and 230.
+The sides have zero natural heat flux. On each horizontal surface the outward heat flux is stem:[h(T-T_\infty)].
+The top is exposed to 0 °C with stem:[h=1/0.06] and the bottom to 20 °C with stem:[h=1/0.11] in W/(m² K).
+
+== Compare the nine probes
+
+The default JSON requests a target mesh size of 0.001 m and a continuous linear approximation.
+The run produced 56,446 triangles. Values below come from the measurement CSV and agree with the corresponding exported nodal temperatures.
+The signed difference is the computed value minus the target in the model.
+
+[cols="1,2,2,2",options="header"]
+|===
+|Point |Target (°C) |Computed (°C) |Difference (K)
+|A |7.1 |7.0678 |-0.0322
+|B |0.8 |0.7613 |-0.0387
+|C |7.9 |7.9007 |+0.0007
+|D |6.3 |6.2782 |-0.0218
+|E |0.8 |0.8275 |+0.0275
+|F |16.4 |16.4081 |+0.0081
+|G |16.3 |16.3345 |+0.0345
+|H |16.8 |16.7660 |-0.0340
+|I |18.3 |18.3334 |+0.0334
+|===
+
+All nine absolute differences are below 0.04 K. The bottom inward heat flow per unit depth is 9.49493 W/m.
+The model target is 9.5 W/m. These checks cover one mesh and the default model file.
+The alternative JSON requires a separate run. This comparison alone does not establish certification against ISO 10211.
+
+xref:attachment$gallery/probes.csv[Download probe locations and values (CSV)]
+
+== Inputs and checks
+
+Download the xref:ROOT:attachment$fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.cfg[CFG], xref:ROOT:attachment$fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.json[JSON] and xref:ROOT:attachment$fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.geo[GEO] together.
+Compare them with the solver sources below.
+
+link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.cfg[thermo2dCase2.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.json[thermo2dCase2.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.geo[thermo2dCase2.geo]
+
+The run used one MPI rank and one CPU with 4 GiB requested and a ten-minute time limit. Elapsed time was 14 s.
+Use the xref:ROOT:fpp-studies.adoc[Toolbox catalog] with the installed `fpp` command.
+
+[source,bash,role=wrap]
 ----
+fpp run cfpdes bridge-iso --dry-run
 fpp run cfpdes bridge-iso
 ----
 
-== Data files
+Output goes under `feelppdb`. For an offline run, extract the archive below and add `--catalog v0.112.0/catalog.json` to the command. Use `python replay.py` with NumPy and VTK to verify the recorded measurements without running the solver.
 
-* xref:ROOT:attachment$fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.cfg[Solver settings]
-* xref:ROOT:attachment$fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.json[Model]
-* xref:ROOT:attachment$fpp/v0.112.0/cfpdes/bridge-iso/thermo2dCase2.geo[Geometry]
+== Explore the recorded field
 
+https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbb95/download[Open the temperature field (.vtkjs),role=vtk-scene]
 
-== Model/Geometry
+https://girder.math.unistra.fr/api/v1/file/6b21e6902db54981c18bbb8f/download[Inputs, measurements and EnSight ZIP] · https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbb98/download[Run details and checksums]
 
-==  Materials and boundary conditions
-
-=== Materials
-
-=== Parameters
-
-=== Boundary conditions
-
-== Results
+++++
+<link rel="stylesheet" href="../../_attachments/gallery/manual.css">
+<script src="../../_attachments/gallery/manual.js" defer></script>
+++++

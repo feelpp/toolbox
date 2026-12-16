@@ -1,0 +1,49 @@
+= Bratu on a square
+:description: Find the peak of a nonlinear solution with zero values on all four sides.
+:page-tags: case
+:page-illustration: gallery/bratu.png
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Find the peak of a nonlinear solution with zero values on all four sides.
+
+[[case-inputs]]
+== How the source depends on the solution
+
+The CFG selects `bratu.json` with `cfpdes.filename` and requests `solver=Newton`.
+In `Meshes.cfpdes.Import`, `square.geo` defines the unit square `Omega` and `hsize=0.03` sets the target mesh size.
+The `Pch1` unknown in `Models.equation1.setup` has the name `solution` and the symbol `u`.
+
+In the xref:manual.adoc#input-map[coefficient convention], `c=-1` multiplies diffusion and `f=-exp(equation1_u):equation1_u` supplies a nonlinear source.
+Multiplying the equation by −1 gives stem:[-\Delta u=e^u].
+`BoundaryConditions.equation1.Dirichlet.mybc` sets zero on `Left`, `Bottom`, `Right` and `Top`.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg[bratu.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json[bratu.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/square.geo[square.geo]
+
+== Which peak to compare
+
+Read `cfpdes.equation1.solution` from `cfpdes.exports/Export.case`.
+Locate the largest nodal value and record its distance from the square centre. Compute the area mean by integrating the linear interpolant on each triangle.
+Use `snes-monitor` to record the Newton residual on a new run. The archived field has no accompanying Newton history.
+
+== Run and check
+
+.Computed field
+image::gallery/bratu.png[alt="Bratu on a square",width=610]
+
+The maximum reaches 0.0780735 near the centre. The area mean is 0.0369366.
+
+[source,bash]
+----
+fpp run cfpdes bratu --dry-run
+fpp run cfpdes bratu
+----
+
+xref:manual.adoc#cfpdes-bratu[Open the interactive field] · xref:unit-square.adoc#results[Compare the fields and reproduce the measurements]
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

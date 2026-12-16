@@ -1,5 +1,13 @@
-= Computational Solid Mechanics using CFPDEs
+= Solid models with CFPDE
+:page-tags: manual
+:page-parent: index.adoc
 
-== Benchmarks
+xref:index.adoc[CFPDE gallery]
 
-== Cases
+* xref:beam/index.adoc[Linear elasticity] — Locate the largest deflection of a beam clamped at both ends.
+* xref:harmonic/index.adoc[Harmonic mesh motion] — Extend a prescribed boundary displacement into the mesh and check orientation.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

@@ -1,0 +1,41 @@
+= Cylinder and bar
+:description: Recover drag and lift from wall integrals in the CFPDE formulation.
+:page-tags: case
+:page-illustration: gallery/bar.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Recover drag and lift from wall integrals in the CFPDE formulation.
+
+.Model sketch
+image::gallery/bar.svg[alt="Cylinder and bar",width=610]
+
+[[case-inputs]]
+== From the inlet to the obstacle
+
+`cfd2.cfg` selects `case.dimension=2` and `cfd2.json`. `Meshes.cfpdes.Import` loads `cfd.geo` with `hsize=0.03`.
+The `Fluid` channel extends from stem:[x=0] to 2.5 and stem:[y=0] to 0.41.
+A cylinder of radius 0.05 centred at stem:[(0.2,0.2)] joins a rigid bar ending at stem:[x=0.6].
+
+In `BoundaryConditions.momentum.Dirichlet`, `wall1` covers the channel walls and `wall2` covers the cylinder and bar. Both impose zero velocity.
+The `inlet` profile is stem:[u_x=6\bar u\,y(0.41-y)/0.41^2] with `ubar=1` and zero transverse velocity.
+Its peak is 1.5. The JSON leaves `outlet` without prescribed velocity.
+`Models.cfpdes.equations` couples `momentum` and `mass` using `Pchv2` velocity, `Pch1` pressure, `rho=1000` and `mu=1`.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/fluid/TurekHron/cfd2.cfg[cfd2.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/fluid/TurekHron/cfd2.json[cfd2.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/fluid/TurekHron/cfd.geo[cfd.geo]
+
+== Read the signed forces
+
+`PostProcess.cfpdes.Measures.Statistics` integrates the two components of stem:[(-pI+\mu(\nabla u+\nabla u^T))n] on `wall2` alone.
+Retain the outward normal of the fluid when comparing signs.
+The configured `Checkers.Measures` targets are −136.7 for `Statistics_drag_integrate` and −10.53 for `Statistics_lift_integrate`, each with `tolerance=0.1`.
+These values are inputs. Reconstruct the integrals from `momentum.velocity` and `mass.pressure` to check future results.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

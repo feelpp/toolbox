@@ -1,0 +1,40 @@
+= Stokes flow in a cavity
+:description: Inspect velocity and pressure beneath a moving lid.
+:page-tags: case
+:page-illustration: gallery/lid.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Inspect velocity and pressure beneath a moving lid.
+
+.Model sketch
+image::gallery/lid.svg[alt="Stokes flow in a cavity",width=610]
+
+[[case-inputs]]
+== Drive the flow with the lid
+
+The CFG selects `case.dimension=2` and `filename=$cfgdir/stokes.json`.
+`Meshes.cfpdes.Import` reads `square2d.geo` with `hsize=0.03`. The unit square `Omega` contains a fluid with `mu=1` and `rho=1`.
+The velocity uses `Pchv2` and the pressure uses `Pch1`.
+The `momentum` coefficient `gamma` contains pressure and viscous stress. The `mass` source is the negative velocity divergence.
+
+In `BoundaryConditions.momentum.Dirichlet` the lid `Top` moves at stem:[(1,0)].
+The wall group holds `Left`, `Bottom` and `Right` at rest.
+Check the lid away from the top corners, where the edge data disagree.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/fluid/stokes/stokes.cfg[stokes.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/fluid/stokes/stokes.json[stokes.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/fluid/stokes/square2d.geo[square2d.geo]
+
+== Check incompressibility and the pressure reference
+
+`PostProcess.cfpdes.Exports` requests all fields without a scalar measure.
+Sample the horizontal component of `momentum.velocity` along stem:[x=0.5]. Evaluate the integral of the divergence and its stem:[L^2] norm separately to detect cancellation.
+Compare `mass.pressure` after subtracting its domain mean because the velocity data alone leave a pressure offset undetermined.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

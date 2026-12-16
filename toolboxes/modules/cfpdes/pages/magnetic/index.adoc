@@ -1,0 +1,41 @@
+= Magnetostatic potential
+:description: Compare the regularized and saddle-point problems on the same square.
+:page-tags: case
+:page-illustration: gallery/coil.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Compare the regularized and saddle-point problems on the same square.
+
+.Model sketch
+image::gallery/coil.svg[alt="Magnetostatic potential",width=610]
+
+[[case-inputs]]
+== Separate the two magnetic formulations
+
+Both CFGs select `case.dimension=2` and `ksp-type=preonly`.
+`Meshes.cfpdes.Import` reads `square.geo` with `hsize=0.025`. The domain `Omega` spans stem:[-1\le x,y\le 1] and has `mu=1e-3`.
+`Models.magneto.setup` uses the edge basis `Ned1h0` and `zeta` equal to stem:[1/\mu].
+On `Left`, `Bottom`, `Right` and `Top` the Dirichlet expression comes from `Parameters.solution_exact`, stem:[A_\star=(1-y^2,1-x^2)].
+Compare its tangential trace with the edge degrees of freedom.
+
+* `case_regularized.json` sets `a=1` and stem:[f=(2/\mu,2/\mu)]. The coefficient is a literal. Changing `Parameters.epsilon` alone leaves it unchanged.
+* `case_saddle-point.json` subtracts the multiplier gradient from the source. It adds a `Pch1` scalar `constraint.lm`, zero on all four sides, with the magnetic potential as the constraint flux.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/case_regularized.cfg[case_regularized.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/case_regularized.json[case_regularized.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/square.geo[square.geo]
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/case_saddle-point.cfg[case_saddle-point.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/case_saddle-point.json[case_saddle-point.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/square.geo[square.geo]
+
+== Interpret the reference errors
+
+Read `PostProcess.cfpdes.Measures.Norm.error-evaluated` for the `L2-error` of `magneto.potential` on at least three matched mesh sizes.
+The regularized equation adds stem:[aA] without the corresponding stem:[aA_\star] in its source.
+Its difference from the supplied reference can therefore include a modelling error. Report the two sequences separately and inspect `constraint.lm` for the saddle formulation.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

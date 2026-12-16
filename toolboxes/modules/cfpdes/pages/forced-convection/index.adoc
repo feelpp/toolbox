@@ -1,0 +1,39 @@
+= Forced convection
+:description: Transport heat using a velocity field saved by a separate Fluid solve.
+:page-tags: case
+:page-illustration: gallery/convec.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Transport heat using a velocity field saved by a separate Fluid solve.
+
+.Model sketch
+image::gallery/convec.svg[alt="Forced convection",width=610]
+
+[[case-inputs]]
+== Pair the thermal model with its velocity field
+
+`forced_convection.cfg` loads `forced_convection.json`. This heat equation uses the `Fluid` region around the cylinder and bar from a separate Fluid CFD2 calculation.
+`Meshes.cfpdes.Import` reads `meshes/tmp/mesh_o.json` and `Meshes.cfpdes.Fields.v` reads the `Pchv2` field `fluid.save/velocity.h5`.
+Both paths refer to the same `P2P1G1/np_24` output. Verify the adapted mesh and its partition before loading the velocity.
+
+The `Pch1` temperature starts at 293.15. The coefficients are stem:[c=k], stem:[d=\rho C_p] and stem:[\boldsymbol{\beta}=\rho C_p\boldsymbol v], with `k=2.9e-5`, `rho=1000` and `Cp=4185`.
+The CFG enables `cfpdes.heat.stabilization`, requests BDF order 2 and sets `ts.time-step=0.01` and `ts.time-final=10`.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/forced_convection/forced_convection.cfg[forced_convection.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/forced_convection/forced_convection.json[forced_convection.json]
+
+== Check the inlet before interpreting the wake
+
+`BoundaryConditions.heat.Dirichlet.inlet` defines a parabolic strip between stem:[y=0.15] and 0.25, reaching 293.775 at 0.20.
+At exactly 0.15 the strict inequalities make every term zero. Just below 0.25 two terms overlap over a width of stem:[10^{-9}].
+Evaluate the expression at the actual inlet nodes and report affected values.
+Compare `heat.temperature` downstream with the initial level and check that the exported `heat_beta` equals the imported velocity multiplied by stem:[\rho C_p].
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

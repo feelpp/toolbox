@@ -2,5 +2,13 @@
 :page-tags: manual
 :description: Run feelpp_toolbox_coefficientformpdes and look up its options and examples.
 :page-illustration: pass:[toolboxes::manual.svg]
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery]
 
 include::ROOT:partial$command-reference.adoc[]
+
+++++
+<link rel="stylesheet" href="_attachments/gallery/manual.css">
+<script src="_attachments/gallery/manual.js" defer></script>
+++++

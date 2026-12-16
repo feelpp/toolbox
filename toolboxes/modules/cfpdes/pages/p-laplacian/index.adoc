@@ -1,0 +1,45 @@
+= Regularized p-Laplacian
+:description: Study the influence of regularization on the nonlinear solution.
+:page-tags: case
+:page-illustration: gallery/power.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Study the influence of regularization on the nonlinear solution.
+
+.Model sketch
+image::gallery/power.svg[alt="Regularized p-Laplacian",width=610]
+
+[[case-inputs]]
+== Read the gradient-dependent diffusivity
+
+`regularized.cfg` selects `regularized.json` with `snes-monitor=1` and `snes-maxit=100`.
+The `Pch1` scalar on `Omega` spans the square stem:[-1\le x,y\le 1], with requested `hsize=0.02`.
+In `BoundaryConditions.equation1.Dirichlet`, `Border` prescribes zero on `Top`, `Left`, `Bottom` and `Right`.
+
+`Models.equation1.setup.coefficients` sets `f` to `source_c=0.1` and defines
+
+[stem]
+++++
+c(\nabla u)=\left(\epsilon^2+\tfrac12\lVert\nabla u\rVert^2\right)^{(p-2)/2},
+\qquad p=5,\quad \epsilon=10^{-5}.
+++++
+
+The factor one half is part of the model. At zero gradient this expression gives stem:[c=\epsilon^3].
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/p-laplacian/regularized.cfg[regularized.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/p-laplacian/regularized.json[regularized.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/p-laplacian/square.geo[square.geo]
+
+== Separate the initial expression from the solution
+
+`PostProcess.cfpdes.Exports` requests both `equation1.solution` and the expression stem:[u_0=xy(1-x^2)(1-y^2)].
+Use the solved field for the peak and the boundary error. Save the nonlinear residual history and convergence reason.
+To isolate regularization effects, vary `epsilon` on the same mesh before changing the resolution.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

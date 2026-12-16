@@ -1,0 +1,184 @@
+{
+  "bridge-iso": {
+    "path": "cfpdes/thermal-bridge/iso-10211-case-2/v0.112.0/r01",
+    "inputs": {
+      "thermo2dCase2.json": "8e9375510a8901a58b17ca0a7171f8af28892a99f91ddc3f961142a6db264bc9",
+      "thermo2dCase2.cfg": "6028fc34042535fcac7b3049d1deaab272c92e364ddb8f22f279dd2fe43e009c",
+      "thermo2dCase2.geo": "50332662e53df69604c3a5ff8c36a90efa37f26921989ebb3bd70dea421869b3"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21e6902db54981c18bbb8f",
+        "sha256": "c69bc0f994a11501438969848e5109bb18954df653c87db5d809fdeeb2ae5761"
+      },
+      "figure": {
+        "id": "6b21e6912db54981c18bbb92",
+        "sha256": "95d6ce2b0944f5ee119fc93601822e64051ac1affc648fffee7c47907719feac"
+      },
+      "scene": {
+        "id": "6b21e6912db54981c18bbb95",
+        "sha256": "89d925460891cc00672ce9e73c3111f09de48c6f375a84f230ab9335ba7deaf6"
+      },
+      "recipe": {
+        "id": "6b21e6912db54981c18bbb98",
+        "sha256": "0cbdca864bec31c3ce0e93ed516e5fa870e1e53387bb388d00153b7c3390c866"
+      }
+    }
+  },
+  "phase-2d": {
+    "path": "cfpdes/cahn-hilliard/2d-p1/v0.112.0/r01",
+    "inputs": {
+      "ch.json": "026027ae379ac71dc09daeb3819af2e29d1e97b7135005e0840d9480fdecbbb8",
+      "ch.cfg": "e6526e2be28f0dcafa3491a36cbaf7d57882e78c7d70ebf033ecc861dd5e8056",
+      "square2d.geo": "2f7d6efbf246c3deee02f3055c0d1618f3a8a9012dded4b4c61a16e2b6686a88"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21e6912db54981c18bbb9f",
+        "sha256": "1333be9abef7596e01c2566a44259d7ea527b7e28584c54b4d2fac03b71c1de0"
+      },
+      "figure": {
+        "id": "6b21e6912db54981c18bbba2",
+        "sha256": "685a9f61e460b3b286cc36f892907f0f62a87dbdf42b2118a221c125d9d1c04f"
+      },
+      "scene": {
+        "id": "6b21e6912db54981c18bbba5",
+        "sha256": "3d8e098b6bb23c2817b2b1d77d40a693988f8e240bec9c176b202dc396f6aaf3"
+      },
+      "recipe": {
+        "id": "6b21e6912db54981c18bbba8",
+        "sha256": "f69d801b39ebfeeeb12a8f3beb600c48ed89165b6cc62762018b12fc29041092"
+      }
+    }
+  },
+  "predator-h5-dt05": {
+    "path": "cfpdes/prey-predator/h5-dt05-t50/v0.112.0/r01",
+    "inputs": {
+      "predator-prey.cfg": "7663b5c8627979a503516f1b678eecb2ef55f53e5b5f42fe4ed69260cb3f1cb1",
+      "square2d.geo": "b82c4f0f4f3361dc04174f60bfe98119401212213be6d3ddd66e0731f0f94375",
+      "predator-prey.json": "8c47009d69014804c6fb59fc5f2184d5f6e18fc768101f114f77142600433f13"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21e68e2db54981c18bbb52",
+        "sha256": "c8fc6a6abb1ad61b1f67a94ba3315349a32f086821b703cbe118383db5a24118"
+      },
+      "figure": {
+        "id": "6b21e68f2db54981c18bbb55",
+        "sha256": "3da7a3621d6485fa4fb7e248e4cde61b83a308394b27abbd62674ef63364db14"
+      },
+      "fields": {
+        "id": "6b21e68f2db54981c18bbb58",
+        "sha256": "2eb1ce1d8acf7b0d6fabb9b0dad2f1f55359d373c1b0820adf4bd3f2a21325fb"
+      },
+      "recipe": {
+        "id": "6b21e68f2db54981c18bbb5b",
+        "sha256": "f5a520427e24d3acd64e413141d2b82444e512243c8979c6f7cd470a900b2132"
+      }
+    }
+  },
+  "predator-h8-dt025": {
+    "path": "cfpdes/prey-predator/h8-dt025-t50/v0.112.0/r01",
+    "inputs": {
+      "predator-prey.cfg": "31dc90a99036fc148d1078920ca3be701c4eaf26d1506391e23c7f6db74b0883",
+      "square2d.geo": "e20846579c1da720fe9ef3593118cedab7a690c2946080f70c14fd4a4f750ad1",
+      "predator-prey.json": "0e8a1c59c3e60348a3695ee45cd3abbc47d3f483919b5ddccb10e2a84d4b08b6"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21e68f2db54981c18bbb61",
+        "sha256": "5f22ad61e393abc918f23aa9055207be4a26785f7227103f9f1fb566206bcba8"
+      },
+      "figure": {
+        "id": "6b21e68f2db54981c18bbb64",
+        "sha256": "bdb27a5743412e68ce93d28e0c3ad6744f0e221fcad204edf6c68106bfe54495"
+      },
+      "fields": {
+        "id": "6b21e68f2db54981c18bbb67",
+        "sha256": "dc5cd7e7896256e623c266b117400f1c4786ece7d813572021f8b4babdfff692"
+      },
+      "recipe": {
+        "id": "6b21e68f2db54981c18bbb6a",
+        "sha256": "326cf25e91957c2c20f5abb7509ba5b807e25695b2162d0f02a4eb8641c03739"
+      }
+    }
+  },
+  "predator-pilot": {
+    "path": "cfpdes/prey-predator/h5-dt025-t50/v0.112.0/r01",
+    "inputs": {
+      "predator-prey.cfg": "31dc90a99036fc148d1078920ca3be701c4eaf26d1506391e23c7f6db74b0883",
+      "square2d.geo": "b82c4f0f4f3361dc04174f60bfe98119401212213be6d3ddd66e0731f0f94375",
+      "predator-prey.json": "8c47009d69014804c6fb59fc5f2184d5f6e18fc768101f114f77142600433f13"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21e68f2db54981c18bbb70",
+        "sha256": "05adc69c533bafa37cb25651d249dac0fea554166e74af9a1f48195b152ad4ce"
+      },
+      "figure": {
+        "id": "6b21e6902db54981c18bbb73",
+        "sha256": "10de3c0b185067e5843b3ac33f49f4827c20ace0660bf0cc6797ae3bc4c5f5ff"
+      },
+      "fields": {
+        "id": "6b21e6902db54981c18bbb76",
+        "sha256": "85149d2f9afb0c442bfeaf4684bf42239e231e617f3a0cb96e7f577ce4b6cab5"
+      },
+      "recipe": {
+        "id": "6b21e6902db54981c18bbb79",
+        "sha256": "4c56f19457e42355ed4dd9d158844ca070382c4d0e92e5251063658a4a7f7c12"
+      }
+    }
+  },
+  "predator-waves": {
+    "path": "cfpdes/prey-predator/h8-dt05-t250/v0.112.0/r01",
+    "inputs": {
+      "predator-prey.cfg": "9cfed8dda9c179534823c7833e99b1161177d12f7472b0890ffb3ec96e317c56",
+      "square2d.geo": "e20846579c1da720fe9ef3593118cedab7a690c2946080f70c14fd4a4f750ad1",
+      "predator-prey.json": "0e8a1c59c3e60348a3695ee45cd3abbc47d3f483919b5ddccb10e2a84d4b08b6"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21e6902db54981c18bbb7f",
+        "sha256": "c7a57c44c933a3fe709dbbc49a1f65e2b18b4e1f6f067d00ed6d4f6436f1df7c"
+      },
+      "figure": {
+        "id": "6b21e6902db54981c18bbb82",
+        "sha256": "2929492c6ccbf01914605a3ea5bb03f11716ad8c1672fafe8db0ea9d43bcb209"
+      },
+      "fields": {
+        "id": "6b21e6902db54981c18bbb85",
+        "sha256": "f116f0d9ec383af0945e8e84574dbd8b7cf5c30f0602d62991f18d040452f7b8"
+      },
+      "recipe": {
+        "id": "6b21e6902db54981c18bbb88",
+        "sha256": "600804c5de4077265f9bebb0a8c22afbb62877e8ac8e45a348ee3955d7a09e0f"
+      }
+    }
+  },
+  "reactive-diffusive": {
+    "path": "cfpdes/reaction-diffusion/p1-20-nodes-per-edge/v0.112.0/r01",
+    "inputs": {
+      "reactive_diffusive.cfg": "45890f1ad4346b0161058747014cba402dfd6ea4c0b249b194bd36a24b5a8598",
+      "reactive_diffusive.json": "b6949dc06a9b03aa40450a9f4bb10d73f34ad0578500b9cc96cf93c1d1858389",
+      "square.geo": "fcc46ee09a57ef0a68572de1aab32a5448d22e4eaf41680811215a7fa14804a2"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21e6912db54981c18bbbaf",
+        "sha256": "c921fea6721298d05a6e6d58dea629db1a55f024d527f43503566db2504852e1"
+      },
+      "figure": {
+        "id": "6b21e6912db54981c18bbbb2",
+        "sha256": "66b2bfef361ba9a04be804bdd590c58c54d421ad4faadf72bad06ad1e79241f1"
+      },
+      "scene": {
+        "id": "6b21e6912db54981c18bbbb5",
+        "sha256": "21a91771d71ff7d5ccb2dac39106affe1263174c56f284b2b97b37ac023887d4"
+      },
+      "recipe": {
+        "id": "6b21e6912db54981c18bbbb8",
+        "sha256": "313fdce90683238159177cf2afc2042710164628be171a9be417de16d32b67f5"
+      }
+    }
+  }
+}

@@ -7,7 +7,12 @@ Hassan Ballout, Luca Berti, Christophe Prud'homme
 :page-jupyter: true
 :jupyter-language-name: python
 :jupyter-language-version: 3.8
+:page-parent: index.adoc
 
+
+xref:index.adoc[CFPDE gallery] · xref:manual.adoc[Manual]
+
+This Python study creates its input files in the notebook. The figures come from the original study. The plots illustrate the original notebook, which has no matching export in the reference datasets.
 
 [.lead]
 This page can be downloaded as a pdf file or as a Jupyter notebook file by clicking on the corresponding icons in the toolbar.
@@ -148,13 +153,13 @@ def getMesh(filename, hsize=0.05, dim=2, verbose=False):
 
 The next step is to define the model properties. We achieve this by creating a JSON file containing the following information:
 
-- The PDE coefficients, which follow the format: stem:[d \frac{\partial u}{\partial t} + \nabla \cdot (-c \nabla u - \alpha u + \gamma) + \beta \cdot \nabla u + a u = f], more details about the coefficients can be found in the link:https://docs.feelpp.org/user/latest/python/pyfeelpptoolboxes/cfpdes.index.html[CFPDEs documentation^].
+- The PDE coefficients, which follow the format: stem:[d \frac{\partial u}{\partial t} + \nabla \cdot (-c \nabla u - \alpha u + \gamma) + \beta \cdot \nabla u + a u = f], more details about the coefficients can be found in the xref:theory.adoc[CFPDEs documentation^].
 - The approximation space (e.g., continuous piecewise polynomial finite elements stem:[P^k \text{ for } k=0,1,2])
 - Domain and boundary conditions, using the markers defined previously in the geometry file.
 - Initial condition
 - Post-processing (e.g., exporting the solution, computing the error, ...)
 
-More details about modelling using JSON files can be found in the link:https://docs.feelpp.org/toolboxes/0.109/modeling-analysis-using-json-files.html[JSON documentation^].
+More details about modelling using JSON files can be found in the xref:ROOT:modeling-analysis-using-json-files.adoc[JSON documentation^].
 
 In the following code, we created a lambda function called `Taylor_Green_json` to generate the JSON file depending on the polynomial order `k` and the diffusion coefficient stem:[\mu=\frac{1}{Pe}]. 
 
@@ -296,7 +301,7 @@ The Model CFG (.cfg) files allow to pass command line options to Feel++ applicat
 
 and other options that are specific to the toolbox being used.
 
-For further details, see the link:https://docs.feelpp.org/toolboxes/0.109/parametrized-simulation-using-cfg-files.html[CFG documentation].
+For further details, see the xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG documentation].
 
 [source, python]
 ----

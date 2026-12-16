@@ -1,0 +1,41 @@
+= Transport across a skew mesh
+:description: Test shock capturing with very weak diffusion on a second mesh.
+:page-tags: case
+:page-illustration: gallery/skew.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Test shock capturing with very weak diffusion on a second mesh.
+
+.Model sketch
+image::gallery/skew.svg[alt="Transport across a skew mesh",width=610]
+
+[[case-inputs]]
+== Find the jump in the boundary values
+
+`bench2d.cfg` loads `bench2d.json`. The `Meshes.cfpdes.Import` entry requests `hsize=0.03` for `bench2d.geo`.
+Its transfinite constraints divide each side of the unit square `Omega` into 20 intervals.
+The left edge splits at stem:[y=0.2]. `Gamma1` prescribes one on the lower segment and the bottom edge.
+The zero Dirichlet group includes both `Gamma0` on the upper segment and `GammaOut` on the top and right edges.
+
+`Models.equation1.setup` selects `Pch1` with `c=1e-8`.
+`Parameters.alpha=atan(1)` gives stem:[\boldsymbol{\beta}=(1,1)/\sqrt{2}].
+In the CFG, `stabilization.type=supg` and `stabilization.gls.shock-capturing=1` activate the two stabilization terms. The solver is Newton.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.cfg[bench2d.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.json[bench2d.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.geo[bench2d.geo]
+
+== Measure the transported jump
+
+The characteristic from the left discontinuity follows stem:[y=x+0.2].
+Sample `equation1.solution` along stem:[x=0.5] and locate the transition near stem:[y=0.7].
+Report the minimum and maximum before clipping. Check the boundary values away from corners and from the jump itself.
+Keep this mesh and velocity fixed when testing the effect of shock capturing.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

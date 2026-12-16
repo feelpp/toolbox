@@ -233,7 +233,22 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
     if module not in EXTRA:
         theory = "Maxwell" if module == "maxwell" else "theory"
         back += f" · xref:manual.adoc[Manual] · xref:{theory}.adoc[Theory]"
+    if module == "cfpdes":
+        back = "xref:index.adoc[CFPDE gallery] · " + back
     lines.extend([back, ""])
+    if module == "cfpdes":
+        lines.extend(
+            [
+                (
+                    "Use the xref:ROOT:fpp-studies.adoc[external catalog] for the four "
+                    "xref:prey-predator/index.adoc[population runs], "
+                    "xref:reaction-diffusion/index.adoc[reaction and diffusion], "
+                    "xref:cahn-hilliard/index.adoc[phase separation] and the "
+                    "xref:heat/ISO_10211_2007/index.adoc[thermal bridge]."
+                ),
+                "",
+            ]
+        )
     verified = [c for c in cases if c.command]
     if module == "csm":
         lines.extend(

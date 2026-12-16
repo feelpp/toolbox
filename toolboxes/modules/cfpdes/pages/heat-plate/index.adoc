@@ -1,0 +1,54 @@
+= Transient heat conduction
+:description: Compare three ways to set up a plate and measure its rate of warming.
+:page-tags: case
+:page-illustration: gallery/plate.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Compare three ways to set up a plate and measure its rate of warming.
+
+.Model sketch
+image::gallery/plate.svg[alt="Transient heat conduction",width=610]
+
+[[case-inputs]]
+== Locate the two materials and the heated wall
+
+The plate extends from stem:[x=-1] to 1.4 and stem:[y=-1] to 1.
+`Omega1` contains a circular hole of radius 0.2 centred at the origin and has conductivity 10.
+`Omega2` is the strip to the right of `Interface_1_2` at stem:[x=1]. Its conductivity tensor is stem:[100I].
+`InitialConditions.heat.temperature` sets 293 in the first region and a linear ramp from 293 to 305 across the strip.
+`Parameters.velocity_convection` introduces horizontal transport for stem:[0.5<y<0.7].
+
+[cols="2,4",options="header"]
+|===
+|Marker |Thermal condition in `BoundaryConditions.heat`
+|`MarkerDirichlet` |The left edge follows stem:[T=293+10(1-y^2)].
+|`wall` |The circular hole follows stem:[T=293+0.38t].
+|`MarkerNeumann_1` and `MarkerNeumann_2` |Both horizontal edges have zero flux.
+|`MarkerRobin` |The right edge exchanges heat with a bath at 297, with coefficient 16.667.
+|===
+
+All three CFGs request a step of 0.1, BDF order 2 and a `Pch1` model with target size 0.01.
+
+* `testsuite_thermo2d.cfg` loads `thermo2d.json` and uses `d` for heat storage up to time 1.
+* `thermo2d.cfg` loads `thermo2d_alternative.json` and requests time 40. It shares the first case's output path. Use separate directories.
+* `thermo2d_alternative.cfg` selects the same alternative JSON and names the geometry explicitly in `mesh.filename`.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/testsuite_thermo2d.cfg[testsuite_thermo2d.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.json[thermo2d.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.geo[thermo2d.geo]
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.cfg[thermo2d.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d_alternative.json[thermo2d_alternative.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.geo[thermo2d.geo]
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d_alternative.cfg[thermo2d_alternative.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d_alternative.json[thermo2d_alternative.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.geo[thermo2d.geo]
+
+== Compare rates at matching times
+
+Check `heat.temperature` on the hole first. The alternative model moves the storage term into `f` as stem:[-\rho C_p\,\partial_t T].
+Its `Measures.Statistics` integrates `heat_dT_dt` as `dT_dt_v1` and `heat_dT_dt_lhs-heat_dT_dt_rhs` as `dT_dt_v2`.
+The checker compares the integrals with `tolerance=1e-5`. Compare both variants on identical meshes and shared timestamps. Keep the short test override of 0.5 separate from the CFG end time of 40.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

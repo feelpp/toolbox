@@ -1,0 +1,43 @@
+= Two equations on one mesh
+:description: Check the two different boundary traces for the linear and quadratic spaces.
+:page-tags: case
+:page-illustration: gallery/spaces.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Check the two different boundary traces for the linear and quadratic spaces.
+
+.Model sketch
+image::gallery/spaces.svg[alt="Two equations on one mesh",width=610]
+
+[[case-inputs]]
+== Identify the equations by their prefixes
+
+`square2d.cfg` selects `case.dimension=2` and `square2d.json`.
+`Meshes.cfpdes.Import` loads `square2d.geo` with `hsize=0.03` on the unit square `Omega`.
+Both unknowns have the name `toto` and symbol `Y`. The two entries in `Models.cfpdes.equations` give them different coefficients and boundary values.
+
+[cols="2,2,3",options="header"]
+|===
+|Field and basis |Coefficients |Dirichlet data
+|`equation1.toto`, `Pch1` |`c=1`, `a=1`, `f=1` |Zero on `Left`, `Bottom`, `Right` and `Top`.
+|`equation2.toto`, `Pch2` |`c=10`, `a=1`, no source |One on `Left`. No other boundary data are prescribed.
+|===
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/square/square2d.cfg[square2d.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/square/square2d.json[square2d.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/square/square2d.geo[square2d.geo]
+
+== Check each trace independently
+
+`PostProcess.cfpdes.Exports` requests all fields. Select each by its equation prefix and sample the left edge.
+For the second equation with homogeneous natural flux elsewhere, a one-dimensional reference is stem:[u_2(x)=\cosh((1-x)/\sqrt{10})/\cosh(1/\sqrt{10})].
+It has unit value at stem:[x=0] and zero derivative at stem:[x=1]. Compare the second field along two horizontal lines.
+The different equations preclude a direct comparison of polynomial accuracy.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

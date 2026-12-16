@@ -1,5 +1,8 @@
 = Bratu Model Configuration
 :page-tags: manual
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery]
 
 The xref:manual.adoc#release-case[square example] defines one named equation.
 Keep the mesh, material and boundary sections of the linked JSON file when using this model block.
@@ -28,3 +31,8 @@ feelpp_toolbox_coefficientformpdes --config-file toolboxes/coefficientformpdes/c
 ----
 
 See the xref:coefficientformpdes.adoc[command reference].
+
+++++
+<link rel="stylesheet" href="_attachments/gallery/manual.css">
+<script src="_attachments/gallery/manual.js" defer></script>
+++++

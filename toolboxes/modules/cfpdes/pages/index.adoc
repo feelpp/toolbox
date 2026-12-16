@@ -1,8 +1,210 @@
-= Coefficient Form PDEs 
-:page-layout: case-study
+= Coefficient Form PDEs
 :page-tags: toolbox
-:page-illustration: toolboxes:cfpdes:cahn-hilliard/ch-3d-t6e-3-removebg.jpg
-:description: A coefficient form PDE toolbox to solve N coupled nonlinear PDEs
+:page-illustration: toolboxes:cfpdes:prey-predator/densities.png
+:description: Explore 26 configurations by problem, plus a Taylor–Green notebook and a drift–diffusion specification.
 
-[.lead]
-Start with the xref:manual.adoc[model manual], the xref:theory.adoc[weak form] or the xref:coefficientformpdes.adoc[command reference].
+Explore 26 configurations by problem, plus a Taylor–Green notebook and a drift–diffusion specification.
+
+xref:manual.adoc[Manual] · xref:theory.adoc[Theory] · xref:coefficientformpdes.adoc[Command] · xref:case-catalog.adoc[All inputs] · xref:ROOT:fpp-studies.adoc[Run with fpp]
+
+[pass]
+++++
+<link rel="stylesheet" href="_attachments/gallery/cards.css">
+<div class="study-cards">
+<form class="controls" hidden role="search" aria-label="Filter examples">
+<input type="search" aria-label="Search examples" placeholder="Find an example or a file…">
+<select aria-label="Filter by study type">
+<option value="">All studies</option>
+<option value="result">Computed fields</option>
+<option value="benchmark">Benchmarks</option>
+<option value="guide">Manual &amp; notebook</option>
+<option value="model">Model inputs</option>
+</select>
+<output aria-live="polite"></output>
+</form>
+<p class="empty" hidden>No matches. Clear the search or choose a different category.</p>
+<div class="tiles">
+<a class="tile" href="prey-predator/index.html" data-search="Prey and predator waves Compare four runs at the same model times. Follow the spatial mean of each population as waves form. prey-predator cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/predator-prey/predator-prey.cfg Time series VTK.js · 251 frames" data-group="result">
+<span class="image-box"><img src="_images/prey-predator/densities.png" alt=""></span>
+<span class="meta"><span class="badge computed">Time series</span><span class="view">VTK.js · 251 frames</span></span>
+<span class="tile-title">Prey and predator waves</span>
+<span class="blurb">Track both populations in sync. Compare four runs at the same model times.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="taylor-green-vortex/index.html" data-search="Taylor–Green vortex Watch a scalar spread as the Péclet number changes in the Python notebook. taylor-green-vortex cfpdes cfpdes CFPDE  Notebook Earlier view" data-group="guide">
+<span class="image-box"><img src="_images/taylor-green-vortex/combined_figure.png" alt=""></span>
+<span class="meta"><span class="badge ref">Notebook</span><span class="view">Earlier view</span></span>
+<span class="tile-title">Taylor–Green vortex</span>
+<span class="blurb">Watch a scalar spread as the Péclet number changes in the Python notebook.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="cahn-hilliard/index.html" data-search="Cahn–Hilliard phase separation Track the order parameter in 2D and compare the setup with the earlier 3D illustration. cahn-hilliard cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.cfg Time series 2D · 100 frames" data-group="result">
+<span class="image-box"><img src="_images/gallery/phase.png" alt=""></span>
+<span class="meta"><span class="badge computed">Time series</span><span class="view">Earlier 3D view</span></span>
+<span class="tile-title">Cahn–Hilliard phase separation</span>
+<span class="blurb">Track the order parameter in 2D and compare the setup with the earlier 3D illustration.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="bratu/index.html" data-search="Bratu on a square Find the peak of a nonlinear solution with zero values on all four sides. bratu cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg Archived run Computed field" data-group="result">
+<span class="image-box"><img src="_images/gallery/bratu.png" alt=""></span>
+<span class="meta"><span class="badge computed">Archived run</span><span class="view">Computed field</span></span>
+<span class="tile-title">Bratu on a square</span>
+<span class="blurb">Find the peak of a nonlinear solution with zero values on all four sides.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="heat/ISO_10211_2007/index.html" data-search="Thermal bridge Check nine temperatures and the heat entering a four-material wall against the model targets. heat/ISO_10211_2007 cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.cfg Computed ISO 10211" data-group="result benchmark">
+<span class="image-box"><img src="_images/gallery/bridge.png" alt=""></span>
+<span class="meta"><span class="badge computed">Computed</span><span class="view">ISO 10211</span></span>
+<span class="tile-title">Thermal bridge</span>
+<span class="blurb">Check nine temperatures and the heat entering a four-material wall against the model targets.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="advection-skew/index.html" data-search="Oblique advection Count the nodes that exceed the range set by the boundary values. advection-skew cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg Archived run Computed field" data-group="result">
+<span class="image-box"><img src="_images/gallery/skew.png" alt=""></span>
+<span class="meta"><span class="badge computed">Archived run</span><span class="view">Computed field</span></span>
+<span class="tile-title">Oblique advection</span>
+<span class="blurb">Count the nodes that exceed the range set by the boundary values.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="reaction-diffusion/index.html" data-search="Reaction and diffusion Inspect the boundary layers on the same square after switching off transport. reaction-diffusion cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/adr/FrancaValentin/reactive_diffusive.cfg Computed Computed field" data-group="result">
+<span class="image-box"><img src="_images/gallery/reaction.png" alt=""></span>
+<span class="meta"><span class="badge computed">Computed</span><span class="view">Computed field</span></span>
+<span class="tile-title">Reaction and diffusion</span>
+<span class="blurb">Inspect the boundary layers on the same square after switching off transport.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="drift-diffusion-1/index.html" data-search="Drift and diffusion Study a time-dependent drift and the singularity at the origin. drift-diffusion-1 cfpdes cfpdes CFPDE  Specification Model sketch" data-group="benchmark">
+<span class="image-box"><img src="_images/gallery/drift.svg" alt=""></span>
+<span class="meta"><span class="badge ref">Specification</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Drift and diffusion</span>
+<span class="blurb">Study a time-dependent drift and the singularity at the origin.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="rotating-hill/index.html" data-search="Rotating Gaussian hill Compare a transported peak with its initial position after nearly one revolution. rotating-hill cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/adr/rotating_hill/case_dg.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/hill.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Rotating Gaussian hill</span>
+<span class="blurb">Compare a transported peak with its initial position after nearly one revolution.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="skew-supg/index.html" data-search="Transport across a skew mesh Test shock capturing with very weak diffusion on a second mesh. skew-supg cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/skew.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Transport across a skew mesh</span>
+<span class="blurb">Test shock capturing with very weak diffusion on a second mesh.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="stokes-cavity/index.html" data-search="Stokes flow in a cavity Inspect velocity and pressure beneath a moving lid. stokes-cavity cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/fluid/stokes/stokes.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/lid.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Stokes flow in a cavity</span>
+<span class="blurb">Inspect velocity and pressure beneath a moving lid.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="cfd2/index.html" data-search="Cylinder and bar Recover drag and lift from wall integrals in the CFPDE formulation. cfd2 cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/fluid/TurekHron/cfd2.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/bar.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Cylinder and bar</span>
+<span class="blurb">Recover drag and lift from wall integrals in the CFPDE formulation.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="forced-convection/index.html" data-search="Forced convection Transport heat using a velocity field saved by a separate Fluid solve. forced-convection cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/heat/forced_convection/forced_convection.cfg Prerequisite Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/convec.svg" alt=""></span>
+<span class="meta"><span class="badge input">Prerequisite</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Forced convection</span>
+<span class="blurb">Transport heat using a velocity field saved by a separate Fluid solve.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="heat-plate/index.html" data-search="Transient heat conduction Compare three ways to set up a plate and measure its rate of warming. heat-plate cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/heat/thermo2d/testsuite_thermo2d.cfg · toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.cfg · toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d_alternative.cfg Inputs 3 CFG files" data-group="model">
+<span class="image-box"><img src="_images/gallery/plate.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">3 CFG files</span></span>
+<span class="tile-title">Transient heat conduction</span>
+<span class="blurb">Compare three ways to set up a plate and measure its rate of warming.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="natural-convection/index.html" data-search="Buoyant flow in a tall cavity Follow the coupling between temperature and velocity in the MIT benchmark. natural-convection cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/heatfluid/NaturalConvection/MIT_benchmark_2001/cfd2d.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/hot.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Buoyant flow in a tall cavity</span>
+<span class="blurb">Follow the coupling between temperature and velocity in the MIT benchmark.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="l-shaped/index.html" data-search="Reentrant corners Compare a scalar field on an L-shaped domain and its 3D counterpart. l-shaped cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape.cfg · toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape-3d.cfg Inputs 2 CFG files" data-group="model">
+<span class="image-box"><img src="_images/gallery/shape.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">2 CFG files</span></span>
+<span class="tile-title">Reentrant corners</span>
+<span class="blurb">Compare a scalar field on an L-shaped domain and its 3D counterpart.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="beam/index.html" data-search="Linear elasticity Locate the largest deflection of a beam clamped at both ends. beam cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/linear-elasticity/linear-elasticity.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/beam.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Linear elasticity</span>
+<span class="blurb">Locate the largest deflection of a beam clamped at both ends.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="magnetic/index.html" data-search="Magnetostatic potential Compare the regularized and saddle-point problems on the same square. magnetic cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/case_regularized.cfg · toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/case_saddle-point.cfg Inputs 2 CFG files" data-group="model">
+<span class="image-box"><img src="_images/gallery/coil.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">2 CFG files</span></span>
+<span class="tile-title">Magnetostatic potential</span>
+<span class="blurb">Compare the regularized and saddle-point problems on the same square.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="harmonic/index.html" data-search="Harmonic mesh motion Extend a prescribed boundary displacement into the mesh and check orientation. harmonic cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/mesh-motion/harmonic-extension.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/mesh.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Harmonic mesh motion</span>
+<span class="blurb">Extend a prescribed boundary displacement into the mesh and check orientation.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="p-laplacian/index.html" data-search="Regularized p-Laplacian Study the influence of regularization on the nonlinear solution. p-laplacian cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/p-laplacian/regularized.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/power.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Regularized p-Laplacian</span>
+<span class="blurb">Study the influence of regularization on the nonlinear solution.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="two-spaces/index.html" data-search="Two equations on one mesh Check the two different boundary traces for the linear and quadratic spaces. two-spaces cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/square/square2d.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/spaces.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Two equations on one mesh</span>
+<span class="blurb">Check the two different boundary traces for the linear and quadratic spaces.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="magnet/index.html" data-search="Magnet cooling Use the saved potential and temperature as initial data for the nonlinear model. magnet cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1.cfg · toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1_nonlinear.cfg Prerequisite 2 CFG files" data-group="model">
+<span class="image-box"><img src="_images/gallery/magnet.svg" alt=""></span>
+<span class="meta"><span class="badge input">Prerequisite</span><span class="view">2 CFG files</span></span>
+<span class="tile-title">Magnet cooling</span>
+<span class="blurb">Use the saved potential and temperature as initial data for the nonlinear model.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="joule/index.html" data-search="Two-region Joule heating Follow electrical dissipation from the conductor into the surrounding material. joule cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/thermoelectric/test/test-thermoelectric.cfg Inputs Model sketch" data-group="model">
+<span class="image-box"><img src="_images/gallery/joule.svg" alt=""></span>
+<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
+<span class="tile-title">Two-region Joule heating</span>
+<span class="blurb">Follow electrical dissipation from the conductor into the surrounding material.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+</div>
+</div>
+<script src="_attachments/gallery/toolbox-names.js"></script>
+<script src="_attachments/gallery/cards.js"></script>
+++++
+
+[.discrete]
+== Find the inputs
+
+
+The launcher uses `cfpdes`. List the examples you can run and scan both repositories for additional inputs.
+
+[source,bash]
+----
+fpp list cfpdes --online
+fpp cfpdes scan --online
+----
+
+The scan includes configurations that have no verified launcher command.
+The computed fields link to the model, recorded measurements and inputs for each study.
+For other configurations, the cards identify the model inputs or the original illustration.
+
+xref:ROOT:examples.adoc[All Toolbox examples]

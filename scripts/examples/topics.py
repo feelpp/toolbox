@@ -243,13 +243,17 @@ TOPICS = {
     ),
     "cfpdes": (
         Topic(
-            "Bratu equation", "Inspect the peak of the nonlinear solution on the square.", "bratu"
+            "Bratu equation", "Inspect the peak of the nonlinear solution on the square.", "bratu",
+            studies="bratu/index",
         ),
         Topic(
             "Advection, diffusion and reaction",
             "Follow transported profiles and inspect steep layers for oscillations.",
             "adr",
-            studies="drift-diffusion-1/index taylor-green-vortex/index",
+            studies=(
+                "advection-skew/index reaction-diffusion/index rotating-hill/index "
+                "skew-supg/index drift-diffusion-1/index taylor-green-vortex/index"
+            ),
         ),
         Topic(
             "Cahn–Hilliard and predator–prey models",
@@ -261,29 +265,34 @@ TOPICS = {
             "Elliptic equations",
             "Compare the solution on a square with the singular behavior near a reentrant corner. Inspect how regularization enters the p-Laplacian.",
             "laplace square p-laplacian",
+            studies="l-shaped/index p-laplacian/index two-spaces/index",
         ),
         Topic(
             "Stokes flow and cylinder wake",
             "Inspect velocity and pressure in the coefficient form of the flow equations.",
             "fluid",
-            studies="fluid/index",
+            studies="stokes-cavity/index cfd2/index fluid/index",
         ),
         Topic(
             "Thermal bridges and convection",
             "Check heat flux through a thermal bridge and compare the coupling terms in the convection cases.",
             "heat heatfluid",
-            studies="heat/ISO_10211_2007/index heat/index",
+            studies=(
+                "heat/ISO_10211_2007/index heat-plate/index natural-convection/index "
+                "forced-convection/index heat/index"
+            ),
         ),
         Topic(
             "Electric and magnetic fields",
             "Compare potential and temperature for the coupled problem and inspect the magnetic formulation on the square.",
             "thermoelectric magnetostatic",
+            studies="magnetic/index magnet/index joule/index",
         ),
         Topic(
             "Linear elasticity and mesh motion",
             "Distinguish physical displacement from the extension of a boundary displacement into a mesh.",
             "linear-elasticity mesh-motion",
-            studies="solid/index",
+            studies="beam/index harmonic/index solid/index",
         ),
     ),
     "heat": (

@@ -1,37 +1,131 @@
-= Coefficient Form PDEs and the Bratu Equation
-:stem: latexmath
+= Coefficient form PDEs and boundary conditions
 :page-tags: manual
-:description: Map the scalar diffusion and source coefficients to the weak residual.
+:stem: latexmath
+:description: Choose a flux sign, set boundary conditions and connect scalar and coupled equations to the coefficient form solver.
+:cf-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:cf-assembly: {cf-src}/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp
+:page-parent: index.adoc
 
-For the stationary scalar subset of the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp[coefficient form assembly], the strong equation is
+xref:index.adoc[CFPDE gallery] · xref:manual.adoc#input-map[JSON and CFG] · xref:coefficientformpdes.adoc[Command]
+
+Start with one balance law per unknown. Decide which terms exchange a quantity through the boundary, which move it inside the domain and which create or destroy it.
+The same solver can describe a temperature, a concentration or interacting populations.
+
+[[scalar-balance]]
+== Scalar balance and units
+
+Let stem:[u(\boldsymbol x,t)] be the unknown on a domain stem:[\Omega] with outward unit normal stem:[\boldsymbol n]. Put
 
 [stem]
 ++++
- -\nabla\cdot(c\nabla u)+a u=f .
+ \boldsymbol B=c\nabla u+\boldsymbol\alpha u-\boldsymbol\gamma,\qquad
+ d\,\partial_t u-\nabla\cdot\boldsymbol B+
+ \boldsymbol\beta\cdot\nabla u + a u=f.
 ++++
 
-For a test function stem:[v] vanishing on the Dirichlet boundary, integration by parts gives
+The *outward conservative flux* is stem:[-\boldsymbol B\cdot\boldsymbol n].
+The transport term stem:[\boldsymbol\beta\cdot\nabla u] stays outside the divergence.
+Moving it inside changes the balance if the velocity has nonzero divergence and changes the natural boundary term.
 
-[stem]
-++++
- \int_\Omega c\nabla u\cdot\nabla v+a u v\,dx
- =\int_\Omega f v\,dx+\int_{\Gamma_N} (c\nabla u\cdot\boldsymbol n)v\,ds .
-++++
+For a concentration stem:[u] in mol/m³, coordinates in metres and time in seconds, one consistent set of units is
 
-== Nonlinear diffusion example
+[cols="1,3,2",options="header",role="striped compact"]
+|===
+|Key |Meaning |Unit
+|`d` |Storage multiplying the time derivative |1
+|`c` |Diffusivity, scalar or tensor |m²/s
+|`alpha` |Coefficient of the conservative contribution stem:[-\boldsymbol\alpha u] |m/s
+|`gamma` |Prescribed conservative flux |mol/(m²·s)
+|`beta` |Transport velocity |m/s
+|`a` |Reaction coefficient, positive for a linear sink |1/s
+|`f` |Volume source |mol/(m³·s)
+|===
 
-The xref:manual.adoc#release-case[Bratu case] prescribes zero Dirichlet data everywhere and uses stem:[c=-1], stem:[a=0] and stem:[f=-\exp(u)].
-After multiplying both sides by minus one, the equation is stem:[-\Delta u=\exp(u)].
-The nonlinearity is in the source.
-A residual and its Newton derivative with this common sign are
+For a heat equation with temperature in K, use stem:[d=\rho C_p] in J/(m³·K), stem:[c=k] in W/(m·K) and stem:[f] in W/m³.
+For isotropic diffusion, positive stem:[c] smooths the field with this choice of sign.
+The xref:heat/ISO_10211_2007/index.adoc[thermal bridge] uses a different conductivity in each material. Perfect contact gives continuous temperature and equal and opposite outward heat fluxes at an interface.
+
+[[boundary-map]]
+== Boundary and initial conditions
+
+On each boundary marker choose how the quantity enters the domain.
+Let stem:[w] be a test function vanishing on the prescribed-value boundary stem:[\Gamma_D].
+For stem:[\Gamma_N] and stem:[\Gamma_R], use the following conventions from the {cf-assembly}#L286-L314[linear assembly] and the {cf-assembly}#L1171-L1210[nonlinear residual].
+
+[cols="1,2,3",options="header",role="striped compact"]
+|===
+|Condition |Boundary equation |What to supply
+|Dirichlet |stem:[u=u_D] |Value in the same units as the solution. For a first-order transport problem, check where characteristics enter.
+|Neumann |stem:[\boldsymbol B\cdot\boldsymbol n=g_N] |An inward flux. A prescribed outward flux stem:[q] requires stem:[g_N=-q].
+|Robin |stem:[\boldsymbol B\cdot\boldsymbol n+r u=g_R] |A coefficient and a load. For cooling to ambient stem:[T_e], take stem:[r=h] and stem:[g_R=hT_e].
+|Natural |stem:[\boldsymbol B\cdot\boldsymbol n=0] |No added boundary integral. With only diffusion this gives insulation.
+|===
+
+Write stem:[(p,q)] for the integral of a product over the domain and stem:[\langle p,q\rangle_i] for a boundary integral over stem:[\Gamma_i].
+Integration by parts gives
 
 [stem]
 ++++
 \begin{aligned}
- R(u;v)&=\int_\Omega(\nabla u\cdot\nabla v-e^u v)\,dx,\\
- DR(u)[w;v]&=\int_\Omega(\nabla w\cdot\nabla v-e^u wv)\,dx .
+ &(d\,\partial_t u,w)+(\boldsymbol B,\nabla w)
+ +(\boldsymbol\beta\cdot\nabla u+a u,w)
+ +\langle r u,w\rangle_R\\
+ &\qquad=(f,w)+\langle g_N,w\rangle_N+\langle g_R,w\rangle_R .
 \end{aligned}
 ++++
 
-Use the xref:toolbox.adoc[JSON and CFG settings] to identify the unknown and choose Newton iteration.
-The xref:manual.adoc[general system] also covers time-dependent and transport coefficients.
+For stationary pure diffusion with Neumann data everywhere, test with stem:[w=1].
+The volume source and the imposed inward flux must sum to zero. A constraint on the mean then selects one of the solutions differing by a constant.
+For a first-order evolution problem, give the initial field for each evolving unknown. Verify its trace against any prescribed initial boundary values.
+See xref:manual.adoc#_boundary_conditions[boundary keywords and examples].
+
+== Discretization and transport
+
+Choose the approximation per field. For example, `Pch1` interpolates a continuous piecewise linear function on simplices.
+For a cell of size stem:[h_K], constant scalar stem:[c>0] and speed stem:[\lVert\boldsymbol\beta\rVert], estimate the cell Péclet number stem:[\mathrm{Pe}_K=h_K\lVert\boldsymbol\beta\rVert/(2c)].
+Large values warn of unresolved boundary layers. Check extrema and repeat with a finer mesh before attributing oscillations to the model.
+The xref:unit-square.adoc[oblique advection study] has stem:[c=10^{-4}], stem:[\boldsymbol\beta=(0.15,0.10)] and boundary values 0 and 1.
+The sampled range extends outside those limits even with stabilization.
+
+For an evolution equation stem:[M\dot u+F(u)=0], the theta method combines the residuals at successive times with weights stem:[\theta] and stem:[1-\theta].
+A backward difference formula instead uses earlier solution values to approximate the derivative.
+Check the active time scheme, step and final time for each equation. Compare solutions at the same physical time under time-step refinement.
+
+[[_nonlinear_diffusion_example]]
+== Nonlinear diffusion example
+
+The xref:manual.adoc#release-case[Bratu input] has stem:[c=-1] and stem:[f=-\exp(u)]. All four sides of the unit square prescribe zero.
+Multiplying the entire equation by minus one gives stem:[-\Delta u=\exp(u)].
+With this common sign the residual and its Newton derivative in direction stem:[z] are
+
+[stem]
+++++
+\begin{aligned}
+R(u;w)&=(\nabla u,\nabla w)-(\exp(u),w),\\
+DR(u)[z;w]&=(\nabla z,\nabla w)-(\exp(u)z,w).
+\end{aligned}
+++++
+
+Check the maximum near the centre, symmetry across both midlines and the change in the maximum after refinement.
+
+== Coupled diffusion and reaction
+
+In the xref:prey-predator/index.adoc[two-population study], stem:[u] is prey density and stem:[v] predator density.
+Both are scaled. The {cf-src}/coefficientformpdes/cases/predator-prey/predator-prey.json[model] encodes each reaction as a solution-dependent coefficient `a` on the left.
+
+[stem]
+++++
+\begin{aligned}
+\partial_t u-\Delta u&=u(1-u)-\frac{uv}{u+\alpha_0},\\
+\partial_t v-\delta\Delta v&=v\left(\frac{\beta_0 u}{u+\alpha_0}-\gamma_0\right).
+\end{aligned}
+++++
+
+Here stem:[\alpha_0=0.4], stem:[\beta_0=2], stem:[\gamma_0=0.6] and stem:[\delta=1] are reaction and diffusion parameters.
+Neither equation has an advective velocity. With zero normal diffusion, spatial integrals change only through the reactions.
+Plot both populations on the same time axis. For spatial patterns compare fields at matching times with one colour range per species.
+
+++++
+<link rel="stylesheet" href="_attachments/gallery/manual.css">
+<script src="_attachments/gallery/manual.js" defer></script>
+++++

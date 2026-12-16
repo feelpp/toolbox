@@ -3,532 +3,236 @@
 
 == What are Coefficient Form PDEs?
 
-
-Coefficient forms in PDE (Partial Differential Equation) toolboxes refer to the representation of the PDE problem in terms of its coefficient functions. In the context of PDEs, the coefficients represent the properties and characteristics of the equation, such as the diffusion coefficient, convection coefficient, reaction coefficient, and others.
-
-Different types of PDEs, such as elliptic, parabolic, or hyperbolic equations, have specific coefficient forms associated with them.
-These coefficient forms capture the behavior and physical properties of the underlying phenomena being modeled.
-
-For example, in the context of the Poisson equation, a commonly encountered elliptic equation, the coefficient form is often written as:
-
-[stem]
-++++
--\nabla \cdot (c \nabla u) + a u = f
-++++
-
-Here,
-
-* stem:[c] represents the diffusion coefficient,
-* stem:[a] represents the reaction coefficient,
-* stem:[u] is the unknown function, and
-* stem:[f] is the source term.
-
-The coefficient form provides a structured way to express the PDE problem and allows for efficient numerical solution techniques.
-
-PDE toolboxes, such as those available in {feelpp}, provide functionality to handle coefficient forms of various PDEs.
-They offer tools for defining the coefficient functions, setting boundary conditions, discretizing the problem, and solving it numerically using appropriate algorithms and methods.
-
-By utilizing coefficient forms in PDE toolboxes, researchers and engineers can conveniently formulate and solve complex PDE problems with the necessary coefficients and boundary conditions, enabling the analysis and simulation of a wide range of physical phenomena.
-
+The toolbox assembles one partial differential equation for each named unknown.
+For example, the stationary model stem:[-\nabla\cdot(c\nabla u)+a u=f] requires a diffusion coefficient `c`, a reaction factor `a` and a source `f`.
+To model two interacting species, give each equation its own unknown and let the reaction factors depend on the other field.
 
 == System of PDEs
 
+Use `Models.cfpdes.equations` to select one equation or a list of equation names.
+Each name identifies an entry under `Models` with its own `setup.unknown` and `setup.coefficients`.
+The xref:toolboxes:cfpdes:theory.adoc#scalar-balance[scalar balance] defines the signs of diffusion, advection, reaction and source terms.
 
-A lot of PDE(s) can be writen in a generic form, and depends mainly on the definition of coefficients.
-The generic form that we use is describe by the next equation, find stem:[u: \Omega \subset \mathbb{R}^d \longrightarrow \mathbb{R}^n] with stem:[d=2,3] and stem:[n=1] (stem:[u] is a scalar field) or stem:[n=d](stem:[u] is a vector field) such that
+For the xref:toolboxes:cfpdes:prey-predator/index.adoc[two populations], `equation1_u` refers to prey, `equation2_v` to predators.
+Use the same symbols in the expressions and in their dependency lists after the colon.
+For example, the following part of the predator equation depends on both populations.
 
-[stem]
-++++
-\begin{eqnarray*}
-d \frac{\partial u}{\partial t} + \nabla \cdot \left( -c \nabla u - \alpha u + \gamma \right) + \beta \cdot \nabla u + a u = f \quad \text{ in } \Omega
-\end{eqnarray*}
-++++
+[source,json]
+----
+{
+  "a": "-((thebeta*equation1_u)/(equation1_u+thealpha)-thegamma):thebeta:thealpha:thegamma:equation1_u",
+  "c": "thedelta:thedelta",
+  "d": "1"
+}
+----
 
-We call this generic form by Coefficient Form PDE and the coefficients are
-
-* stem:[d] : damping or mass coefficient
-* stem:[c] : diffusion coefficient
-* stem:[\alpha] : conservative flux convection coefficient
-* stem:[\gamma] : conservative flux source term
-* stem:[\beta] : convection coefficient
-* stem:[a] : absorption or reaction coefficient
-* stem:[f] : source term
-
-All the coefficient may depend on the unknown stem:[u] and on the space variable stem:[x], time stem:[t], parameters stem:[\mu] and other unknowns stem:[u_1, \dots, u_N].
-
-NOTE: parameters stem:[\mu] may depend on the unknown stem:[u] and on the space variable stem:[x], time stem:[t] and other unknowns stem:[u_1, \dots, u_N].
-
-[IMPORTANT]
-====
-Many problems are multiphysics (i.e. several unknowns) and the generic form can be extended naturally into a system of generic PDE.
-
-The system of stem:[N] equations reads then:
-
-For stem:[i=1\dots N], find stem:[u_i: \Omega \subset \mathbb{R}^d \longrightarrow \mathbb{R}^{n_i}] with stem:[d=2,3] and stem:[n_i=1] (stem:[u_i] is a scalar field) or stem:[n_i=d](stem:[u_i] is a vector field) such that
-[stem]
-++++
-\begin{eqnarray*}
-d_i \frac{\partial u_i}{\partial t} + \nabla \cdot \left( -c_i \nabla u_i - \alpha_i u_i + \gamma_i \right) + \beta_i \cdot \nabla u_i + a_i u_i = f_i \quad \text{ in } \Omega
-\end{eqnarray*}
-++++
-
-The coefficients of each equation can be defined by an expression that depends of the current unknown or unknowns of other equations.
-====
+The coefficient `a` depends on prey density. The solver multiplies it by the predator unknown.
+Adding that unknown to the expression a second time would change the reaction law.
+Use the {cfpdes} xref:toolboxes:cfpdes:theory.adoc#boundary-map[weak form] to check the sign and units of boundary loads.
 
 == Coefficients
 
-We need also to respect some constraint on the coefficient shape as described in the next table.
+Match the coefficient shapes to the unknown and the dimension. The following table covers the scalar balance in the xref:theory.adoc#scalar-balance[theory].
 
-.Shape required by the coefficients
+[cols="2,4,5",options="header"]
 |===
-| Coefficient | Shape if Scalar Unknown | Shape if Vectorial Unknown
-
-
-| stem:[d]      | scalar               | scalar
-| stem:[c]      | scalar or matrix     | scalar or matrix
-| stem:[\alpha] | vectorial            | scalar or matrix
-| stem:[\gamma] | vectorial            | matrix
-| stem:[\beta]  | vectorial            | vectorial
-| stem:[a]      | scalar               | scalar
-| stem:[f]      | scalar               | vectorial
-
+|Key |Meaning |Example
+|`d` |Scalar storage |`"d":"1"` for both populations
+|`c` |Diffusion |`"c":1e-4` for the oblique transport problem
+|`beta` |Transport vector |`"beta":"{0.15,0.1}"` in two dimensions
+|`a` |Reaction factor multiplying the unknown |`"a":1` in reaction–diffusion
+|`f` |Source with the shape of the unknown |`"f":1` for a unit scalar load
+|`alpha`, `gamma` |Conservative terms |For scalar stem:[u], both enter the flux as vectors. Check the signs in the weak form.
 |===
 
-NOTE: In the following, `mu` is a parameter defined e.g. in the `Parameters` section.
+For the xref:advection-skew/index.adoc[oblique advection example], the following fragment belongs inside `Models.equation1.setup`.
+The transport vector is prescribed directly. The angle parameter in the input file affects only the commented alternative.
 
-.Examples of coefficients for scalar unknowns
-[.examp#ex:scalar]
-****
+[#ex:scalar]
 [source,json]
 ----
 {
-    "Models":
-    {
-        "cfpdes":
-        {
-            "equations":["myscalarpde"] <1>
-        },
-        "myscalarpde": <2>
-        {
-            "setup":
-            {
-                "unknown":
-                {
-                    "basis":"Pch1", // the unknown is a scalar field <3>
-                    "name":"u", <4>
-                    "symbol":"u" <4>
-                },
-                "coefficients": <5>
-                {
-                    "d": "1",
-                    "c": "x+y:x:y",
-                    "c": "{x+y,x,y,x-y}:t:x:y", // 2D matrix
-                    "c": "{x+y,x,z,x,y,x-y,z,y,z*mu}:t:x:y:mu", // 3D matrix
-                    "alpha": "{x,y}:x:y",
-                    "gamma": "{x,y}:x:y",
-                    "beta": "{t+x,y}:x:y:t",
-                    "a": "x+y:x:y",
-                    "f": "x+y*t:x:y:t"
-                }
-            }
-        }
-    },
-    "Parameters": <6>
-    {
-        "mu": 0.5
-    }
+  "unknown": {"basis": "Pch1", "name": "solution", "symbol": "u"},
+  "coefficients": {"beta": "{0.15,0.1}", "c": 1e-4, "a": 0}
 }
 ----
-****
 
-.Examples of coefficients for vectorial unknowns
-[.examp#ex:vectorial]
-****
-[source,json]
-----
-{
-    "Models":
-    {
-        "cfpdes":
-        {
-            "equations":["myvectorialpde"] <1>
-        },
-        "myvectorialpde": <2>
-        {
-            "setup":
-            {
-                "unknown":
-                {
-                    "basis":"Pch1v", // the unknown is a vector field <3>
-                    "name":"u", <4>
-                    "symbol":"u" <4>
-                },
-                "coefficients": <5>
-                {
-                    "d": "1",
-                    "c": "x+y:x:y",
-                    "c": "{x+y,x,y,x-y}:t:x:y", // 2D matrix
-                    "c": "{x+y,x,z,x,y,x-y,z,y,z*mu}:t:x:y:mu", // 3D matrix
-                    "alpha": "x*y*mu:x:y:mu", // scalar
-                    "alpha": "{x,y,y,x*mu}:x:y:mu", // 2D matrix
-                    "gamma": "{x,y,y,x}:x:y", // 2D matrix
-                    "beta": "{t+x,y}:x:y:t",
-                    "a": "x+y:x:y",
-                    "f": "{x,x+y*t}:x:y:t"
-                }
-            }
-        }
-    },
-    "Parameters": <6>
-    {
-        "mu": 0.5
-    }
-}
-
-----
-****
-
-<.> The name of the equation to be considered, if many equations are defined, they must be listed here.
-<.> The name of the equation for definition.
-<.> Functional space used in the discretization of the equation.
-<.> The name, and symbol of the unknown.
-<.> Definition of the coefficients involved in the equation.
-<.> Definition of parameters involved in the equation.
-
+[#ex:vectorial]
+For a vector field, use as many components as spatial dimensions for the source.
+The xref:beam/index.adoc[elasticity model] builds the stress from the displacement gradient, while the xref:stokes-cavity/index.adoc[cavity] couples a vector velocity to a scalar pressure.
+Do not apply a scalar diffusion example unchanged to a system with a different flux law.
 
 == Initial Conditions
 
-Initial condition specify the initial conditions for each unknown variable in the equations. Either expressions or fields can be used to define the initial conditions, see more details in xref:toolboxes:ROOT:modeling-analysis-using-json-files.adoc#_initialconditions[the json specifications].
+Supply initial values under `InitialConditions.<equation>.<unknown>`. Use the unknown's `name` as the key. Its `symbol` identifies it in expressions.
+For the xref:prey-predator/index.adoc[population pair], `ustar` and `vstar` are equilibrium parameters and `Omega` is the surface marker.
+The suffix on each expression lists the symbols that must be bound at evaluation time.
 
-NOTE: the shape of the initial condition must be the same as the unknown shape.
-
-.Examples of initial conditions using an expression
-[.examp#ex:initialconditions]
-****
+[#ex:initialconditions]
 [source,json]
 ----
-"InitialConditions": <1>
 {
-    "mypde": <2>
-    {
-        "u": <3>
-        {
-            "Expression":
-            {
-                "myic": <4>
-                {
-                    "markers": "Omega", <5>
-                    "expr": "2*cos(t)*sin(x)*cos(y):t:x:y" <6>
-                }
-            }
-        }
-    }
-},
+  "InitialConditions": {
+    "equation1": {"prey": {"Expression": {"myic": {
+      "markers": "Omega",
+      "expr": "ustar-(2e-7)*(x-0.1*y-225)*(x-0.1*y-675):ustar:x:y"
+    }}}},
+    "equation2": {"predator": {"Expression": {"myic": {
+      "markers": "Omega",
+      "expr": "vstar-(3e-5)*(x-450)-(1.2e-4)*(y-150):vstar:x:y"
+    }}}}
+  }
+}
 ----
-****
 
-<.> Keyword for initial conditions
-<.> The name of the equation
-<.> The name of the unknown
-<.> The name of the initial condition
-<.> The physical entity (associated to the mesh) to which the condition is applied.
-<.> The expression of the initial condition. See more details in xref:toolboxes:ROOT:modeling-analysis-using-json-files.adoc#_initialconditions[the json specifications].
-
+Check the first exported state before interpreting later patterns. For an imported field, see the xref:forced-convection/index.adoc[mesh and velocity dependencies].
 
 == Boundary Conditions
 
-Here are supported boundary conditions
+Use the equation identifier directly below `BoundaryConditions`. It matches the name in `Models.cfpdes.equations`.
+Use `markers` to group several mesh entities under one entry. With no explicit list, check the entry name against the mesh.
+The xref:toolboxes:cfpdes:theory.adoc#boundary-map[weak form] uses stem:[\boldsymbol B=c\nabla u+\boldsymbol\alpha u-\boldsymbol\gamma] and the exterior unit normal stem:[\boldsymbol n].
 
 === Dirichlet
 
-Dirichlet boundary condition is a type of boundary condition commonly used in partial differential equations.
-It specifies the value of the solution at the boundary of the domain.
-In other words, it prescribes the behavior of the solution at the boundary.
-
-The condition may depend on the space variable stem:[x], time stem:[t], parameters stem:[\mu] and other unknowns stem:[u_1, \dots, u_N] than the current one.
-
-For example, in a heat transfer problem, a Dirichlet boundary condition may specify the temperature at the boundary of the domain.
-In a fluid flow problem, a Dirichlet boundary condition may specify the velocity or pressure at the boundary.
-
-The Dirichlet boundary condition is essential in determining a unique solution to a PDE problem. Without it, the solution would be underdetermined, and there would be an infinite number of solutions that satisfy the PDE.
-
-The shape of the Dirichlet condition is the same as the unknown shape.
-
-.Dirichlet condition
 [.def#def:dirichlet]
-****
-[stem]
-++++
-\begin{eqnarray*}
-u_i = g_i(x,t,\mu), \quad i=1,\dots,N
-\end{eqnarray*}
-++++
-****
+A Dirichlet condition fixes the trace stem:[u=u_D]. Set `expr` to the prescribed value.
 
-The user provides the expression for stem:[(g_i)_{i=1\dots N}] in the `.json` file only if Dirichlet conditions are used.
-
-.Examples of Dirichlet boundary condition
 [.examp#ex:boudaryconditions:dirichlet]
-****
-[source, json]
-----
-"Dirichlet": <1>
-{
-    "Gamma0": <2>
-    {
-        "markers": ["Bottom","Right","Bottom-Left","Top-Right"], <3>
-        "expr": "0" <4>
-    }
-}
-----
-****
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json[Bratu square] groups all four edges in a single entry.
 
-<.> Keyword for Dirichlet conditions.
-<.> The physical entity (associated to the mesh) to which the condition is applied.
-<.> The markers of the boundary where the Dirichlet condition is applied.
-<.> The expression for the Dirichlet stem:[g_i]. See more details in xref:toolboxes:ROOT:modeling-analysis-using-json-files.adoc#_boundaryconditions[the json specifications].
-
+[source,json]
+----
+{"BoundaryConditions":{"equation1":{"Dirichlet":{"mybc":{
+  "markers":["Left","Bottom","Right","Top"],"expr":"0"
+}}}}}
+----
 
 === Neumann
 
-Neumann boundary condition is another type of boundary condition commonly used in partial differential equations.
-It specifies the normal derivative of the solution at the boundary of the domain.
-In other words, it prescribes the flux of the solution across the boundary.
-
-For example, in a heat transfer problem, a Neumann boundary condition may specify the heat flux at the boundary of the domain.
-In a fluid flow problem, a Neumann boundary condition may specify the normal stress or shear stress at the boundary.
-
-The Neumann boundary condition is also essential in determining a unique solution to a PDE problem.
-It provides additional information about the behavior of the solution at the boundary, which complements the Dirichlet boundary condition. Together, the Dirichlet and Neumann boundary conditions form a complete set of boundary conditions that fully specify the PDE problem.
-
-The Neumann conditions may depend on the space variable stem:[x], time stem:[t], parameters stem:[\mu] and the unknowns stem:[u_1, \dots, u_N].
-
-The shape of the Neumann condition is the same as the unknown shape.
-
-.Neumann condition
 [.def#def:neumann]
-****
-[stem]
-++++
-\begin{eqnarray*}
-- c \frac{\partial u_i}{\partial n} = g_i(u_j,\frac{\partial u_j}{\partial x_k},x,t,\mu), \quad i=1,\dots,N, \quad j=1,\dots,N \quad k=0,\dots,d-1
-\end{eqnarray*}
-++++
-****
+A Neumann condition sets stem:[\boldsymbol B\cdot\boldsymbol n=g_N]. Put `expr` on the right-hand side with the sign of the *inward* flux.
 
-The user provides the expression for stem:[(g_i)_{i=1\dots N}] in the `.json` file only if Neumann conditions are used.
-
-.Examples of Neumann boundary condition
 [.examp#ex:boudaryconditions:neumann]
-****
-[source, json]
-----
-"Neumann": <1>
-{
-    "top": <2>
-    {
-        "expr":"-h_top*(heat_T-T0_top):h_top:heat_T:T0_top" <3>
-    }
-}
-----
-****
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.json[CFPDE plate] sets two edges to zero flux.
 
-<.> Keyword for Robin conditions.
-<.> The physical entity (associated to the mesh) to which the condition is applied.
-<.> Expression of stem:[g_i]. See more details in xref:toolboxes:ROOT:modeling-analysis-using-json-files.adoc#_boundaryconditions[the json specifications].
+[source,json]
+----
+{"BoundaryConditions":{"heat":{"Neumann":{"MarkerNeumann":{
+  "markers":["MarkerNeumann_1","MarkerNeumann_2"],"expr":"0"
+}}}}}
+----
 
-NOTE: Because of the presence of `heat_T` in the expression, this will be considered as a non-linear condition.
+A pure Neumann solution may require a compatibility check and a constraint on its mean.
+For heat diffusion, a positive prescribed outward heat loss of 30 W/m² would require `"expr":"-30"`.
 
 === Robin
 
-Robin boundary condition is a type of boundary condition that combines both Dirichlet and Neumann boundary conditions.
-It specifies a linear combination of the solution and its normal derivative at the boundary of the domain.
-In other words, it prescribes both the value and the flux of the solution at the boundary.
-
-For example, in a heat transfer problem, a Robin boundary condition may specify a heat transfer coefficient that relates the temperature difference between the boundary and the surrounding medium to the heat flux at the boundary.
-In a fluid flow problem, a Robin boundary condition may specify a slip coefficient that relates the velocity difference between the boundary and the surrounding medium to the shear stress at the boundary.
-
-The Robin boundary condition is useful in modeling situations where the boundary is in contact with a medium that has a different thermal or mechanical behavior than the domain. It provides a more realistic and accurate description of the physical problem than using only Dirichlet or Neumann boundary conditions.
-
-The Robin conditions may depend on the space variable stem:[x], time stem:[t], parameters stem:[\mu].
-
-The shape of the Robin condition is the same as the unknown shape.
-
-.Robin condition
 [.def#def:robin]
-****
-[stem]
-++++
-\begin{eqnarray*}
-- c \frac{\partial u_i}{\partial n} = \eta_i + \zeta_i u_i, \quad i=1,\dots,N
-\end{eqnarray*}
-++++
-****
+A Robin condition has the form stem:[\boldsymbol B\cdot\boldsymbol n+r u=g_R]. The solver adds `expr1` times the unknown to the left-hand side and `expr2` to the right-hand side.
 
-The user provides the expression for stem:[(\eta_i)_{i=1\dots N}] and stem:[(\zeta_i)_{i=1\dots N}] in the `.json` file only if Robin conditions are used.
-
-.Examples of Robin boundary condition
 [.examp#ex:boudaryconditions:robin]
-****
-[source, json]
-----
-"Robin": <1>
-{
-    "top": <2>
-    {
-        "expr1": "h_top:h_top", <3>
-        "expr2": "h_top*T0_top:h_top:T0_top" <4>
-    }
-}
-----
-****
+For the xref:toolboxes:cfpdes:heat/ISO_10211_2007/index.adoc[thermal bridge], set stem:[r=h] and stem:[g_R=hT_e]. The resulting *outward* heat flow density is stem:[h(T-T_e)].
 
-<.> Keyword for Robin conditions.
-<.> The physical entity (associated to the mesh) to which the condition is applied.
-<.> Expression of stem:[\eta_i]. See more details in xref:toolboxes:ROOT:modeling-analysis-using-json-files.adoc#_boundaryconditions[the json specifications].
-<.> Expression of stem:[\zeta_i].
+[source,json]
+----
+{"BoundaryConditions":{"heat":{"Robin":{
+  "top":{"expr1":"h_top:h_top","expr2":"h_top*T0_top:h_top:T0_top"},
+  "bottom":{"expr1":"h_bottom:h_bottom",
+            "expr2":"h_bottom*T0_bottom:h_bottom:T0_bottom"}
+}}}}
+----
 
+In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.json[complete JSON], the two exchange coefficients are 1/0.06 and 1/0.11 W/(m²·K), with ambient temperatures of 0 and 20 °C respectively.
+On the top face `expr2` vanishes while `expr1` still enforces exchange.
+For the xref:heat-plate/index.adoc[CFPDE plate], use the exterior temperature of 297 K at the Robin edge.
 
 == Finite Element Approximation
 
-The following table summarizes the supported finite element approximation for each type of unknown.
-Here's an example of an asciidoc table with a list of finite elements supported by the {cfpdes} toolbox:
+Set `Models.<equation>.setup.unknown.basis` for each unknown.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/CMakeLists.txt#L6-L24[CFPDE build definition] registers these names.
 
+[cols="2,3,4",options="header"]
 |===
-| Finite Element | polynomial order | Description
-
-| `Pch<k>` | 0,1,2 | Piecewise continuous scalar functions of arbitrary degree stem:[k]
-| `Pchv<k>`| 0,1,2 | Piecewise continuous vectorial functions of arbitrary degree stem:[k]
-
-| `RT<k>`  | k=0   | Raviart-Thomas element of degree stem:[k]
-| `NED<k>` |       | Nedelec's first family of curl-conforming elements
-
+|JSON value |Space |Example
+|`Pch1`, `Pch2` |Continuous scalar, degree 1 or 2 |xref:two-spaces/index.adoc[Two scalar fields]
+|`Pchv1`, `Pchv2` |Continuous vector, degree 1 or 2 |xref:stokes-cavity/index.adoc[Velocity]
+|`Pdh1` |Discontinuous scalar, degree 1 |xref:rotating-hill/index.adoc[Rotating hill], discontinuous variant
+|`Ned1h0` |First-family Nédélec edge elements, lowest order |xref:magnetic/index.adoc[Magnetic potential]
 |===
-
-This table lists various finite elements supported by {cfpdes}, along with a brief description of each element.
-
-NOTE: {feelpp} supports a wider range of finite elements, including piecewise arbitrary order polynomials, as well as mixed finite elements such as Raviart-Thomas and Brezzi-Douglas-Marini elements or Nedelec's first families.
-
 
 == Time scheme
 
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp#L112-L121[equation options] default to `BDF`. Choose the scheme in the CFG section for each evolving field.
+Use `[ts]` for the shared time interval. The output frequency counts solver steps.
+For example, the following settings reproduce the time grid of the xref:prey-predator/index.adoc[early growth study].
+
+[source,ini]
+----
+[cfpdes.equation1]
+time-stepping=Theta
+time-stepping.theta.value=0.5
+
+[cfpdes.equation2]
+time-stepping=Theta
+time-stepping.theta.value=0.5
+
+[ts]
+time-initial=0
+time-final=50
+time-step=0.25
+
+[exporter]
+freq=2
+----
+
 === Backward Differences Formula
 
-The backward difference formula scheme is a numerical method for approximating the derivative of a function. It is commonly used in numerical analysis and is defined as:
-
-stem:[f'(x_n) ≈ \frac{1}{\Delta t} \left(\alpha f(x_n) + \beta f(x_{n-1}) + \gamma f(x_{n-2}) + \dots\right)]
-
-where stem:[\Delta t] is the time step size, stem:[x_n] is the point at which the derivative is approximated, and stem:[\alpha], stem:[\beta], stem:[\gamma], etc. are coefficients that depend on the order of the scheme.
-
-For example, the first-order backward difference formula scheme is:
-
-stem:[f'(x_n) ≈ (f(x_n) - f(x_{n-1})) / \Delta t]
-
-whereas the second-order backward difference formula scheme is:
-
-stem:[f'(x_n) ≈ (3f(x_n) - 4f(x_{n-1}) + f(x_{n-2})) / (2 \Delta t)]
-
-and so on. The backward difference formula scheme is useful when the function is only known at discrete points and its derivative needs to be approximated at those points.
-
+For a uniform time step stem:[\Delta t], backward Euler approximates stem:[\partial_t u] by stem:[(u^{n+1}-u^n)/\Delta t].
+Once two previous states are available, second-order BDF uses stem:[(3u^{n+1}-4u^n+u^{n-1})/(2\Delta t)].
+To request the latter, set `time-stepping=BDF` and `bdf.order=2` in the equation section.
 
 === Theta scheme
 
-The theta scheme is a numerical method for solving partial differential equations. It is a finite difference scheme that combines the forward and backward difference formulas to obtain a weighted average of the solutions at the current and previous time steps. The theta scheme is defined as:
+For a semidiscrete system stem:[M\dot u+F(u,t)=0], with mass matrix stem:[M] and spatial residual stem:[F], the method solves
 
 [stem]
 ++++
-\frac{u_i^{n+1} - u_i^n}{\Delta t} = \theta f(u_{i}^{n+1}) + (1-\theta)f(u_{i}^{n})
+ M\frac{u^{n+1}-u^n}{\Delta t}+
+ \theta F(u^{n+1},t^{n+1})+(1-\theta)F(u^n,t^n)=0 .
 ++++
 
-where stem:[u_i^n] is the numerical solution at the stem:[i]-th spatial point and stem:[n]-th time step, stem:[\Delta t] and stem:[\Delta x] are the time and spatial step sizes, and stem:[\theta] is a parameter that determines the weighting between the current and previous time steps.
-
-When stem:[\theta=0], the scheme reduces to the backward difference formula, whereas when stem:[\theta=1], it reduces to the forward difference formula.
-
-For stem:[\theta=0.5], the scheme is known as the **Crank-Nicolson scheme**, which is a popular choice due to its stability and accuracy. The theta scheme is widely used in numerical simulations of heat transfer, fluid flow, and other physical phenomena.
-
+The formula gives backward Euler at stem:[\theta=1] and forward Euler at stem:[\theta=0].
+The default weight for `Theta` is 0.5, which averages both residuals (Crank–Nicolson).
 == Stabilized finite element methods
-:adr: advection diffusion reaction
 
-Stabilized finite element methods are a class of numerical methods used to solve partial differential equations (PDEs).
-These methods are designed to overcome the limitations of traditional finite element methods, which can suffer from numerical instabilities and inaccuracies when applied to certain types of PDEs, such as those with convection-dominated or highly oscillatory solutions.
+Start with the xref:theory.adoc[Galerkin form]. The equation option `stabilization` defaults to false.
+The xref:advection-skew/index.adoc[oblique advection study] switches it on for `equation1`.
 
-Stabilized finite element methods introduce additional terms to the weak form of the PDE, which act as stabilizers to improve the accuracy and stability of the numerical solution.
-These terms are typically chosen to balance the effects of convection, diffusion, and reaction in the PDE, and to ensure that the numerical solution satisfies certain physical and mathematical constraints.
+[source,ini]
+----
+[cfpdes.equation1]
+stabilization=1
+stabilization.type=unusual-gls
+----
 
-There are several types of stabilized finite element methods, including **streamline diffusion**, **Petrov-Galerkin**, and **least-squares** methods.
-Each method has its own strengths and weaknesses, and the choice of method depends on the specific problem being solved.
+For constant scalar diffusion and stationary advection–diffusion–reaction, define the element residual
+stem:[R_K(u_h)=-c\Delta u_h+\boldsymbol\beta\cdot\nabla u_h+a u_h-f].
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassemblystabilizationgls.hpp#L169-L366[assembly] adds a weighted residual term
+stem:[\sum_K \tau_K(R_K(u_h),P_K(w_h))_K] to the weak equation.
+Here stem:[\tau_K] is an element weight, and the test operator in this setting is
+stem:[P_K(w_h)=\boldsymbol\beta\cdot\nabla w_h+s(-c\Delta w_h+a w_h)].
 
-Stabilized finite element methods have been successfully applied to a wide range of PDE problems, including fluid dynamics, heat transfer, and structural mechanics.
-They have also been used in the development of advanced simulation tools for engineering and scientific applications.
-
-{cfpdes} toolbox provides the possibility to use stabilized finite element methods (GaLS and SUPG) for equations such as the {adr} equation.
-
-=== GaLS
-The Galerkin least squares formulation is a stabilized finite element method used to solve partial differential equations. The variational formulation of the Galerkin least squares method is given by:
-
-Find stem:[u \in V] such that
-
-[stem]
-++++
-a(u,v) = l(v) \quad \forall v \in V
-++++
-
-where stem:[V] is a finite element space, stem:[a] is the bilinear form defined by, for stem:[(u,v) \in V \times V)]
-
-[stem]
-++++
-a(u,v) = \int_{\Omega} \left( \epsilon \nabla u \cdot \nabla v + \beta \nabla u \cdot v + \gamma u v \right) dx + \int_{\partial \Omega} \alpha u v ds
-++++
-
-and stem:[l] is the linear form defined by
-
-[stem]
-++++
-l(v) = \int_{\Omega} f v dx
-++++
-
-
-Here, stem:[\epsilon], stem:[\beta], and stem:[\gamma] are positive constants that control the balance between diffusion, convection, and reaction in the PDE, and stem:[\alpha] is a positive constant that controls the strength of the stabilization term on the boundary.
-The Galerkin least squares method introduces additional terms to the bilinear form that act as stabilizers to improve the accuracy and stability of the numerical solution.
-These terms are chosen to minimize the residual of the PDE in a least squares sense, and are typically expressed in terms of the gradient of the solution and its higher-order derivatives.
-The Galerkin least squares method has been shown to be effective in solving a wide range of PDE problems, including convection-dominated and highly oscillatory problems.
-
-[stem]
-++++
-a_{\text{GLS}}(u,v) = a(u,v) + \tau \int_{\Omega} \left( \epsilon \nabla u - \beta u \right) \cdot \left( \epsilon \nabla v - \beta v \right) dx + \tau \int_{\Omega} \gamma u v dx
-++++
-
-where stem:[\tau] is a positive constant that controls the strength of the stabilization term.
-The first term in the additional terms is a diffusion term that penalizes the gradient of the solution, while the second term is a convection term that penalizes the solution itself.
-The third term is a reaction term that ensures that the numerical solution satisfies certain physical and mathematical constraints.
-The Galerkin least squares method with these additional terms has been shown to be effective in improving the accuracy and stability of the numerical solution for a wide range of PDE problems.
-
-=== SUPG
-
-The Streamline Upwind Petrov Galerkin (SUPG) method is a stabilized finite element method used to solve partial differential equations. The additional terms in the SUPG method are given by:
-
-[stem]
-++++
-a_{\text{SUPG}}(u,v) = a(u,v) + \tau \left( \mathbf{\beta} \cdot \nabla u - \frac{1}{2} \Delta u \right) \left( \mathbf{b} \cdot \nabla v - \frac{1}{2} \Delta v \right)
-++++
-
-where stem:[\tau] is a positive constant that controls the strength of the stabilization term, stem:[\beta] is a vector field that represents the direction and magnitude of the convection term in the PDE, and stem:[\Delta] is the Laplace operator. The SUPG method introduces an additional term that penalizes the gradient of the solution in the direction of the convection term, which improves the accuracy and stability of the numerical solution for convection-dominated problems. The SUPG method has been shown to be effective in solving a wide range of PDE problems, including fluid dynamics and heat transfer.
-
-=== {cfpdes} toolbox
-
-Given a `cfpdes` equation named `myeq`, SUPG and GaLS can be used as stabilisation methods.
-In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg[advection example], set `stabilization=1` and `stabilization.type=unusual-gls` under `[cfpdes.equation1]`. Replace `equation1` with the name in your https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json[JSON model].
-
-.Stabilisation methods
+[cols="2,1,5",options="header"]
 |===
-| type |
-
-
-| `gls`      | default option
-| `supg`      |
-| `unusual-gls`  |
-
+|`stabilization.type` |stem:[s] |Effect
+|`gls` |1 |Galerkin least squares. This is the default type when stabilization is enabled.
+|`supg` |0 |Test along the streamline direction. See xref:skew-supg/index.adoc[transport on a skew mesh].
+|`unusual-gls` |−1 |Reverse the sign of the diffusion and reaction terms in the test operator.
 |===
+
+On affine triangles the element Laplacian vanishes for `Pch1`. The reaction term still matters in xref:reaction-diffusion/index.adoc[reaction and diffusion], which has zero transport velocity.
+Check the nodal range as well as an integral. Stabilization does not guarantee a discrete maximum principle.
 
 == Next steps
 
