@@ -418,5 +418,135 @@
         "sha256": "7e8f8f6676704fdfcd3bf18755d52db57ced7cc9ac6efa0e8a9514795582f3c1"
       }
     }
+  },
+  "rotating-hill": {
+    "path": "cfpdes/rotating-hill/dg1-h025-dt010/v0.112.0/r01",
+    "inputs": {
+      "case_dg.cfg": "0abd66bed5bec8535f086b655a527193f437b485629f9aff789ad56dfac14f84",
+      "case_dg.json": "8e85b4a17ab63a3dd70133b31f881949471ea70317e539ff77ef301b7aeb01e0",
+      "circle.geo": "b3ef8401232d1ffea711809fef57d4c0e03666919c39492ee31868d341959dc9"
+    },
+    "files": {
+      "fields": {
+        "id": "6b221b202db54981c18bbc4a",
+        "sha256": "45159769de176b734cb997771332754b8aae8d310b5258ec76b65d63934be68b"
+      },
+      "archive": {
+        "id": "6b221b212db54981c18bbc4d",
+        "sha256": "172fd02acb545c26996705081f82dda1d0d56bbcaf622cb1e0a43514ccb0726a"
+      },
+      "figure": {
+        "id": "6b221b212db54981c18bbc50",
+        "sha256": "13f295b9917d0203b4b8c592c7330c6136db19d7a01741ce3ee09978dc4dab52"
+      },
+      "recipe": {
+        "id": "6b221b212db54981c18bbc53",
+        "sha256": "172b2a0b195b881b64faf5221d698278d0e4bec98f636b19ed0c1b800a4e7e93"
+      }
+    }
+  },
+  "rotating-hill-coarse": {
+    "path": "cfpdes/rotating-hill/dg1-h050-dt010/v0.112.0/r01",
+    "inputs": {
+      "case_dg.cfg": "5af80e3172f9a4a2a4b508c5bdfd7a9a99294d5fb30229dce52540035acb7aeb",
+      "case_dg.json": "3f19ff53abf5e4b0e8651354b1e2a00cf0681ce01d6453ce84528ed346808313",
+      "circle.geo": "b3ef8401232d1ffea711809fef57d4c0e03666919c39492ee31868d341959dc9"
+    },
+    "files": {
+      "fields": {
+        "id": "6b221b212db54981c18bbc59",
+        "sha256": "b44433dd057d9f4abb5ea395e3b7760047069659211100cbb364a67cb48a552a"
+      },
+      "archive": {
+        "id": "6b221b222db54981c18bbc5c",
+        "sha256": "3c28bd1018f689d4cc71bd799672049df5f47c7570e99b37baa7cf1df818cb84"
+      },
+      "figure": {
+        "id": "6b221b222db54981c18bbc5f",
+        "sha256": "d43daa574e01a587e5b1fb79a02509c80f32f4a9e26117735efc4b58162e930f"
+      },
+      "recipe": {
+        "id": "6b221b222db54981c18bbc62",
+        "sha256": "484a3a47887443b302aae2cad0d697d38043cf6562d70f2554a5afcd3484fe2c"
+      }
+    }
+  },
+  "rotating-hill-dt02": {
+    "path": "cfpdes/rotating-hill/dg1-h050-dt020/v0.112.0/r01",
+    "inputs": {
+      "case_dg.cfg": "c8eb1a321d6887abda661e08ca23b8bd6081c0ca4ec580ab2721bf5280b4843c",
+      "case_dg.json": "3f19ff53abf5e4b0e8651354b1e2a00cf0681ce01d6453ce84528ed346808313",
+      "circle.geo": "b3ef8401232d1ffea711809fef57d4c0e03666919c39492ee31868d341959dc9"
+    },
+    "files": {
+      "fields": {
+        "id": "6b221b222db54981c18bbc68",
+        "sha256": "5c28528cf010a65316f7e4e4f397f256e0665baf653d96cf115eb3d75adeb905"
+      },
+      "archive": {
+        "id": "6b221b222db54981c18bbc6b",
+        "sha256": "860e262993e622ca67965f29236bee9aff314b74771128caaa618f0c364eff3d"
+      },
+      "figure": {
+        "id": "6b221b222db54981c18bbc6e",
+        "sha256": "f6ecdf115a26957339a2b6c390d75981c4808dd7f1362382a4adafa84c3082d2"
+      },
+      "recipe": {
+        "id": "6b221b222db54981c18bbc71",
+        "sha256": "158e24e5a5c8ed0d26722717eb8bce284cb890d6537b07210e12e637e8de77cd"
+      }
+    }
+  },
+  "rotating-hill-dt04": {
+    "path": "cfpdes/rotating-hill/dg1-h050-dt040/v0.112.0/r01",
+    "inputs": {
+      "case_dg.cfg": "df232d5f9c82e61c7e08615d321319b959993d68c903b4daf334d2236ba521df",
+      "case_dg.json": "3f19ff53abf5e4b0e8651354b1e2a00cf0681ce01d6453ce84528ed346808313",
+      "circle.geo": "b3ef8401232d1ffea711809fef57d4c0e03666919c39492ee31868d341959dc9"
+    },
+    "files": {
+      "fields": {
+        "id": "6b221b232db54981c18bbc77",
+        "sha256": "083c04d1eaa53c48649c6d6fdf1efd237d4fb0501fe670b09872a62eab3b434e"
+      },
+      "archive": {
+        "id": "6b221b232db54981c18bbc7a",
+        "sha256": "c3801b6d21a37544d12c1c6448cd4f3bb4458f19ddc53aa0a2a8ec6d59b43f78"
+      },
+      "figure": {
+        "id": "6b221b232db54981c18bbc7d",
+        "sha256": "3d8b7b83d54f472ea3e0ef97628c36deac2396552949c763368b27a279639251"
+      },
+      "recipe": {
+        "id": "6b221b232db54981c18bbc80",
+        "sha256": "cbf2161a63b6e7fb3503d5d14472f638975a4f3ff24355f496dcba5e3806e8d6"
+      }
+    }
+  },
+  "rotating-hill-wide": {
+    "path": "cfpdes/rotating-hill/dg1-h100-dt010/v0.112.0/r01",
+    "inputs": {
+      "case_dg.cfg": "cb57a0efddf60b315b909c3ea94079358c6e2c7e98be5f0b0308b69e2769fdd7",
+      "case_dg.json": "870d411be4716ef0ebe5dd227a54a4fc046ee1e3149f68eac7cfa09477f574ee",
+      "circle.geo": "fda41258cfc8714068e2cc04ebddcef9ffd96f8937ca0e5ddb0c6079f0177082"
+    },
+    "files": {
+      "fields": {
+        "id": "6b221b232db54981c18bbc86",
+        "sha256": "afb52bb439d5a3d36099bfa9abec40a7dba232044ad80154a9ca574d0a46d48a"
+      },
+      "archive": {
+        "id": "6b221b232db54981c18bbc89",
+        "sha256": "c9ca8a6ebe101f0d078055111b794b1384cc863e9761ff643018604231321fc4"
+      },
+      "figure": {
+        "id": "6b221b232db54981c18bbc8c",
+        "sha256": "0de4ca6345ca19c946a606498fee184f7d52a55e98fb297d724516de9ba02aa7"
+      },
+      "recipe": {
+        "id": "6b221b232db54981c18bbc8f",
+        "sha256": "fd54f23d2e871152352e715d6a4e74fef703cac550579eeddddb0a8cb51e48cb"
+      }
+    }
   }
 }

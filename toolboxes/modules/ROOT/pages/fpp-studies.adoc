@@ -97,6 +97,18 @@ fpp run cfpdes predator-h5-dt05 --output feelppdb/h5-dt05
 fpp run cfpdes predator-pilot --output feelppdb/early
 ----
 
+Track a xref:cfpdes:rotating-hill/index.adoc[rotating Gaussian hill] with discontinuous linear elements.
+The first three commands vary the mesh target. The last two change the time step on the middle mesh.
+
+[source,bash]
+----
+fpp run cfpdes rotating-hill
+fpp run cfpdes rotating-hill-coarse
+fpp run cfpdes rotating-hill-wide
+fpp run cfpdes rotating-hill-dt02
+fpp run cfpdes rotating-hill-dt04
+----
+
 Compare xref:cfpdes:taylor-green-vortex/index.adoc[Taylor–Green transport] at three Péclet numbers in a square and a cube.
 The final command checks a finer 3D grid over the first 0.2 time units.
 

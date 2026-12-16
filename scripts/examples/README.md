@@ -39,8 +39,8 @@ the external commands, the measurements and their input hashes.
 Keep Girder identifiers and SHA-256 digests in `cfpdes-results.json`.
 Record new outputs in a new revision before updating a published study.
 
-Check the hash before extracting each archive. For Taylor–Green and the two
-spinodal runs, follow the instructions below. For the remaining archives,
+Check the hash before extracting each archive. For the rotating hill,
+Taylor–Green and the two spinodal runs, follow the instructions below. For the remaining archives,
 run `python replay.py`
 inside the extracted directory with NumPy and VTK installed. It reads
 the saved EnSight fields or the bridge probe table. For Bratu and
@@ -84,6 +84,28 @@ python -m unittest discover -s scripts/examples -p test_phase_series.py
 ```
 
 The lightweight catalog tests read the CSV files and input references offline.
+
+### Replay a rotating Gaussian hill
+
+Use the run ZIP for a single target size and time step. From its root,
+rebuild the 158 DG frames and the figure with the scripts in that archive.
+
+```bash
+uv run --python 3.11 --with numpy==2.1.1 --with vtk==9.3.1 python hill_series.py . replay
+uv run --python 3.11 --with numpy==2.1.1 --with matplotlib==3.9.2 python plot_hill.py replay/fields.zip hill.png
+```
+
+Compare `replay/history.csv` with `history.csv` and the matching file in
+`cfpdes/attachments/rotation`. The time grid spans 0 to 6.28 at intervals
+of 0.04. A solver statistic at 6.29 has no matching frame. The element mean
+and both gradients reconstruct three separate values per triangle. Merging
+vertices loses jumps and changes extrema. Check the mass, squared norm and
+squared error against the statistics before publishing the two ZIP files.
+
+Run `test_hill_series.py` with NumPy to check a discontinuous field on two
+triangles, an analytical Gaussian integral and the time join. In the gallery,
+switch between mesh sizes at the final time and check the signed error view.
+The viewer checks the field ZIP against `rotation/runs.js` before decoding it.
 
 ### Reproduce the Taylor–Green comparison
 

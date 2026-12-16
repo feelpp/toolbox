@@ -85,6 +85,15 @@ class CoefficientFormTests(unittest.TestCase):
         "predator-pilot": (5, 0.25, 50),
     }
 
+    hills: ClassVar[dict] = {
+        # Target size, step, final L² error, mass change (%) and peak distance.
+        "rotating-hill-wide": (0.1, 0.01, 0.013725, -0.2362, 0.00473),
+        "rotating-hill-coarse": (0.05, 0.01, 0.003903, -0.1349, 0.02418),
+        "rotating-hill": (0.025, 0.01, 0.002071, -0.0729, 0.00321),
+        "rotating-hill-dt02": (0.05, 0.02, 0.004002, -0.1349, 0.02418),
+        "rotating-hill-dt04": (0.05, 0.04, 0.005426, -0.1349, 0.02418),
+    }
+
     transport: ClassVar[dict] = {
         # Dimension, Péclet number and retained mass (%) at the last export.
         "taylor-2d-pe10": (2, 10, 67.58),
@@ -127,11 +136,13 @@ class CoefficientFormTests(unittest.TestCase):
         phase = (self.data / "phase/phase.js").read_text()
         transport = (self.data / "transport/runs.js").read_text()
         viewers = {
+            "rotating-hill": (self.data / "rotation/runs.js").read_text(),
             "prey-predator": population,
             "cahn-hilliard": phase,
             "taylor-green-vortex": transport,
         }
         studies = {
+            **dict.fromkeys(self.hills, "rotating-hill"),
             **dict.fromkeys(self.transport, "taylor-green-vortex"),
             "phase-2d": "cahn-hilliard",
             "spinodal-2d": "cahn-hilliard",
@@ -167,6 +178,63 @@ class CoefficientFormTests(unittest.TestCase):
                     viewer = viewers[folder]
                     self.assertIn(resource["sha256"], viewer)
                     self.assertIn(resource["id"], viewer)
+
+    def test_hill_inputs(self):
+        """Check the five DG runs use the same flow, output cadence and element data."""
+        for name, (h, step, *_) in self.hills.items():
+            with self.subTest(case=name):
+                root = ROOT / RELEASE / "cfpdes" / name
+                cfg = (root / "case_dg.cfg").read_text().splitlines()
+                self.assertIn(f"directory=toolboxes/coefficientformpdes/adr/{name}", cfg)
+                self.assertIn("time-stepping=Theta", cfg)
+                self.assertIn("time-stepping.theta.value=0.5", cfg)
+                self.assertIn(f"time-step={step}", cfg)
+                self.assertIn(f"freq={round(0.04 / step)}", cfg)
+                model = json.loads((root / "case_dg.json").read_text())
+                self.assertEqual(model["Meshes"]["cfpdes"]["Import"]["hsize"], h)
+                setup = model["Models"]["equation1"]["setup"]
+                self.assertEqual(setup["unknown"]["basis"], "Pdh1")
+                self.assertEqual(setup["coefficients"], {"d": 1, "beta": "{y,-x}:x:y"})
+                post = model["PostProcess"]["cfpdes"]
+                self.assertEqual(post["Exports"]["fields"], ["equation1.solution"])
+                for i, key in enumerate(("dx", "dy")):
+                    slope = post["Exports"]["expr"][key]
+                    self.assertEqual(slope["representation"], ["element"])
+                    self.assertIn(f"equation1_grad_u_{i}", slope["expr"])
+                self.assertEqual(post["Measures"]["Statistics"]["error2"]["quad"], 8)
+
+    def test_hill_series(self):
+        """Compare every peak with the clockwise orbit at its actual export time."""
+        page = (self.pages / "rotating-hill/index.adoc").read_text()
+        self.assertIn('src="../_attachments/rotation/index.html"', page)
+        for name, (_, _, error, drift, distance) in self.hills.items():
+            with self.subTest(case=name):
+                path = f"rotation/{name}.csv"
+                self.assertIn(f"xref:attachment${path}[", page)
+                with (self.data / path).open(newline="") as stream:
+                    rows = [
+                        {k: float(v) for k, v in row.items()} for row in csv.DictReader(stream)
+                    ]
+                self.assertEqual(len(rows), 158)
+                for i, r in enumerate(rows):
+                    self.assertTrue(all(map(math.isfinite, r.values())))
+                    t = i * 0.04
+                    self.assertAlmostEqual(r["time"], t)
+                    x = 0.3 * (math.cos(t) + math.sin(t))
+                    y = 0.3 * (math.cos(t) - math.sin(t))
+                    self.assertAlmostEqual(r["exact_x"], x)
+                    self.assertAlmostEqual(r["exact_y"], y)
+                    self.assertAlmostEqual(
+                        r["peak_distance"], math.hypot(r["peak_x"] - x, r["peak_y"] - y)
+                    )
+                    change = 100 * (r["mass"] / rows[0]["mass"] - 1)
+                    self.assertAlmostEqual(r["mass_drift_pct"], change)
+                    self.assertGreater(r["l2_error"], 0)
+                final = rows[-1]
+                self.assertAlmostEqual(final["l2_error"], error, places=6)
+                self.assertAlmostEqual(final["mass_drift_pct"], drift, places=4)
+                self.assertAlmostEqual(final["peak_distance"], distance, places=5)
+                self.assertIn(f"{error:.6f}", page)
 
     def test_transport_inputs(self):
         """Check the absorbing wall, prescribed flow and time grid in both domains."""
