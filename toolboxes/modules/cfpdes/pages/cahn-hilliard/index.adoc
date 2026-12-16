@@ -1,87 +1,272 @@
-= Cahn–Hilliard phase separation
-:description: Track the order parameter in 2D and compare the setup with the earlier 3D illustration.
+= Cahn–Hilliard phase separation in 2D and 3D
+:description: Follow the order parameter and chemical potential from a small disturbance to separated phases. Check mass and free energy on the square and in the cube.
 :page-tags: case
-:page-illustration: gallery/phase.png
+:page-illustration: cahn-hilliard/cube.png
 :stem: latexmath
 :page-parent: index.adoc
+:shipped: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard
 
-xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc#scalar-balance[Theory] · xref:manual.adoc#input-map[JSON and CFG] · xref:coefficientformpdes.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-The shipped 2D experiment evolves two fields on the unit square.
-The earlier 3D rendering below illustrates the phenomenon on a different configuration.
+anchor:_explore_the_recorded_field[]How can an almost uniform mixture separate into distinct regions while its mean composition stays at 0.5?
+Watch the order parameter stem:[c] on the left. The chemical potential stem:[\mu] on the right drives the redistribution.
+The graph below the fields shows where the free energy goes.
 
-.Initial and last recorded order parameter on a shared scale
-image::gallery/phase.png[alt="Initial sinusoidal order parameter and its last recorded value",link=self]
+Select *2D · Phase separation* and go back to the first frame. Press *Play* to see small fluctuations grow and neighboring domains merge.
+For *3D · Phase separation*, move the height slider to stem:[z=0.5] and switch from *Cutaway* to *XY section*. The measurements always cover the whole domain.
 
-== Mixed formulation
+xref:attachment$phase/index.html[Open the time viewer in a full window] · <<_inputs_and_checks,Run with fpp>> · <<measurements,Download the data>>
 
-Use stem:[c] for the order parameter and stem:[\mu] for the chemical potential.
-The two flux coefficients in the JSON are stem:[-M\nabla\mu] and stem:[\lambda\nabla c].
-Consequently the model reads
+[pass]
+++++
+<iframe src="../_attachments/phase/index.html" title="Cahn–Hilliard fields, time controls and free energy" style="border:0;width:100%;height:1120px;display:block" loading="lazy"></iframe>
+++++
+
+The colors stay on a fixed scale for each field throughout a run. *Rescale each frame* reveals weak fluctuations but changes the meaning of the colors over time.
+*Mesh* shows the triangles on the displayed surface. The two sliders for the cube change the view of a single 3D solution.
+
+[[_mixed_formulation]]
+== Why use two equations?
+
+Let stem:[\Omega] be the unit square or cube. Length, time and the model parameters are dimensionless.
+The order parameter distinguishes the two phases. Values near 0 and 1 minimize the local energy density stem:[F].
+A positive gradient penalty stem:[\lambda] makes sharp changes in composition expensive.
 
 [stem]
 ++++
-\partial_t c = \nabla\cdot(M\nabla\mu),\qquad
-\mu=-\lambda\Delta c+F'(c),\qquad F(c)=100c^2(1-c)^2 .
+ E[c]=\int_\Omega \left(F(c)+\frac{\lambda}{2}\lvert\nabla c\rvert^2\right)\,\mathrm{d}x,
+ \qquad F(c)=A c^2(1-c)^2 .
 ++++
 
-The initial state is stem:[c=\sin(2\pi x)\sin(2\pi y)] and stem:[\mu=0].
-The JSON sets stem:[M=1] and stem:[\lambda=10^{-5}]. With no prescribed boundary fluxes, integration of the first equation predicts conservation of the integral of stem:[c].
-Both variables use continuous piecewise linear elements. In `Models.equation1.setup.coefficients.gamma`, the two half-weighted gradients both use the current chemical potential. Their sum gives the full current gradient.
-The second equation sets `a=1` and uses `f` for the derivative of the double-well potential. The CFG leaves the time integrator at its xref:manual.adoc#_time_scheme[BDF default].
+The chemical potential is the variation of this energy with respect to stem:[c].
+With constant mobility stem:[M>0], the material flux is stem:[\boldsymbol J=-M\nabla\mu]. Conservation gives the mixed system
 
-== Check mass over time
+[stem]
+++++
+\begin{aligned}
+ \partial_t c &= \nabla\cdot(M\nabla\mu),\\
+ \mu &= F'(c)-\lambda\Delta c,\\
+ F'(c) &= 2A c(1-c)(1-2c).
+\end{aligned}
+++++
 
-The CFG requests increments of stem:[2.5\times10^{-6}] up to stem:[2.5\times10^{-4}].
-There are 100 saved states, including the initial state, through stem:[2.475\times10^{-4}].
-The mesh has 242 triangles and 142 nodes. Integrating the nodal interpolant gives an initial mass of −0.000288820.
-The largest absolute drift over the recorded series is stem:[8.69\times10^{-9}] or less.
-Use an absolute measure because the integral is close to zero. The last field ranges from −0.1769 to 1.1084.
-This coarse mesh tests mass conservation. It cannot resolve the thin interface reliably.
+Eliminating stem:[\mu] would introduce fourth derivatives of stem:[c].
+Keeping both unknowns lets the coefficient form PDE solver use continuous piecewise linear finite elements for each field.
+Only stem:[c] has a time derivative. The second equation determines stem:[\mu] from the current composition.
 
-Let stem:[I(t)=\int_\Omega c(\boldsymbol x,t)\,\mathrm{d}\boldsymbol x].
-The upper curve reaches 1.22017 at stem:[t=3\times10^{-5}]. This overshoot coexists with small mass drift because the integral does not constrain the nodal range.
+=== Walls and initial state
 
-.Extrema and mass drift at the saved times
-image::gallery/phase-history.png[alt="Nodal extrema over 100 saved states and change in the integral scaled by a billion",link=self]
+On every side of the square and every face of the cube, stem:[\boldsymbol n] points out of the domain.
 
-xref:attachment$gallery/phase.csv[Order parameter and chemical potential statistics (CSV)]
+[cols="1,2,2",options="header"]
+|===
+|Condition |Physical meaning |Implementation
+|stem:[M\nabla\mu\cdot\boldsymbol n=0] |No material crosses the wall. |The first equation has zero natural flux.
+|stem:[\lambda\nabla c\cdot\boldsymbol n=0] |The wall favors neither phase. |The second equation has zero natural flux.
+|===
 
-== Earlier illustrations
+Both conditions follow from the weak form when `BoundaryConditions` is empty. Setting stem:[c=0] or stem:[\mu=0] on the walls would change the problem.
+For any test functions stem:[q,v\in H^1(\Omega)], the two equations use the domain inner product stem:[(\cdot,\cdot)] as follows.
 
-The older 2D and 3D renderings have no matching run record for the configuration above.
-Only a two-dimensional CFG is supplied here.
+[stem]
+++++
+\begin{aligned}
+ (\partial_t c,q)+(M\nabla\mu,\nabla q)&=0,\\
+ (\mu,v)-(F'(c),v)-(\lambda\nabla c,\nabla v)&=0.
+\end{aligned}
+++++
 
-.Earlier two-dimensional field
-image::cahn-hilliard/ch-2d.png[alt="Historical 2D phase field",width=480]
+The two phase separation runs start from a mean of one half with ten fixed cosine modes.
+Each mode is a product of cosines with integer multiples of stem:[\pi] in each coordinate and an amplitude of stem:[+0.001] or stem:[-0.001].
+The exact lists are in the two JSON files. This makes the initial perturbation repeatable across launches.
+The initial export contains stem:[\mu=0] as a starting value. The first coupled solve computes the chemical potential.
 
-.Earlier three-dimensional field
-image::cahn-hilliard/ch-3d-t6e-3.png[alt="Historical 3D phase separation",width=480]
+=== Which length scales grow?
 
-link:https://www.youtube.com/watch?v=jWtrfdn_Kjs[Original 2D film] · link:https://www.youtube.com/watch?v=zf2a60s4I8c[Original 3D film]
+A small Fourier mode of wavenumber stem:[k] near stem:[c=1/2] grows at the linearized rate
+stem:[\sigma(k)=M k^2(A-\lambda k^2)], because stem:[F''(1/2)=-A].
+Longer waves can grow while the gradient penalty damps high frequencies.
+The fastest growing wavelength in the continuous dispersion relation is stem:[2\pi\sqrt{2\lambda/A}].
 
-== Inputs and checks
+The square uses stem:[A=100], giving a wavelength of about 0.089.
+The cube uses stem:[A=10], giving about 0.281, so that the coarser 3D grid can represent the growing structure.
+The two meshes, initial modes, well heights and time steps differ. The runs illustrate the same mechanism. They cannot isolate the effect of dimension or establish a convergence rate.
 
-link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.cfg[ch.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.json[ch.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard/square2d.geo[square2d.geo]
+[[_inputs_and_checks]]
+== Run the examples
 
-The run used one MPI rank and one CPU with 4 GiB requested and a ten-minute time limit. Elapsed time was 22 s.
-Use the xref:ROOT:fpp-studies.adoc[Toolbox catalog] with the installed `fpp` command.
+Follow the xref:ROOT:fpp-studies.adoc[launcher and external catalog guide]. Start in a fresh directory and preview the driver and output path.
 
 [source,bash,role=wrap]
 ----
-fpp run cfpdes phase-2d --dry-run
+fpp list cfpdes --online
+fpp run cfpdes spinodal-2d --dry-run
+fpp run cfpdes spinodal-2d
+fpp run cfpdes spinodal-3d
 fpp run cfpdes phase-2d
 ----
 
-Output goes under `feelppdb`. For an offline run, extract the archive below and add `--catalog v0.112.0/catalog.json` to the command. Use `python replay.py` with NumPy and VTK to verify the recorded measurements without running the solver.
+Each CFG selects a different directory under `feelppdb`. Use `--output` to choose another destination.
+For an offline run, extract a single run ZIP and add `--catalog v0.112.0/catalog.json` to the corresponding command from that directory.
 
-== Explore the recorded field
+[cols="1,2,2,2",options="header"]
+|===
+|Setting |`spinodal-2d` |`spinodal-3d` |`phase-2d`
+|Initial stem:[c] |Cosine modes near 0.5 |Cosine modes near 0.5 |stem:[\sin(2\pi x)\sin(2\pi y)]
+|stem:[A,\lambda] |100, 0.01 |10, 0.01 |100, 0.00001
+|Mesh |100 × 100 squares split into triangles |16 × 16 × 16 cells split into tetrahedra |Unstructured square
+|Nodes |10,201 |4,913 |142
+|Elements |20,000 |24,576 |242
+|stem:[\Delta t] |0.00000125 |0.0001 |0.0000025
+|CFG stop |0.000125 |0.0061 |0.00025
+|Last saved time |0.00012375 |0.006 |0.0002475
+|Saved states |100 |61 |100
+|Input files
+|xref:ROOT:attachment$fpp/v0.112.0/cfpdes/spinodal-2d/ch.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/spinodal-2d/ch.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/spinodal-2d/square.geo[GEO]
+|xref:ROOT:attachment$fpp/v0.112.0/cfpdes/spinodal-3d/ch.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/spinodal-3d/ch.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/spinodal-3d/cube.geo[GEO]
+|{shipped}/ch.cfg[CFG] · {shipped}/ch.json[JSON] · {shipped}/square2d.geo[GEO]
+|===
 
-The viewer shows the last exported state at stem:[t=0.0002475]. The archive contains all 100 saved states.
+The three runs used the installed Feel++ 0.112.0 solver on Ubuntu 24.04 under Slurm, with one MPI rank and one CPU each.
+The square and cube requested 8 GiB each and ran for 125 s and 168 s, respectively.
+The shipped case requested 4 GiB and ran for 22 s.
+The time limit was ten minutes per job. Peak memory was unavailable.
 
-https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbba5/download[Open the order parameter and chemical potential (.vtkjs),role=vtk-scene]
+=== Map the terms to JSON and CFG
 
-https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbb9f/download[Inputs, measurements and EnSight ZIP] · https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbba8/download[Run details and checksums]
+The xref:theory.adoc#scalar-balance[coefficient form] places `gamma` inside a divergence with a positive sign.
+In `Models.cfpdes.equations` the entries `equation1` and `equation2` refer to the following settings under `Models.<equation>.setup`.
+
+[cols="1,2,3",options="header"]
+|===
+|Equation |JSON key |Value and role
+|Both |`unknown.basis` |`Pch1` for scalar continuous linear elements.
+|1 |`unknown.symbol` and `coefficients.d` |`c` and `1` supply the time derivative.
+|1 |`coefficients.gamma` |stem:[-M\nabla\mu] uses the gradient of `equation2`.
+|2 |`unknown.symbol` and `coefficients.a` |`mu` and `1` supply the chemical potential term. Leave `d` unset.
+|2 |`coefficients.gamma` |stem:[\lambda\nabla c] uses the gradient of `equation1`.
+|2 |`coefficients.f` |Use the derivative of the double well. The energy density itself gives a different equation.
+|===
+
+For example, the 3D first equation uses three gradient components. The 2D expression omits the third component and its symbol.
+
+[source,json,role=wrap]
+----
+{
+  "d": "1",
+  "gamma": "{-M*equation2_grad_mu_0,-M*equation2_grad_mu_1,-M*equation2_grad_mu_2}:equation2_grad_mu_0:equation2_grad_mu_1:equation2_grad_mu_2:M"
+}
+----
+
+The JSON sets `Parameters.M` to 1, assigns the material to `Omega` and requests both fields through `PostProcess.cfpdes.Exports.fields`.
+In each new CFG, `case.dimension` selects the dimension, `[ts]` specifies the time grid and `[cfpdes.equation1]` selects xref:manual.adoc#_time_scheme[first-order BDF].
+The shipped case uses the default BDF scheme. Its two half-weighted gradients both reference the current chemical potential.
+
+== Read the results
+
+=== Square and cube
+
+On the square the initially weak pattern develops narrow bands. As neighboring regions merge, the interfaces become shorter and fewer.
+
+.Order parameter on the square, with one color scale for all three times
+image::cahn-hilliard/spinodal-2d.png[alt="A small initial modulation grows into interlaced bands that broaden over time",link=self]
+
+In the cube, the central section cuts through connected three-dimensional regions.
+Use *Cutaway* to check whether a patch continues into the next layer. An isolated spot in a section need not be a separate droplet in the volume.
+
+.Middle plane of the cube at three saved times
+image::cahn-hilliard/spinodal-3d.png[alt="The concentration on the z equals one half plane at three times through 0.006",link=self]
+
+[[_check_mass_over_time]]
+=== Mass and energy
+
+Test the first equation with stem:[q=1]. With zero normal flux, the integral of the order parameter stays constant.
+Testing instead with stem:[q=\mu] and using the second equation gives the continuous energy law
+
+[stem]
+++++
+ m(t)=\int_\Omega c\,\mathrm{d}x,\qquad
+ \frac{\mathrm{d}m}{\mathrm{d}t}=0,\qquad
+ \frac{\mathrm{d}E}{\mathrm{d}t}=-\int_\Omega M\lvert\nabla\mu\rvert^2\,\mathrm{d}x\leq 0 .
+++++
+
+In the two spinodal runs, the bulk energy falls as regions approach the preferred compositions. The gradient energy initially rises as interfaces appear.
+Check the *total* energy. Its decline at every recorded step was verified for these runs. Other time steps need their own check.
+
+[cols="3,3,4,2,2",options="header",role="study-runs"]
+|===
+|Run |Initial mass |Maximum absolute mass drift |Initial energy |Last energy
+|`spinodal-2d` |0.5000000003 |stem:[2.05\times10^{-9}] or less |6.24994 |3.34283
+|`spinodal-3d` |0.4999999597 |stem:[8.61\times10^{-10}] or less |0.624998 |0.467033
+|`phase-2d` |−0.000288820 |stem:[8.69\times10^{-9}] or less |34.2690 |1.94669
+|===
+
+These statistics include the initial export and end at the last saved times in the input table.
+Each simplex contributes its area or volume times the mean of its nodal values to the mass.
+For the energy, integrate the quartic potential of the linear interpolant and the squared element gradient. Averaging the nodal potential would give a different result.
+A separate quadrature check reproduced the integrals to within stem:[10^{-11}] across all 261 states.
+
+=== Why does the shipped sine wave look different?
+
+`phase-2d` starts with both positive and negative values. Its initial integral is close to zero, so use an absolute drift instead of a relative error.
+The nodal maximum reaches 1.22017 at stem:[t=0.00003]. At the final export the range is −0.1769 to 1.1084.
+Conservation of the integral does not constrain the nodal range to the interval from 0 to 1.
+With only 242 triangles and a much smaller gradient penalty this run is useful for checking the balance, but the mesh cannot resolve the thin interface reliably.
+
+.Extrema and mass drift for the shipped sine wave
+image::gallery/phase-history.png[alt="The nodal maximum exceeds one while the mass changes by less than nine billionths",link=self]
+
+[[measurements]]
+== Reuse the fields and measurements
+
+The CSV files include both energy contributions, the integral of stem:[c] and extrema of both fields.
+The run ZIP contains the inputs and EnSight series. Open `export/Export.case` in ParaView.
+The fields ZIP used by the viewer stores the mesh and both nodal fields in time order.
+
+[cols="3,2,2,2,2",options="header",role="study-runs"]
+|===
+|Run |Measures |Inputs and exports |Viewer |Provenance
+|`spinodal-2d` |xref:attachment$phase/spinodal-2d/history.csv[CSV] |https://girder.math.unistra.fr/api/v1/file/6b21f1de2db54981c18bbbc4/download[Run ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21f1de2db54981c18bbbc1/download[Fields ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21f1de2db54981c18bbbca/download[Recipe]
+|`spinodal-3d` |xref:attachment$phase/spinodal-3d/history.csv[CSV] |https://girder.math.unistra.fr/api/v1/file/6b21f1de2db54981c18bbbd3/download[Run ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21f1de2db54981c18bbbd0/download[Fields ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21f1df2db54981c18bbbd9/download[Recipe]
+|`phase-2d` |xref:attachment$phase/phase-2d/history.csv[CSV] |https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbb9f/download[Run ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21f1dd2db54981c18bbbbb/download[Fields ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbba8/download[Recipe]
+|===
+
+To recompute the measurements from the cube ZIP without launching Feel++, extract it and run the following commands in that directory.
+
+[source,bash,role=wrap]
+----
+uv run --python 3.11 --with numpy==2.1.1 --with vtk==9.3.1 \
+  python phase_series.py export/Export.case replay --strength 10 --penalty 0.01
+----
+
+Compare `replay/history.csv` with `history.csv`. For the square ZIP use `--strength 100`.
+The original sine-wave ZIP includes `replay.py` for the mass and extrema. To inspect its last state separately, open the static scene below.
+
+.Sine wave at model time 0.0002475
+https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbba5/download[Order parameter and chemical potential (.vtkjs),role=vtk-scene]
+
+[[_earlier_illustrations]]
+== Interpret the earlier illustrations
+
+The earlier manual by Joubine Aghili and Christophe Prud’homme described a random disturbance around 0.5.
+An https://github.com/feelpp/feelpp/blob/36e23838719c7853cc1fc3a88c9f52da01b2ea08/toolboxes/coefficientformpdes/cahn-hilliard/ch.json[earlier solver input] used 0.63 and random noise.
+The old manual also put the bulk energy expression in the source slot where this formulation needs its derivative.
+The original meshes, random samples and solver outputs for the two pictures could not be matched to a run record.
+Use the new simulations for a reproducible study of the mechanism. Even at the same time of 0.006, the new cube is a separate calculation.
+
+[%collapsible]
+.View the original 2D and 3D illustrations
+====
+image::cahn-hilliard/ch-2d.png[Original square illustration,width=430]
+image::cahn-hilliard/ch-3d-t6e-3.png[Original cube illustration labeled t equals 0.006,width=430]
+
+https://www.youtube.com/watch?v=jWtrfdn_Kjs[Original 2D film] · https://www.youtube.com/watch?v=zf2a60s4I8c[Original 3D film]
+====
+
+== References
+
+* J. W. Cahn and J. E. Hilliard, https://doi.org/10.1063/1.1744102[Free Energy of a Nonuniform System. I. Interfacial Free Energy], _The Journal of Chemical Physics_ 28 (1958), 258–267.
+* The https://docs.fenicsproject.org/dolfinx/main/python/demos/demo_cahn-hilliard.html[DOLFINx Cahn–Hilliard example] gives the mixed weak form and a comparison with a theta time scheme.
 
 ++++
 <link rel="stylesheet" href="../_attachments/gallery/manual.css">

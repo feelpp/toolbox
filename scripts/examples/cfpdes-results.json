@@ -48,6 +48,10 @@
       "recipe": {
         "id": "6b21e6912db54981c18bbba8",
         "sha256": "f69d801b39ebfeeeb12a8f3beb600c48ed89165b6cc62762018b12fc29041092"
+      },
+      "fields": {
+        "id": "6b21f1dd2db54981c18bbbbb",
+        "sha256": "1763bd4725831396767314f581147182de5b8bd99882c66b05971b7e9ceb9797"
       }
     }
   },
@@ -178,6 +182,58 @@
       "recipe": {
         "id": "6b21e6912db54981c18bbbb8",
         "sha256": "313fdce90683238159177cf2afc2042710164628be171a9be417de16d32b67f5"
+      }
+    }
+  },
+  "spinodal-2d": {
+    "path": "cfpdes/cahn-hilliard/spinodal-2d-p1/v0.112.0/r01",
+    "inputs": {
+      "ch.cfg": "89fca32d0938a7e0a759a767f4f23debedbcb9ccbb990f6617d28120e8b6fed2",
+      "ch.json": "13101dc12213c36d4192da6c4d8c1a62f3b4ffa412bf98ba6a33f77afe61f4d4",
+      "square.geo": "c33cad949660d57d0f3b4d67b0ac18824a024ddd5af5c19435b90a8dacb1a3e8"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21f1de2db54981c18bbbc4",
+        "sha256": "6306e4d7882c61952b241b982df848f9b8d9699e8b20c3cbbc2b21d5eea6267c"
+      },
+      "figure": {
+        "id": "6b21f1de2db54981c18bbbc7",
+        "sha256": "9a32a14d807407842f7628d8c3a7a5d72652114b770f9838e6ce6567037c15d2"
+      },
+      "fields": {
+        "id": "6b21f1de2db54981c18bbbc1",
+        "sha256": "faa613fb4323119fb9e64798548610420c0c5be461ee615576391efa7eb79f36"
+      },
+      "recipe": {
+        "id": "6b21f1de2db54981c18bbbca",
+        "sha256": "48306d7ccec075870f4ad28b2cecd22832b773152ac256ae11d5bce7ca25d946"
+      }
+    }
+  },
+  "spinodal-3d": {
+    "path": "cfpdes/cahn-hilliard/spinodal-3d-p1/v0.112.0/r01",
+    "inputs": {
+      "ch.cfg": "b531188564836b711e4eece9445be065e2346225d5bc75f326ebe4b2eb017761",
+      "ch.json": "648e02d7f8b2a67aef79c8d08af7464e3a9e8395b50f961312a5d58476d007d7",
+      "cube.geo": "976562b4bd5b582da5be7accb558fbb25b40e945987a9d5aaa66a6be01056509"
+    },
+    "files": {
+      "archive": {
+        "id": "6b21f1de2db54981c18bbbd3",
+        "sha256": "6d543b7fa338531aa398b8aa61cafc3fcee84e5231caef44a6300f72a15b6a0c"
+      },
+      "figure": {
+        "id": "6b21f1de2db54981c18bbbd6",
+        "sha256": "34f074f037c8ed8f5c181f8315f9f93dafcc0fb23209b3ebc0510cfe3eb3471a"
+      },
+      "fields": {
+        "id": "6b21f1de2db54981c18bbbd0",
+        "sha256": "1335647cdd71eecbdadd9e37e2eb4cd11f9aaf603f045682fa5c9a50581a756c"
+      },
+      "recipe": {
+        "id": "6b21f1df2db54981c18bbbd9",
+        "sha256": "8c4dd3c189431f5316af039e12d0ecacc66d12425b300220b0f8b760d5c61dc5"
       }
     }
   }
