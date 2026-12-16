@@ -1,37 +1,273 @@
 = Rotating Gaussian hill
-:description: Compare a transported peak with its initial position after nearly one revolution.
+:description: Follow a Gaussian tracer on a disk with discontinuous linear elements. Measure the error in its shape, position and mass as the mesh and time step change.
 :page-tags: case
-:page-illustration: gallery/hill.svg
+:page-illustration: rotating-hill/hill.png
 :stem: latexmath
+:page-jupyter: true
+:jupyter-language-name: python
+:jupyter-language-version: 3.11
 :page-parent: index.adoc
+:cf-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:dataset: https://girder.math.unistra.fr/api/v1/file
+:example: {cf-src}/coefficientformpdes/cases/adr/rotating_hill
 
-xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc#scalar-balance[Theory] · xref:manual.adoc#input-map[JSON and CFG] · xref:coefficientformpdes.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-Compare a transported peak with its initial position after nearly one revolution.
+How closely does a rotating tracer return to its initial shape?
+A rigid rotation preserves the peak height, the mass and the width of the Gaussian.
+After nearly one turn the finest computation has a peak of *1.00124* and has lost *0.0729%* of its initial mass.
 
-.Model sketch
-image::gallery/hill.svg[alt="Rotating Gaussian hill",width=610]
+Press *Play* to track the hill clockwise. Choose *Signed error* to see where the numerical solution exceeds or falls below the exact one.
+Pause and switch meshes to compare the same instant. Turn on *Mesh* to see why the measured peak moves in small jumps.
+
+xref:attachment$rotation/index.html[Open the viewer] · <<run,Run with fpp>> · <<datasets,Download the data>> · xref:attachment$rotating-hill/index.ipynb[Python notebook]
+
+[pass]
+++++
+<iframe src="../_attachments/rotation/index.html" title="Rotating hill, exact solution and signed error through time" style="border:0;width:100%;height:1110px;display:block" loading="lazy"></iframe>
+++++
+
+The viewer opens on the medium mesh near a quarter turn.
+The two concentration maps use the same scale. The error scale is symmetric about zero and fixed over time for each run.
+The viewer downloads about 20 MiB for the fine mesh. The <<comparison,static comparison>> and CSV files work without the viewer.
 
 [[case-inputs]]
-== Track the centre of a rotating Gaussian
+== Why the shape should stay the same
 
-`case_dg.cfg` loads `case_dg.json`. Under `Meshes.cfpdes.Import` the geometry is `circle.geo`, the unit disk `Omega` with target `hsize=0.025`.
-The velocity stem:[\boldsymbol{\beta}=(y,-x)] is tangent to the circular boundary `Gamma`. The JSON prescribes no inflow value.
-`Models.equation1.setup` uses `d=1` and the discontinuous linear basis `Pdh1`.
+Consider a dimensionless tracer concentration stem:[u] in the unit disk stem:[\Omega].
+The prescribed velocity stem:[\boldsymbol\beta=(y,-x)] turns each point clockwise at one radian per unit time.
+There is no physical diffusion, source or reaction.
 
-`InitialConditions.equation1.solution` sets stem:[u_0=\exp(-10((x-0.3)^2+(y-0.3)^2))].
-The CFG selects `time-stepping=Theta` with `ts.time-step=0.01` from time zero to `ts.time-final=6.29`.
-The separate BDF order entry does not select the time scheme.
+[stem]
+++++
+ \partial_t u+\boldsymbol\beta\cdot\nabla u=0,
+ \qquad
+ u(x,y,0)=\exp\!\left[-10\left((x-0.3)^2+(y-0.3)^2\right)\right].
+++++
 
-* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/rotating_hill/case_dg.cfg[case_dg.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/rotating_hill/case_dg.json[case_dg.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/rotating_hill/circle.geo[circle.geo]
+The velocity has zero divergence. On the circle the outward unit normal is stem:[\mathbf n=(x,y)], so stem:[\boldsymbol\beta\cdot\mathbf n=0].
+No characteristic enters the disk through its boundary. The initial condition determines the solution everywhere.
+Following a point of the flow gives the exact centre stem:[\mathbf c(t)] and the reference solution
 
-== Compare the peak at the actual export time
+[stem]
+++++
+ \mathbf c(t)=0.3\begin{pmatrix}\cos t+\sin t\\ \cos t-\sin t\end{pmatrix},
+ \qquad
+ u_{\rm ex}(\mathbf x,t)=\exp(-10\|\mathbf x-\mathbf c(t)\|^2).
+++++
 
-The analytical peak travels clockwise along stem:[(0.3(\cos t+\sin t),0.3(\cos t-\sin t))].
-Use the saved timestamp because one revolution takes stem:[2\pi], slightly less than 6.29.
-For each `equation1.solution` frame record the peak value and its distance from that prediction. Integrate the discontinuous field element by element and compare the total with the initial integral.
+At stem:[t=\pi/2] the peak is at stem:[(0.3,-0.3)] and at stem:[2\pi] it returns to stem:[(0.3,0.3)].
+The last saved field is at *6.28*, about 0.00319 time units before a full turn.
+Using the initial Gaussian as the reference at that instant would introduce a spurious position error.
 
-Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+=== From the model to the input files
+
+The {example}/case_dg.json[shipped model] credits the https://doc.freefem.org/tutorials/rotatingHill.html[FreeFEM rotating hill example].
+The fine run keeps its model, mesh target and time step.
+Use the medium mesh at step 0.01 as the baseline. Two variants change only the mesh size and two change only the time step.
+All five add the same exports and integral checks.
+
+[cols="2,3,4",options="header"]
+|===
+|Input |Setting |Effect
+|{example}/circle.geo[Geometry] |`Omega` and `Gamma` |The triangles cover the disk. The segments of the outer polygon carry `Gamma`.
+|`Meshes.cfpdes.Import` |`filename` and `hsize` |Load `$cfgdir/circle.geo` and set the target size. In the original geometry `h` starts at 0.05. The fine JSON requests 0.025.
+|`Models.equation1.setup` |`unknown.basis` = `Pdh1`, `unknown.symbol` = `u` |Each triangle has its own affine polynomial with three degrees of freedom.
+|`coefficients` |`d` = 1, `beta` = `"{y,-x}:x:y"` |Set the coefficient of the first time derivative and the two components of the velocity.
+|`InitialConditions.equation1.solution` |`Expression.myic` on `Omega` |Set the Gaussian at time zero. No inflow value is prescribed in the JSON.
+|===
+
+On the piecewise straight boundary, the velocity can have a small normal component along a chord.
+For the discontinuous basis, the {cf-src}/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp#L263-L282[advection assembly] penalizes interior jumps with weight stem:[|\boldsymbol\beta\cdot\mathbf n|/2] and adds a term weighted by stem:[\max(-\boldsymbol\beta\cdot\mathbf n,0)] on the boundary.
+The exact mass conservation argument applies to the circle. We measure the actual drift on each polygon.
+
+The {example}/case_dg.cfg[original CFG] selects `Theta`. The BDF order entry there is inactive.
+For the medium run the following settings make the midpoint weighting explicit.
+
+[source,ini]
+----
+[cfpdes.equation1]
+time-stepping=Theta
+time-stepping.theta.value=0.5
+
+[ts]
+time-initial=0
+time-step=0.01
+time-final=6.29
+
+[exporter]
+freq=4
+----
+
+With this time-independent linear operator the choice stem:[\theta=1/2] gives the Crank–Nicolson scheme.
+All runs save a field every 0.04 time units, including the initial state.
+For steps 0.01, 0.02 and 0.04 the respective export frequencies are 4, 2 and 1.
+The solver statistics at step 0.01 include an extra row at 6.29. The comparison uses the 158 common field times.
+
+[[run]]
+== Run the experiment
+
+Follow the xref:ROOT:fpp-studies.adoc[launcher and external catalog guide] and start in a fresh directory.
+Preview the driver, inputs and output directory, then run the medium case.
+
+[source,bash]
+----
+fpp list cfpdes --online
+fpp run cfpdes rotating-hill-coarse --dry-run
+fpp run cfpdes rotating-hill-coarse
+----
+
+To vary the mesh at step 0.01, run the coarsest and finest cases.
+
+[source,bash]
+----
+fpp run cfpdes rotating-hill-wide
+fpp run cfpdes rotating-hill
+----
+
+To vary the time step on the medium mesh, run the two larger steps.
+
+[source,bash]
+----
+fpp run cfpdes rotating-hill-dt02
+fpp run cfpdes rotating-hill-dt04
+----
+
+Each CFG sets a separate directory below `feelppdb/toolboxes/coefficientformpdes/adr/`.
+For one rank, open `np_1/cfpdes.exports/Export.case` in ParaView and inspect `np_1/cfpdes.measures/values.csv`.
+Use `--output` to select another destination.
+
+The recorded runs used the native Ubuntu 24.04 packages for Feel++ 0.112.0.
+Each Slurm job requested one MPI rank, one CPU, 8 GiB and ten minutes.
+Peak memory was unavailable. The fine run took 9 min 10 s. Allow extra time on a slower node.
+On a cluster with the native driver in the job environment, set `PARTITION` to an available partition and let `fpp` launch the MPI step.
+
+[source,bash,role=wrap]
+----
+fpp run cfpdes rotating-hill-coarse --runtime native --slurm sbatch \
+  --partition "$PARTITION" --time 00:10:00 --dry-run
+----
+
+Remove `--dry-run` to submit the job.
+
+[[comparison]]
+== Compare the five runs
+
+.The medium mesh at four saved times. The lower maps show computed minus exact values at triangle corners. The curves use the whole domain.
+image::rotating-hill/hill.png[Rotating tracer and signed errors with mass and L² error histories,link=self]
+
+=== Refine the mesh
+
+Let stem:[\Omega_h] be the polygon covered by the triangles and let stem:[u_h] be the computed field.
+Measure the total tracer mass stem:[M_h] and the absolute error stem:[E_h] at each saved time.
+
+[stem]
+++++
+ M_h(t)=\int_{\Omega_h}u_h\,d\mathbf x,\qquad
+ E_h(t)=\left(\int_{\Omega_h}(u_h-u_{\rm ex})^2\,d\mathbf x\right)^{1/2}.
+++++
+
+The initial masses differ slightly because the polygons and the piecewise linear initial fields differ.
+The table reports stem:[100(M_h(t)/M_h(0)-1)] at stem:[t=6.28] for step 0.01.
+The largest edge is measured on the mesh. It can exceed the requested size.
+
+[cols="1,1,1,1,1,1",options="header"]
+|===
+|Target size |Largest edge |Triangles |Initial mass |Mass change |L² error
+|0.1   |0.13035 |757    |0.311343 |−0.2362% |0.013725
+|0.05  |0.06785 |2,972  |0.311544 |−0.1349% |0.003903
+|0.025 |0.03335 |11,776 |0.311602 |−0.0729% |0.002071
+|===
+
+Refining the mesh reduces both the magnitude of the mass change and the L² error. The error falls by a factor of 3.52 and then 1.88.
+The fixed time step and changing polygon also affect the comparison. These three measurements do not establish a single spatial convergence order.
+
+=== Track the peak
+
+anchor:_compare_the_peak_at_the_actual_export_time[]The exact peak height is 1. On a triangle an affine polynomial attains its maximum at a corner.
+Two adjacent triangles can give different values at their shared vertex.
+We check all three values on every triangle and record the location of the largest one.
+The distance is the Euclidean distance from that corner to stem:[\mathbf c(t)].
+
+[cols="1,1,1,1",options="header"]
+|===
+|Target size |Peak at 6.28 |Distance at 6.28 |Largest distance over 158 frames
+|0.1   |0.99528 |0.00473 |0.06330
+|0.05  |0.99712 |0.02418 |0.02776
+|0.025 |1.00124 |0.00321 |0.01435
+|===
+
+The coarsest mesh happens to place a corner close to the exact peak at the final time.
+Look at *Distance to exact peak* over the whole rotation. The largest distance on the finest mesh is less than a quarter of that on the coarsest mesh.
+The computed field can slightly exceed 1 or fall below zero. The viewer keeps these values.
+
+=== Refine the time step
+
+Keep the same 2,972 triangles and compare at stem:[t=6.28].
+The third column measures the difference between two numerical fields, stem:[\|u_h^{\Delta t}-u_h^{\Delta t/2}\|_{L^2(\Omega_h)}].
+
+[cols="1,1,2",options="header"]
+|===
+|Time step |L² error against the Gaussian |L² difference to the next smaller step
+|0.04 |0.005426 |0.0028374
+|0.02 |0.004002 |0.0007124
+|0.01 |0.003903 |—
+|===
+
+Halving the step reduces the difference by a factor of *3.98*, consistent with second-order time integration on this mesh.
+The error against the Gaussian changes much less on the last halving. Refining the mesh is more effective here.
+
+== Recover the discontinuous field
+
+The `equation1.solution` export gives a mean value per triangle in this case.
+The model also exports `equation1_grad_u_0` and `equation1_grad_u_1` as element data named `dx` and `dy`.
+For triangle stem:[K] with centroid stem:[\mathbf x_K], mean stem:[\bar u_K] and constant gradient stem:[\mathbf g_K], reconstruct each corner independently.
+
+[stem]
+++++
+ u_h|_K(\mathbf x_i)=\bar u_K+\mathbf g_K\cdot(\mathbf x_i-\mathbf x_K),
+ \qquad i=1,2,3.
+++++
+
+The viewer samples the exact Gaussian at the same corners. Its signed error map can look almost blank initially even though a linear interpolant differs from a Gaussian inside each cell.
+For the reported L² error, `PostProcess.cfpdes.Measures.Statistics.error2` integrates the squared difference against the smooth Gaussian with `quad` set to 8.
+The CSV reports its square root. The `mass` and `squared` entries integrate the solution and its square.
+
+The replay script checks the solver integrals against the reconstructed field using the exact affine moments and a separate quadrature for the Gaussian.
+Over 790 fields, the largest absolute differences were below stem:[5\times10^{-9}] for mass and squared norm and stem:[2\times10^{-10}] for squared error.
+
+[[datasets]]
+== Download and replay
+
+Select a row to inspect the three input files, download the measurements or replay the solve.
+The run ZIP contains the inputs, a local catalog, the EnSight export, solver statistics and Python scripts.
+The fields ZIP contains the time history and the discontinuous values used by the viewer.
+Each recipe records the resource request, elapsed time and SHA-256 digests.
+
+[cols="3,3,2,2,2",options="header",role="study-runs"]
+|===
+|Case |Inputs |Measures |Results |Record
+|`rotating-hill-wide` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-wide/case_dg.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-wide/case_dg.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-wide/circle.geo[GEO] |xref:attachment$rotation/rotating-hill-wide.csv[CSV] |{dataset}/6b221b232db54981c18bbc89/download[Run ZIP] · {dataset}/6b221b232db54981c18bbc86/download[Fields ZIP] |{dataset}/6b221b232db54981c18bbc8f/download[Recipe]
+|`rotating-hill-coarse` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-coarse/case_dg.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-coarse/case_dg.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-coarse/circle.geo[GEO] |xref:attachment$rotation/rotating-hill-coarse.csv[CSV] |{dataset}/6b221b222db54981c18bbc5c/download[Run ZIP] · {dataset}/6b221b212db54981c18bbc59/download[Fields ZIP] |{dataset}/6b221b222db54981c18bbc62/download[Recipe]
+|`rotating-hill` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill/case_dg.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill/case_dg.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill/circle.geo[GEO] |xref:attachment$rotation/rotating-hill.csv[CSV] |{dataset}/6b221b212db54981c18bbc4d/download[Run ZIP] · {dataset}/6b221b202db54981c18bbc4a/download[Fields ZIP] |{dataset}/6b221b212db54981c18bbc53/download[Recipe]
+|`rotating-hill-dt02` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-dt02/case_dg.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-dt02/case_dg.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-dt02/circle.geo[GEO] |xref:attachment$rotation/rotating-hill-dt02.csv[CSV] |{dataset}/6b221b222db54981c18bbc6b/download[Run ZIP] · {dataset}/6b221b222db54981c18bbc68/download[Fields ZIP] |{dataset}/6b221b222db54981c18bbc71/download[Recipe]
+|`rotating-hill-dt04` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-dt04/case_dg.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-dt04/case_dg.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/rotating-hill-dt04/circle.geo[GEO] |xref:attachment$rotation/rotating-hill-dt04.csv[CSV] |{dataset}/6b221b232db54981c18bbc7a/download[Run ZIP] · {dataset}/6b221b232db54981c18bbc77/download[Fields ZIP] |{dataset}/6b221b232db54981c18bbc80/download[Recipe]
+|===
+
+For a local replay, extract one run ZIP and append `--catalog v0.112.0/catalog.json` to the corresponding `fpp run` command from its root.
+To rebuild the figure from the stored export without running the solver, use
+
+[source,bash,role=wrap]
+----
+uv run --python 3.11 --with numpy==2.1.1 --with vtk==9.3.1 \
+  python hill_series.py . replay
+uv run --python 3.11 --with numpy==2.1.1 --with matplotlib==3.9.2 \
+  python plot_hill.py replay/fields.zip hill.png
+----
+
+Compare `replay/history.csv` with `history.csv`.
+The xref:attachment$rotating-hill/index.ipynb[notebook] plots mass, error and the peak trajectory. For offline use, save the five linked CSV files alongside it with their original names.
+To reproduce the ratio 3.98, put the three fields ZIP files for the medium mesh there as well. The last cell uses NumPy to integrate the squared difference at the three edge midpoints of each triangle.
 
 ++++
 <link rel="stylesheet" href="../_attachments/gallery/manual.css">
