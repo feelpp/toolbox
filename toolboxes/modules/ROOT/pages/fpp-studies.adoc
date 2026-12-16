@@ -97,6 +97,22 @@ fpp run cfpdes predator-h5-dt05 --output feelppdb/h5-dt05
 fpp run cfpdes predator-pilot --output feelppdb/early
 ----
 
+Compare xref:cfpdes:skew-supg/index.adoc[oblique transport] with Galerkin, SUPG and SUPG with shock capturing.
+Each group uses one mesh. Galerkin illustrates the oscillations of the unstabilized method.
+
+[source,bash]
+----
+fpp run cfpdes skew-galerkin
+fpp run cfpdes skew-supg
+fpp run cfpdes skew-shock
+fpp run cfpdes skew-galerkin-coarse
+fpp run cfpdes skew-supg-coarse
+fpp run cfpdes skew-shock-coarse
+fpp run cfpdes skew-galerkin-fine
+fpp run cfpdes skew-supg-fine
+fpp run cfpdes skew-shock-fine
+----
+
 Track a xref:cfpdes:rotating-hill/index.adoc[rotating Gaussian hill] with discontinuous linear elements.
 The first three commands vary the mesh target. The last two change the time step on the middle mesh.
 

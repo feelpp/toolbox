@@ -39,12 +39,13 @@ the external commands, the measurements and their input hashes.
 Keep Girder identifiers and SHA-256 digests in `cfpdes-results.json`.
 Record new outputs in a new revision before updating a published study.
 
-Check the hash before extracting each archive. For the rotating hill,
-Taylor–Green and the two spinodal runs, follow the instructions below. For the remaining archives,
+Check the hash before extracting each archive. For oblique transport,
+the rotating hill, Taylor–Green and the two spinodal runs, follow the
+instructions below. For the remaining archives,
 run `python replay.py`
 inside the extracted directory with NumPy and VTK installed. It reads
 the saved EnSight fields or the bridge probe table. For Bratu and
-advection, follow the separate instructions in the unit-square study.
+Franca–Valentin advection, follow the separate instructions in the unit-square study.
 
 The population viewer reads only the selected ZIP and checks its SHA-256
 before decompression. Keep the four CSV tables next to the viewer.
@@ -55,6 +56,30 @@ the frame time stays at 50 and both means agree with the table.
 
 Use `python scripts/examples/plot_phase.py` with Matplotlib to regenerate
 the sine-wave chart from `attachments/gallery/phase.csv`.
+
+### Reproduce the oblique transport comparison
+
+Keep the three methods on the same triangles for each target size.
+Compare the geometry hashes in the recipes. The two discontinuous
+boundary junctions are reported separately. Use the steady EnSight
+solution and solver statistics from each run ZIP. From the extracted
+directory, run the following with NumPy, VTK and Matplotlib installed.
+
+```bash
+python skew_profile.py . replay
+python plot_skew.py . skew.png
+```
+
+Compare the two CSV files with the archived profile and metrics. Keep
+the original extrema even when the map saturates. If the vertical cut
+crosses 0.5 downwards more than once, leave the width and position blank.
+The notebook next to the study regenerates the comparison figure from
+the two selected archives. The viewer reads the local profiles and
+verifies the two VTK.js scenes before showing either field.
+
+Run `python -m unittest discover -s scripts/examples -p test_skew_profile.py`
+from the repository root with NumPy to test the cut and P1 integrals.
+The catalog tests use only the standard library.
 
 ### Reproduce a phase separation study
 

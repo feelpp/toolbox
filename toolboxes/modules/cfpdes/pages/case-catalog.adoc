@@ -8,7 +8,7 @@
 
 xref:index.adoc[CFPDE gallery] · xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
 
-Use the xref:ROOT:fpp-studies.adoc[external catalog] for the four xref:prey-predator/index.adoc[population runs], xref:taylor-green-vortex/index.adoc[Taylor–Green transport], xref:rotating-hill/index.adoc[rotating Gaussian hill], xref:reaction-diffusion/index.adoc[reaction and diffusion], xref:cahn-hilliard/index.adoc[phase separation] and the xref:heat/ISO_10211_2007/index.adoc[thermal bridge].
+Use the xref:ROOT:fpp-studies.adoc[external catalog] for the four xref:prey-predator/index.adoc[population runs], xref:taylor-green-vortex/index.adoc[Taylor–Green transport], xref:rotating-hill/index.adoc[rotating Gaussian hill], xref:skew-supg/index.adoc[oblique advection], xref:reaction-diffusion/index.adoc[reaction and diffusion], xref:cahn-hilliard/index.adoc[phase separation] and the xref:heat/ISO_10211_2007/index.adoc[thermal bridge].
 
 == Run and inspect
 
@@ -34,7 +34,7 @@ xref:bratu/index.adoc[Bratu on a square]
 
 Follow transported profiles and inspect steep layers for oscillations.
 
-xref:advection-skew/index.adoc[Oblique advection] · xref:reaction-diffusion/index.adoc[Reaction and diffusion] · xref:rotating-hill/index.adoc[Rotating Gaussian hill] · xref:skew-supg/index.adoc[Transport across a skew mesh] · xref:drift-diffusion-1/index.adoc[Drift and diffusion] · xref:taylor-green-vortex/index.adoc[Taylor–Green advection and diffusion in 2D and 3D]
+xref:advection-skew/index.adoc[Franca–Valentin oblique advection] · xref:reaction-diffusion/index.adoc[Reaction and diffusion] · xref:rotating-hill/index.adoc[Rotating Gaussian hill] · xref:skew-supg/index.adoc[Oblique advection with SUPG and shock capturing] · xref:drift-diffusion-1/index.adoc[Drift and diffusion] · xref:taylor-green-vortex/index.adoc[Taylor–Green advection and diffusion in 2D and 3D]
 
 .Solver inputs
 * anchor:solver-adr-francavalentin-advection-skew[]link:{solver-src}/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg[advection_skew.cfg] · 2D · link:{solver-src}/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json[advection_skew.json] · link:{solver-src}/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/square.geo[GEO] · xref:manual.adoc#cfpdes-advection-skew[View result]

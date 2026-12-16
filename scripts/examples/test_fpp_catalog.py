@@ -9,6 +9,7 @@ import math
 import re
 import tempfile
 import unittest
+from itertools import pairwise
 from pathlib import Path
 from typing import ClassVar
 
@@ -85,6 +86,16 @@ class CoefficientFormTests(unittest.TestCase):
         "predator-pilot": (5, 0.25, 50),
     }
 
+    skew: ClassVar[dict] = {
+        f"skew-{method}{suffix}": (method, h, cells)
+        for method in ("galerkin", "supg", "shock")
+        for suffix, h, cells in (
+            ("-coarse", 0.06, 703),
+            ("", 0.03, 2706),
+            ("-fine", 0.015, 10509),
+        )
+    }
+
     hills: ClassVar[dict] = {
         # Target size, step, final L² error, mass change (%) and peak distance.
         "rotating-hill-wide": (0.1, 0.01, 0.013725, -0.2362, 0.00473),
@@ -143,6 +154,7 @@ class CoefficientFormTests(unittest.TestCase):
         }
         studies = {
             **dict.fromkeys(self.hills, "rotating-hill"),
+            **dict.fromkeys(self.skew, "skew-supg"),
             **dict.fromkeys(self.transport, "taylor-green-vortex"),
             "phase-2d": "cahn-hilliard",
             "spinodal-2d": "cahn-hilliard",
@@ -178,6 +190,83 @@ class CoefficientFormTests(unittest.TestCase):
                     viewer = viewers[folder]
                     self.assertIn(resource["sha256"], viewer)
                     self.assertIn(resource["id"], viewer)
+
+    def test_skew_comparison(self):
+        """Check matched meshes, method switches, front measurements and scene pins."""
+        folder = self.data / "skew"
+        page = (self.pages / "skew-supg/index.adoc").read_text()
+        self.assertIn('src="../_attachments/skew/index.html"', page)
+        with (folder / "comparison.csv").open(newline="") as stream:
+            rows = {r["case"]: r for r in csv.DictReader(stream)}
+        self.assertEqual(set(rows), set(self.skew))
+        scenes = json.loads(
+            (folder / "runs.js").read_text().split("export const runs = ")[1]
+        )
+        manifest = json.loads(
+            Path(__file__).with_name("cfpdes-results.json").read_text()
+        )
+        self.assertEqual(set(scenes), set(self.skew))
+        models = {}
+        for name, (method, h, count) in self.skew.items():
+            with self.subTest(case=name):
+                root = ROOT / RELEASE / "cfpdes" / name
+                cfg = (root / "bench2d.cfg").read_text().splitlines()
+                self.assertIn("stabilization.type=supg", cfg)
+                self.assertIn(f"stabilization={int(method != 'galerkin')}", cfg)
+                self.assertIn(
+                    f"stabilization.gls.shock-capturing={int(method == 'shock')}", cfg
+                )
+                model = json.loads((root / "bench2d.json").read_text())
+                self.assertEqual(model["Meshes"]["cfpdes"]["Import"]["hsize"], h)
+                inputs = (model, (root / "bench2d.geo").read_bytes())
+                self.assertEqual(inputs, models.setdefault(h, inputs))
+                row = rows[name]
+                self.assertEqual(float(row["h"]), h)
+                self.assertEqual(int(row["triangles"]), count)
+                self.assertTrue(0 <= float(row["residual"]) < 1e-8)
+                self.assertLess(float(row["minimum"]), 0)
+                self.assertGreater(float(row["maximum"]), 1)
+                outside = int(row["below"]) + int(row["above"])
+                percent = 100 * outside / int(row["interior"])
+                self.assertIn(f"{percent:.2f}%", page)
+                self.assertEqual(float(row["jump"]), 1)
+                self.assertEqual(float(row["corner"]), 1)
+                self.assertIn(f"skew/{name}.csv", page)
+                with (folder / f"{name}.csv").open(newline="") as stream:
+                    cut = [
+                        (float(r["y"]), float(r["u"])) for r in csv.DictReader(stream)
+                    ]
+                self.assertEqual((cut[0], cut[-1]), ((0, 1), (1, 0)))
+                edges = list(pairwise(cut))
+                self.assertTrue(
+                    all(y < z and math.isfinite(u) for (y, u), (z, _) in edges)
+                )
+
+                def down(level, edges=edges):
+                    return [
+                        y + (z - y) * (level - u) / (v - u)
+                        for (y, u), (z, v) in edges
+                        if u >= level > v
+                    ]
+
+                mid = down(0.5)
+                self.assertEqual(len(mid), int(row["crossings"]))
+                if method == "galerkin":
+                    self.assertGreater(len(mid), 1)
+                    self.assertEqual((row["width"], row["y50"]), ("", ""))
+                else:
+                    self.assertEqual(len(mid), 1)
+                    self.assertAlmostEqual(float(row["y50"]), mid[0])
+                    width = min(y for y in down(0.1) if y > mid[0]) - max(
+                        y for y in down(0.9) if y < mid[0]
+                    )
+                    self.assertAlmostEqual(float(row["width"]), width)
+                    self.assertIn(f"{width:.4f}", page)
+                scene = manifest[name]["files"]["scene"]
+                self.assertEqual(scenes[name]["file"], scene["id"])
+                self.assertEqual(scenes[name]["digest"], scene["sha256"])
+                figure = manifest[name]["files"]["figure"]["id"]
+                self.assertIn(f"/{figure}/download", page)
 
     def test_hill_inputs(self):
         """Check the five DG runs use the same flow, output cadence and element data."""

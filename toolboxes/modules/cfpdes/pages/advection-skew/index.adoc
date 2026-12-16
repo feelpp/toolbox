@@ -1,16 +1,29 @@
-= Oblique advection
-:description: Count the nodes that exceed the range set by the boundary values.
+= Franca–Valentin oblique advection
+:description: Check the boundary values and the extrema of a stabilized P1 solution on a structured square.
 :page-tags: case
 :page-illustration: gallery/skew.png
 :stem: latexmath
 :page-parent: index.adoc
 
-xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc#scalar-balance[Theory] · xref:manual.adoc#input-map[JSON and CFG] · xref:coefficientformpdes.adoc[Command] · xref:case-catalog.adoc[All configurations]
 
-Count the nodes that exceed the range set by the boundary values.
+Can a stabilized discretization keep a scalar within its prescribed boundary range?
+In this steady example, *141 of 324 interior nodes* leave the interval from zero to one.
+The xref:skew-supg/index.adoc[comparison of Galerkin, SUPG and shock capturing] uses a different problem to isolate the effect of stabilization.
 
 [[case-inputs]]
 == Follow the inflow across the square
+
+The dimensionless scalar stem:[u] satisfies
+
+[stem]
+++++
+-10^{-4}\Delta u+0.15\,\partial_x u+0.10\,\partial_y u=0
+\qquad \text{in }(0,1)^2 .
+++++
+
+Flow enters from the left and bottom. It leaves through the top and right, where the model also prescribes values.
+There is no time derivative or initial condition.
 
 In `advection_skew.cfg`, `mesh.filename` points to `square.geo` and `gmsh.geo-variables-list` sets `nNodesByLine=20`, giving 19 intervals per side of the unit square `Omega`.
 The `Pch1` field in `Models.equation1.setup` has no reaction or source.
@@ -22,24 +35,42 @@ The CFG enables `stabilization.type=unusual-gls` for `equation1`.
 
 * link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg[advection_skew.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json[advection_skew.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/square.geo[square.geo]
 
-== Measure excursions beyond the boundary range
+== Run the packaged example
 
-Check the marked edges first. In `cfpdes.equation1.solution`, count nodes below zero and above one separately and state the tolerance used.
-Locate the extrema before choosing the colour scale. Hold `beta` and `c` fixed when refining the grid.
-The xref:skew-supg/index.adoc[SUPG example] changes both the data and the stabilization.
-
-== Run and check
-
-.Computed field
-image::gallery/skew.png[alt="Oblique advection",width=610]
-
-The nodal range is −0.0286149 to 1.1060344 despite boundary values between zero and one.
+https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh directory.
+Preview the driver and output path, then run the packaged Franca–Valentin case.
 
 [source,bash]
 ----
 fpp run cfpdes advection-skew --dry-run
 fpp run cfpdes advection-skew
 ----
+
+The default output directory is `feelppdb/toolboxes/coefficientformpdes/adr/FrancaValentin/advection_skew/case1/`.
+Open `np_1/cfpdes.exports/Export.case` and select `cfpdes.equation1.solution`.
+
+== Measure excursions beyond the boundary range
+
+.Computed field
+image::gallery/skew.png[alt="Oblique advection",width=610]
+
+The archived solution uses one MPI rank and 722 triangles.
+All 76 boundary nodes agree with the prescribed data to within stem:[10^{-6}].
+The counts below use the same tolerance at the 324 interior nodes.
+
+[cols="3,2",options="header"]
+|===
+|Quantity |Value
+|Minimum and maximum |−0.0286149 and 1.1060344
+|Maximum location |stem:[(0.94737,0.94737)]
+|Area mean |0.651146
+|Below stem:[-10^{-6}] |40
+|Above stem:[1+10^{-6}] |101
+|===
+
+These measurements concern one structured mesh.
+The xref:skew-supg/index.adoc#results[45-degree transport study] moves the inlet jump, changes the outlet data and reduces the diffusion coefficient by a factor of 10,000.
+A direct comparison of maxima would mix those effects with the choice of method.
 
 xref:manual.adoc#cfpdes-advection-skew[Open the interactive field] · xref:unit-square.adoc#results[Compare the fields and reproduce the measurements]
 

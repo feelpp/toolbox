@@ -548,5 +548,239 @@
         "sha256": "fd54f23d2e871152352e715d6a4e74fef703cac550579eeddddb0a8cb51e48cb"
       }
     }
+  },
+  "skew-galerkin": {
+    "path": "cfpdes/skew-supg/galerkin-p1-h030/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "d3a454e45f0571ffa5ed37e28edbede35dbafe498b7c7d66d067f522d91aa9f5",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "84d0e4f918646a240d5d3cd6b4133f00679a665965b54ab9a9c16c77b2bef3d7"
+    },
+    "files": {
+      "scene": {
+        "id": "6b22525e2db54981c18bbc96",
+        "sha256": "3f2afed2b5fde39c225599b04561713783fa0869c42a7fa6ecf8e7b4d3fb06c3"
+      },
+      "archive": {
+        "id": "6b22525e2db54981c18bbc99",
+        "sha256": "d288c74851a26a9fcece6e9aa9a0365ca532c4b6d564299c3cd2f574029d957d"
+      },
+      "figure": {
+        "id": "6b22525e2db54981c18bbc9c",
+        "sha256": "1b6a0e622ac5348583f6950d516c1f2c15a959d54775707f2f74756471d70cef"
+      },
+      "recipe": {
+        "id": "6b22525e2db54981c18bbc9f",
+        "sha256": "8810a13b3f880b5f7e2f3fc4d3605c49192620bf588128fb041af35f54dc2d27"
+      }
+    }
+  },
+  "skew-galerkin-coarse": {
+    "path": "cfpdes/skew-supg/galerkin-p1-h060/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "c246859489039fdcee7bd7cc9aaece515f6980ab0d37cf56d9b2d8002399dd5e",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "a5c204986188d272fe28745598f596c0353ebe875c3b8883abce5de681dcea05"
+    },
+    "files": {
+      "scene": {
+        "id": "6b22525e2db54981c18bbca5",
+        "sha256": "7c58e00fa8a780e8db0c744fa1e5161b4ad533c0708e3d10dfb8bbf387495ccd"
+      },
+      "archive": {
+        "id": "6b22525e2db54981c18bbca8",
+        "sha256": "490b86936203f600ae75d1722fed358a46d314e1c94ebe78dc4800778d1b8571"
+      },
+      "figure": {
+        "id": "6b22525e2db54981c18bbcab",
+        "sha256": "35219b5f4b7e73f0424583fea0ab63dcf303c04ff0d721a6f464b8e566fa39f1"
+      },
+      "recipe": {
+        "id": "6b22525e2db54981c18bbcae",
+        "sha256": "30c711dac869961e8eb9cebe51b75bbfe186158d3eda5497af72663394ad26a4"
+      }
+    }
+  },
+  "skew-galerkin-fine": {
+    "path": "cfpdes/skew-supg/galerkin-p1-h015/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "b3e5dc22a179bd7025fade4f970c4c1566f05e5cb94bcf4532c13be3ec455218",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "86a5ce023ba507aa60e1d78134b59f1067c1cecf20196738f9d646987339b9f2"
+    },
+    "files": {
+      "scene": {
+        "id": "6b22525e2db54981c18bbcb4",
+        "sha256": "635b817873e6e5fc8a9b4ed9d3fec040727c0f9fbad3e727b899819a10c37500"
+      },
+      "archive": {
+        "id": "6b22525e2db54981c18bbcb7",
+        "sha256": "a4bcc116f51419905b95e6d0d78b6f53e524aa4735216da65806d25aacfad203"
+      },
+      "figure": {
+        "id": "6b22525e2db54981c18bbcba",
+        "sha256": "d1998f8ddd49dbc6d3a3dd6edde109cd175441fd41dd625464dae014c0429605"
+      },
+      "recipe": {
+        "id": "6b22525e2db54981c18bbcbd",
+        "sha256": "1a63bc45d8d7a6d708a33f5324cd15520615a4793912371216c520e1e60ff271"
+      }
+    }
+  },
+  "skew-shock": {
+    "path": "cfpdes/skew-supg/shock-p1-h030/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "245d2d259417750178be2e4dc92715eb3ed6f57b9f17b914e4549d706c98ab90",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "84d0e4f918646a240d5d3cd6b4133f00679a665965b54ab9a9c16c77b2bef3d7"
+    },
+    "files": {
+      "scene": {
+        "id": "6b22525f2db54981c18bbcc3",
+        "sha256": "facb1f57031fb8e01b1cee43158cc130242dc78e0611fbeac606d76606b84be6"
+      },
+      "archive": {
+        "id": "6b22525f2db54981c18bbcc6",
+        "sha256": "002cbc8ae97bc654be2fcfe2f82a18324f2a66c552613321eb519cd5add4dae2"
+      },
+      "figure": {
+        "id": "6b22525f2db54981c18bbcc9",
+        "sha256": "2ff4278bb9d9b0dc77ae3112a5b25190a4a613842d2d6fe7af6d2defdf7956ae"
+      },
+      "recipe": {
+        "id": "6b22525f2db54981c18bbccc",
+        "sha256": "080ecacaf5226a987afb273a72dc961c0b40a4c12858d2b6ca4c8fe3911d64b2"
+      }
+    }
+  },
+  "skew-shock-coarse": {
+    "path": "cfpdes/skew-supg/shock-p1-h060/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "cfd007657a370cb1b34518e95f9db41fcce46e5c554c4376c644308bd29d73d2",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "a5c204986188d272fe28745598f596c0353ebe875c3b8883abce5de681dcea05"
+    },
+    "files": {
+      "scene": {
+        "id": "6b22525f2db54981c18bbcd2",
+        "sha256": "dc5d5372079dc4befff5d9818e7424e8b05d3a00d7787fc42314b03a512eb23b"
+      },
+      "archive": {
+        "id": "6b22525f2db54981c18bbcd5",
+        "sha256": "df523e8df211d3744df4cbf58dbd0c1a46a8045fddfa97dd212603a1d0884713"
+      },
+      "figure": {
+        "id": "6b22525f2db54981c18bbcd8",
+        "sha256": "3e63f3b435d9d4cd3949dfd26993d3dafc185778c2856054a9ca300c4837f5ec"
+      },
+      "recipe": {
+        "id": "6b22525f2db54981c18bbcdb",
+        "sha256": "0a0ac3bc3416cb6c840c9eec47124661f29f56858c1809c8ce526d1885b01f00"
+      }
+    }
+  },
+  "skew-shock-fine": {
+    "path": "cfpdes/skew-supg/shock-p1-h015/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "7ba4e360d5b26d9ad8c6beb33cbd19c7e34892c2a257631b4efa00c86b4d349a",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "86a5ce023ba507aa60e1d78134b59f1067c1cecf20196738f9d646987339b9f2"
+    },
+    "files": {
+      "scene": {
+        "id": "6b22525f2db54981c18bbce1",
+        "sha256": "fa5a72cf659e58c9da024d6794b892fb7fb14e160eb22611caf9c4ec223ff8e8"
+      },
+      "archive": {
+        "id": "6b22525f2db54981c18bbce4",
+        "sha256": "0cb73d755fbe04e4d853a1258ad90b8be1c24e3b0374a1e7794159b123a0aee9"
+      },
+      "figure": {
+        "id": "6b22525f2db54981c18bbce7",
+        "sha256": "c726385b86aaa0877a146a6ccec69d00550eb3204cabd535e31fe854db7243af"
+      },
+      "recipe": {
+        "id": "6b2252602db54981c18bbcea",
+        "sha256": "4aa9413190a1c547510d62189dc56331c1741531b00417f71f9bd1677d4e1fe5"
+      }
+    }
+  },
+  "skew-supg": {
+    "path": "cfpdes/skew-supg/supg-p1-h030/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "20c945db14a0356829e6214d4b7da3960e6a175f3f6dac8e023b62962de8a60e",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "84d0e4f918646a240d5d3cd6b4133f00679a665965b54ab9a9c16c77b2bef3d7"
+    },
+    "files": {
+      "scene": {
+        "id": "6b2252602db54981c18bbcf0",
+        "sha256": "7282e781ec290fa909519d453d957044c485c1d30ce50035fc0a6d8c3a47b078"
+      },
+      "archive": {
+        "id": "6b2252602db54981c18bbcf3",
+        "sha256": "89f409a8ef6777fb2d1acb192a51f7a0001065d73997d3ff5cc6057a05d58e3e"
+      },
+      "figure": {
+        "id": "6b2252602db54981c18bbcf6",
+        "sha256": "820afa25338bde6c12635fb881002ca884e0fae082f662150e5aad6d7f581208"
+      },
+      "recipe": {
+        "id": "6b2252602db54981c18bbcf9",
+        "sha256": "d4ef0da43c41340632ef88b2ebf23d0311e3bb2c8e947683bba64c71df8b1fa1"
+      }
+    }
+  },
+  "skew-supg-coarse": {
+    "path": "cfpdes/skew-supg/supg-p1-h060/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "3db8bd028b5f1b7e482aba5df59fbe0a5a1a44e1a684ecfe092c0f0dab537d5a",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "a5c204986188d272fe28745598f596c0353ebe875c3b8883abce5de681dcea05"
+    },
+    "files": {
+      "scene": {
+        "id": "6b2252602db54981c18bbcff",
+        "sha256": "d9387f7016aa5759d262e1e1361b925542a294e4d33e8e05c025877cc43200d6"
+      },
+      "archive": {
+        "id": "6b2252602db54981c18bbd02",
+        "sha256": "e00e2c0ba50d87da62ff359b276ac7c39510c962821a3410690580729764a29e"
+      },
+      "figure": {
+        "id": "6b2252602db54981c18bbd05",
+        "sha256": "df06122cd1fb410378c60db418893a8670e41b635499b10bbd539aaf82e3a396"
+      },
+      "recipe": {
+        "id": "6b2252602db54981c18bbd08",
+        "sha256": "ded66cde8650aef7d88e3139749ab048a3470ead71a80d298ab9baa76e7b450c"
+      }
+    }
+  },
+  "skew-supg-fine": {
+    "path": "cfpdes/skew-supg/supg-p1-h015/v0.112.0/r01",
+    "inputs": {
+      "bench2d.cfg": "a2a4f9950d2c43529ed3c7e682fb8110f00a95b402d53485eb6b3944790f8c2b",
+      "bench2d.geo": "0e4fdd6870efe1cb9afc9f49b6311567967dbc77802454a485cac54ddbe06951",
+      "bench2d.json": "86a5ce023ba507aa60e1d78134b59f1067c1cecf20196738f9d646987339b9f2"
+    },
+    "files": {
+      "scene": {
+        "id": "6b2252602db54981c18bbd0e",
+        "sha256": "a7a64b63b938327aecea7b4d138f5bcd5dd4d5d91450181f963ae64529d1be10"
+      },
+      "archive": {
+        "id": "6b2252602db54981c18bbd11",
+        "sha256": "e0860429d9b856ee4f14b2bf47cdacd5ed359da7d677e5f22625dbbe2014980e"
+      },
+      "figure": {
+        "id": "6b2252612db54981c18bbd14",
+        "sha256": "dc8fe8cb8019ec8358f3388919ba83a85c7824a60c9026e6746d7791b21dfab1"
+      },
+      "recipe": {
+        "id": "6b2252612db54981c18bbd17",
+        "sha256": "9b63cd53d7fb2c5fcfe5f9ea5de93445dc33063b83608fb23022571b19d88bb6"
+      }
+    }
   }
 }
