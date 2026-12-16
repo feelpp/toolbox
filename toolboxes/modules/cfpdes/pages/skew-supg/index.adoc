@@ -1,39 +1,252 @@
-= Transport across a skew mesh
-:description: Test shock capturing with very weak diffusion on a second mesh.
+= Oblique advection with SUPG and shock capturing
+:description: Compare front widths and overshoots for three finite element methods on identical meshes.
 :page-tags: case
-:page-illustration: gallery/skew.svg
+:page-illustration: gallery/skew-comparison.png
 :stem: latexmath
+:page-jupyter: true
+:jupyter-language-name: python
+:jupyter-language-version: 3.11
 :page-parent: index.adoc
+:cf-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:dataset: https://girder.math.unistra.fr/api/v1/file
+:example: {cf-src}/coefficientformpdes/cases/adr/advection_skew_to_the_mesh
+:assembly: {cf-src}/feel/feelmodels/coefficientformpdes/coefficientformpdeassemblystabilizationgls.hpp
 
-xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc#scalar-balance[Theory] · xref:manual.adoc#input-map[JSON and CFG] · xref:coefficientformpdes.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-Test shock capturing with very weak diffusion on a second mesh.
+How much sharpness do we give up to suppress oscillations?
+On the same 2,706 triangles, adding shock capturing to streamline upwind/Petrov–Galerkin (SUPG) reduces the maximum from *1.519 to 1.026*.
+The transition broadens from *0.085 to 0.148* of the side length.
 
-.Model sketch
-image::gallery/skew.svg[alt="Transport across a skew mesh",width=610]
+Move the probe along the white line to compare both solutions at the same point.
+Try Galerkin and turn on *Full color range* to see how far the field leaves the prescribed interval.
+
+xref:attachment$skew/index.html[Open the viewer] · <<run,Run with fpp>> · <<results,Compare measurements>> · <<datasets,Download the data>> · xref:attachment$skew-supg/index.ipynb[Python notebook]
+
+[pass]
+++++
+<iframe src="../_attachments/skew/index.html" title="Oblique transport on matched meshes with a movable profile probe" style="border:0;width:100%;height:1140px;display:block" loading="lazy"></iframe>
+++++
+
+The maps show stationary solutions. The probe moves along the vertical cut.
+The graph uses the full range of the two cuts. The <<results,figure and tables>> also work offline.
 
 [[case-inputs]]
-== Find the jump in the boundary values
+== Follow a jump from the inlet
 
-`bench2d.cfg` loads `bench2d.json`. The `Meshes.cfpdes.Import` entry requests `hsize=0.03` for `bench2d.geo`.
-Its transfinite constraints divide each side of the unit square `Omega` into 20 intervals.
-The left edge splits at stem:[y=0.2]. `Gamma1` prescribes one on the lower segment and the bottom edge.
-The zero Dirichlet group includes both `Gamma0` on the upper segment and `GammaOut` on the top and right edges.
+A steady velocity carries a scalar stem:[u] across the unit square stem:[\Omega=(0,1)^2] at 45 degrees.
+With dimensionless coordinates stem:[x,y], constant diffusivity stem:[c] and velocity stem:[\boldsymbol\beta], the xref:theory.adoc#scalar-balance[coefficient form equation] reduces to
 
-`Models.equation1.setup` selects `Pch1` with `c=1e-8`.
-`Parameters.alpha=atan(1)` gives stem:[\boldsymbol{\beta}=(1,1)/\sqrt{2}].
-In the CFG, `stabilization.type=supg` and `stabilization.gls.shock-capturing=1` activate the two stabilization terms. The solver is Newton.
+[stem]
+++++
+ -c\,\Delta u + \boldsymbol\beta\cdot\nabla u=0,
+ \qquad c=10^{-8}, \qquad
+ \boldsymbol\beta=(\cos\alpha,\sin\alpha),\quad \alpha=\arctan(1).
+++++
 
-* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.cfg[bench2d.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.json[bench2d.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.geo[bench2d.geo]
+There is no reaction, source or initial condition.
+The {example}/bench2d.geo[geometry] splits the left edge at stem:[y=0.2].
+The {example}/bench2d.json[model] imposes Dirichlet values on all five segments.
 
-== Measure the transported jump
+[cols="2,4,1",options="header"]
+|===
+|Marker |Part of the boundary |stem:[u]
+|`Gamma1` |Bottom and left below stem:[y=0.2] |1
+|`Gamma0` |Left above stem:[y=0.2] |0
+|`GammaOut` |Top and right |0
+|===
 
-The characteristic from the left discontinuity follows stem:[y=x+0.2].
-Sample `equation1.solution` along stem:[x=0.5] and locate the transition near stem:[y=0.7].
-Report the minimum and maximum before clipping. Check the boundary values away from corners and from the jump itself.
-Keep this mesh and velocity fixed when testing the effect of shock capturing.
+Despite its name, `GammaOut` belongs to the zero Dirichlet group.
+The two edge values disagree at stem:[(0,0.2)] and stem:[(1,0)].
+All nine exports give one at both shared vertices. We record those values separately and check every other boundary node to within stem:[10^{-6}].
 
-Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+Following the velocity from the inlet jump gives stem:[y=x+0.2].
+This line predicts a crossing at stem:[y=0.7] on the cut stem:[x=0.5] for pure transport.
+Diffusion and the imposed outlet values change the boundary value problem. We use the line as a guide when measuring the front.
+
+== Choose the discretization
+
+Use continuous piecewise linear functions on triangles.
+For a test function stem:[w] that vanishes on the boundary, Galerkin sets
+
+[stem]
+++++
+ (c\nabla u_h,\nabla w)+(\boldsymbol\beta\cdot\nabla u_h,w)=0.
+++++
+
+Here stem:[(\cdot,\cdot)] denotes integration over the square and stem:[u_h] is the discrete solution.
+The cell Péclet number stem:[h_K\lVert\boldsymbol\beta\rVert/(2c)] compares transport and diffusion over a cell of size stem:[h_K].
+At a length of 0.03 it is about 1.5 million. Galerkin can then produce large oscillations.
+
+SUPG adds a term along the flow. On each triangle stem:[K], the solver pairs the strong residual stem:[R_K=-c\Delta u_h+\boldsymbol\beta\cdot\nabla u_h] with the streamline derivative of the test function,
+
+[stem]
+++++
+ \sum_K \int_K \tau_K R_K\,(\boldsymbol\beta\cdot\nabla w)\,\mathrm{d}x .
+++++
+
+The solver computes the stabilization weight stem:[\tau_K].
+For affine elements and constant stem:[c], the Laplacian vanishes inside each triangle.
+Shock capturing adds a nonlinear diffusion term that depends on the local residual and solution gradient.
+See the {assembly}#L776-L799[residual assembly] and the {assembly}#L578-L595[Jacobian used by Newton].
+
+=== Map the model to the inputs
+
+[cols="2,3",options="header",role="config-map"]
+|===
+|JSON path |Setting
+|`Models.cfpdes.equations` |Select `equation1`. Its `setup.unknown` declares `solution` with symbol `u` and basis `Pch1`.
+|`Models.equation1.setup.coefficients` |`c` is `1e-8`. The expression `{cos(alpha),sin(alpha)}:alpha` reads `Parameters.alpha=atan(1)`.
+|`Meshes.cfpdes.Import` |`filename` points to `$cfgdir/bench2d.geo`. `hsize` sets the target size.
+|`BoundaryConditions.equation1.Dirichlet` |`Gamma0.markers` groups `Gamma0` and `GammaOut` under `expr="0"`. `Gamma1` uses its own name with `expr="1"`.
+|`PostProcess.cfpdes` |`Exports.fields` selects `equation1.solution`. `Measures.Statistics` integrates `equation1_u` and its square over `Omega`.
+|===
+
+The {example}/bench2d.cfg[shipped CFG] uses the third row below.
+The comparison retains its Newton solver, `ksp-type=preonly` and `snes-line-search-type=l2`.
+All three variants set `stabilization.type=supg` in `[cfpdes.equation1]`.
+The first switch determines whether stabilization is active.
+
+[cols="3,2,3",options="header"]
+|===
+|Method |`stabilization` |`stabilization.gls.shock-capturing`
+|Galerkin |0 |0
+|SUPG |1 |0
+|SUPG with shock capturing |1 |1
+|===
+
+The transfinite instructions in the GEO file are commented out.
+Gmsh produced unstructured meshes. At each target size the three runs share byte-identical JSON, geometry and exported mesh connectivity.
+The variants use distinct output directories. They add the two integrals and restrict the field export to the solution.
+
+[[run]]
+== Run the comparison
+
+Follow the xref:ROOT:fpp-studies.adoc[launcher and external catalog guide] and start in a fresh directory.
+Preview the driver and output path, then run the three methods at stem:[h=0.03].
+
+[source,bash]
+----
+fpp list cfpdes --online
+fpp run cfpdes skew-shock --dry-run
+fpp run cfpdes skew-shock
+fpp run cfpdes skew-supg
+fpp run cfpdes skew-galerkin
+----
+
+For a mesh sensitivity check, keep the same coefficients and repeat at stem:[h=0.06] and stem:[h=0.015].
+
+[source,bash]
+----
+fpp run cfpdes skew-shock-coarse
+fpp run cfpdes skew-supg-coarse
+fpp run cfpdes skew-galerkin-coarse
+fpp run cfpdes skew-shock-fine
+fpp run cfpdes skew-supg-fine
+fpp run cfpdes skew-galerkin-fine
+----
+
+Each run writes under `feelppdb/toolboxes/coefficientformpdes/adr/` in a folder named after its selector.
+Use `--output` to choose another destination. For a single rank, open `np_1/cfpdes.exports/Export.case` in ParaView and inspect `np_1/cfpdes.measures/values.csv`.
+
+The reference runs used the native Ubuntu 24.04 packages for Feel++ 0.112.0.
+Each Slurm job requested one rank, one CPU, 8 GiB and ten minutes, with one thread per process.
+Elapsed times ranged from 6 to 18 seconds. Slurm did not report peak memory.
+On a cluster, set `PARTITION` to an available partition. Preview the submission and remove `--dry-run` to submit.
+
+[source,bash,role=wrap]
+----
+SBATCH_MEM_PER_NODE=8192 OMP_NUM_THREADS=1 fpp run cfpdes skew-shock \
+  --runtime native --slurm sbatch --partition "$PARTITION" --time 00:10:00 --dry-run
+----
+
+[[results]]
+== Compare the nine solutions
+
+.The white lines mark the cut. The profiles show the overshoot and the change in front width on the 2,706-triangle mesh.
+image::gallery/skew-comparison.png[SUPG and shock capturing fields and vertical cuts,link=self]
+
+=== Check the range
+
+Count interior nodes below stem:[-10^{-6}] or above stem:[1+10^{-6}].
+The tolerance excludes small roundoff effects in single-precision exports. The extrema come from the full field before clipping.
+The three meshes contain 318, 1,286 and 5,121 interior nodes, respectively.
+The method labels denote Galerkin (G), SUPG (S) and SUPG with shock capturing (SC).
+
+[cols="18,14,29,19,20",options="header",role="measurements"]
+|===
+|Cells |Run |Min |Max |Outside
+|703 |G |−17.260 |17.665 |94.03%
+|703 |S |−0.053 |1.605 |50.94%
+|703 |SC |−0.00136 |1.095 |32.39%
+|2,706 |G |−60.939 |61.391 |97.43%
+|2,706 |S |−0.051 |1.519 |45.02%
+|2,706 |SC |−0.00073 |1.026 |15.47%
+|10,509 |G |−1289 |1404 |99.96%
+|10,509 |S |−0.062 |1.468 |28.55%
+|10,509 |SC |−0.00103 |1.112 |7.75%
+|===
+
+All final SNES residual norms fell below stem:[10^{-8}].
+Galerkin needed one Newton update on each mesh, yet its fine solution ranges from about −1,289 to 1,404.
+A small residual checks how well the discrete equations were solved. It gives no bound on these oscillations.
+The xref:attachment$skew/comparison.csv[measurements CSV] includes the counts, extrema locations, integrals and residuals.
+
+=== Measure the front
+
+Intersect the line stem:[x=0.5] with every triangle edge and linearly interpolate the nodal values at those intersections.
+Define stem:[y_{50}] by the downward crossing of stem:[u=0.5].
+Measure the distance from the nearest downward crossing of 0.9 before it to the first downward crossing of 0.1 after it.
+Galerkin crosses 0.5 downwards 9, 13 and 27 times, so it has no unique width.
+
+[cols="2,2,2,2,2",options="header",role="measurements"]
+|===
+|Cells |S stem:[y_{50}] |S width |SC stem:[y_{50}] |SC width
+|703 |0.7279 |0.1458 |0.7253 |0.2301
+|2,706 |0.7128 |0.0853 |0.7117 |0.1479
+|10,509 |0.7078 |0.0516 |0.7066 |0.0956
+|===
+
+Both stabilized fronts move closer to 0.7 and narrow as the mesh is refined.
+At each size, shock capturing reduces the fraction of out-of-range nodes and widens the front.
+With capture, that fraction falls from 15.47% to 7.75% on the last refinement, yet the maximum rises from 1.026 to 1.112 near the top right corner.
+Neither method guarantees the boundary range in these tests.
+
+The xref:advection-skew/index.adoc[Franca–Valentin example] uses a different velocity, diffusivity, mesh and boundary values.
+Use the matched runs above to isolate the effect of stabilization.
+
+[[datasets]]
+== Download and replay
+
+Each ZIP includes the exact inputs, a local `fpp` catalog, the EnSight solution, solver integrals, residual history and Python scripts.
+The recipe records the mesh hash and the SHA-256 digests of the ZIP, PNG and scene.
+Open the xref:attachment$skew-supg/index.ipynb[notebook] to compare the exported profiles.
+
+[cols="3,3,2,3,2",options="header",role="study-runs"]
+|===
+|Selector |Inputs |Cut |Results |Metadata
+|`skew-galerkin-coarse` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin-coarse/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin-coarse/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin-coarse/bench2d.geo[GEO] |xref:attachment$skew/skew-galerkin-coarse.csv[CSV] |{dataset}/6b22525e2db54981c18bbca8/download[Run ZIP] · {dataset}/6b22525e2db54981c18bbca5/download[VTK.js] · {dataset}/6b22525e2db54981c18bbcab/download[PNG] |{dataset}/6b22525e2db54981c18bbcae/download[Recipe]
+|`skew-supg-coarse` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg-coarse/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg-coarse/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg-coarse/bench2d.geo[GEO] |xref:attachment$skew/skew-supg-coarse.csv[CSV] |{dataset}/6b2252602db54981c18bbd02/download[Run ZIP] · {dataset}/6b2252602db54981c18bbcff/download[VTK.js] · {dataset}/6b2252602db54981c18bbd05/download[PNG] |{dataset}/6b2252602db54981c18bbd08/download[Recipe]
+|`skew-shock-coarse` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock-coarse/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock-coarse/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock-coarse/bench2d.geo[GEO] |xref:attachment$skew/skew-shock-coarse.csv[CSV] |{dataset}/6b22525f2db54981c18bbcd5/download[Run ZIP] · {dataset}/6b22525f2db54981c18bbcd2/download[VTK.js] · {dataset}/6b22525f2db54981c18bbcd8/download[PNG] |{dataset}/6b22525f2db54981c18bbcdb/download[Recipe]
+|`skew-galerkin` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin/bench2d.geo[GEO] |xref:attachment$skew/skew-galerkin.csv[CSV] |{dataset}/6b22525e2db54981c18bbc99/download[Run ZIP] · {dataset}/6b22525e2db54981c18bbc96/download[VTK.js] · {dataset}/6b22525e2db54981c18bbc9c/download[PNG] |{dataset}/6b22525e2db54981c18bbc9f/download[Recipe]
+|`skew-supg` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg/bench2d.geo[GEO] |xref:attachment$skew/skew-supg.csv[CSV] |{dataset}/6b2252602db54981c18bbcf3/download[Run ZIP] · {dataset}/6b2252602db54981c18bbcf0/download[VTK.js] · {dataset}/6b2252602db54981c18bbcf6/download[PNG] |{dataset}/6b2252602db54981c18bbcf9/download[Recipe]
+|`skew-shock` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock/bench2d.geo[GEO] |xref:attachment$skew/skew-shock.csv[CSV] |{dataset}/6b22525f2db54981c18bbcc6/download[Run ZIP] · {dataset}/6b22525f2db54981c18bbcc3/download[VTK.js] · {dataset}/6b22525f2db54981c18bbcc9/download[PNG] |{dataset}/6b22525f2db54981c18bbccc/download[Recipe]
+|`skew-galerkin-fine` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin-fine/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin-fine/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-galerkin-fine/bench2d.geo[GEO] |xref:attachment$skew/skew-galerkin-fine.csv[CSV] |{dataset}/6b22525e2db54981c18bbcb7/download[Run ZIP] · {dataset}/6b22525e2db54981c18bbcb4/download[VTK.js] · {dataset}/6b22525e2db54981c18bbcba/download[PNG] |{dataset}/6b22525e2db54981c18bbcbd/download[Recipe]
+|`skew-supg-fine` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg-fine/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg-fine/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-supg-fine/bench2d.geo[GEO] |xref:attachment$skew/skew-supg-fine.csv[CSV] |{dataset}/6b2252602db54981c18bbd11/download[Run ZIP] · {dataset}/6b2252602db54981c18bbd0e/download[VTK.js] · {dataset}/6b2252612db54981c18bbd14/download[PNG] |{dataset}/6b2252612db54981c18bbd17/download[Recipe]
+|`skew-shock-fine` |xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock-fine/bench2d.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock-fine/bench2d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/skew-shock-fine/bench2d.geo[GEO] |xref:attachment$skew/skew-shock-fine.csv[CSV] |{dataset}/6b22525f2db54981c18bbce4/download[Run ZIP] · {dataset}/6b22525f2db54981c18bbce1/download[VTK.js] · {dataset}/6b22525f2db54981c18bbce7/download[PNG] |{dataset}/6b2252602db54981c18bbcea/download[Recipe]
+|===
+
+From one extracted ZIP, run these checks with NumPy, VTK and Matplotlib installed.
+
+[source,bash]
+----
+python skew_profile.py . replay
+python plot_skew.py . skew.png
+----
+
+The first script compares the two finite element integrals with the solver statistics and writes `replay/profile.csv` and `replay/metrics.csv`.
+It uses triangle areas and the three nodal values of each affine polynomial, with absolute and relative tolerances of stem:[2\times 10^{-6}].
+The second script plots the field and the vertical cut. See `README.txt` for the command to run the archived inputs with the local catalog.
 
 ++++
 <link rel="stylesheet" href="../_attachments/gallery/manual.css">
