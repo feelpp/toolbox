@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Coefficient Form PDEs :: Toolboxes Manual</title>
     <link rel="canonical" href="https://feelpp.github.io/toolbox/toolboxes/latest/cfpdes/index.html">
-    <meta name="description" content="Explore 26 solver configurations, the Taylor–Green transport studies and the drift–diffusion model.">
+    <meta name="description" content="Explore 26 solver configurations, numerical transport in a vortex and on a rotating disk, and other coefficient form models.">
     <meta name="generator" content="Antora 3.1.4">
 <link rel="stylesheet" href="../../../_/css/site.css">
 
@@ -485,7 +485,7 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Explore 26 solver configurations, the Taylor–Green transport studies and the drift–diffusion model.</p>
+<p>Explore 26 solver configurations, numerical transport in a vortex and on a rotating disk, and other coefficient form models.</p>
 </div>
 <div class="paragraph">
 <p><a href="manual.html" class="xref page">Manual</a> · <a href="theory.html" class="xref page">Theory</a> · <a href="coefficientformpdes.html" class="xref page">Command</a> · <a href="case-catalog.html" class="xref page">All inputs</a> · <a href="../fpp-studies.html" class="xref page">Run with fpp</a></p>
@@ -517,6 +517,13 @@ MathJax.Hub.Config({
 <span class="meta"><span class="badge computed">Time series</span><span class="view">2D &amp; 3D · 7 runs</span></span>
 <span class="tile-title">Taylor–Green advection and diffusion</span>
 <span class="blurb">Follow three pulses through a vortex. Compare mass lost to the wall at three Péclet numbers and test a finer cube mesh.</span>
+<span class="next">Open study<b aria-hidden="true">→</b></span>
+</a>
+<a class="tile" href="rotating-hill/index.html" data-search="Rotating Gaussian hill DG advection disk Pdh1 exact solution error mass peak refinement Theta cfpdes CFPDE rotating-hill rotating-hill-coarse rotating-hill-wide rotating-hill-dt02 rotating-hill-dt04 toolboxes/coefficientformpdes/cases/adr/rotating_hill/case_dg.cfg time series notebook" data-group="result">
+<span class="image-box"><img src="_images/rotating-hill/hill.png" alt=""></span>
+<span class="meta"><span class="badge computed">Time series</span><span class="view">DG · 5 runs</span></span>
+<span class="tile-title">Rotating Gaussian hill</span>
+<span class="blurb">Track the peak around the disk. Compare the computed field with the exact solution and see how the error changes with the mesh and time step.</span>
 <span class="next">Open study<b aria-hidden="true">→</b></span>
 </a>
 <a class="tile" href="cahn-hilliard/index.html" data-search="Cahn–Hilliard phase separation Watch two phases form on a square and in a cube. Cut through the volume and check mass and free energy. spinodal-2d spinodal-3d phase-2d cahn-hilliard cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.cfg Time series 2D 3D 261 frames" data-group="result">
@@ -559,13 +566,6 @@ MathJax.Hub.Config({
 <span class="meta"><span class="badge ref">Specification</span><span class="view">Model sketch</span></span>
 <span class="tile-title">Drift and diffusion</span>
 <span class="blurb">Study a time-dependent drift and the singularity at the origin.</span>
-<span class="next">Open study<b aria-hidden="true">→</b></span>
-</a>
-<a class="tile" href="rotating-hill/index.html" data-search="Rotating Gaussian hill Compare a transported peak with its initial position after nearly one revolution. rotating-hill cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/adr/rotating_hill/case_dg.cfg Inputs Model sketch" data-group="model">
-<span class="image-box"><img src="_images/gallery/hill.svg" alt=""></span>
-<span class="meta"><span class="badge input">Inputs</span><span class="view">Model sketch</span></span>
-<span class="tile-title">Rotating Gaussian hill</span>
-<span class="blurb">Compare a transported peak with its initial position after nearly one revolution.</span>
 <span class="next">Open study<b aria-hidden="true">→</b></span>
 </a>
 <a class="tile" href="skew-supg/index.html" data-search="Transport across a skew mesh Test shock capturing with very weak diffusion on a second mesh. skew-supg cfpdes cfpdes CFPDE toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.cfg Inputs Model sketch" data-group="model">
