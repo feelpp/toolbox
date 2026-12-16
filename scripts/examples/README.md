@@ -35,11 +35,12 @@ After deployment, verify `fpp list --online` and the command without
 The CFPDE gallery links 23 studies to the input inventory. Keep each card,
 its entry under `cfpdes/nav.adoc` and the topic in `topics.py` together.
 The offline tests in `test_fpp_catalog.py` check the local figures,
-the seven external commands, the measurements and their input hashes.
+the nine external commands, the measurements and their input hashes.
 Keep Girder identifiers and SHA-256 digests in `cfpdes-results.json`.
 Record new outputs in a new revision before updating a published study.
 
-For each archive, check the hash before extraction. Run `python replay.py`
+Check the hash before extracting each archive. For the two spinodal runs,
+follow the instructions below. For the remaining archives, run `python replay.py`
 inside the extracted directory with NumPy and VTK installed. It reads
 the saved EnSight fields or the bridge probe table. For Bratu and
 advection, follow the separate instructions in the unit-square study.
@@ -52,7 +53,38 @@ drag the slider to time 50, then switch between all four runs. Check that
 the frame time stays at 50 and both means agree with the table.
 
 Use `python scripts/examples/plot_phase.py` with Matplotlib to regenerate
-the Cahn–Hilliard chart from `attachments/gallery/phase.csv`.
+the sine-wave chart from `attachments/gallery/phase.csv`.
+
+### Reproduce a phase separation study
+
+The Cahn–Hilliard viewer reuses the VTK.js bundle below. Each fields ZIP
+stores one fixed simplex mesh, the nodal arrays for c and mu, and the time
+history. The 3D cutaway uses horizontal faces of the layered tetrahedral mesh.
+Keep the viewer digest and file ID in sync with `cfpdes-results.json`.
+
+Extract the run ZIP. From its root, set `scripts` to the absolute path of
+this directory. Use Python 3.11 with NumPy 2.1, VTK 9.3 and Matplotlib 3.9.
+For the cube, run the following outside the Antora build.
+
+```bash
+python "$scripts/phase_series.py" export/Export.case replay --strength 10 --penalty 0.01
+python "$scripts/plot_spinodal.py" replay/fields.zip spinodal-3d.png
+```
+
+For the new square, use strength 100 and penalty 0.01. For the shipped
+sine wave, use strength 100 and penalty 0.00001 and keep its existing
+figure. Check the exact saved times against the case file. Compare mass,
+both energy contributions and extrema with the CSV under
+`cfpdes/attachments/phase/<name>/history.csv`. The P1 integration test
+uses analytic fields on a unit triangle and tetrahedron. Run it from the repository root with NumPy installed.
+
+```bash
+python -m unittest discover -s scripts/examples -p test_phase_series.py
+```
+
+The lightweight catalog tests read the CSV files and input references offline.
+
+### Refresh the VTK.js bundle
 
 The two Antora builds consume the same static JavaScript module.
 Rebuild it only when the viewer dependencies change. From the repository root,

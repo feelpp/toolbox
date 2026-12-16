@@ -112,9 +112,12 @@ class CoefficientFormTests(unittest.TestCase):
         manifest = json.loads(
             Path(__file__).with_name("cfpdes-results.json").read_text()
         )
-        viewer = (self.data / "populations/motion.js").read_text()
+        population = (self.data / "populations/motion.js").read_text()
+        phase = (self.data / "phase/phase.js").read_text()
         studies = {
             "phase-2d": "cahn-hilliard",
+            "spinodal-2d": "cahn-hilliard",
+            "spinodal-3d": "cahn-hilliard",
             "bridge-iso": "heat/ISO_10211_2007",
             "reactive-diffusive": "reaction-diffusion",
             **dict.fromkeys(self.runs, "prey-predator"),
@@ -131,16 +134,48 @@ class CoefficientFormTests(unittest.TestCase):
             run = manifest[name]
             self.assertEqual(files, run["inputs"])
             self.assertIn(f"/{RELEASE}/", run["path"])
-            for role in (
-                "archive",
-                "recipe",
-                "fields" if name in self.runs else "scene",
-            ):
+            temporal = name in self.runs or folder == "cahn-hilliard"
+            roles = ["archive", "recipe", "fields" if temporal else "scene"]
+            if name == "phase-2d":
+                roles.append("scene")
+            for role in roles:
                 resource = run["files"][role]
                 self.assertIn(f"/file/{resource['id']}/download", body)
                 if role == "fields":
+                    viewer = population if name in self.runs else phase
                     self.assertIn(resource["sha256"], viewer)
                     self.assertIn(resource["id"], viewer)
+
+    def test_phase_series(self):
+        """Check each export time, the energy split and the measured mass drift bounds."""
+        page = (self.pages / "cahn-hilliard/index.adoc").read_text()
+        self.assertIn('src="../_attachments/phase/index.html"', page)
+        cases = {
+            "phase-2d": (100, 2.5e-6, 8.69e-9, 1.94669),
+            "spinodal-2d": (100, 1.25e-6, 2.05e-9, 3.34283),
+            "spinodal-3d": (61, 1e-4, 8.61e-10, 0.467033),
+        }
+        for name, (count, dt, drift, final) in cases.items():
+            with self.subTest(case=name):
+                path = f"phase/{name}/history.csv"
+                self.assertIn(f"xref:attachment${path}", page)
+                with (self.data / path).open() as stream:
+                    rows = [
+                        {k: float(v) for k, v in row.items()} for row in csv.DictReader(stream)
+                    ]
+                self.assertEqual(len(rows), count)
+                for i, row in enumerate(rows):
+                    self.assertTrue(all(map(math.isfinite, row.values())))
+                    self.assertAlmostEqual(row["time"], i * dt, places=12)
+                    self.assertLessEqual(abs(row["mass"] - rows[0]["mass"]), drift)
+                    self.assertAlmostEqual(row["energy"], row["bulk"] + row["gradient"], places=12)
+                    if i:
+                        self.assertLess(row["energy"], rows[i - 1]["energy"])
+                self.assertAlmostEqual(rows[-1]["energy"], final, places=5)
+                if name.startswith("spinodal-"):
+                    self.assertAlmostEqual(rows[0]["mass"], 0.5, places=6)
+                    self.assertLess(rows[-1]["min_c"], 0.1)
+                    self.assertGreater(rows[-1]["max_c"], 0.9)
 
     def test_population_series(self):
         """Compare every common output time and both columns of the published table."""
