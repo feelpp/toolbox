@@ -243,7 +243,7 @@ MathJax.Hub.Config({
     <a class="nav-link" href="cfpdes/heat/ISO_10211_2007/index.html">Thermal bridge</a>
   </li>
   <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="cfpdes/advection-skew/index.html">Oblique advection</a>
+    <a class="nav-link" href="cfpdes/advection-skew/index.html">Franca–Valentin oblique advection</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="cfpdes/reaction-diffusion/index.html">Reaction and diffusion</a>
@@ -255,7 +255,7 @@ MathJax.Hub.Config({
     <a class="nav-link" href="cfpdes/rotating-hill/index.html">Rotating Gaussian hill</a>
   </li>
   <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="cfpdes/skew-supg/index.html">Transport across a skew mesh</a>
+    <a class="nav-link" href="cfpdes/skew-supg/index.html">Oblique advection with SUPG and shock capturing</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="cfpdes/stokes-cavity/index.html">Stokes flow in a cavity</a>
@@ -600,6 +600,23 @@ The first run also follows the spiral up to time 250. Give every run a separate 
 fpp run cfpdes predator-h8-dt025 --output feelppdb/h8-dt025
 fpp run cfpdes predator-h5-dt05 --output feelppdb/h5-dt05
 fpp run cfpdes predator-pilot --output feelppdb/early</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Compare <a href="cfpdes/skew-supg/index.html" class="xref page">oblique transport</a> with Galerkin, SUPG and SUPG with shock capturing.
+Each group uses one mesh. Galerkin illustrates the oscillations of the unstabilized method.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run cfpdes skew-galerkin
+fpp run cfpdes skew-supg
+fpp run cfpdes skew-shock
+fpp run cfpdes skew-galerkin-coarse
+fpp run cfpdes skew-supg-coarse
+fpp run cfpdes skew-shock-coarse
+fpp run cfpdes skew-galerkin-fine
+fpp run cfpdes skew-supg-fine
+fpp run cfpdes skew-shock-fine</code></pre>
 </div>
 </div>
 <div class="paragraph">
