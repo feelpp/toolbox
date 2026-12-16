@@ -1,0 +1,39 @@
+= Rotating Gaussian hill
+:description: Compare a transported peak with its initial position after nearly one revolution.
+:page-tags: case
+:page-illustration: gallery/hill.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Compare a transported peak with its initial position after nearly one revolution.
+
+.Model sketch
+image::gallery/hill.svg[alt="Rotating Gaussian hill",width=610]
+
+[[case-inputs]]
+== Track the centre of a rotating Gaussian
+
+`case_dg.cfg` loads `case_dg.json`. Under `Meshes.cfpdes.Import` the geometry is `circle.geo`, the unit disk `Omega` with target `hsize=0.025`.
+The velocity stem:[\boldsymbol{\beta}=(y,-x)] is tangent to the circular boundary `Gamma`. The JSON prescribes no inflow value.
+`Models.equation1.setup` uses `d=1` and the discontinuous linear basis `Pdh1`.
+
+`InitialConditions.equation1.solution` sets stem:[u_0=\exp(-10((x-0.3)^2+(y-0.3)^2))].
+The CFG selects `time-stepping=Theta` with `ts.time-step=0.01` from time zero to `ts.time-final=6.29`.
+The separate BDF order entry does not select the time scheme.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/rotating_hill/case_dg.cfg[case_dg.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/rotating_hill/case_dg.json[case_dg.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/rotating_hill/circle.geo[circle.geo]
+
+== Compare the peak at the actual export time
+
+The analytical peak travels clockwise along stem:[(0.3(\cos t+\sin t),0.3(\cos t-\sin t))].
+Use the saved timestamp because one revolution takes stem:[2\pi], slightly less than 6.29.
+For each `equation1.solution` frame record the peak value and its distance from that prediction. Integrate the discontinuous field element by element and compare the total with the initial integral.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

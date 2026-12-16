@@ -1,0 +1,40 @@
+= Linear elasticity
+:description: Locate the largest deflection of a beam clamped at both ends.
+:page-tags: case
+:page-illustration: gallery/beam.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Locate the largest deflection of a beam clamped at both ends.
+
+.Model sketch
+image::gallery/beam.svg[alt="Linear elasticity",width=610]
+
+[[case-inputs]]
+== Locate both clamps
+
+`linear-elasticity.cfg` selects a two-dimensional model. Under `Meshes.cfpdes.Import` the JSON loads `beam.geo` with `hsize=0.01`.
+The rectangle `Omega` is 10 long and 0.3 high. Lines 2 and 4 share the marker `Dirichlet`.
+`BoundaryConditions.elas.Dirichlet.mybc` fixes both displacement components at stem:[x=0] and stem:[x=10].
+No traction is prescribed on the horizontal faces.
+
+`Models.elas.setup` uses a `Pchv1` displacement `eta`. The coefficient `gamma` contains the negative elastic stress with Lamé parameters derived from `E=204e6` and `nu=0.29`.
+The constant source `f` is stem:[(0,-9.81)]. It acts throughout the beam.
+The CFG requests `ksp-type=preonly` with `pc-type=lu`.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/linear-elasticity/linear-elasticity.cfg[linear-elasticity.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/linear-elasticity/linear-elasticity.json[linear-elasticity.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/linear-elasticity/beam.geo[beam.geo]
+
+== Measure the deflection along the centre line
+
+`PostProcess.cfpdes.Exports` requests all fields without a point probe.
+First verify that `elas.eta` vanishes on both ends. Sample its vertical component along stem:[y=0.15], including the midpoint stem:[(5,0.15)].
+Report the minimum and its position, then compare values at stem:[x] and stem:[10-x] to check symmetry under mesh refinement.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

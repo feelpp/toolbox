@@ -30,6 +30,45 @@ Antora publishes the manifest and its inputs at the same relative paths.
 After deployment, verify `fpp list --online` and the command without
 `--catalog`. A successful preview checks the launch plan only.
 
+## Check the coefficient form PDE studies
+
+The CFPDE gallery links 23 studies to the input inventory. Keep each card,
+its entry under `cfpdes/nav.adoc` and the topic in `topics.py` together.
+The offline tests in `test_fpp_catalog.py` check the local figures,
+the seven external commands, the measurements and their input hashes.
+Keep Girder identifiers and SHA-256 digests in `cfpdes-results.json`.
+Record new outputs in a new revision before updating a published study.
+
+For each archive, check the hash before extraction. Run `python replay.py`
+inside the extracted directory with NumPy and VTK installed. It reads
+the saved EnSight fields or the bridge probe table. For Bratu and
+advection, follow the separate instructions in the unit-square study.
+
+The population viewer reads only the selected ZIP and checks its SHA-256
+before decompression. Keep the four CSV tables next to the viewer.
+Use the same time and fixed color ranges when comparing the meshes.
+To test, serve the built site on localhost. Select the population card,
+drag the slider to time 50, then switch between all four runs. Check that
+the frame time stays at 50 and both means agree with the table.
+
+Use `python scripts/examples/plot_phase.py` with Matplotlib to regenerate
+the Cahn–Hilliard chart from `attachments/gallery/phase.csv`.
+
+The two Antora builds consume the same static JavaScript module.
+Rebuild it only when the viewer dependencies change. From the repository root,
+use a separate dependency directory and retain the license notices.
+
+```bash
+deps=$(mktemp -d)
+npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund \
+  @kitware/vtk.js@38.2.20 fflate@0.8.4 esbuild@0.28.2
+NODE_PATH="$deps/node_modules" "$deps/node_modules/.bin/esbuild" \
+  scripts/examples/population-vendor.js --bundle --minify --format=esm \
+  --outfile="$deps/vtk-modules.js"
+sed 's/[[:blank:]]*$//' "$deps/vtk-modules.js" \
+  > toolboxes/modules/cfpdes/attachments/populations/vtk-modules.js
+```
+
 ## Rebuild and check
 
 From the Toolbox repository, use Python 3.10 or later and a local Feel++ clone

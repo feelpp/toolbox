@@ -1,0 +1,44 @@
+= Magnet cooling
+:description: Use the saved potential and temperature as initial data for the nonlinear model.
+:page-tags: case
+:page-illustration: gallery/magnet.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Use the saved potential and temperature as initial data for the nonlinear model.
+
+.Model sketch
+image::gallery/magnet.svg[alt="Magnet cooling",width=610]
+
+[[case-inputs]]
+== Prepare the copper mesh and the initial fields
+
+In `HL-31_H1.json`, `Meshes.cfpdes.Import` specifies Girder file `5af862d6b0e9574027047fc8` with `partition=1`.
+Verify the three-dimensional copper region `Cu` and its surface markers before using the model.
+The two `Pch1` unknowns are temperature and electric potential.
+`BoundaryConditions.electric.Dirichlet` sets `V0` to 0 and `V1` to 9.
+On `Rint` and `Rext`, the heat Robin coefficients are 0.085 and stem:[0.085\times290]. `Interface` and `GR_1_Interface` have zero heat flux.
+
+. `HL-31_H1.cfg` requests Newton iteration with an additive field split. The base model starts at 290 with `k=0.370` and `sigma=53e3`. It requests HDF5 output for both fields.
+. `HL-31_H1_nonlinear.json` reuses `cfpdes.mesh.json`, `heat.save/temperature.h5` and `electric.save/electric-potential.h5` under the base run's `np_$np` directory. Keep the original rank count and partition.
+. In the second model, stem:[\sigma=53000/(1+0.0036(T-290))] and stem:[k=2.47\times10^{-8}\sigma T].
+The nonlinear CFG sets `error-if-solver-not-converged=0`. Check the convergence reason before accepting a saved solution.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1.cfg[HL-31_H1.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1.json[HL-31_H1.json]
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1_nonlinear.cfg[HL-31_H1_nonlinear.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1_nonlinear.json[HL-31_H1_nonlinear.json]
+
+== Compare terminal currents and temperatures
+
+Read `PostProcess.electric.Measures.Statistics` for `Intensity0`, `Intensity1` and `Power`.
+Check how closely the two signed currents sum to zero. Compare their magnitudes with the volume integral of Joule dissipation divided by the potential difference of 9.
+Under `PostProcess.heat.Measures` inspect `FluxV0`, `FluxV1` and the probes `closeToV0`, `middle` and `closeToV1`.
+The two JSON files have different `Checkers` targets. Keep each target with the material law that produced it.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

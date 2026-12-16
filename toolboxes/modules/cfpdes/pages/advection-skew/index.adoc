@@ -1,0 +1,49 @@
+= Oblique advection
+:description: Count the nodes that exceed the range set by the boundary values.
+:page-tags: case
+:page-illustration: gallery/skew.png
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Count the nodes that exceed the range set by the boundary values.
+
+[[case-inputs]]
+== Follow the inflow across the square
+
+In `advection_skew.cfg`, `mesh.filename` points to `square.geo` and `gmsh.geo-variables-list` sets `nNodesByLine=20`, giving 19 intervals per side of the unit square `Omega`.
+The `Pch1` field in `Models.equation1.setup` has no reaction or source.
+The JSON sets `c=0.0001` and a constant velocity stem:[\boldsymbol{\beta}=(0.15,0.10)] with slope stem:[2/3]. Changing `Parameters.alpha` alone leaves the transport direction unchanged.
+
+In `BoundaryConditions.equation1.Dirichlet`, `Gamma1` sets `Left` and `Top` to one.
+`Gamma0` sets `Bottom`, `Right`, `Bottom-Left` and `Top-Right` to zero, resolving both conflicting corners.
+The CFG enables `stabilization.type=unusual-gls` for `equation1`.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg[advection_skew.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.json[advection_skew.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/square.geo[square.geo]
+
+== Measure excursions beyond the boundary range
+
+Check the marked edges first. In `cfpdes.equation1.solution`, count nodes below zero and above one separately and state the tolerance used.
+Locate the extrema before choosing the colour scale. Hold `beta` and `c` fixed when refining the grid.
+The xref:skew-supg/index.adoc[SUPG example] changes both the data and the stabilization.
+
+== Run and check
+
+.Computed field
+image::gallery/skew.png[alt="Oblique advection",width=610]
+
+The nodal range is −0.0286149 to 1.1060344 despite boundary values between zero and one.
+
+[source,bash]
+----
+fpp run cfpdes advection-skew --dry-run
+fpp run cfpdes advection-skew
+----
+
+xref:manual.adoc#cfpdes-advection-skew[Open the interactive field] · xref:unit-square.adoc#results[Compare the fields and reproduce the measurements]
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

@@ -1,0 +1,40 @@
+= Reentrant corners
+:description: Compare a scalar field on an L-shaped domain and its 3D counterpart.
+:page-tags: case
+:page-illustration: gallery/shape.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Compare a scalar field on an L-shaped domain and its 3D counterpart.
+
+.Model sketch
+image::gallery/shape.svg[alt="Reentrant corners",width=610]
+
+[[case-inputs]]
+== Distinguish the two reentrant geometries
+
+The CFG key `case.dimension` selects 2 or 3. Each JSON sets `Meshes.cfpdes.Import.hsize=0.05` and assigns the material to `Omega`.
+
+* In two dimensions, `l-shape.geo` combines a 1 by 2 rectangle and a 2 by 1 rectangle. The interior angle at stem:[(1,1)] is 270°. Verify the numbered curves in `Gamma` after the Boolean operation.
+* In three dimensions, `l-shape-3d.geo` removes the upper corner cube of side 0.5 from the unit cube. Its cut starts at stem:[(0.5,0.5,0.5)]. This geometry has reentrant edges and cannot be obtained by simply extruding the planar domain.
+
+`Models.laplace.setup` selects `Pch1` with `c=1` and `f=1`.
+`BoundaryConditions.laplace.Dirichlet.zero` sets stem:[u=0] on `Gamma`. The governing equation is stem:[-\Delta u=1].
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape.cfg[l-shape.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape.json[l-shape.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape.geo[l-shape.geo]
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape-3d.cfg[l-shape-3d.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape-3d.json[l-shape-3d.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape-3d.geo[l-shape-3d.geo]
+
+== Check the source balance
+
+Use the exported `laplace.u` to check the zero trace and resolve gradients near the corner or edges.
+For a closed boundary the exact outward flux stem:[-\nabla u\cdot n] integrates to the source times the domain measure, 3 in two dimensions and stem:[7/8] in three.
+Track this balance under refinement. Raw gradients of the linear interpolant need not satisfy it exactly on a single grid.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

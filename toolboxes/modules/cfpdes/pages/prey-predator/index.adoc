@@ -1,90 +1,209 @@
-= Prey-Predator model
+= Spiral waves in a prey–predator system
 :page-tags: case
-:page-illustration: prey-predator/illustration.png
-:description: We simulate a prey-predator model
+:page-illustration: prey-predator/densities.png
+:description: Compare two interacting populations in a square and track their spatial mean densities through time.
 :stem: latexmath
-:case-path: toolboxes/coefficientformpdes/cases/predator-prey
+:repo: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:case-src: {repo}/coefficientformpdes/cases/predator-prey
+:page-parent: index.adoc
 
-== Introduction
-This model describes the interaction between two species, a predator and its prey, in a given environment. The model is based on a pair of reaction-diffusion equations which describe how the populations of the two species evolve over time and space. The interaction between the species, as well as their movement in the environment, are captured by these equations.
+xref:index.adoc[← CFPDE gallery]
 
-The two species are denoted as follows:
+The two populations start close to coexistence. A small spatial disturbance grows into a spiral.
+At stem:[t=210], compare the teal prey front on the left with the orange predator front on the right.
+Move back to the start, then follow the peaks in the two curves. Both maps use the same coordinates and the same model time.
 
-- `u`: Prey
-- `v`: Predator
+xref:attachment$populations/index.html[Open the synchronized viewer in a full window] · xref:case-catalog.adoc[All CFPDE configurations] · xref:unit-square.adoc[Bratu and advection]
 
-The reaction-diffusion equations that govern the interaction are:
+[pass]
+++++
+<iframe src="../_attachments/populations/index.html" title="Synchronized prey and predator densities with their spatial means" style="border:0;width:100%;height:clamp(760px, 106vw, 1050px);display:block;" loading="lazy"></iframe>
+++++
+
+The viewer opens at frame 211 of 251. Each panel keeps its own density range for the whole run.
+Compare values using the two legends. The slider selects saved fields without interpolation between times.
+The curves show both spatial means. The colours use the same range for each species across all four discretizations.
+Choose any of the four discretizations in *Computation*. At a common time, switching runs keeps the two maps at that time. The comparison below uses integer times only.
+
+== The two equations
+
+On stem:[\Omega=(0,400)^2], let stem:[u(x,y,t)] denote prey density and stem:[v(x,y,t)] predator density.
+The model is dimensionless. Both populations diffuse and react. Neither equation contains an advection term.
 
 [stem]
 ++++
-\begin{align*}
-\frac{\partial u}{\partial t} &= D_u \nabla^2 u - u(1 - u) + \frac{u v}{u + \alpha}\\
-\frac{\partial v}{\partial t} &= D_v \nabla^2 v + \beta \frac{u v}{u + \alpha} - \gamma v
-\end{align*}
+\begin{aligned}
+ \partial_t u &= \Delta u + u(1-u) - \frac{uv}{u+\alpha},\\
+ \partial_t v &= \delta \Delta v + \beta\frac{uv}{u+\alpha} - \gamma v.
+\end{aligned}
 ++++
 
-In these equations:
+Without predators, the prey grow logistically. Predation removes prey and contributes to predator growth through a saturating Holling type II response.
+The predation term has opposite signs in the two equations.
+The {case-src}/predator-prey.json[model file] cites the prey–predator studies of M. R. Garvie and C. Trenchea.
 
-- `D_u` and `D_v` are the diffusion coefficients for the prey and predators, respectively.
-- `\alpha`, `\beta`, and `\gamma` are parameters governing the interaction between the species. Specifically, `\alpha` is related to the competition for resources among the prey, `\beta` represents the rate at which predators consume prey, and `\gamma` is the mortality rate of predators.
+The {case-src}/square2d.geo[square mesh] has four exterior boundaries. With no boundary conditions specified, the diffusion terms have homogeneous natural fluxes, stem:[\nabla u\cdot\boldsymbol n=\delta\nabla v\cdot\boldsymbol n=0], where stem:[\boldsymbol n] is the outward unit normal.
+Population totals can still change through the reactions.
 
-The model also includes equilibrium conditions for the prey and predators, `u*` and `v*` respectively, which are defined as:
+== Map the equations to JSON
+
+Start with xref:theory.adoc[the weak form] and the xref:manual.adoc[time-dependent coefficient form].
+For either unknown stem:[w], the terms used here are stem:[d\,\partial_t w-\nabla\cdot(c\nabla w)+a\,w=0].
+The JSON stores the reaction on the left. Moving it to the right changes its sign.
+
+[cols="2,2,2",options="header"]
+|===
+|Setting |Prey |Predators
+|Equation |`equation1` |`equation2`
+|Unknown |`prey` |`predator`
+|Symbol |`equation1_u` |`equation2_v`
+|Space |`Pch1` |`Pch1`
+|Time coefficient stem:[d] |1 |1
+|Diffusion stem:[c] |1 |stem:[\delta]
+|===
+
+For the prey, stem:[a_u=-(1-u-v/(u+\alpha))].
+For the predators, stem:[a_v=-(\beta u/(u+\alpha)-\gamma)].
+Both equations appear in `Models.cfpdes.equations`. They share the mesh and the material marker `Omega`.
+
+[cols="3,1,5",options="header"]
+|===
+|JSON parameter |Value |Meaning
+|`thealpha` |0.4 |Prey density at half of the limiting predation rate per predator
+|`thebeta` |2 |Limiting contribution to the predator growth rate
+|`thegamma` |0.6 |Predator mortality rate
+|`thedelta` |1 |Predator diffusivity relative to prey diffusivity
+|===
+
+The positive homogeneous equilibrium satisfies
+stem:[u_*=\alpha\gamma/(\beta-\gamma)=6/35] and stem:[v_*=(1-u_*)(u_*+\alpha)=116/245].
+The input sets these constants directly. Recompute them if the rates change and check that stem:[0<u_*<1] before using this equilibrium.
+
+The initial conditions perturb both populations in different directions.
 
 [stem]
 ++++
-\begin{align*}
-u* &= \frac{\alpha \gamma}{\beta - \gamma}\\
-v* &= (1 - u*)(u* + \alpha)
-\end{align*}
+\begin{aligned}
+ u(x,y,0)&=u_*-2\,10^{-7}(x-0.1y-225)(x-0.1y-675),\\
+ v(x,y,0)&=v_*-3\,10^{-5}(x-450)-1.2\,10^{-4}(y-150).
+\end{aligned}
 ++++
 
-The initial conditions for the prey and predators are given by spatially varying distributions `u(x,y)` and `v(x,y)` respectively.
+== Choose the computation
 
-== Parameters
-The model parameters are:
+The {case-src}/predator-prey.cfg[shipped CFG] selects a two-dimensional model with the theta scheme for both equations.
+The {repo}/feel/feelmodels/modelcore/options.cpp[default theta] is 0.5. Both unknowns use continuous linear finite elements on the same triangles.
+The original end time and time step imply 20,000 updates. The four shorter runs below keep the coefficients, geometry, conditions and numerical scheme.
+They change the target mesh size, time step, end time and export interval.
 
-- `thealpha`: Governs competition for resources among the prey.
-- `thebeta`: Represents the rate at which predators consume prey.
-- `thegamma`: The mortality rate of predators.
-- `thedelta`: Governs the diffusion of predators.
+[cols="3,2,2,2",options="header"]
+|===
+|Setting |Shipped |Early growth |Patterns
+|Target size |1 |5 |8
+|Time step |0.05 |0.25 |0.5
+|Final time |1,000 |50 |250
+|Export every |10 steps |2 steps |2 steps
+|Saved fields per species |Unmeasured |101 |251
+|Triangles |Unmeasured |14,782 |5,834
+|Nodes |Unmeasured |7,552 |3,018
+|Job elapsed |Unmeasured |229 s |255 s
+|===
 
-These can be adjusted to replicate different ecological scenarios.
+Each run requested a single MPI rank on one node with 4 GiB, a ten-minute limit and thread counts set to one.
+Slurm allocated one CPU per run. Peak memory was unavailable.
+The elapsed times include start-up and output. Two additional runs change one discretization parameter at a time. Both stop at model time 50. The coarser mesh with a step of 0.25 took 103 s. The finer mesh with a step of 0.5 took 137 s.
 
-== Meshes
-The spatial domain for the problem is defined by a mesh. The specific geometry is imported from a `.geo` file.
+== Reproduce the inputs
 
-== Post-processing
-The results of the simulation are the densities of the prey and predators at each time step, which are exported for further analysis.
+Use the xref:ROOT:fpp-studies.adoc[Toolbox catalog] to install `fpp`. Each command writes to a separate directory. Start with a dry run to check the solver and destination.
 
-== Run the coupled equations
-
-The xref:ROOT:fpp-studies.adoc[Toolbox catalog] provides a pilot through time 50 with a time step of 0.25 and a longer run through time 250 with a time step of 0.5.
-Keep the results separate. The two variants share the same default output path.
-
-[source,bash]
+[source,bash,role=wrap]
 ----
-fpp run cfpdes predator-pilot --output feelppdb/early
+fpp run cfpdes predator-waves --output feelppdb/patterns --dry-run
 fpp run cfpdes predator-waves --output feelppdb/patterns
+fpp run cfpdes predator-h8-dt025 --output feelppdb/h8-dt025
+fpp run cfpdes predator-h5-dt05 --output feelppdb/h5-dt05
+fpp run cfpdes predator-pilot --output feelppdb/early
 ----
 
-Inspect the exact settings in the `inputs/` folder of each result directory.
-The configuration below describes the original solver example.
+For offline use, extract one of the archives below and add `--catalog v0.112.0/catalog.json` to its command. Keep the extracted directory structure.
+Use `fpp cfpdes scan --online` to find the original solver example.
 
-== Configuration
+On a cluster, append `--slurm srun` and the site options to any command. The launcher creates the job step.
+Use one thread per rank and a fresh output directory for each run. The four configurations share a default output path.
 
-.Model definition in `predator-prey.json`
-[source,json]
-----
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/{case-path}/predator-prey.json[]
-----
+For each variant, inspect the staged `inputs/` next to `np_1/`. The target size appears in both `Meshes.cfpdes.Import.hsize` and `square2d.geo`. The CFG selects `time-step`, `time-final` and the export frequency.
 
-.Solver settings in `predator-prey.cfg`
-[source,ini]
-----
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/{case-path}/predator-prey.cfg[]
-----
+.The four sets of input files
+[%collapsible]
+====
+* `predator-waves` · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-waves/predator-prey.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-waves/predator-prey.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-waves/square2d.geo[GEO]
+* `predator-h8-dt025` · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-h8-dt025/predator-prey.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-h8-dt025/predator-prey.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-h8-dt025/square2d.geo[GEO]
+* `predator-h5-dt05` · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-h5-dt05/predator-prey.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-h5-dt05/predator-prey.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-h5-dt05/square2d.geo[GEO]
+* `predator-pilot` · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-pilot/predator-prey.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-pilot/predator-prey.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/cfpdes/predator-pilot/square2d.geo[GEO]
+====
 
-== Results
+The export is under `np_1/cfpdes.exports/Export.case`. The two nodal arrays are `cfpdes.equation1.prey` and `cfpdes.equation2.predator`.
+See the xref:ROOT:modeling-analysis-using-json-files.adoc[JSON guide] and xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG guide].
 
-.Video of the simulation
-video::P-jOk82f8Ps[youtube,width=1262, height=720, opts="autoplay,loop",theme=light]
+== Check the results
+
+For a triangle of area stem:[A_K], the integral of a linear density equals stem:[A_K] times the arithmetic mean at its three vertices.
+Sum over all triangles and divide by 160,000 to obtain the spatial mean. Averaging the nodes without weights would bias this measure towards refined regions.
+The initial nodal values agree with the two prescribed functions to within stem:[10^{-6}] on both meshes.
+All recorded nodal densities are positive.
+
+.Means over the square in the Patterns run
+[cols="2,2,2",options="header"]
+|===
+|Statistic |Prey |Predators
+|Initial mean |0.164279 |0.474969
+|Smallest mean |0.129932 at 81 |0.311117 at 123
+|Largest mean |0.303887 at 168 |0.602147 at 65
+|Time mean |0.219687 |0.444928
+|Mean at 250 |0.297951 |0.457500
+|===
+
+The time means use trapezoidal integration between the 251 recorded instants.
+
+== Separate the effects of mesh size and time step
+
+Keep the geometry, no-flux conditions, initial profiles and solver settings fixed. For each mesh, compare the two time steps. Then compare the meshes at a fixed time step.
+Sample the 51 integer times from 0 to 50. For the runs with half-unit output intervals, take every other saved state.
+
+.Area means at stem:[t=50] with both fields sampled at the same instant
+[cols="1,1,1,1,1",options="header"]
+|===
+|Mesh size |Time step |Saved states |Mean prey |Mean predators
+|8 |0.50 |251 |0.239331 |0.441535
+|8 |0.25 |101 |0.237485 |0.473007
+|5 |0.50 |51 |0.239325 |0.441535
+|5 |0.25 |101 |0.237478 |0.473004
+|===
+
+On either mesh, halving the time step raises the mean predator density at stem:[t=50] by about 0.03147.
+Over the entire comparison interval, changing the mesh at fixed time step moves that mean by at most stem:[1.09\times10^{-5}].
+For the prey, the largest changes over these samples are 0.01432 for the time step and less than stem:[6.52\times10^{-6}] for the mesh.
+
+These comparisons measure sensitivity of the spatial means over the early part of the run. They do not establish a convergence rate or bound the error in the spiral position at stem:[t=210].
+
+.Densities at model time 210, with prey on the left and predators on the right
+image::prey-predator/densities.png[alt="Offset spirals in the prey and predator density fields on the same square.",link=self]
+
+== Reuse the measurements
+
+The solver wrote both fields at each saved time. The viewer reads a compact mesh and the paired arrays from Girder. Each archive contains the full EnSight series and a standalone `replay.py` script. With NumPy and VTK installed, run `python replay.py` in the extracted directory to compare the area means and extrema with the recorded CSV.
+
+[cols="2,1,1,1,1",options="header"]
+|===
+|Run |Series |Simulation |Viewer |Provenance
+|Patterns |xref:attachment$populations/predator-waves/samples.csv[CSV] |https://girder.math.unistra.fr/api/v1/file/6b21e6902db54981c18bbb7f/download[EnSight ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e6902db54981c18bbb85/download[Fields ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e6902db54981c18bbb88/download[Recipe]
+|h = 8, Δt = 0.25 |xref:attachment$populations/predator-h8-dt025/samples.csv[CSV] |https://girder.math.unistra.fr/api/v1/file/6b21e68f2db54981c18bbb61/download[EnSight ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e68f2db54981c18bbb67/download[Fields ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e68f2db54981c18bbb6a/download[Recipe]
+|h = 5, Δt = 0.5 |xref:attachment$populations/predator-h5-dt05/samples.csv[CSV] |https://girder.math.unistra.fr/api/v1/file/6b21e68e2db54981c18bbb52/download[EnSight ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e68f2db54981c18bbb58/download[Fields ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e68f2db54981c18bbb5b/download[Recipe]
+|Early growth |xref:attachment$populations/predator-pilot/samples.csv[CSV] |https://girder.math.unistra.fr/api/v1/file/6b21e68f2db54981c18bbb70/download[EnSight ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e6902db54981c18bbb76/download[Fields ZIP] |https://girder.math.unistra.fr/api/v1/file/6b21e6902db54981c18bbb79/download[Recipe]
+|===
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

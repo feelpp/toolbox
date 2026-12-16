@@ -1,0 +1,60 @@
+= Reaction and diffusion
+:description: Inspect the boundary layers on the same square after switching off transport.
+:page-tags: case
+:page-illustration: gallery/reaction.png
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Inspect the boundary layers on the same square after switching off transport.
+
+[[case-inputs]]
+== Locate the two thin layers
+
+The CFG imports `square.geo` and sets `nNodesByLine=20`. The unit square `Omega` has 19 intervals per side and 722 triangles.
+`Models.equation1.setup` selects `Pch1`, `c=1e-6` and `a=f=1`. With no `beta` term, the equation is stem:[-10^{-6}\Delta u+u=1].
+The CFG keeps `stabilization.type=unusual-gls`.
+
+`BoundaryConditions.equation1.Dirichlet.Gamma1` assigns one to `Left` and `Top`.
+`Gamma0` assigns zero to `Right` and `Bottom` and to the two corner markers `Bottom-Left` and `Top-Right`.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/reactive_diffusive.cfg[reactive_diffusive.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/reactive_diffusive.json[reactive_diffusive.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/adr/FrancaValentin/square.geo[square.geo]
+
+== Compare grid spacing and layer thickness
+
+Diffusion balances reaction over a distance of order stem:[\sqrt{c/a}=0.001], far below the grid spacing stem:[1/19].
+Read `equation1.solution` along the horizontal and vertical midlines, then check nodal excursions above one using a tolerance of stem:[10^{-6}]. Compute the mean over the area with triangle weights.
+
+== Inspect the recorded solution
+
+.Computed field
+image::gallery/reaction.png[alt="Reaction and diffusion",width=610]
+
+The computed field has a nodal range from 0 to 1.0045602. Twelve nodes exceed one by more than stem:[10^{-6}].
+The area mean is 0.948042. Refine near the zero boundaries before interpreting profile thickness.
+Compare the same boundary values under xref:advection-skew/index.adoc[oblique advection].
+
+== Run with fpp
+
+The run used one MPI rank and one CPU with 4 GiB requested and a ten-minute time limit. Elapsed time was 6 s.
+Use the xref:ROOT:fpp-studies.adoc[Toolbox catalog] with the installed `fpp` command.
+
+[source,bash,role=wrap]
+----
+fpp run cfpdes reactive-diffusive --dry-run
+fpp run cfpdes reactive-diffusive
+----
+
+Output goes under `feelppdb`. For an offline run, extract the archive below and add `--catalog v0.112.0/catalog.json` to the command. Use `python replay.py` with NumPy and VTK to verify the recorded measurements without running the solver.
+
+== Explore the recorded field
+
+https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbbb5/download[Open the solution field (.vtkjs),role=vtk-scene]
+
+https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbbaf/download[Inputs, measurements and EnSight ZIP] · https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbbb8/download[Run details and checksums]
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

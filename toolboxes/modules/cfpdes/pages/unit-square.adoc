@@ -1,0 +1,132 @@
+= Bratu and oblique advection on a unit square
+:stem: latexmath
+:page-tags: case
+:page-illustration: gallery/bratu.png
+:description: Locate the Bratu peak and check whether oblique transport respects the range of its prescribed boundary values.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:bratu: {src}/coefficientformpdes/cases/bratu/square
+:skew: {src}/coefficientformpdes/cases/adr/FrancaValentin
+:page-parent: index.adoc
+
+[[study-path]]
+xref:index.adoc[← CFPDE gallery] · xref:manual.adoc#input-map[JSON and CFG] · xref:theory.adoc[Equations and boundary conditions]
+
+xref:case-catalog.adoc[All CFPDE configurations]
+
+xref:reaction-diffusion/index.adoc[Reaction and diffusion] · xref:heat/ISO_10211_2007/index.adoc[Thermal bridge] · xref:cahn-hilliard/index.adoc[Cahn–Hilliard]
+
+== Two stationary problems
+
+*Where is the largest value, and can you trust a colour scale limited to the boundary data?*
+Bratu has a positive interior peak with a zero boundary.
+For oblique advection the prescribed values are zero and one, yet the computed field extends beyond both limits.
+
+== Read the coefficients
+
+For these stationary problems the {src}/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp[assembled terms] correspond to
+
+[stem]
+++++
+-\nabla\cdot(c\nabla u)+\boldsymbol{\beta}\cdot\nabla u+a u=f
+\qquad \text{in }(0,1)^2 .
+++++
+
+=== Bratu
+
+The {bratu}/bratu.json[model] sets `c=-1` and `f=-exp(equation1_u):equation1_u`.
+The suffix declares the dependence on the unknown.
+Multiplying the equation by minus one gives stem:[-\Delta u=e^u] with zero Dirichlet data on all four sides.
+The positive source explains why an interior maximum is expected.
+The {bratu}/bratu.cfg[CFG] selects Newton iteration and the JSON imports {bratu}/square.geo[square.geo] with `hsize=0.03`.
+See the xref:theory.adoc[weak residual and Newton derivative].
+
+=== Oblique advection
+
+The {skew}/advection_skew.json[model] uses stem:[c=10^{-4}], stem:[\boldsymbol{\beta}=(0.15,0.10)] and stem:[a=f=0].
+The active velocity is constant and independent of the angle parameter.
+The transport direction has slope stem:[2/3].
+The left and top edges carry one, the bottom and right edges zero.
+The `Bottom-Left` and `Top-Right` point markers specify zero where adjacent edges disagree.
+
+The {skew}/advection_skew.cfg[CFG] sets `nNodesByLine=20` in the {skew}/square.geo[transfinite square] and enables `unusual-gls` stabilization.
+The continuous equation has no interior source to produce values outside the boundary range.
+Check the discrete extrema before clipping the displayed range.
+
+== Run the examples
+
+https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and start in a fresh directory.
+Append `--dry-run` to either command to inspect the driver, configuration and destination.
+
+[source,bash]
+----
+fpp run cfpdes bratu
+fpp run cfpdes advection-skew
+----
+
+The {src}/coefficientformpdes/main.cpp[driver] uses two-dimensional triangles for these cases.
+Both xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models] select `equation1` and a continuous piecewise linear scalar (`Pch1`).
+Both request all fields in `PostProcess.cfpdes.Exports`.
+Open `cfpdes.exports/Export.case` and select `cfpdes.equation1.solution`.
+The scene calls this nodal array *Solution*.
+
+[[results]]
+== Compare the archived fields
+
+Each reference run used one MPI rank and produced one steady export at file time zero.
+The recipes specify no physical units for the scalar.
+These measurements use the exported values at full precision before rounding for display.
+
+[cols="3,2,2",options="header",role="striped compact"]
+|===
+|Quantity |Bratu |Oblique advection
+|Nodes / triangles |1,441 / 2,744 |400 / 722
+|Minimum |0 |−0.0286149
+|Maximum |0.0780735 |1.1060344
+|Peak node stem:[(x,y)] |(0.50000, 0.49057) |(0.94737, 0.94737)
+|Area mean |0.0369366 |0.6511463
+|Boundary nodes |136 |76
+|Largest absolute boundary error |stem:[2.62\times10^{-19}] |stem:[2.78\times10^{-17}]
+|===
+
+On each triangle, the integral of a linear field equals its area times the mean of the three vertex values.
+Sum these integrals and divide by the total area to obtain the area mean.
+The Bratu peak lies near the centre. Its value is a mesh observation.
+
+An independent check compares each boundary node with the prescribed data.
+Both cases pass at absolute tolerance stem:[10^{-6}], about eight single-precision spacings at one.
+Using the same margin, 40 interior advection nodes fall below stem:[-10^{-6}] and 101 exceed stem:[1+10^{-6}].
+The discrete field therefore violates the boundary range even with stabilization.
+A single mesh cannot establish convergence. To assess the excursions, refine at fixed coefficients and stabilization and compare the extrema again.
+
+== Inspect and reproduce
+
+Download the six files with their original names into `data/`.
+The xref:manual.adoc#cfpdes-bratu[Bratu viewer] and xref:manual.adoc#cfpdes-advection-skew[advection viewer] show the same fields.
+
+* Bratu · https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9e9/download[Inputs and EnSight ZIP] · https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ec/download[Recipe JSON] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9ef/download[VTK.js scene]
+* Oblique advection · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9f6/download[Inputs and EnSight ZIP] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9f9/download[Recipe JSON] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9fc/download[VTK.js scene]
+
+Download xref:attachment$cfpdes-square/extract.py[extract.py] and xref:attachment$cfpdes-square/summary.csv[the reference CSV] beside the data directory.
+With Python 3.10 or later, run the following offline check.
+
+[source,bash]
+----
+python3 extract.py data > measured.csv
+diff -u summary.csv measured.csv
+----
+
+The script verifies the SHA-256 digests and compares the node coordinates and values in each scene with the EnSight export.
+Agreement checks the conversion. The archives contain no iteration histories for a separate solver convergence check.
+
+See the xref:case-catalog.adoc[case catalogue] and xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG guide].
+
+.Oblique advection
+https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9fc/download[View the archived solution (.vtkjs),role=vtk-scene]
+
+.Bratu on a square
+https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9ef/download[View the archived solution (.vtkjs),role=vtk-scene]
+
+++++
+<link rel="stylesheet" href="_attachments/gallery/manual.css">
+<script src="_attachments/gallery/manual.js" defer></script>
+++++

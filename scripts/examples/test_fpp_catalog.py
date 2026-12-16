@@ -2,10 +2,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Check manual inputs and the commands readers can copy, without a solver."""
 
+import csv
+import hashlib
 import json
+import math
+import re
 import tempfile
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 from fpp_catalog import RELEASE, ROOT, render
 
@@ -18,7 +23,9 @@ class CatalogTests(unittest.TestCase):
         self.case = self.root / "fluid" / "example"
         self.case.mkdir(parents=True)
         self.cfg = self.case / "case.cfg"
-        self.cfg.write_text("directory=fluid/case\n[fluid]\nfilename=$cfgdir/model.json\n")
+        self.cfg.write_text(
+            "directory=fluid/case\n[fluid]\nfilename=$cfgdir/model.json\n"
+        )
         (self.case / "model.json").write_text('{"filename":"$cfgdir/mesh.geo"}\n')
         (self.case / "mesh.geo").write_text("// geometry\n")
 
@@ -28,7 +35,11 @@ class CatalogTests(unittest.TestCase):
         actual = (root / "catalog.json").read_text()
         self.assertEqual(render(root), actual)
         entries = json.loads(actual)["examples"]
-        for key in ("fluid stokes-layer", "cfpdes predator-waves", "fluid step-389-1-profile"):
+        for key in (
+            "fluid stokes-layer",
+            "cfpdes predator-waves",
+            "fluid step-389-1-profile",
+        ):
             self.assertIn(key, entries)
         pages = ROOT.parents[1] / "pages"
         guide = (pages / "fpp-studies.adoc").read_text()
@@ -59,3 +70,135 @@ class CatalogTests(unittest.TestCase):
         (self.case / "redirect.geo").symlink_to(self.cfg)
         with self.assertRaisesRegex(ValueError, "symbolic link"):
             render(self.root)
+
+
+class CoefficientFormTests(unittest.TestCase):
+    """Check the study links, input provenance and numerical claims without a solver."""
+
+    module = ROOT.parents[2] / "cfpdes"
+    pages = module / "pages"
+    data = module / "attachments"
+    runs: ClassVar[dict] = {
+        "predator-waves": (8, 0.5, 250),
+        "predator-h8-dt025": (8, 0.25, 50),
+        "predator-h5-dt05": (5, 0.5, 50),
+        "predator-pilot": (5, 0.25, 50),
+    }
+
+    def test_gallery(self):
+        """Every tile has a unique target, an image and a route back in Antora."""
+        gallery = (self.pages / "index.adoc").read_text()
+        nav = (self.module / "nav.adoc").read_text()
+        catalog = (self.pages / "case-catalog.adoc").read_text()
+        targets = re.findall(r'<a class="tile" href="([^"]+)\.html"', gallery)
+        images = re.findall(r'<img src="_images/([^"]+)"', gallery)
+        self.assertEqual(len(targets), 23)
+        self.assertEqual(len(set(targets)), len(targets))
+        self.assertEqual(len(images), len(targets))
+        self.assertEqual(catalog.count("* anchor:solver-"), 26)
+        self.assertIn("* xref:index.adoc[Coefficient Form PDEs", nav)
+        for image in images:
+            self.assertTrue((self.module / "images" / image).is_file(), image)
+        for target in targets:
+            page = target + ".adoc"
+            self.assertIn(f"** xref:{page}[", nav)
+            self.assertIn(f"xref:{page}[", catalog)
+            body = (self.pages / page).read_text()
+            self.assertIn("xref:index.adoc[", body)
+            self.assertNotIn("prepare.py", body)
+
+    def test_public_inputs(self):
+        """Bind each command and data link to the bytes used for its published run."""
+        manifest = json.loads(
+            Path(__file__).with_name("cfpdes-results.json").read_text()
+        )
+        viewer = (self.data / "populations/motion.js").read_text()
+        studies = {
+            "phase-2d": "cahn-hilliard",
+            "bridge-iso": "heat/ISO_10211_2007",
+            "reactive-diffusive": "reaction-diffusion",
+            **dict.fromkeys(self.runs, "prey-predator"),
+        }
+        self.assertEqual(set(manifest), set(studies))
+        for name, folder in studies.items():
+            body = (self.pages / folder / "index.adoc").read_text()
+            self.assertIn(f"fpp run cfpdes {name}", body)
+            directory = ROOT / RELEASE / "cfpdes" / name
+            files = {
+                f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                for f in directory.iterdir()
+            }
+            run = manifest[name]
+            self.assertEqual(files, run["inputs"])
+            self.assertIn(f"/{RELEASE}/", run["path"])
+            for role in (
+                "archive",
+                "recipe",
+                "fields" if name in self.runs else "scene",
+            ):
+                resource = run["files"][role]
+                self.assertIn(f"/file/{resource['id']}/download", body)
+                if role == "fields":
+                    self.assertIn(resource["sha256"], viewer)
+                    self.assertIn(resource["id"], viewer)
+
+    def test_population_series(self):
+        """Compare every common output time and both columns of the published table."""
+        page = (self.pages / "prey-predator/index.adoc").read_text()
+        histories = {}
+        for name, (h, step, end) in self.runs.items():
+            source = ROOT / RELEASE / "cfpdes" / name
+            cfg = (source / "predator-prey.cfg").read_text()
+            for option in (f"time-step={step}", f"time-final={end}", "freq=2"):
+                self.assertIn(option, cfg.splitlines())
+            self.assertEqual(cfg.count("time-stepping=Theta"), 2)
+            self.assertIn(f"h = {h};", (source / "square2d.geo").read_text())
+            self.assertIn(f'"hsize":{h} ', (source / "predator-prey.json").read_text())
+            with (self.data / "populations" / name / "samples.csv").open() as stream:
+                rows = [
+                    {key: float(value) for key, value in row.items()}
+                    for row in csv.DictReader(stream)
+                ]
+            frames = round(end / (2 * step)) + 1
+            self.assertEqual(
+                [r["time"] for r in rows], [2 * step * i for i in range(frames)]
+            )
+            for row in rows:
+                for species in ("prey", "predator"):
+                    low, mean, high = (
+                        row[species + key] for key in ("_min", "_mean", "_max")
+                    )
+                    self.assertTrue(0 < low <= mean <= high < math.inf, (name, row))
+            common = [r for r in rows if r["time"].is_integer() and r["time"] <= 50]
+            self.assertEqual(len(common), 51)
+            histories[h, step] = common
+            u, v = common[-1]["prey_mean"], common[-1]["predator_mean"]
+            self.assertIn(f"|{h} |{step:.2f} |{frames} |{u:.6f} |{v:.6f}", page)
+        for step in (0.25, 0.5):
+            for a, b in zip(histories[5, step], histories[8, step]):
+                self.assertEqual(a["time"], b["time"])
+                self.assertLess(abs(a["predator_mean"] - b["predator_mean"]), 1.09e-5)
+                self.assertLess(abs(a["prey_mean"] - b["prey_mean"]), 6.52e-6)
+        for h in (5, 8):
+            change = (
+                histories[h, 0.25][-1]["predator_mean"]
+                - histories[h, 0.5][-1]["predator_mean"]
+            )
+            self.assertAlmostEqual(change, 0.03147, places=5)
+
+    def test_phase_and_bridge(self):
+        """Use recorded times for the mass check and the nine distinct ISO probes."""
+        with (self.data / "gallery/phase.csv").open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 100)
+        initial = float(rows[0]["integral_c"])
+        for i, row in enumerate(rows):
+            self.assertAlmostEqual(float(row["time"]), i * 2.5e-6, places=10)
+            self.assertLess(abs(float(row["integral_c"]) - initial), 8.69e-9)
+        with (self.data / "gallery/probes.csv").open() as stream:
+            probes = list(csv.DictReader(stream))
+        self.assertCountEqual([row["probe"] for row in probes], list("ABCDEFGHI"))
+        for row in probes:
+            delta = float(row["model_degC"]) - float(row["target_degC"])
+            self.assertAlmostEqual(delta, float(row["delta_K"]))
+            self.assertLess(abs(delta), 0.04)

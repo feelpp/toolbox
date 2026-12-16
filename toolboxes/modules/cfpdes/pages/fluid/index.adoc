@@ -1,6 +1,14 @@
-= Computational Fluid Mechanics using CFPDEs
+= Fluid models with CFPDE
+:page-tags: manual
+:page-parent: index.adoc
 
-== Benchmarks
+xref:index.adoc[CFPDE gallery]
 
-== Cases
+* xref:stokes-cavity/index.adoc[Stokes flow in a cavity] — Inspect velocity and pressure beneath a moving lid.
+* xref:cfd2/index.adoc[Cylinder and bar] — Recover drag and lift from wall integrals in the CFPDE formulation.
+* xref:forced-convection/index.adoc[Forced convection] — Transport heat using a velocity field saved by a separate Fluid solve.
 
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

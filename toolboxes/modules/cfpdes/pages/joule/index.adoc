@@ -1,0 +1,42 @@
+= Two-region Joule heating
+:description: Follow electrical dissipation from the conductor into the surrounding material.
+:page-tags: case
+:page-illustration: gallery/joule.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Follow electrical dissipation from the conductor into the surrounding material.
+
+.Model sketch
+image::gallery/joule.svg[alt="Two-region Joule heating",width=610]
+
+[[case-inputs]]
+== Follow the electrical source into both materials
+
+`test-thermoelectric.cfg` selects `case.dimension=2` and `pc-type=lu`.
+`Meshes.cfpdes.Import` requests `test-thermoelectric.geo` with `hsize=0.05`.
+The conductor `OmegaTE` spans stem:[-1\le x,y\le 1] around a circular hole of radius 0.2.
+`OmegaHT` consists of two strips of thickness 0.4 above and below the conductor.
+
+`Models.electric` restricts the `Pch1` potential to `OmegaTE` with `sigma=53e6`.
+The electric Dirichlet values are 0.1 on `leftTE` and 0.3 on `rightTE`.
+`Models.heat.models` assigns the Joule source stem:[\sigma\lVert\nabla P\rVert^2] to `OmegaTE` alone.
+With stem:[r^2=x^2+y^2], the thermal conductivity is stem:[100+350r^2] in the conductor and stem:[10+350r^2] in the strips.
+The temperature is zero on `outerHT`. `leftTE`, `rightTE`, `leftHT`, `rightHT` and `cylinder` are thermally insulated.
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/thermoelectric/test/test-thermoelectric.cfg[test-thermoelectric.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/thermoelectric/test/test-thermoelectric.json[test-thermoelectric.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/thermoelectric/test/test-thermoelectric.geo[test-thermoelectric.geo]
+
+== Check where the heat leaves
+
+Inspect `electric.electric-potential` in the conductor and `heat.temperature` in both regions.
+Verify temperature continuity across `interface`. Integrate the electrical source over `OmegaTE` and compare it with the outward conductive heat flow through `outerHT`.
+These two integrals require post-processing because the JSON requests field exports without a power balance.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

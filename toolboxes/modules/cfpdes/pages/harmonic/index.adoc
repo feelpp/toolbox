@@ -1,0 +1,43 @@
+= Harmonic mesh motion
+:description: Extend a prescribed boundary displacement into the mesh and check orientation.
+:page-tags: case
+:page-illustration: gallery/mesh.svg
+:stem: latexmath
+:page-parent: index.adoc
+
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
+
+Extend a prescribed boundary displacement into the mesh and check orientation.
+
+.Model sketch
+image::gallery/mesh.svg[alt="Harmonic mesh motion",width=610]
+
+[[case-inputs]]
+== Distinguish fixed and sliding boundaries
+
+The CFG loads `harmonic-extension.json` in two dimensions and enables `ksp-monitor`.
+`Meshes.cfpdes.Import` requests `square.geo` with `hsize=0.01`. On the unit square `Omega`, `Models.equation1.setup` uses `Pchv1` and `c=1`.
+Both components satisfy a homogeneous Laplace equation in the interior.
+
+[cols="2,4",options="header"]
+|===
+|Dirichlet group |Prescribed motion
+|`GammaFix` |Both components vanish on `Bottom`.
+|`GammaFixX` |Only the horizontal component vanishes on `Left` and `Right`. The sides can slide vertically.
+|`GammaMove` |At `Top`, stem:[u_x=0] and stem:[u_y=0.1+\mathrm{ampl}\,x(1-x)] with `ampl=0.1`.
+|===
+
+* link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/mesh-motion/harmonic-extension.cfg[harmonic-extension.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/mesh-motion/harmonic-extension.json[harmonic-extension.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/mesh-motion/square.geo[square.geo]
+
+== Check the deformed triangles
+
+The upper corners should move vertically by 0.1 and the top midpoint by 0.125. Compare the trace with the expression at the actual mesh vertices.
+The JSON exports `equation1.solution`. Form the coordinates stem:[X+u(X)] and retain the original vertex ordering.
+For each triangle divide its new signed area by the initial signed area. A zero ratio indicates collapse and a negative one indicates inversion.
+
+Use `fpp cfpdes scan --online` to locate the inputs. A verified launcher command and reference result are still needed for this study.
+
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++

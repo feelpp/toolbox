@@ -1,136 +1,89 @@
-= Mixed Form Cahn-Hilliard PDE Model in 2D and 3D
-Joubine Aghili, Christophe Prud'homme
+= Cahn–Hilliard phase separation
+:description: Track the order parameter in 2D and compare the setup with the earlier 3D illustration.
 :page-tags: case
-:page-illustration: cahn-hilliard/ch-3d-t6e-3.png
-:description: We simulate the mixed Form Cahn-Hilliard PDE Model 
+:page-illustration: gallery/phase.png
+:stem: latexmath
+:page-parent: index.adoc
 
-== Introduction
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[Model setup] · xref:case-catalog.adoc[All configurations]
 
-The Cahn-Hilliard equation is typically used to model phase separation in binary mixtures. In its mixed form, it is transformed into two coupled second-order equations to avoid dealing with fourth-order spatial derivatives directly. It was first introduced in the late 1950s by John W. Cahn and John E. Hilliard as a phenomenological model for spinodal decomposition - the spontaneous separation of a solution into multiple phases.
+The shipped 2D experiment evolves two fields on the unit square.
+The earlier 3D rendering below illustrates the phenomenon on a different configuration.
 
-In a practical context, this equation can be used to study the evolution of microstructures in alloys, phase separation in polymers, or domain formation in thin magnetic films. It models the migration of atoms or particles driven by gradients of chemical potential, with the goal of minimizing the free energy of the system.
+.Initial and last recorded order parameter on a shared scale
+image::gallery/phase.png[alt="Initial sinusoidal order parameter and its last recorded value",link=self]
 
-== Features of the Cahn-Hilliard Equation
+== Mixed formulation
 
-The Cahn-Hilliard equation possesses several key features that are crucial to its application in modeling phase separation processes:
+Use stem:[c] for the order parameter and stem:[\mu] for the chemical potential.
+The two flux coefficients in the JSON are stem:[-M\nabla\mu] and stem:[\lambda\nabla c].
+Consequently the model reads
 
-. It involves first-order time derivatives, and second- and fourth-order spatial derivatives. This reflects the interplay between diffusive transport (second order) and interface or surface tension effects (fourth order). The high order of the equation can make it difficult to solve numerically.
-. The mixed form of the Cahn-Hilliard equation involves two coupled second-order equations, making it more amenable to solution via standard finite element methods.
-. The equation involves a free energy density, which typically exhibits a double-well potential. This reflects the energetics of the two phases in a binary mixture. The double-well potential makes the problem nonlinear and may lead to "phase separation", i.e., regions where the concentration is close to either one of the minima of the potential.
-
-== Parameters in the Cahn-Hilliard Equation
-
-The parameters involved in the Cahn-Hilliard equation have physical meanings:
-
-. The variable latexmath:[c] stands for the concentration of one of the components.
-. The parameter latexmath:[M] represents the mobility, which describes how fast particles or atoms can move.
-. The parameter latexmath:[\lambda] is a gradient energy coefficient, accounting for energy associated with composition gradients.
-. The function latexmath:[f(c)] is the bulk free energy density, which is minimized by the system.
-
-In the mixed form of the Cahn-Hilliard equation, an additional field latexmath:[\mu] is introduced. This is a chemical potential, which drives the evolution of the concentration field latexmath:[c].
-
-
-== Mathematical Formulation
-
-The mixed form of the Cahn-Hilliard equations in 2D and 3D is given by:
-
-[latexmath]
+[stem]
 ++++
-\begin{align*}
-\frac{\partial c}{\partial t} - \nabla \cdot M \nabla\mu  &= 0 \quad {\rm in} \ \Omega, \\
-\mu -  \frac{d f}{d c} + \lambda \nabla^{2}c &= 0 \quad {\rm in} \ \Omega.
-\end{align*}
+\partial_t c = \nabla\cdot(M\nabla\mu),\qquad
+\mu=-\lambda\Delta c+F'(c),\qquad F(c)=100c^2(1-c)^2 .
 ++++
 
-where latexmath:[c(\mathbf{x}, t)] and latexmath:[\mu(\mathbf{x}, t)] are the unknown fields at position latexmath:[\mathbf{x}] and time latexmath:[t], latexmath:[f(c)] is usually a non-convex function of latexmath:[c] (a fourth-order polynomial is commonly used), latexmath:[M] is a scalar parameter, and latexmath:[\lambda] is a gradient energy coefficient.
+The initial state is stem:[c=\sin(2\pi x)\sin(2\pi y)] and stem:[\mu=0].
+The JSON sets stem:[M=1] and stem:[\lambda=10^{-5}]. With no prescribed boundary fluxes, integration of the first equation predicts conservation of the integral of stem:[c].
+Both variables use continuous piecewise linear elements. In `Models.equation1.setup.coefficients.gamma`, the two half-weighted gradients both use the current chemical potential. Their sum gives the full current gradient.
+The second equation sets `a=1` and uses `f` for the derivative of the double-well potential. The CFG leaves the time integrator at its xref:manual.adoc#_time_scheme[BDF default].
 
-The weak form of the problem reads: find 
-(latexmath:[c, \mu]) in latexmath:[V \times V]
-such that
+== Check mass over time
 
-[latexmath]
-++++
-\begin{align*}
-\int_{\Omega} \frac{\partial c}{\partial t} q \, {\rm d} x + \int_{\Omega} M \nabla\mu \cdot \nabla q \, {\rm d} x
-       &= 0 \quad \forall \ q \in V,  \\
-\int_{\Omega} \mu v \, {\rm d} x - \int_{\Omega} \frac{d f}{d c} v \, {\rm d} x - \int_{\Omega} \lambda \nabla c \cdot \nabla v \, {\rm d} x
-       &= 0 \quad \forall \ v \in V.
-\end{align*}
-++++
+The CFG requests increments of stem:[2.5\times10^{-6}] up to stem:[2.5\times10^{-4}].
+There are 100 saved states, including the initial state, through stem:[2.475\times10^{-4}].
+The mesh has 242 triangles and 142 nodes. Integrating the nodal interpolant gives an initial mass of −0.000288820.
+The largest absolute drift over the recorded series is stem:[8.69\times10^{-9}] or less.
+Use an absolute measure because the integral is close to zero. The last field ranges from −0.1769 to 1.1084.
+This coarse mesh tests mass conservation. It cannot resolve the thin interface reliably.
 
-== Problem Specification
+Let stem:[I(t)=\int_\Omega c(\boldsymbol x,t)\,\mathrm{d}\boldsymbol x].
+The upper curve reaches 1.22017 at stem:[t=3\times10^{-5}]. This overshoot coexists with small mass drift because the integral does not constrain the nodal range.
 
-* Geometry: A unit square for 2D or a unit cube for 3D.
-* Initial condition: A small random perturbation around latexmath:[c = 0.5].
-* Free energy function: latexmath:[f(c) = c^2 (c^2 - 1)], corresponding to a double-well potential.
-* Mobility: latexmath:[M = 1].
-* Gradient energy coefficient: latexmath:[\lambda = 0.01].
-* Boundary conditions: as per the mathematical formulation.
+.Extrema and mass drift at the saved times
+image::gallery/phase-history.png[alt="Nodal extrema over 100 saved states and change in the integral scaled by a billion",link=self]
 
-== Numerical Scheme
+xref:attachment$gallery/phase.csv[Order parameter and chemical potential statistics (CSV)]
 
-A finite element method is used to discretize the PDEs using the {feelpp} coefficient form pde toolbox.
+== Earlier illustrations
 
-== Run a short 2D study
+The older 2D and 3D renderings have no matching run record for the configuration above.
+Only a two-dimensional CFG is supplied here.
 
-The xref:ROOT:fpp-studies.adoc[Toolbox catalog] includes a separate 2D case with time step 0.0000025 and final time 0.00025.
-Use the files in the result directory's `inputs/` folder to reproduce this interval.
-The 3D images below come from a different calculation.
+.Earlier two-dimensional field
+image::cahn-hilliard/ch-2d.png[alt="Historical 2D phase field",width=480]
 
-[source,bash]
+.Earlier three-dimensional field
+image::cahn-hilliard/ch-3d-t6e-3.png[alt="Historical 3D phase separation",width=480]
+
+link:https://www.youtube.com/watch?v=jWtrfdn_Kjs[Original 2D film] · link:https://www.youtube.com/watch?v=zf2a60s4I8c[Original 3D film]
+
+== Inputs and checks
+
+link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.cfg[ch.cfg] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.json[ch.json] · link:https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard/square2d.geo[square2d.geo]
+
+The run used one MPI rank and one CPU with 4 GiB requested and a ten-minute time limit. Elapsed time was 22 s.
+Use the xref:ROOT:fpp-studies.adoc[Toolbox catalog] with the installed `fpp` command.
+
+[source,bash,role=wrap]
 ----
+fpp run cfpdes phase-2d --dry-run
 fpp run cfpdes phase-2d
 ----
 
-== Input Data
+Output goes under `feelppdb`. For an offline run, extract the archive below and add `--catalog v0.112.0/catalog.json` to the command. Use `python replay.py` with NumPy and VTK to verify the recorded measurements without running the solver.
 
-For our benchmark, we will consider the following:
+== Explore the recorded field
 
-* Mobility: latexmath:[M = 1]
-* Gradient energy coefficient: latexmath:[\lambda = 0.01].
-* Domain: a unit square or cube with grid size latexmath:[\Delta x = 0.01].
-* Time: from latexmath:[t = 0] to latexmath:[t = 1] with a time step of latexmath:[\Delta t = 0.001].
-* Initial concentration: a small random perturbation around latexmath:[c = 0.5].
+The viewer shows the last exported state at stem:[t=0.0002475]. The archive contains all 100 saved states.
 
-.Json data file for coefficient form pde toolbox
-[source,json]
-----
-"Models":
-{
-  "cfpdes":{ "equations":["equation1","equation2"] },
-  "equation1":{
-    "setup":{
-        "unknown":{"basis":"Pch1","name":"c","symbol":"c"},
-        "coefficients":{
-           "d": "1",
-           "gamma": "{-equation2_grad_mu_0,-equation2_grad_mu_1,-equation2_grad_mu_2}"
-  }}},
-  "equation2":{
-    "setup":{
-        "unknown":{"basis":"Pch1","name":"mu","symbol":"mu"},
-        "coefficients":{
-           "gamma":"{lambda*equation1_grad_c_0,lambda*equation1_grad_c_1, lambda*equation1_grad_c_2}",
-           "a":"1",
-           "f": "equation1_c^2*(equation1_c^2 - 1)"
-  } } }
-}
-----
+https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbba5/download[Open the order parameter and chemical potential (.vtkjs),role=vtk-scene]
 
-== Results
+https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbb9f/download[Inputs, measurements and EnSight ZIP] · https://girder.math.unistra.fr/api/v1/file/6b21e6912db54981c18bbba8/download[Run details and checksums]
 
-The following figures show the evolution of the concentration field latexmath:[c] and the chemical potential latexmath:[\mu] in 2D and 3D.
-
-=== 2D Results
-
-.2D
-image::cahn-hilliard/ch-2d.png[]
-
-video::jWtrfdn_Kjs[youtube,width=1262, height=720, opts="autoplay,loop",theme=light]
-
-=== 3D results
-
-
-.3D (t = 6e-3s)
-image::cahn-hilliard/ch-3d-t6e-3.png[]
-
-video::zf2a60s4I8c[youtube,width=1262, height=720, opts="autoplay,loop",theme=light]
+++++
+<link rel="stylesheet" href="../_attachments/gallery/manual.css">
+<script src="../_attachments/gallery/manual.js" defer></script>
+++++
