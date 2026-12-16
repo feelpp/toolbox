@@ -21,6 +21,27 @@ List of Toolboxes
 * <<examples/modules/multifluid/pages/README#,Multifluid>>
 
 
+== Build and check the searchable manual
+
+Use Node.js 22 and keep npm's optional packages enabled for the Pagefind binary.
+
+[source,sh]
+----
+npm ci
+npm run antora
+npm run check:search
+npm start
+----
+
+Antora indexes the Toolboxes Manual and the Contribution Guide in a single build.
+Publish the entire `public/` directory, including `pagefind/` and `_/`.
+The header loads the index on the first search.
+
+To test a section link, open `/toolboxes/latest/csm/cantilever/index.html` on the local server.
+Search for `skew-shock-fine` and open the oblique advection result.
+It should take you to the commands in the CFPDE study.
+On GitHub Pages both the index and the results use the `/toolbox/` prefix.
+
 == Releases
 
 * link:https://github.com/feelpp/toolbox/releases/tag/v0.104.0[v0.104.0] image:https://zenodo.org/badge/117375435.svg["DOI",link="https://zenodo.org/badge/latestdoi/117375435"]

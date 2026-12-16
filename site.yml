@@ -24,6 +24,10 @@ output:
 antora:
   extensions:
   - '@antora/collector-extension'
+  - require: '@feelpp/antora-extensions/src/pagefind'
+    pagefind:
+      force_language: en
+  - ./scripts/pagefind-ui.js
 asciidoc:
   attributes:
     page-component-order: 'toolboxes, contribute, !cases-old'

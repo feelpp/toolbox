@@ -25,10 +25,15 @@ jobs:
       run: echo https://$GITHUB_OAUTH:@github.com > $HOME/.git-credentials
       env:
         GITHUB_OAUTH: ${{ secrets.CR_PAT_WORKFLOW }}
+    - uses: actions/setup-node@v5
+      with:
+        node-version: '22'
     - name: Build
       run: |
-        npm install
+        npm ci
         npm run antora
+    - name: Verify the Pagefind index and search links
+      run: npm run check:search
     - name: Deploy
       uses: JamesIves/github-pages-deploy-action@v4
       if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'

@@ -28,6 +28,7 @@
     "start": "http-server public/ -d -i",
     "antora": "antora --stacktrace generate  --clean site.yml",
     "validate": "antora --stacktrace generate --cache-dir cache --clean site.yml",
+    "check:search": "node scripts/check-search.mjs",
     "linkcheck": "broken-link-checker --filter-level 3 --recursive --verbose"
   },
   "dependencies": {
@@ -41,6 +42,7 @@
     "handlebars": "^4.7.7",
     "handlebars-utils": "^1.0.6",
     "@djencks/asciidoctor-template": "^0.0.3",
+    "@feelpp/antora-extensions": "1.1.0",
     "@feelpp/asciidoctor-extensions": "1.1.0",
     "asciidoctor-emoji": "^0.4.2"
   },
