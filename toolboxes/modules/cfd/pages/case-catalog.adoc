@@ -137,7 +137,7 @@ Read the wall-normal velocity profile and check the turbulence model before comp
 
 Inspect the flow through the helical tube or the swirling velocity inside the cyclone.
 
-xref:cyclone/index.adoc[Cyclone] · xref:spring/index.adoc[Spring CFD]
+xref:cyclone/index.adoc[Water in a cyclone] · xref:spring/index.adoc[Spring CFD]
 
 .Study inputs
 * anchor:study-cyclone-cyclone[]link:{study-src}/toolboxes/modules/cfd/examples/cyclone/cyclone.cfg[cyclone.cfg] · link:{study-src}/toolboxes/modules/cfd/examples/cyclone/cyclone.json[cyclone.json]
