@@ -2,4 +2,4 @@
 :page-layout: case-study
 :page-tags: toolbox
 :page-illustration: FlowAroundCylinder-600x300.png
-:description: The computation fluid mechanics solves from low to high Reynolds number flows and includes some turbulence models.
+:description: Explore pressure, recirculation and swirl in flows ranging from creeping motion to unsteady startup.

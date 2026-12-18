@@ -1,119 +1,402 @@
-= Cyclone
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/cfd/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/cfd/examples
+= Water in a cyclone
+:page-parent: index.adoc
 :page-tags: case
-:page-illustration: cyclone/mesh.png
-:description: We simulate a water flow in a realistic hydrocyclone geometry.
+:page-illustration: cyclone/circulation.png
+:description: Follow the onset of swirl from Re = 1 to 4,000. Compare pressure slices, streamlines and speed on two meshes.
+:stem: latexmath
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels
+:cyclone-files: https://girder.math.unistra.fr/api/v1/file
+:cases: fpp/v0.112.0/fluid
 
-== Description
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Fluid command] · <<_data_files,Data>>
 
-In this example, we simulate water flowing in a Cyclone mesh using the Stokes model.
+[.lead]
+Water enters sideways, turns around a central tube and leaves through the elbow.
+How much of that motion becomes rotation?
+Start at Re = 1, watch the flow develop at Re = 100, then inspect the first 8 ms at Re = 3,000 and 4,000.
 
+xref:attachment$cyclone/index.html[Open the 3D viewer] · xref:attachment$cyclone/compare.html[Compare two scenes] · <<_running_the_case,Run with fpp>> · <<_outputs,Read the measurements>>
 
-== Running the case
+++++
+<iframe src="../_attachments/cyclone/index.html" title="Cyclone velocity isosurface, instantaneous streamlines and transverse pressure slices" loading="lazy" style="border:0;width:100%;height:1040px"></iframe>
+++++
 
-The command line to run this case is
+Select a thumbnail, then choose the mesh or time step.
+Drag to rotate. Use *Top* and isolate the *128 mm* plane to look below the outlet tube.
+Lower the opacity of the orange isosurface to see the streamlines inside it.
+Its threshold is the speed divided by the target mean inlet speed stem:[U].
+
+The slider snaps to recorded times. Each step updates the pressure cuts, speed, streamlines and measurements together.
+The pressure scale spans the selected planes over the whole run. *Fit pressure to frame* reveals smaller changes at a single time.
+Read the legend again when changing runs.
+The dark curves follow the velocity frozen at that instant. A moving water particle can follow a different path.
+
+[[_description]]
+== How the flow changes
+
+=== Re = 1 and 10 · Start with viscosity
+
+On the initial mesh the Stokes solution gives a static pressure difference of 0.03253 Pa.
+Restoring advection at the same Re = 1 raises it to 0.03257 Pa, a change of 0.14%.
+The steady Navier–Stokes result at Re = 10 is 0.3332 Pa.
+Multiplying the flow by ten has increased the pressure difference by slightly more than ten.
+
+.The cut is 1 mm below the outlet tube. The upper panels show signed azimuthal velocity with arrows following the in-plane velocity. The lower panels show upward flow in red and downward flow in blue.
+image::cyclone/circulation.png[alt="At Re 1 and 10 the swirl changes sign across the section. At Re 100 the flow rotates mainly counterclockwise and rises near the centre.",link=self]
+
+=== Re = 100 · Does the flow settle?
+
+A stationary solve gives a candidate equilibrium.
+To test how the flow approaches it, start from rest on the *same initial mesh*, increase the inlet flow smoothly over 0.1 s and keep it constant.
+The pressure peaks during acceleration. The rotation takes longer to develop.
+
+image::cyclone/startup.png[alt="Three time steps capture different pressure peaks. The longer runs approach the steady pressure and mean azimuthal velocity after a small overshoot.",link=self]
+
+[cols="2,1,1,1,1",options="header"]
+|===
+|Time step |States |Last time (s) |Δp at 0.30 s (Pa) |Δp at 1.25 s (Pa)
+|10 ms |32 |0.31 |5.0675 |—
+|25 ms |51 |1.25 |5.0654 |5.3410
+|50 ms |31 |1.50 |5.0497 |5.3416
+|===
+
+At 1.25 s both longer runs are within 0.11% of the steady value of 5.3361 Pa.
+On the sampling ring the 25 ms run gives 6.148 mm/s, close to the steady 6.139 mm/s.
+The early pressure peak is more sensitive to time step, ranging from 18.82 to 22.47 Pa.
+This evidence supports a decaying transient over the observed interval on this mesh.
+A finer spatial test, perturbations and longer records would be needed to establish stability.
+
+=== Re = 3,000 and 4,000 · Watch the jet enter
+
+Start the animation at rest. The inlet reaches full flow at 4 ms.
+At 8 ms the mean azimuthal velocity on the ring reaches 0.1665 m/s and 0.3730 m/s on the two adapted meshes.
+The flow has only just started. Even the nominal time to cross one barrel diameter at the target speed is about 9.46 ms and 7.09 ms respectively.
+
+.The two fields at 8 ms use the same normalized colour scale as the steady sections above.
+image::cyclone/starting-flow.png[alt="The two startup fields show asymmetric recirculation under the tube, with upward flow in the core.",link=self]
+
+[IMPORTANT]
+====
+The high-Re runs use no turbulence closure.
+They measure how startup depends on the mesh. They cannot establish a transition threshold, a developed pressure loss or a direct numerical simulation (DNS).
+====
+
+[[_outputs]]
+== Compare the measurements
+
+For an outward normal stem:[\boldsymbol n], define stem:[Q_\mathrm{in}=-\int_{\Gamma_i}\boldsymbol u\cdot\boldsymbol n\,dA] and stem:[Q_\mathrm{out}=\int_{\Gamma_o}\boldsymbol u\cdot\boldsymbol n\,dA].
+The pressure difference stem:[\Delta p=\langle p\rangle_i-\langle p\rangle_o] uses area averages of *static* pressure.
+It includes the effect of acceleration during startup. Computing total pressure loss would also require the kinetic contributions at both ports.
+
+[cols="1,2,2,2,1",options="header"]
+|===
+|Re |State |Initial Δp (Pa) |Adapted Δp (Pa) |Change
+|1 |Steady |0.03257 |0.02949 |−9.5%
+|10 |Steady |0.3332 |0.3179 |−4.6%
+|100 |Steady |5.3361 |4.7527 |−10.9%
+|3,000 |8 ms |2,091 |1,235 |−41.0%
+|4,000 |8 ms |3,475 |2,242 |−35.5%
+|===
+
+At each Reynolds number the two columns use identical physical data and time integration.
+The initial mesh has 6,065 tetrahedra. Remeshing changes both the resolution and the approximation of the curved walls.
+The high-Re pressure differences and the ring velocities remain sensitive to spatial resolution.
+Two meshes cannot establish convergence.
+
+The ring samples stem:[u_\theta=(-yu_x+xu_y)/\sqrt{x^2+y^2}] at 72 equally spaced angles at radius 3.8 mm and height 131 mm.
+Positive values indicate counterclockwise motion viewed from above.
+The figures use a separate plane at 128 mm.
+The viewer interpolates the EnSight vertex values. The P2 runs also have edge degrees of freedom absent from this export, so use the solver's flow integrals for the mass balance.
+
+Across 285 recorded states the largest inlet mismatch, outlet imbalance or wall leakage divided by target flow is below stem:[2\times10^{-11}].
+A second integration of the exported pressure over the port triangles checks the pressure measurements.
+The xref:attachment$cyclone/comparison.csv[measurements CSV] includes the mesh statistics and the last record for each run.
+
+[[_running_the_case]]
+== Run with fpp
+
+Use the xref:ROOT:fpp-studies.adoc[external catalog guide] to install the launcher.
+Start in a fresh directory and inspect the solver command before running it.
 
 [[command-line]]
-[source,mpirun]
+[source,bash]
 ----
-mpirun -np 4 feelpp_toolbox_fluid --case "github:{repo:toolbox,path:examples/modules/cfd/examples/cyclone}
+fpp list fluid --online
+fpp run fluid cyclone-1 --dry-run
+fpp run fluid cyclone-1
 ----
 
-== Data files
+For a native installation with Slurm, try the longer startup at Re = 100.
 
-The case data files are available in the link:{uri-data}/cyclone[GitHub] repository:
+[source,bash]
+----
+fpp run fluid cyclone-100-long --runtime native --slurm sbatch --time 00:10:00
+----
 
-* link:{uri-data}/cyclone/cyclone.json[JSON file] - [link:{uri-data-edit}/cyclone/cyclone.json[Edit the file]]
-* link:{uri-data}/cyclone/cyclone.cfg[CFG file] - [link:{uri-data-edit}/cyclone/cyclone.cfg[Edit the file]]
+In this study each job requested one node, one MPI rank, one CPU, 16 GiB and ten minutes on Ubuntu 24.04 with the packaged Fluid solver and Gmsh 4.12.1.
+Elapsed times ranged from 8 s to 8 min 52 s. The memory request is an allocation limit. Peak usage was unavailable.
+Use the site's memory and partition settings, and keep the result directory visible to the compute node.
 
-
-== Geometry
-
-.3D view of the mesh
-image::cyclone/mesh.png[50%]
-
-The geometry describes a cyclonic separation device (hydrocyclone) and can be found on link:https://girder.math.unistra.fr/api/v1/item/5b1eaaffb0e9570499f66ba8/download[Girder]
-
-
-== Input parameters
-
-[options="header"]
+[cols="2,3",options="header"]
 |===
-| Name |Description | Value | Unit |
-| stem:[\mu_f] | fluid velocity | stem:[1 \times 10^{-3}]  | stem:[Pa.s] |
-| stem:[\rho] | fluid density | stem:[998] | stem:[kg/m^3] |
+|Question |Commands
+|How close is Stokes at Re = 1?
+a|
+[source,bash]
+----
+fpp run fluid cyclone-stokes
+fpp run fluid cyclone-1-base
+----
+
+|How does steady swirl change?
+a|
+[source,bash]
+----
+fpp run fluid cyclone-10-base
+fpp run fluid cyclone-10
+fpp run fluid cyclone-100-base
+fpp run fluid cyclone-100
+----
+
+|How does startup depend on the time step?
+a|
+[source,bash]
+----
+fpp run fluid cyclone-100-start
+fpp run fluid cyclone-100-long
+fpp run fluid cyclone-100-wide
+----
+
+|How much does the mesh affect the first 8 ms?
+a|
+[source,bash]
+----
+fpp run fluid cyclone-3000-base
+fpp run fluid cyclone-3000
+fpp run fluid cyclone-4000-base
+fpp run fluid cyclone-4000
+----
 |===
 
+Each configuration chooses a different subdirectory under `feelppdb/toolboxes/fluid/cyclone/`.
+Use `--output` to redirect it.
+Look for `np_1/fluid.measures/values.csv` and open `np_1/fluid.exports/Export.case` in ParaView.
 
-== Model & Toolbox
+[[_geometry]]
+== Geometry and mesh
 
-The model used is a Stokes model.
-It is described in the CFD toolbox, see xref:toolboxes:cfd:manual.adoc[Computational Fluid Dynamics]
+The xref:ROOT:attachment${cases}/cyclone-100/cyclone.geo[Gmsh geometry] reconstructs the dimensions of {cyclone-files}/5b1eaaffb0e9570499f66ba9/download[John F. Porter's cyclone] in metres.
+The barrel diameter is 10 mm. A rectangular tangential inlet feeds the chamber outside the central tube.
+Water returns through the tube and the upper elbow. The lower collection cup is closed.
+This single-phase model describes water motion only. Particle separation would require a separate model.
 
-=== Materials
+=== Refine next to the wall
 
-[source,json,,indent=0]
-----
-include::example$cyclone/cyclone.json[tags=params]
-----
+Start with the same Gmsh mesh. Use the xref:ROOT:attachment${cases}/cyclone-100/cyclone.json[adapted JSON] to compute the distance stem:[d] to `wall` and request one MMG pass immediately after import.
+The inlet and outlet faces are required so the driving profile and measurement surfaces can be compared.
+The rule uses distance in metres.
 
-=== Boundary conditions
-
-The domain boundary is divided in three parts: the inlet, the outlet and the wall. The wall is the part of the fluid domain boundary which corresponds to the device structure, which is a solid.
-
-==== Wall
-
-We apply a Dirichlet boundary condition on the wall where the fluid velocity vanishes.
-The fluid particles at the (fluid) wall are also stuck on the (solid) wall.
-This means the velocity of the fluid equals the velocity of the solid at the fluid-solid interface.
-We are only simulating the fluid flow, so the device is considered a non-moving rigid body.
-Hence, its velocity at all point is zero, and so is the fluid velocity on the wall.
-
-
-==== Inlet
-
-We also use a Dirichlet condition for the inlet: we impose the flow rate and a Poiseuille flow (parabolic shaped velocity profile).
-
-==== Outlet
-
-The outlet is left with a free outflow boundary condition, which means no imposed stress along the normal to the boundary.
-
-[source,json,,indent=0]
-----
-include::example$cyclone/cyclone.json[tags=bc]
-----
-
-
-== Outputs
-
-The fields of interest for this example are the velocity, the pressure and the parallel process id (pid).
-The pid helps to see how the mesh was partitioned for parallel processing.
-In the 3D view below, when selecting the pid in the first dropdown list, each color corresponds to a subdomain assigned to and processed by a CPU core.
-
-
-[source,json,,indent=0]
-----
-include::example$cyclone/cyclone.json[tags=export]
-----
-
-[vtkjs,https://girder.math.unistra.fr/api/v1/item/5b1f9818b0e9570499f66bd2/download]
+[source,json]
 ----
 {
-  "fields": [
-    {
-      "scene": "Pressure",
-      "name": "pressure"
-    },
-    {
-      "scene": "Velocity",
-      "name": "velocity"
-    },
-    {
-      "scene": "pid",
-      "name": "pid"
-    }
-  ]
+  "DistanceToRange": {"wall": {"markers": "wall"}},
+  "MeshAdaptation": [{
+    "event": "after_import",
+    "metric": "hw+(hb-hw)*min(meshes_fluid_distanceToRange_wall/band,1):hw:hb:meshes_fluid_distanceToRange_wall:band",
+    "required_markers": ["inlet", "gas_outlet"]
+  }]
 }
+----
+
+Put this fragment beside `Import` under `Meshes.fluid`.
+Under `Parameters`, set `hb` and `band` to 0.0015 m, `Re` to the target value and `hw` to `0.00125/(Re^0.05):Re`.
+Update `Q` consistently using the formula below.
+The exponent 0.05 is a modest sizing choice for this demonstration, with no claim to predict physical boundary-layer thickness.
+
+[cols="1,1,1,1,1",options="header"]
+|===
+|Re |Wall target (mm) |Tetrahedra |Wall edge (mm) |Wall height (mm)
+|Initial |— |6,065 |1.257 |1.428
+|1 |1.250 |13,796 |1.245 |0.888
+|10 |1.114 |16,845 |1.130 |0.811
+|100 |0.993 |22,359 |0.957 |0.711
+|3,000 |0.838 |34,395 |0.785 |0.593
+|4,000 |0.826 |35,879 |0.773 |0.581
+|===
+
+The last two columns give medians measured on the exported mesh.
+For each wall triangle of area stem:[A_f], the adjacent tetrahedron of volume stem:[V_K] has altitude stem:[3V_K/A_f].
+The metric controls an isotropic length. It creates no stack of aligned prisms.
+Check the {src}/modelcore/modelmeshadaptation.cpp[remesher implementation] and verify the element count in `fluid.information.txt` after import.
+The reference runs retain 50 inlet triangles and 34 outlet triangles.
+
+[[_input_parameters]]
+== Set the inlet flow
+
+For inlet width stem:[w=2.1] mm and height stem:[b=4.4] mm, the area is 9.24 mm² and the hydraulic diameter is 2.843 mm.
+Use the target mean inlet speed for the Reynolds number.
+
+[stem]
+++++
+D_h=\frac{2wb}{w+b},\qquad U=\frac{Q}{wb},\qquad
+\mathrm{Re}=\frac{\rho U D_h}{\mu},\qquad Q=\frac{\mathrm{Re}\,\mu(w+b)}{2\rho}.
+++++
+
+[cols="1,2,2",options="header"]
+|===
+|Re |Target flow (L/min) |Target speed (m/s)
+|1 |0.00019539 |0.0003524
+|10 |0.0019539 |0.003524
+|100 |0.019539 |0.03524
+|3,000 |0.58617 |1.0573
+|4,000 |0.78156 |1.4097
+|===
+
+The xref:case-catalog.adoc#study-cyclone-cyclone[historical input] prescribes stem:[10^{-3}] m³/s.
+At this scale that would give Re ≈ 307,077, far outside the creeping-flow assumption.
+The {cyclone-files}/5b1f9818b0e9570499f66bd3/download[historical scene] is retained for comparison only.
+
+[[_model_toolbox]]
+== Equations and solver settings
+
+Use the xref:theory.adoc[incompressible momentum and mass balances] on `internal_volume`.
+With no body force and stem:[\boldsymbol D(\boldsymbol u)=(\nabla\boldsymbol u+\nabla\boldsymbol u^\mathsf{T})/2], the equations are
+
+[stem]
+++++
+\rho(\partial_t\boldsymbol u+(\boldsymbol u\cdot\nabla)\boldsymbol u)
+-\nabla\cdot\boldsymbol\sigma=0,\qquad
+\nabla\cdot\boldsymbol u=0,\qquad
+\boldsymbol\sigma=-p\boldsymbol I+2\mu\boldsymbol D(\boldsymbol u).
+++++
+
+Here stem:[\boldsymbol u] is velocity in m/s, stem:[p] is pressure in Pa, stem:[\boldsymbol I] is the identity and stem:[\boldsymbol\sigma] is the Cauchy stress in Pa.
+The steady runs omit the time derivative. The Stokes control also drops advection.
+
+[[_materials]]
+=== Materials
+
+In `Materials.internal_volume`, water has density `rho` = 998 kg/m³ and dynamic viscosity `mu` = 0.001 Pa·s.
+
+[[_boundary_conditions]]
+=== Boundary conditions
+
+[[_wall]]
+==== Wall
+
+All solid surfaces use no slip, stem:[\boldsymbol u=\boldsymbol 0].
+The JSON sets `BoundaryConditions.fluid.velocity.wall.expr` to `{0,0,0}`.
+
+[[_inlet]]
+==== Inlet
+
+The inward direction is positive stem:[y].
+The low-Re cases use `inlet.inlet` under `BoundaryConditions.fluid` with `shape=parabolic` and `constraint=flow_rate`.
+The {src}/fluid/fluidmechanicscreate.cpp#L630-L647[inlet solve] constructs a profile on the marked rectangle and scales it to the prescribed flow.
+
+For the two higher Reynolds numbers the xref:ROOT:attachment${cases}/cyclone-3000/cyclone.json[velocity inlet] prescribes a biquadratic profile.
+In local coordinates stem:[a=(x-0.0029)/0.0021] and stem:[b_*=(z-0.1296)/0.0044], the axial inlet component is
+
+[stem]
+++++
+u_y=Q\,r(t)\,\frac{a(1-a)b_*(1-b_*)}{A_\mathrm{profile}}.
+++++
+
+The denominator `areaProfile` = stem:[2.37383906394\times10^{-7}] m² is the integral of the P1 interpolant of this shape over the retained inlet triangulation.
+Recompute it if the inlet mesh changes. Verify the integrated flux, especially on different Gmsh versions.
+The change of inlet profile and discretization limits comparisons across the two Reynolds ranges.
+
+All startup cases begin at rest with zero pressure.
+Use stem:[r(t)=(1-\cos(\pi t/T_r))/2] up to stem:[T_r], then hold stem:[r=1].
+The ramp duration is 0.1 s at Re = 100 and 0.004 s at the two higher Reynolds numbers.
+
+[[_outlet]]
+==== Outlet
+
+The name `gas_outlet` comes from the original mesh. Water exits here.
+`normal_stress.gas_outlet.expr` is zero, imposing homogeneous traction stem:[\boldsymbol\sigma\boldsymbol n=0].
+The area-averaged pressure at this surface need not vanish.
+
+=== Discretization
+
+* At Re = 1, 10 and 100 use Taylor–Hood velocity and pressure (`P2P1G1`) with Newton iterations. The xref:ROOT:attachment${cases}/cyclone-100/cyclone.cfg[steady Re = 100 CFG] uses a backtracking line search.
+* The xref:ROOT:attachment${cases}/cyclone-3000/cyclone.cfg[high-Re CFG] uses `P1P1G1`, a semi-implicit time scheme and SUPG–PSPG stabilization. These terms address numerical stability.
+* Startup uses second-order backward differentiation after initialization. The higher Reynolds runs use a 0.2 ms step. Read the actual times in `values.csv` when matching records.
+
+[[turbulence]]
+== What would a turbulent-flow study require?
+
+The inlet Reynolds number alone cannot classify a flow through a swirling chamber.
+The xref:theory-turbulence.adoc[RANS equations] describe averages, whereas the runs above use only molecular viscosity.
+The Feel++ 0.112.0 {src}/modelcore/modelphysics.cpp#L642-L665[parser] recognizes `k-epsilon` and `Spalart-Allmaras`.
+The {src}/fluid/fluidmechanicscreate.cpp#L1853-L1859[model initialization] is disabled in this release.
+Both package probes at Re = 3,000 stopped before the first step because the material property `turbulent-dynamic-viscosity` was missing.
+The runnable catalog therefore contains no RANS result.
+
+For a future closure study, test the inlet turbulence data, wall treatment and sensitivity of axial and tangential velocity profiles separately.
+Strong swirl can make stress anisotropy important, as illustrated in https://doi.org/10.1016/S0009-2509(98)00373-X[Hoekstra, Derksen and van den Akker's gas cyclone experiments].
+Those measurements concern another device and fluid.
+
+For wall resolution, estimate stem:[y^+=u_\tau y_1/\nu] with stem:[u_\tau=\sqrt{|\tau_w|/\rho}], wall shear stress stem:[\tau_w], kinematic viscosity stem:[\nu=\mu/\rho] and wall-normal sampling distance stem:[y_1].
+Check the distribution against the chosen wall treatment. The tetrahedron altitude above is a mesh diagnostic.
+A graded, wall-aligned mesh could concentrate resolution in the normal direction while limiting growth in cell count.
+
+DNS would require resolving the dissipative scales in space and time, including the wall region.
+Estimate the Kolmogorov length stem:[\eta=(\nu^3/\varepsilon)^{1/4}] using local dissipation per unit mass stem:[\varepsilon].
+Check refinements in space and time, spectra and statistical convergence after startup.
+See https://doi.org/10.1146/annurev.fluid.30.1.539[Moin and Mahesh on DNS].
+
+[[_data_files]]
+== Recover the fields and inputs
+
+Select a run above and use *Replay* to retrieve its EnSight fields, measurements, scripts and offline `fpp` catalog.
+*Fields* provides the compact data read by VTK.js. *Recipe* records the solver, hashes and resources.
+The xref:attachment$cyclone/datasets.json[dataset manifest] lists the 14 Girder revisions and SHA-256 digests.
+For access without WebGL, use the links below.
+
+[%collapsible]
+.All recorded fields, figures and inputs
+====
+[cols="2,3",options="header"]
+|===
+|Fluid example |Girder files
+|`cyclone-1`
+|{cyclone-files}/6b259ad42db54981c18bbd1d/download[PNG] · {cyclone-files}/6b259ad42db54981c18bbd20/download[VTK.js data] · {cyclone-files}/6b259ad52db54981c18bbd26/download[Recipe] · {cyclone-files}/6b259ad42db54981c18bbd23/download[Replay]
+|`cyclone-1-base`
+|{cyclone-files}/6b259ad52db54981c18bbd2c/download[PNG] · {cyclone-files}/6b259ad52db54981c18bbd2f/download[VTK.js data] · {cyclone-files}/6b259ad52db54981c18bbd35/download[Recipe] · {cyclone-files}/6b259ad52db54981c18bbd32/download[Replay]
+|`cyclone-stokes`
+|{cyclone-files}/6b259ada2db54981c18bbde0/download[PNG] · {cyclone-files}/6b259ada2db54981c18bbde3/download[VTK.js data] · {cyclone-files}/6b259adb2db54981c18bbde9/download[Recipe] · {cyclone-files}/6b259adb2db54981c18bbde6/download[Replay]
+|`cyclone-10`
+|{cyclone-files}/6b259ad52db54981c18bbd3b/download[PNG] · {cyclone-files}/6b259ad52db54981c18bbd3e/download[VTK.js data] · {cyclone-files}/6b259ad52db54981c18bbd44/download[Recipe] · {cyclone-files}/6b259ad52db54981c18bbd41/download[Replay]
+|`cyclone-10-base`
+|{cyclone-files}/6b259ad62db54981c18bbd4a/download[PNG] · {cyclone-files}/6b259ad62db54981c18bbd4d/download[VTK.js data] · {cyclone-files}/6b259ad62db54981c18bbd53/download[Recipe] · {cyclone-files}/6b259ad62db54981c18bbd50/download[Replay]
+|`cyclone-100`
+|{cyclone-files}/6b259ad62db54981c18bbd59/download[PNG] · {cyclone-files}/6b259ad62db54981c18bbd5c/download[VTK.js data] · {cyclone-files}/6b259ad62db54981c18bbd62/download[Recipe] · {cyclone-files}/6b259ad62db54981c18bbd5f/download[Replay]
+|`cyclone-100-base`
+|{cyclone-files}/6b259ad62db54981c18bbd68/download[PNG] · {cyclone-files}/6b259ad62db54981c18bbd6b/download[VTK.js data] · {cyclone-files}/6b259ad72db54981c18bbd71/download[Recipe] · {cyclone-files}/6b259ad62db54981c18bbd6e/download[Replay]
+|`cyclone-100-start`
+|{cyclone-files}/6b259ad72db54981c18bbd86/download[PNG] · {cyclone-files}/6b259ad72db54981c18bbd89/download[VTK.js data] · {cyclone-files}/6b259ad82db54981c18bbd8f/download[Recipe] · {cyclone-files}/6b259ad72db54981c18bbd8c/download[Replay]
+|`cyclone-100-long`
+|{cyclone-files}/6b259ad72db54981c18bbd77/download[PNG] · {cyclone-files}/6b259ad72db54981c18bbd7a/download[VTK.js data] · {cyclone-files}/6b259ad72db54981c18bbd80/download[Recipe] · {cyclone-files}/6b259ad72db54981c18bbd7d/download[Replay]
+|`cyclone-100-wide`
+|{cyclone-files}/6b259ad82db54981c18bbd95/download[PNG] · {cyclone-files}/6b259ad82db54981c18bbd98/download[VTK.js data] · {cyclone-files}/6b259ad82db54981c18bbd9e/download[Recipe] · {cyclone-files}/6b259ad82db54981c18bbd9b/download[Replay]
+|`cyclone-3000`
+|{cyclone-files}/6b259ad82db54981c18bbda4/download[PNG] · {cyclone-files}/6b259ad92db54981c18bbda7/download[VTK.js data] · {cyclone-files}/6b259ad92db54981c18bbdad/download[Recipe] · {cyclone-files}/6b259ad92db54981c18bbdaa/download[Replay]
+|`cyclone-3000-base`
+|{cyclone-files}/6b259ad92db54981c18bbdb3/download[PNG] · {cyclone-files}/6b259ad92db54981c18bbdb6/download[VTK.js data] · {cyclone-files}/6b259ad92db54981c18bbdbc/download[Recipe] · {cyclone-files}/6b259ad92db54981c18bbdb9/download[Replay]
+|`cyclone-4000`
+|{cyclone-files}/6b259ad92db54981c18bbdc2/download[PNG] · {cyclone-files}/6b259ada2db54981c18bbdc5/download[VTK.js data] · {cyclone-files}/6b259ada2db54981c18bbdcb/download[Recipe] · {cyclone-files}/6b259ada2db54981c18bbdc8/download[Replay]
+|`cyclone-4000-base`
+|{cyclone-files}/6b259ada2db54981c18bbdd1/download[PNG] · {cyclone-files}/6b259ada2db54981c18bbdd4/download[VTK.js data] · {cyclone-files}/6b259ada2db54981c18bbdda/download[Recipe] · {cyclone-files}/6b259ada2db54981c18bbdd7/download[Replay]
+|===
+====
+
+After extracting a replay archive, open `export/Export.case` or regenerate the measurements, field bundle and cross-section from the archive root.
+The scripts use Python 3.11 with NumPy 2.1.1, PyVista 0.44.1, VTK 9.3.1 and Matplotlib 3.9.2.
+
+[source,bash]
+----
+python measure.py
+python fields.py
+python replay_plot.py
 ----

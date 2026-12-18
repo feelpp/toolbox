@@ -1,112 +1,154 @@
 = Theory of Turbulent Flows
+:page-parent: index.adoc
 :page-tags: manual
-:description: Computation Fluid Mechanics turbulent flow theory
+:description: Relate Reynolds stresses to the mean strain rate, compare two eddy-viscosity models and check the status of each closure in Fluid.
 :page-illustration: pass:[toolboxes::manual.svg]
+:stem: latexmath
+:models: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels
 
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/turbulence-plane-channel/cfd2d.json[plane channel example] sets `Models.fluid.turbulence.enable` to `1` and selects `Spalart-Allmaras`.
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp[model parser] also accepts `k-epsilon`.
-The xref:manual.adoc#release-case[CFD1 case] is laminar and does not activate either closure.
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Laminar flow] · xref:manual.adoc#release-case[Fluid inputs] · xref:cyclone/index.adoc#turbulence[Cyclone study]
+
+[.lead]
+When a flow fluctuates, the mean velocity alone cannot tell us how much momentum crosses a surface.
+Reynolds averaging puts the missing momentum flux into a stress tensor.
+A turbulence model closes the equations by estimating that stress from quantities we can solve for.
+
+[IMPORTANT]
+====
+The Fluid package tested on the cyclone recognized both model names but stopped before the first time step in both tests.
+See <<closure-status,the configuration and observed error>> before choosing a model.
+====
 
 == Notations and units
 
+[cols="2,4,2",options="header"]
 |===
-| Notation | Quantity | Unit
+|Symbol |Meaning |SI unit
 
-|stem:[\rho]|fluid density|stem:[kg \cdot m^{-3}]
-|stem:[\boldsymbol{u}]|fluid velocity|stem:[m \cdot s^{-1}]
-|stem:[\boldsymbol{\sigma}]|fluid stress tensor|stem:[N \cdot m^{-2}]
-|stem:[\boldsymbol{f}^t]| force per unit volume | stem:[N \cdot m^{-3}]
-|stem:[p]|pressure fields|stem:[kg \cdot m^{-1} \cdot s^{-2}]
-|stem:[\mu]| dynamic viscosity|stem:[kg \cdot m^{-1} \cdot s^{-1}]
-|stem:[\bar{U}]|characteristic inflow velocity|stem:[m \cdot s^{-1}]
-|stem:[\nu]|kinematic viscosity|stem:[m^2 \cdot s^{-1}]
-|stem:[L]| characteristic length|stem:[m]
+|stem:[\rho] |Constant density |kg/m³
+|stem:[\boldsymbol u,\boldsymbol U,\boldsymbol u'] |Instantaneous, mean and fluctuating velocity |m/s
+|stem:[p,\bar p] |Instantaneous and mean pressure |Pa
+|stem:[\mu,\mu_t] |Molecular and turbulent dynamic viscosity |Pa·s
+|stem:[\nu=\mu/\rho] |Molecular kinematic viscosity |m²/s
+|stem:[D(\boldsymbol U)] |Mean rate of strain |s⁻¹
+|stem:[\boldsymbol{\tau}_R] |Reynolds stress with the sign convention below |Pa
+|stem:[\boldsymbol f] |Mean body force per unit volume |N/m³
+|stem:[k] |Turbulent kinetic energy per unit mass |m²/s²
+|stem:[\varepsilon] |Dissipation rate of stem:[k] |m²/s³
 |===
-
 
 == Reynolds-averaged Navier–Stokes equations
 
-The Reynolds-averaged Navier–Stokes equations (or RANS equations) are time-averaged equations of motion for fluid flow. 
-The Reynolds averaging consists to decompose the solution variables of Navier-Stokes equations (like velocity stem:[\boldsymbol{u}]) into the mean component (stem:[\overline{\boldsymbol{u}}])
-and the fluctuating component (stem:[\boldsymbol{u}^{\prime}]), which can be written in the following form 
+Write stem:[\boldsymbol U=\overline{\boldsymbol u}] and split velocity and pressure into their means and fluctuations.
 
 [stem]
 ++++
-\boldsymbol{u} = \overline{\boldsymbol{u}} + \boldsymbol{u}^{\prime}.
+\boldsymbol u=\boldsymbol U+\boldsymbol u',
+\qquad p=\bar p+p'.
 ++++
+
+The fluctuations have zero mean, but their products need not.
+For example, fast fluid moving across a shear layer can transport streamwise momentum even when the mean cross-stream velocity vanishes.
 
 === Incompressible case
-The incompressible Navier-Stokes equations required to find the velocity stem:[\boldsymbol{u}] and the pressure stem:[p] which verify following equations
+
+For a Newtonian fluid with constant molecular viscosity, define the symmetric gradient and the Reynolds stress by
 
 [stem]
 ++++
-\begin{eqnarray*}
-\rho \left. \frac{\partial\mathbf{u}}{\partial t} \right|_\mathrm{x}
-+ \rho \left( \boldsymbol{u} \cdot \nabla_{\mathrm{x}} \right) \boldsymbol{u}
-- \nabla_{\mathrm{x}} \cdot \boldsymbol{\sigma}(\boldsymbol{u},p) = \boldsymbol{f}^t , \quad \text{ in } \Omega^t \times \left[t_i,t_f \right] \\
-\nabla_{\mathrm{x}} \cdot \boldsymbol{u} = 0, \quad \text{ in } \Omega^t \times \left[t_i,t_f \right]
-\end{eqnarray*}
+\begin{aligned}
+D(\boldsymbol U)&=\tfrac12\big(\nabla\boldsymbol U+(\nabla\boldsymbol U)^T\big),\\
+\boldsymbol{\tau}_R&=-\rho\,\overline{\boldsymbol u'\otimes\boldsymbol u'}.
+\end{aligned}
 ++++
 
-with the stress tensor stem:[\boldsymbol{\sigma}]
-[stem]
-++++
-\boldsymbol{\sigma}(\boldsymbol{u},p) = -p \boldsymbol{I} + 2\mu D(\boldsymbol{u})
-++++
-
-and rate-of-strain tensor stem:[D(\boldsymbol{u})]  :
+Here stem:[\otimes] denotes the outer product.
+Averaging the xref:theory.adoc#_equations[momentum and mass balances] on a fixed domain gives
 
 [stem]
 ++++
-D(\boldsymbol{u}) = \frac{1}{2} (\nabla_\mathrm{x} \boldsymbol{u} + (\nabla_\mathrm{x} \boldsymbol{u})^T)
+\begin{aligned}
+\rho\big(\partial_t\boldsymbol U+(\boldsymbol U\cdot\nabla)\boldsymbol U\big)
+&=\nabla\cdot\boldsymbol{\sigma}+\boldsymbol f,\\
+\nabla\cdot\boldsymbol U&=0,
+\end{aligned}
 ++++
 
-
-
-By substituting the Reynolds decomposition on the velocity and pressure, i.e
+where stem:[t] is time in seconds and the total mean stress is
 
 [stem]
 ++++
-\begin{eqnarray*}
-\boldsymbol{u} = \overline{\boldsymbol{u}} + \boldsymbol{u}^{\prime} \quad \text{and} \quad p = \overline{p} + p^{\prime}
-\end{eqnarray*}
+\boldsymbol{\sigma}=-\bar p\,\boldsymbol I+2\mu D(\boldsymbol U)+\boldsymbol{\tau}_R.
 ++++
 
-into the incompressible Navier-Stokes equations and in computing the Reynolds average of these equations, we can derived Reynolds-averaged Navier–Stokes in the incompressible case.
-The RANS probleme corresponds to find stem:[\overline{\boldsymbol{u}}] and stem:[\overline{p}] such that
-
-[stem]
-++++
-\begin{eqnarray*}
-\rho \left. \frac{\partial\overline{\boldsymbol{u}}}{\partial t} \right|_\mathrm{x}
-+ \rho \left( \overline{\boldsymbol{u}} \cdot \nabla_{\mathrm{x}} \right) \overline{\boldsymbol{u}}
-+ \rho\ \overline{\left( \boldsymbol{u}^{\prime} \cdot \nabla_{\mathrm{x}} \right) \boldsymbol{u}^{\prime} }
-- \nabla_{\mathrm{x}} \cdot \boldsymbol{\sigma}(\overline{\boldsymbol{u}},\overline{p}) = \boldsymbol{f}^t , \quad \text{ in } \Omega^t \times \left[t_i,t_f \right] \\
-\nabla_{\mathrm{x}} \cdot \overline{\boldsymbol{u}} = 0, \quad \text{ in } \Omega^t \times \left[t_i,t_f \right]
-\end{eqnarray*}
-++++
-
-These system is very close to the incompressible Navier-Stokes equations exept that we have an additional
-term  stem:[\rho\ \overline{\left( \boldsymbol{u}^{\prime} \cdot \nabla_{\mathrm{x}} \right) \boldsymbol{u}^{\prime}}].
-Then, this extra term can be rewritten (by using the continuity equation of the fluctuation) as
-
-[stem]
-++++
-\begin{eqnarray*}
-\rho\ \overline{\left( \boldsymbol{u}^{\prime} \cdot \nabla_{\mathrm{x}} \right) \boldsymbol{u}^{\prime}}  =  \nabla \cdot  \left( \rho \overline{ \boldsymbol{u}^{\prime} (\boldsymbol{u}^{\prime})^T } \right)
-\end{eqnarray*}
-++++
+The minus sign in the definition of stem:[\boldsymbol{\tau}_R] comes from moving the fluctuating momentum flux to the stress side of the equation.
+The mean flow can still vary in time.
 
 === The Boussinesq approximation
 
+A linear eddy-viscosity model assumes that the deviatoric part of the Reynolds stress aligns with the mean strain rate.
+For incompressible flow with three fluctuation components, the approximation reads
+
 [stem]
 ++++
-\begin{eqnarray*}
- - \rho \overline{ \boldsymbol{u}^{\prime} (\boldsymbol{u}^{\prime})^T } = \mu_t D(\boldsymbol{u}) - \frac{2}{3} \rho k \boldsymbol{I}
-\end{eqnarray*}
+\begin{aligned}
+\boldsymbol{\tau}_R &\approx 2\mu_t D(\boldsymbol U)-\tfrac23\rho k\,\boldsymbol I,\\
+k &=\tfrac12\overline{\boldsymbol u'\cdot\boldsymbol u'}.
+\end{aligned}
 ++++
 
+Here stem:[\boldsymbol I] is the identity tensor.
+The isotropic term can be absorbed into the modified pressure stem:[p^*=\bar p+2\rho k/3].
+Check which pressure a solver exports before comparing a pressure difference with measurements.
+
+*Check the factor of two.* In simple shear stem:[\boldsymbol U=(a y,0,0)] with shear rate stem:[a], the off-diagonal entry is stem:[D_{xy}=a/2].
+The modeled turbulent shear stress is therefore stem:[(\boldsymbol{\tau}_R)_{xy}=\mu_t a].
+Dropping the factor of two would halve this stress at every nonzero shear rate for a given stem:[\mu_t].
 
 == Turbulence Models
 
-=== Spalart Allmaras Model
+[[_spalart_allmaras_model]]
+=== Spalart–Allmaras model
+
+The standard https://tmbwg.github.io/turbmodels/spalart.html[Spalart–Allmaras model] transports one modified kinematic viscosity stem:[\tilde\nu] in m²/s.
+A dimensionless damping function stem:[f_{v1}] gives stem:[\mu_t=\rho\tilde\nu f_{v1}].
+The model does not solve for stem:[k], so the isotropic contribution is usually omitted.
+For a wall-resolved calculation, specify the incoming value of stem:[\tilde\nu], impose zero at a stationary no-slip wall and check the distance to the nearest wall used by the model.
+
+=== Standard k–ε model
+
+The https://doc.openfoam.com/2306/tools/processing/models/turbulence/ras/linear-evm/rtm/kEpsilon/[standard two-equation model] transports both stem:[k] and stem:[\varepsilon].
+For positive dissipation it uses
+
+[stem]
+++++
+\mu_t=\rho C_\mu\,\frac{k^2}{\varepsilon}.
+++++
+
+The conventional dimensionless coefficient is stem:[C_\mu=0.09].
+The inlet requires data for both transported quantities.
+Record the turbulence intensity and length scale if you use them to estimate those data.
+Choose the near-wall mesh together with the wall treatment.
+In a strongly swirling flow, compare axial and tangential velocity profiles as well as pressure loss to test the stress approximation.
+
+[[closure-status]]
+== What the Fluid package accepts
+
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/turbulence-plane-channel/cfd2d.json[plane channel input] sets `Models.fluid.turbulence.enable` to `1` and selects `Spalart-Allmaras`.
+The {models}/modelcore/modelphysics.cpp#L642-L665[model parser] also accepts `k-epsilon`.
+
+The two cyclone tests used the following keys inside `Models.fluid.setup.turbulence` with the Ubuntu 24.04 Fluid package `0.112.0-1`.
+
+[cols="1,2,3",options="header"]
+|===
+|Key |Test value |Purpose
+
+|`enable` |`1` |Request a turbulence closure
+|`model` |`Spalart-Allmaras` or `k-epsilon` |Select one model per run
+|===
+
+Both runs stopped during initialization at an inlet Reynolds number of 3,000.
+The error reported a missing `turbulent-dynamic-viscosity` material property.
+In the tagged source the {models}/fluid/fluidmechanicscreate.cpp#L1853-L1863[initialization block] starts under `#if 0`.
+The xref:cyclone/index.adoc#turbulence[published cyclone runs] use molecular viscosity alone.
+Their short transients show startup and mesh sensitivity. They provide no validation of either closure.
