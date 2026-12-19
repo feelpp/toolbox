@@ -51,7 +51,7 @@ xref:oscillating_cylinder/index.adoc[Oscillating cylinder]
 
 Locate reattachment downstream of the step and compare velocity profiles at fixed sections.
 
-xref:backwardstep/index.adoc[Backward Step] · xref:laminar_isothermal_backward_facing_step/index.adoc[Laminar, Isothermal Backward Facing Step Benchmark]
+xref:backwardstep/index.adoc[Flow separation and reattachment over backward-facing steps] · xref:laminar_isothermal_backward_facing_step/index.adoc[Laminar flow over an isothermal backward-facing step]
 
 .Solver inputs
 * anchor:solver-backwardfacingstep-cfd2d[]link:{solver-src}/toolboxes/fluid/cases/backwardfacingstep/cfd2d.cfg[cfd2d.cfg] · 2D · link:{solver-src}/toolboxes/fluid/cases/backwardfacingstep/cfd2d.json[cfd2d.json]

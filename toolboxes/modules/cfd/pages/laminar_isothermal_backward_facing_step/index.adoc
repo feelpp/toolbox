@@ -1,188 +1,339 @@
-= Laminar, Isothermal Backward Facing Step Benchmark
+= Laminar flow over an isothermal backward-facing step
+:page-parent: backwardstep/index.adoc
+:page-illustration: laminar_isothermal_backward_facing_step/reattachment.png
+:description: Find where a separated flow reattaches to the floor. Compare velocity profiles, wall shear and pressure as the inlet speed changes.
 :stem: latexmath
-:imageprefix:
-ifdef::env-github,env-browser,env-vscode[:imageprefix: ../../images/]
-:page-tags: benchmark
-:page-illustration: laminar_isothermal_backward_facing_step/geometry.png
-:description: Separation and reattachment along a backward facing step.
+:cases: fpp/v0.112.0/fluid
+:step-data: laminar_isothermal_backward_facing_step
+:source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:armaly-paper: https://doi.org/10.1017/S0022112083002839
+:nafems-volume: https://www.nafems.org/publications/resource_center/r0123/
 
+xref:backwardstep/index.adoc[← Backward-facing steps] · xref:index.adoc[CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Fluid command] · xref:ROOT:fpp-studies.adoc[Install fpp]
 
-Analysis Type:  Separation and reattachment along a backward facing step
+[.lead]
+Air passes over a step and the channel nearly doubles in height.
+Close to the floor, the air flows back towards the step.
+How far downstream does that reverse flow extend?
 
-Compare two meshes at a Reynolds number of 389 with the xref:ROOT:fpp-studies.adoc[Toolbox catalog].
-Use the same velocity sampling locations in both runs.
+[[_introduction]]
+At stem:[Re_D=389], the steady 2D model predicts that the flow reattaches *8.035 step heights* downstream, about 39.4 mm from the step.
+Follow the arrows inside the blue region. Compare them with those in the faster stream above.
+
+.Axial velocity relative to the mean inlet speed on 35,200 triangles. The arrow at the floor marks the reattachment estimate.
+image::{step-data}/reattachment.png[alt="A clockwise recirculation zone extends from the step to about eight step heights downstream.",width=100%]
+
+xref:attachment${step-data}/index.html[Open the interactive viewer] · <<computations,Run with fpp>> · <<comparisons,Compare the measurements>> · <<mesh-study,Check mesh sensitivity>>
+
+++++
+<iframe data-step-viewer="true" src="../_attachments/laminar_isothermal_backward_facing_step/index.html" title="Isothermal step flow with velocity, pressure, mesh and streamline controls" loading="lazy" style="border:0;width:100%;height:800px"></iframe>
+++++
+
+[[_objectives]]
+== Read the flow
+
+. Choose *Reattachment* to zoom in on the red dot. It marks the first change in sign of the floor shear stress. On the seven length tests, the open circle marks the experimental location.
+. For a profile run, choose a *Station* and move the *Probe height* slider. Follow the yellow marker along the dashed section. Read the measured and computed axial velocities at that point below the map.
+. Select *Pressure* and move the view along the channel. The pressure and speed legends adjust to the visible region. The stem:[u/U] scale stays fixed across runs.
+. Select stem:[Re_D=1095] and *Upper wall*. The return flow at stem:[x/S=19.04] is a second region of reversed velocity, close to the ceiling.
+
+Each solution is stationary. The *Centre* slider changes the streamwise coordinate stem:[x/S].
+The streamlines follow the velocity interpolated between EnSight vertices.
+The quantitative comparisons use the separate solver probes, which evaluate the quadratic velocity including its edge degrees of freedom.
+
+[[_geometry]]
+== Geometry and equations
+
+image::{step-data}/geometry.svg[alt="The inlet is 5.2 mm high. A drop of 4.9 mm increases the downstream height to 10.1 mm.",width=100%]
+
+The step is at stem:[x=0]. The downstream floor is at stem:[y=0].
+The inlet occupies stem:[S\le y\le S+h] at stem:[x=-L_1].
+The expansion ratio is stem:[(h+S)/h=1.9423].
+Use a 2D section and evaluate all fluxes per unit depth.
+
+[[_fluid_properties]]
+[cols="3,2,2",options="header"]
+|===
+|Quantity |Symbol |Value
+|Upstream length |stem:[L_1] |0.20 m
+|Downstream length |stem:[L_2] |0.50 m
+|Inlet height |stem:[h] |5.2 mm
+|Step height |stem:[S] |4.9 mm
+|Air density |stem:[\rho] |1.23 kg/m³
+|Dynamic viscosity |stem:[\mu] |1.79 × 10⁻⁵ Pa·s
+|===
+
+[[_case_definition]]
+For the velocity stem:[\boldsymbol u=(u,v)] in m/s and gauge pressure stem:[p] in Pa, solve the steady incompressible xref:theory.adoc[Navier–Stokes equations] with constant density and viscosity.
+
+[stem]
+++++
+\rho(\boldsymbol u\cdot\nabla)\boldsymbol u-\mu\Delta\boldsymbol u+\nabla p=0,
+\qquad \nabla\cdot\boldsymbol u=0 .
+++++
+
+[[_boundary_conditions]]
+=== Boundary data and initial iterate
+
+Set stem:[\eta=(y-S)/h] at the inlet. A parabolic inlet with mean speed stem:[U] reaches stem:[1.5U] at its centre and carries stem:[Uh] m²/s per unit depth.
+The xref:ROOT:attachment${cases}/step-389-1-profile/step.geo[geometry] names the boundaries used by the xref:ROOT:attachment${cases}/step-389-1-profile/step.json[JSON model].
+
+[cols="1,2,3",options="header"]
+|===
+|Marker |Condition |JSON key under `BoundaryConditions.fluid`
+|`inlet` |stem:[u=6U\eta(1-\eta),\;v=0] |`velocity.inlet.expr` uses `Parameters.ubar` in m/s
+|`wall` |stem:[u=v=0] on the floor, ceiling and vertical step |`velocity.wall.expr`
+|`outlet` |stem:[p=0] Pa as the reference pressure |`pressure.outlet.expr`
+|===
+
+[[_initial_conditions]]
+The xref:ROOT:attachment${cases}/step-389-1-profile/step.cfg[CFG] selects Taylor–Hood elements (`P2P1G1`) on straight triangles with quadratic velocity and linear pressure.
+The initial iterate extends the inlet parabola above the step and sets the velocity below it to zero.
+See `InitialConditions.fluid.velocity.Expression.inflow`.
+This choice and `snes-line-search-type=basic` allowed Newton to converge at stem:[Re_D=389].
+The two highest inlet speeds use Picard iteration. All runs use LU for the linear solves.
+
+=== Two definitions of Reynolds number
+
+The profile comparisons use twice the inlet height. The reattachment curve uses the step height.
+Both use the same mean speed stem:[U].
+
+[stem]
+++++
+Re_D=\frac{\rho U\,2h}{\mu},\qquad
+Re_S=\frac{\rho U S}{\mu}=\frac{4.9}{10.4}Re_D .
+++++
+
+[cols="1,1,1,2",options="header"]
+|===
+|stem:[Re_D] |stem:[Re_S] |stem:[U] (m/s) |Comparison
+|389 |183.28 |0.54433 |Three matched velocity profiles
+|1095 |515.91 |1.53225 |Two matched profiles including upper-wall backflow
+|===
+
+The xref:backwardstep/elman.adoc[planar and square-duct cases] use a different geometry and inlet convention.
+Use the `step-389` and `step-1095` catalog entries for these velocity profiles.
+
+[[computations]]
+== Run with fpp
+
+xref:ROOT:fpp-studies.adoc[Install fpp] and use a fresh working directory.
+Check the selected driver, release and result path before the first solve.
+
+[source,bash,role=wrap]
+----
+fpp run fluid step-389-1-profile --dry-run
+fpp run fluid step-389-1-profile
+fpp run fluid step-389-2-profile
+fpp run fluid step-1095-1-extended
+----
+
+The first solution goes to `feelppdb/toolboxes/fluid/nafems-step/Re389/mesh1/np_1/`.
+The finer run uses `mesh2`. Give repeat runs a new directory with `--output`.
+
+The recorded steady runs used Slurm with one rank, one CPU, one thread and a ten-minute time limit.
+The original five-block meshes requested 4 GiB per run. Each adapted run requested 16 GiB. Peak memory was unavailable.
+Elapsed times below include startup and output.
+To preview submission, set `PARTITION` for your installation and run the following command.
+Remove `--dry-run` to submit.
+
+[source,bash,role=wrap]
+----
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1
+export SBATCH_MEM_PER_NODE=4096 SBATCH_CPUS_PER_TASK=1
+fpp run fluid step-389-1-profile --runtime native --slurm sbatch \
+  --partition "$PARTITION" --time 00:10:00 --dry-run
+----
+
+[[_output]]
+=== Reproduce the measurements
+
+For the selected run, choose *Inputs and results* in the viewer.
+Unzip the archive and run the following commands in its root with Python 3.10 or later.
+They test the reduction and recompute the recorded values offline.
 
 [source,bash]
 ----
-fpp run fluid step-389-1-profile
-fpp run fluid step-389-2-profile
+python3 -m unittest -q
+python3 compare.py
 ----
 
-== Introduction
+Use `python3 compare.py path/to/fluid.measures` for a fresh run of the same configuration.
+Open `fluid.exports/Export.case` to inspect the full domain. The recipe identifies each file by its SHA-256 digest.
+The `PostProcess.fluid.Measures.Points` entries supply the following checks.
 
-In a flow system, where the flow cross-section expands too rapidly for the flow to follow, flow separation and subsequent reattachment may occur.
-There are numerous examples in engineering applications e.g. a wide angle diffuser, a sharp bend, or simply a junction between two channels with different cross-sections.
-Flow separation is associated with local flow direction reversal that manifests itself in a vortex formation. Such a flow anomaly causes additional pressure losses in the system.
+* For inlet and outlet, integrate the axial velocity profiles by composite Simpson quadrature. Report stem:[\lvert Q_\mathrm{out}-Q_\mathrm{in}\rvert/(Uh)].
+* For floor shear stress stem:[\tau_w=\mu\,\partial_y u], estimate stem:[\partial_y u(x,0)] by stem:[(4u(x,d)-u(x,2d))/(2d)]. Repeat at twice the offset.
+* Starting at stem:[x/S=0.25], interpolate the first negative-to-positive crossing of the estimated derivative. This gives stem:[x_r/S].
+* Compare the computed and recorded axial velocities at each matched height using stem:[\sqrt{\sum_i (u_i-u_i^\mathrm{ref})^2/N}] in m/s for stem:[N] samples.
 
-Flow across a backward facing step is one of most studied validation cases in Computational Fluid Dynamics (CFD), mostly because of its simple geometrical arrangement and lack of adequate analytical solution of the flow field. Pressure and flow velocity although strongly coupled do experience significant changes.
-
-== Objectives
-
-The case of backward facing step tests coupling between the pressure field and the flow velocity.
-Due to rapid expansion of the flow cross-section, the pressure locally increases, causing flow variations across the channel crosssection, separation and subsequent flow recirculation.
-
-Any modelling deficiency and/or numerical error (e.g. discretization inadequacy, numerical diffusion, equation under-relaxation) inevitably leads to inaccurate prediction of the extent of the recirculation region. Comparing computed velocity profiles and the flow reattachment location with the available experimental data <<1>>, <<2>> should expose these deficiencies.
-
-== Geometry
-
-
-image::{imageprefix}laminar_isothermal_backward_facing_step/geometry.png[Geometry]
-
-* Length of the upstream section (L1) is 0.2 stem:[\mathrm{m}]
-* Length of the downstream section stem:[(L 2)] is stem:[0.5 \mathrm{m}]
-* Step height (S) is 4.9 stem:[\mathrm{mm}] Inlet channel height ( stem:[\mathrm{h}] ) is stem:[5.2 \mathrm{mm}];
-* Domain width is stem:[1.0 \mathrm{mm}] (although not important due to the case twodimensionality).
-
-== Case Definition
-
-The inflow velocity profile consistent with the laminar flow regime is set at the inlet:
-
-* stem:[u_{i n}=6 u_{a v e}\left(\frac{y_{1}}{h}\right)\left(1-\frac{y_{1}}{h}\right) \quad] where stem:[y_{1}=y-S]
-* The friction force and its variation along channel walls further develop the flow profile, and influence its separation and reattachment.
-
-== Fluid Properties
-
-The fluid properties that correspond to incompressible and isothermal air shall be used:
-stem:[\rho] is density of stem:[1.23 \mathrm{kg} / \mathrm{m}^{3}]
-
-stem:[\mu] is dynamic viscosity of stem:[1.79 \cdot 10^{-5} \mathrm{Pa}] s.
-
-== Initial Conditions
-Steady-state problem, initial conditions can be arbitrary.
-
-== Boundary Conditions
-
-* Velocity profile at the inlet
-stem:[
-u_{i n}=6 u_{a v e}\left(\frac{y_{1}}{h}\right)\left(1-\frac{y_{1}}{h}\right) \text { where } y_{1}=y-s
-]
-and the average velocity ( stem:[u_{a v e}] ) are derived from the selected Reynolds number: stem:[R e=\rho u_{\text {ave}}(2 h) / \mu]
-Reynolds numbers of 389 and 1095 are used for the detailed velocity profile comparison. The reattachment length is studied for the range of Reynolds numbers between 100 and 800
-* A no-slip boundary condition stem:[u=0.0 \mathrm{m} / \mathrm{s}] is assigned to the bottom and the top wall.
-* For the outlet boundary, a fixed relative pressure (e.g. stem:[p=0.0 \mathrm{Pa}] ) is appropriate. The absolute pressure value does not influence the flow velocity results.
-* For the vertical stem:[X-Y] surfaces, symmetry or equivalent conditions shall
-be used.
-
-== Output
-
-Vertical profiles of the velocity shall be extracted from the CFD simulation results and compared with the experimental data <<1>>
-
-The diagrams below present two sets of such data for Reynolds number stem:[\left(\rho u_{\text {ave}} 2 h / \mu\right) 389] and stem:[1095,] respectively. Only a small subset of the experimental data is presented. The coordinate stem:[x] represents the downstream distance from the step location and has been normalised with the step height
-stem:[(S)]
-
-.Flow velocity profile for stem:[R e=389] at stem:[x / S=0.0,5.41] and stem:[11.84].
-image::{imageprefix}laminar_isothermal_backward_facing_step/velocity-profile-re389.png[Velocity profile]
-
-.Flow velocity profile for stem:[Re=1095] at stem:[x / S=0.0,7.04] and stem:[19.04].
-image::{imageprefix}laminar_isothermal_backward_facing_step/velocity-profile-re1095.png[Velocity profile]
-
-
-Another important parameter is the flow reattachment, which is characterised by the change in the flow velocity gradient:
-stem:[\partial_{y} u<0 \rightarrow \partial_{y} u>0]
-
-The reattachment length, which is the distance from the step to the location of the flow direction reversal, shall be calculated and compared to the experimental results stem:[[6.1 \& 6.2]]
-
-
-
-.Reattachment length in the laminar flow regime, see <<data-reattach>>
-image::{imageprefix}laminar_isothermal_backward_facing_step/reattachment_length.png[Reattachment length]
-
-NOTE: the reattachment length stem:[\left(x_{r}\right)] is normalized with the step height (S). It is presented as a function Reynolds number stem:[\left(\rho u_{a v e} S / \mu\right)] that based on the step height ( stem:[S] ).
-
-
-
-
-<<app-A>> summarises the experimental data in a table form to simplify the validation process.
-The quadratic mean (or RMS) of deviation can be used to quantify the level of agreement between both sets of results.
+[[comparisons]]
+== Compare the measurements
 
 [[app-A]]
-[appendix]
-== Data
+The xref:attachment${step-data}/profiles.csv[134 profile samples] preserve each source filename, the two station labels and the conversion to SI units.
+The xref:attachment${step-data}/audit.csv[sampling audit] gives the flux reconstructed from each transcribed profile by trapezoidal integration.
+Relative to stem:[Uh], the deviations range from −3.69% to +7.06%.
+The open circles show the manual's transcription of <<Armaly,Armaly et al.>> (1983). The squares show Feel++ at the same streamwise station and height.
+Each line connects computed points to guide the eye. Sparse sampling affects the flux estimates and the transcription gives no digitization uncertainty for error bars.
 
-=== Velocity profiles at stem:[Re=389]
+[[_velocity_profiles_at_re389]]
+=== Three stations at stem:[Re_D=389]
 
-.Velocity profile for stem:[Re=389] at stem:[x / S=0.0,5.41] and stem:[11.84] (extracted from Reference <<Armaly>> )
-[cols="3*"]
+At stem:[x/S=5.41] the lowest recorded axial velocity is −0.1055 m/s.
+By stem:[x/S=11.84] all measured velocities are nonnegative.
+The computed profiles capture this transition.
+
+.The upper panels compare measured velocities with the fine structured mesh. The lower panels show differences from this mesh in mm/s.
+image::{step-data}/profiles389.png[alt="Velocity differences between meshes are largest at the step. The middle profile reverses direction near the floor.",width=100%]
+
+Download the xref:attachment${step-data}/matched.csv[computed and measured probes] or the xref:attachment${step-data}/checks.zip[plotting script with all five CSV tables].
+Unpack the ZIP. The first command checks the 304 probe values and seven length comparisons with the Python standard library.
+The optional second command regenerates both profile figures and the reattachment graph.
+
+[source,bash]
+----
+python3 check_step.py
+uv run --with matplotlib==3.9.2 python check_step.py --plot
+----
+
+[[mesh-study]]
+=== Mesh sensitivity at stem:[Re_D=389]
+
+The original five-block meshes have 8,800 and 35,200 triangles.
+On these meshes the wall sampling offset is stem:[d=S/(200k)] and the spacing along the floor is stem:[0.05S/k], where stem:[k=1] or stem:[2].
+The reattachment length changes by 0.11%. On the finer mesh, doubling the offset changes stem:[x_r/S] from 8.03516 to 8.03576.
+
+Can we place more triangles near the step while keeping the downstream channel coarse?
+Start with the same 8,800 triangles. Use the xref:ROOT:attachment${cases}/step-389-adapt-a/step.geo[boundary markers] and the xref:ROOT:attachment${cases}/step-389-adapt-a/step.json[adapted JSON] to request remeshing after import.
+The `stepwall` marker groups the vertical step with the first 120 mm of the ceiling and floor downstream. It has the same no-slip condition as `wall`.
+Preserve the inlet and outlet and keep the material, solver, initial iterate and all base-mesh probes unchanged.
+
+[source,bash]
+----
+fpp run fluid step-389-adapt-a
+fpp run fluid step-389-adapt-b
+----
+
+.`Meshes.fluid` settings for both adaptations
+[source,json,role=wrap]
+----
+{
+  "DistanceToRange": {"wall": {"markers": "stepwall"}},
+  "MeshAdaptation": [{
+    "event": "after_import",
+    "metric": "hw+(hb-hw)*min(meshes_fluid_distanceToRange_wall/band,1):hw:hb:meshes_fluid_distanceToRange_wall:band",
+    "required_markers": ["inlet", "outlet"]
+  }]
+}
+----
+
+The target edge length grows linearly from `hw` at the marked walls to `hb` at a distance `band` of 1.96 mm.
+Run A sets `hw` to 0.30 mm and `hb` to 1.20 mm. xref:ROOT:attachment${cases}/step-389-adapt-b/step.json[Run B] uses 0.15 mm and 0.85 mm.
+The JSON parameters use metres. Each adapted run converged in eight Newton iterations.
+Check the actual edge lengths against the targets. Along the floor between stem:[x/S=0.5] and stem:[8], the median edge length is 1.00 mm on the base mesh and 0.50 mm on the fine mesh.
+It falls to 0.266 mm on A and 0.137 mm on B.
+
+.The same region of the four solved meshes. The orange line follows the solid wall.
+image::{step-data}/mesh-study.png[alt="Uniformly refined triangles on the left. The two adapted meshes on the right concentrate smaller triangles along the step and floor.",width=100%]
+
+[cols="2,1,1,1,1",options="header"]
 |===
-a|
-[separator=;,cols="2*^"]
-!===
-2+; stem:[x/S=0.0]
-;stem:[y (mm)] ; stem:[u (cm/s)]
-include::example$laminar_isothermal_backward_facing_step/velocity-profile-Re389-1.csv[lines=2..-1]
-!===
-a|
-[separator=;,cols="2*^"]
-!===
-2+; stem:[x/S=5.41]
-;stem:[y (mm)] ; stem:[u (cm/s)]
-include::example$laminar_isothermal_backward_facing_step/velocity-profile-Re389-2.csv[lines=2..-1]
-!===
-a|
-[separator=;,cols="2*^"]
-!===
-2+; stem:[x/S=11.84]
-;stem:[y (mm)] ; stem:[u (cm/s)]
-include::example$laminar_isothermal_backward_facing_step/velocity-profile-Re389-3.csv[lines=2..-1]
-!===
+|Mesh |Triangles |stem:[x_r/S] |Flux imbalance |Time
+|Base |8,800 |8.04420 |3.06 × 10⁻⁹ |10 s
+|Fine |35,200 |8.03516 |7.11 × 10⁻¹⁰ |28 s
+|Adapted A |15,528 |8.02655 |9.00 × 10⁻⁹ |18 s
+|Adapted B |30,534 |8.03042 |9.00 × 10⁻⁹ |29 s
 |===
 
-
-=== Velocity profiles at stem:[Re=1095]
-
-.Velocity profile for stem:[Re=1095] at stem:[x / S=0.0,7.04] and stem:[19.04] (extracted from Reference <<Armaly>> )
-[cols="3*"]
+.Root mean square difference in axial velocity at the same measured heights, in m/s
+[cols="2,1,1,1",options="header"]
 |===
-a|
-[separator=;,cols="2*^"]
-!===
-2+; stem:[x/S=0.0]
-;stem:[y (mm)] ; stem:[u (cm/s)]
-include::example$laminar_isothermal_backward_facing_step/velocity-profile-Re1095-1.csv[lines=2..-1]
-!===
-a|
-[separator=;,cols="2*^"]
-!===
-2+; stem:[x/S=7.04]
-;stem:[y (mm)] ; stem:[u (cm/s)]
-include::example$laminar_isothermal_backward_facing_step/velocity-profile-Re1095-2.csv[lines=2..-1]
-!===
-a|
-[separator=;,cols="2*^"]
-!===
-2+; stem:[x/S=19.04]
-;stem:[y (mm)] ; stem:[u (cm/s)]
-include::example$laminar_isothermal_backward_facing_step/velocity-profile-Re1095-3.csv[lines=2..-1]
-!===
+|Mesh |stem:[x/S=0] |stem:[x/S=5.41] |stem:[x/S=11.84]
+|Samples |16 |23 |24
+|Base |0.03611 |0.02360 |0.01348
+|Fine |0.03640 |0.02369 |0.01352
+|Adapted A |0.03636 |0.02358 |0.01349
+|Adapted B |0.03639 |0.02362 |0.01352
 |===
 
+Look at the first lower panel of the velocity plot.
+At stem:[x=0] and stem:[y=5.20] mm, just 0.30 mm above the corner, the base mesh gives 7.66 mm/s less than the fine structured mesh.
+The maximum absolute differences from the fine mesh across all 63 velocity probes are 1.04 mm/s on A and 0.62 mm/s on B.
+
+Going from A to B changes the reattachment length by 0.048% and the three RMS differences by at most 0.000042 m/s.
+Adapted B uses 13% fewer triangles than the fine structured mesh and predicts a 0.059% shorter recirculation region.
+Its elapsed time is similar. At these resolutions the discrepancy with experiment persists, especially at the step.
+Two levels per mesh family cannot establish an asymptotic convergence rate.
+See the xref:attachment${step-data}/mesh-study.csv[mesh measurements] for both wall offsets, fluxes and timings.
+
+[[_velocity_profiles_at_re1095]]
+=== Upper-wall backflow at stem:[Re_D=1095]
+
+The xref:ROOT:attachment${cases}/step-1095-1-extended/step.cfg[extended Picard run] reached the relative step-size criterion after 442 iterations in 187 s.
+The relative flux imbalance was stem:[3.60\times10^{-8}].
+The root mean square velocity errors are 0.07397 m/s at stem:[x/S=7.04] (25 samples) and 0.06493 m/s at stem:[x/S=19.04] (27 samples).
+
+.The first station has reverse flow near the floor and the second near the upper wall. The lower panels show signed differences from the measurements in m/s.
+image::{step-data}/profiles1095.png[alt="At the last station, the simulated profile underestimates reverse flow near the upper wall.",width=690]
+
+At stem:[x/S=19.04] and stem:[y=9.12] mm, the experiment gives −0.1514 m/s and the model gives −0.1032 m/s.
+The xref:attachment${step-data}/matched.csv[probe table] gives each signed velocity. Check the RMS errors with xref:attachment${step-data}/check_step.py[check_step.py].
+The model predicts stem:[x_r/S=13.808] on the floor.
+<<Armaly,Armaly et al.>> observed departures from two-dimensional flow downstream.
+A steady 2D calculation cannot resolve spanwise motion. Only one mesh was solved at this inlet speed.
+
+[IMPORTANT]
+====
+The manual labels the first profile at stem:[Re_D=1095] as stem:[x/S=0].
+Figure 5 of <<Armaly,Armaly et al.>> places the upstream profile at stem:[x/S=-1.76].
+The data table retains both labels, leaving the sampling coordinate blank for those 19 rows.
+The comparison uses only the 115 measurements at unambiguous stations across both Reynolds numbers.
+====
 
 [[data-reattach]]
-=== Experimental data for reattachment length
+== Seven reattachment tests
 
-.Experimental measurements of reattachment length <<Armaly>>
-[separator=;,cols="4*^"]
+To compare a length, match stem:[Re_S] first.
+For instance, stem:[Re_S=164.89] corresponds to stem:[Re_D\approx349.97] for this geometry.
+The solver gives stem:[x_r/S=7.473] against 7.97 in the transcription.
+The profile run at 389 lies between two experimental points.
+The run at 1095 is beyond the experimental range of this table.
+
+[source,bash,role=wrap]
+----
+fpp run fluid step-349.97061224489795-1-profile
+----
+
+The xref:ROOT:fpp-studies.adoc[full command list] and the viewer give the exact selector for each row.
+Each solve uses 8,800 triangles. Compute the signed difference as stem:[100(x_r^\mathrm{calc}/x_r^\mathrm{ref}-1)].
+
+.Circles show the transcribed Armaly measurements and squares show the computed lengths at the same step Reynolds numbers. Six of the seven predictions fall short of the reference length.
+image::{step-data}/lengths.png[alt="Computed and transcribed reattachment lengths increase with step Reynolds number.",width=690]
+
+[cols="1,1,1,1,1",options="header"]
 |===
-2+;<<Armaly,Armaly et al>> 2+;<<Denham,Denham et al>>
-;stem:[Re_s] ; stem:[x/S] ; stem:[Re_s];  stem:[x/S]
-include::example$laminar_isothermal_backward_facing_step/reattachment-length.csv[lines=2..-1]
+|stem:[Re_S] |stem:[Re_D] |Reference stem:[x_r/S] |Computed stem:[x_r/S] |Difference
+|34.04 |72.25 |2.48 |2.238 |−9.75%
+|47.87 |101.60 |3.05 |2.908 |−4.66%
+|81.92 |173.87 |4.36 |4.409 |+1.13%
+|141.49 |300.31 |6.73 |6.688 |−0.63%
+|164.89 |349.97 |7.97 |7.473 |−6.24%
+|234.04 |496.74 |9.55 |9.412 |−1.45%
+|297.87 |632.21 |11.47 |10.735 |−6.41%
 |===
 
-[bibliography]
+Run the xref:attachment${step-data}/checks.zip[offline checks] to reproduce the lower panel from the computed and reference lengths.
+The first six cases converged with Newton in 9 to 11 s.
+The last required 156 Picard iterations and took 71 s.
+The relative flux imbalance stayed below stem:[10^{-7}] for all seven.
+The xref:attachment${step-data}/comparison.csv[comparison CSV] reports the signed differences.
+The xref:attachment${step-data}/reattachment.csv[reference table] keeps the five Denham–Patrick points separate because the experiment used a different expansion ratio.
+Digitization uncertainty and the complete NAFEMS acceptance criteria are unavailable. These comparisons quantify agreement with the transcribed data.
+
+[[_references]]
 == References
 
-[[Armaly]]
-1. B.F. Armaly, F. Durst, J.C.F. Pereira and B. Schoenung, Experimental and Theoretical Investigation of Backward-Facing Step Flow, J. Fluid Mech., 1983, Vol. 127, pp. 473-496
-
-[[Denham]]
-2. M.K. Denham and M.A. Patrick, Laminar Flow over a DownstreamFacing Step in a Two-Dimensional Flow Channel, Trans. Inst. Chem. Engrs, 1974, Vol. 52, p .361
+* {nafems-volume}[NAFEMS CFD Benchmarks, Volume 1, R0123] lists the laminar isothermal step.
+* [[Armaly]] B. F. Armaly, F. Durst, J. C. F. Pereira and B. Schönung, {armaly-paper}[Journal of Fluid Mechanics 127 (1983), 473–496]. Figures 5 and 16 locate the profiles. Figure 18(a) compares the reattachment series.
+* [[Denham]] M. K. Denham and M. A. Patrick, https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=201002021465668598[Transactions of the Institution of Chemical Engineers 52 (1974), 361–367]. The points follow the manual's transcription of the comparison in <<Armaly,Armaly et al.>>.
