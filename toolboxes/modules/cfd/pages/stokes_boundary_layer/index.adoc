@@ -23,8 +23,9 @@ At 39.25 s the plate moves forward at full speed while that probe still records 
 image::stokes_boundary_layer/velocity.png[Velocity reversals propagate upwards while their amplitude decays]
 
 [[_objectives]]
-The https://www.nafems.org/publications/resource_center/r0123/[NAFEMS Stokes boundary layer benchmark] asks how much a numerical scheme damps and delays the oscillation.
-This two-dimensional Fluid study uses the physical data and five probe heights in the benchmark description.
+The https://www.nafems.org/publications/resource_center/r0123/[NAFEMS CFD benchmark collection] lists the Stokes boundary layer cite:nafemsR0123[].
+Here we measure how much a numerical scheme damps and delays the oscillation at five heights.
+The public catalogue identifies the problem. The comparison below uses an analytical solution and study-specific tolerances.
 It checks the parallel-flow solution with open ends constrained in the transverse direction.
 The <<_boundary_conditions,end conditions>> differ from a periodic pairing of the two faces.
 
@@ -182,7 +183,7 @@ An oscillation that has persisted indefinitely in a semi-infinite fluid has the 
  \qquad k=\sqrt{\frac{\pi f}{\nu}}.
 ++++
 
-The half-space formula follows from https://ocw.mit.edu/courses/2-20-marine-hydrodynamics-13-021-spring-2005/a3e133727b50505f1c1403f1929ca5db_lecture16.pdf#page=14[MIT OpenCourseWare’s _Marine Hydrodynamics_], lecture 16, §4.5.1, equation (10).
+The exponential decay and phase lag follow the half-space solution in https://ocw.mit.edu/courses/2-20-marine-hydrodynamics-13-021-spring-2005/a3e133727b50505f1c1403f1929ca5db_lecture16.pdf#page=14[Yue’s lecture notes] cite:yue2005["Section 4.5.1, equation (10)"].
 Delaying the cosine forcing there by a quarter-period gives the sine forcing used here.
 
 The penetration depth stem:[1/k] is 0.564 m. Each additional penetration depth divides the amplitude by stem:[e] and adds one radian of phase lag.
@@ -194,6 +195,16 @@ image::stokes_boundary_layer/startup.png[Computed horizontal velocity compared w
 The open circles show every fourth sample from `Points_mid20_field_velocity_0` in the <<study-data,baseline archive>> at stem:[x=4] m.
 The orange curve uses the finite-height solution below. The purple curve uses stem:[u_\infty].
 The gap between these references during startup shows why the periodic formula alone would overstate the numerical error.
+
+=== Which solution describes the first cycle?
+
+Two choices matter at startup. The fluid is initially at rest, and the upper boundary at stem:[y=H] carries no tangential stress.
+Liu gives the zero-stress condition for a layer of finite depth cite:liu2008[Equation (3.1c)].
+Riccardi treats the response of an initially resting layer to a prescribed wall velocity with a stress-free surface cite:riccardi2011[].
+For parallel flow that surface condition reduces to stem:[\partial_y u(H,t)=0], just as it does at the slip boundary here.
+
+We therefore compare the full time trace with a solution that includes the initial transient.
+The derivation below separates the periodic response from the decaying correction. The half-space solution remains useful for interpreting the attenuation and phase of the late cycles.
 
 [[finite-layer]]
 .Finite-height reference for the complete time history
@@ -367,6 +378,13 @@ Compare `check.csv` with `data/comparison.csv` at the precision shown above. The
 [[_references]]
 == References
 
-* NAFEMS, https://www.nafems.org/publications/resource_center/r0123/[Computational Fluid Dynamics Benchmarks, Volume 1, R0123], Stokes Boundary Layer Benchmark.
+references::[]
+
+.Further reading from the earlier guide
+[%collapsible]
+====
+The earlier guide also points to these two textbooks. The page numbers are retained for orientation and have not been independently checked against the cited editions.
+
 * T. C. Papanastasiou, G. C. Georgiou and A. N. Alexandrou, _Viscous Fluid Flow_, CRC Press, 1999, p. 248.
 * R. L. Panton, _Incompressible Flow_, 2nd edition, Wiley, 1996, p. 263.
+====

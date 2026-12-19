@@ -4,3 +4,4 @@
 ** xref:alemesh-examples.adoc[Moving meshes]
 ** xref:levelset-examples.adoc[Level sets]
 ** xref:generator-examples.adoc[Case generators]
+* xref:cited-by.adoc[Cited works]

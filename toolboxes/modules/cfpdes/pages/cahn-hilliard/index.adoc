@@ -30,7 +30,9 @@ The colors stay on a fixed scale for each field throughout a run. *Rescale each 
 
 Let stem:[\Omega] be the unit square or cube. Length, time and the model parameters are dimensionless.
 The order parameter distinguishes the two phases. Values near 0 and 1 minimize the local energy density stem:[F].
+The squared composition gradient contributes to the interfacial free energy cite:cahnHilliard1958[].
 A positive gradient penalty stem:[\lambda] makes sharp changes in composition expensive.
+These Feel++ examples use a quartic double well for the local term.
 
 [stem]
 ++++
@@ -76,6 +78,9 @@ For any test functions stem:[q,v\in H^1(\Omega)], the two equations use the doma
 \end{aligned}
 ++++
 
+Compare this mixed weak form with the DOLFINx example and its theta time scheme cite:dolfinxCahnHilliard[].
+The Feel++ runs below use BDF time stepping.
+
 The two phase separation runs start from a mean of one half with ten fixed cosine modes.
 Each mode is a product of cosines with integer multiples of stem:[\pi] in each coordinate and an amplitude of stem:[+0.001] or stem:[-0.001].
 The exact lists are in the two JSON files. This makes the initial perturbation repeatable across launches.
@@ -83,7 +88,8 @@ The initial export contains stem:[\mu=0] as a starting value. The first coupled 
 
 === Which length scales grow?
 
-A small Fourier mode of wavenumber stem:[k] near stem:[c=1/2] grows at the linearized rate
+The growth of small composition fluctuations in an unstable mixture illustrates spinodal decomposition cite:cahn1961[].
+For the potential chosen here, a small Fourier mode of wavenumber stem:[k] near stem:[c=1/2] grows at the linearized rate
 stem:[\sigma(k)=M k^2(A-\lambda k^2)], because stem:[F''(1/2)=-A].
 Longer waves can grow while the gradient penalty damps high frequencies.
 The fastest growing wavelength in the continuous dispersion relation is stem:[2\pi\sqrt{2\lambda/A}].
@@ -190,6 +196,7 @@ Testing instead with stem:[q=\mu] and using the second equation gives the contin
  \frac{\mathrm{d}E}{\mathrm{d}t}=-\int_\Omega M\lvert\nabla\mu\rvert^2\,\mathrm{d}x\leq 0 .
 ++++
 
+The gradient term measures the cost of spatial variations in composition cite:cahnHilliard1958[].
 In the two spinodal runs, the bulk energy falls as regions approach the preferred compositions. The gradient energy initially rises as interfaces appear.
 Check the *total* energy. Its decline at every recorded step was verified for these runs. Other time steps need their own check.
 
@@ -265,8 +272,7 @@ https://www.youtube.com/watch?v=jWtrfdn_Kjs[Original 2D film] · https://www.you
 
 == References
 
-* J. W. Cahn and J. E. Hilliard, https://doi.org/10.1063/1.1744102[Free Energy of a Nonuniform System. I. Interfacial Free Energy], _The Journal of Chemical Physics_ 28 (1958), 258–267.
-* The https://docs.fenicsproject.org/dolfinx/main/python/demos/demo_cahn-hilliard.html[DOLFINx Cahn–Hilliard example] gives the mixed weak form and a comparison with a theta time scheme.
+references::[]
 
 ++++
 <link rel="stylesheet" href="../_attachments/gallery/manual.css">
