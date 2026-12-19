@@ -58,5 +58,95 @@
     "id": "dolfinxCahnHilliard",
     "title": "Cahn-Hilliard equation",
     "type": "webpage"
+  },
+  {
+    "DOI": "10.1155/2008/754262",
+    "author": [
+      {
+        "family": "Liu",
+        "given": "Chi-Min"
+      }
+    ],
+    "container-title": "Mathematical Problems in Engineering",
+    "id": "liu2008",
+    "issue": "1",
+    "issued": {
+      "date-parts": [
+        [
+          2008,
+          1
+        ]
+      ]
+    },
+    "page": "754262",
+    "title": "Complete Solutions to Extended Stokes′ Problems",
+    "type": "article-journal",
+    "volume": "2008"
+  },
+  {
+    "URL": "https://www.nafems.org/publications/resource_center/r0123/",
+    "author": [
+      {
+        "family": "Horvat",
+        "given": "A."
+      }
+    ],
+    "id": "nafemsR0123",
+    "issued": {
+      "date-parts": [
+        [
+          2017,
+          8,
+          1
+        ]
+      ]
+    },
+    "publisher": "NAFEMS",
+    "title": "NAFEMS Computational Fluid Dynamics Benchmarks - Volume 1",
+    "type": "report"
+  },
+  {
+    "DOI": "10.1016/j.ijnonlinmec.2011.04.010",
+    "author": [
+      {
+        "family": "Riccardi",
+        "given": "Giorgio"
+      }
+    ],
+    "container-title": "International Journal of Non-Linear Mechanics",
+    "id": "riccardi2011",
+    "issue": "7",
+    "issued": {
+      "date-parts": [
+        [
+          2011,
+          9
+        ]
+      ]
+    },
+    "page": "958-970",
+    "title": "Remarks on the solution of extended Stokes' problems",
+    "type": "article-journal",
+    "volume": "46"
+  },
+  {
+    "URL": "https://ocw.mit.edu/courses/2-20-marine-hydrodynamics-13-021-spring-2005/resources/lecture16/",
+    "author": [
+      {
+        "family": "Yue",
+        "given": "Dick K. P."
+      }
+    ],
+    "container-title": "MIT OpenCourseWare",
+    "id": "yue2005",
+    "issued": {
+      "date-parts": [
+        [
+          2005
+        ]
+      ]
+    },
+    "title": "Marine Hydrodynamics, Lecture 16",
+    "type": "webpage"
   }
 ]

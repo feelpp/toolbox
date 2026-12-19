@@ -73,6 +73,24 @@ for (const id of ['cahnHilliard1958-1', 'dolfinxCahnHilliard-1', 'cahn1961-1', '
 assert(!readdirSync(site, { recursive: true }).some(name => /(^|[/\\])references\.(csl|lock)\.json$/.test(name)),
   'The bibliography and key registry must stay out of public assets')
 
+// A work can occur several times on one page and on several CFD pages.
+function checkStudy (path, expectedKeys) {
+  const relative = 'cfd/' + path + '.html'
+  const url = '/toolboxes/latest/' + relative
+  assert(pages.has(url), 'Missing study in Pagefind: ' + url)
+  const studyHtml = readFileSync(join(site, url), 'utf8')
+  const calls = [...studyHtml.matchAll(/id="cite-([\w-]+)-(\d+)"/g)]
+  assert.deepEqual(calls.map(match => match[1]).sort(), [...expectedKeys].sort(), url)
+  for (const [, key, occurrence] of calls) {
+    const id = 'cite-' + key + '-' + occurrence
+    assert(studyHtml.includes('id="ref-' + key + '"'), 'Missing work on ' + url + ': ' + key)
+    assert(studyHtml.includes('href="#' + id + '"'), 'Missing return link for ' + id)
+    assert(bibliography.includes(relative + '#' + id + '"'), 'Missing index link for ' + id)
+  }
+}
+
+checkStudy('stokes_boundary_layer/index', ['nafemsR0123', 'yue2005', 'liu2008', 'riccardi2011'])
+
 // Check body text that a search limited to navigation titles would miss.
 const study = pages.get('/toolboxes/latest/cfpdes/skew-supg/index.html')
 assert.match(study.content, /skew-shock-fine/)
