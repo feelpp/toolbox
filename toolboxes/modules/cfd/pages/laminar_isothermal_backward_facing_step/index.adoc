@@ -173,13 +173,14 @@ The `PostProcess.fluid.Measures.Points` entries supply the following checks.
 [[app-A]]
 The xref:attachment${step-data}/profiles.csv[134 profile samples] preserve each source filename, the two station labels and the conversion to SI units.
 The xref:attachment${step-data}/audit.csv[sampling audit] gives the flux reconstructed from each transcribed profile by trapezoidal integration.
-Relative to stem:[Uh], the deviations range from −3.69% to +7.06%.
-The open circles show the manual's transcription of <<Armaly,Armaly et al.>> (1983). The squares show Feel++ at the same streamwise station and height.
+Relative to stem:[Uh], the deviations range from −3.69% to {plus}7.06%.
+The open circles show the manual's transcription of <<Armaly,Armaly et al.>> (1983) cite:armaly1983[Figures 5 and 16]. The squares show Feel++ at the same streamwise station and height.
 Each line connects computed points to guide the eye. Sparse sampling affects the flux estimates and the transcription gives no digitization uncertainty for error bars.
 
 [[_velocity_profiles_at_re389]]
 === Three stations at stem:[Re_D=389]
 
+Compare the three stations with the published profiles cite:armaly1983[Figure 16].
 At stem:[x/S=5.41] the lowest recorded axial velocity is −0.1055 m/s.
 By stem:[x/S=11.84] all measured velocities are nonnegative.
 The computed profiles capture this transition.
@@ -286,7 +287,7 @@ A steady 2D calculation cannot resolve spanwise motion. Only one mesh was solved
 [IMPORTANT]
 ====
 The manual labels the first profile at stem:[Re_D=1095] as stem:[x/S=0].
-Figure 5 of <<Armaly,Armaly et al.>> places the upstream profile at stem:[x/S=-1.76].
+Figure 5 of <<Armaly,Armaly et al.>> places the upstream profile at stem:[x/S=-1.76] cite:armaly1983[Figure 5].
 The data table retains both labels, leaving the sampling coordinate blank for those 19 rows.
 The comparison uses only the 115 measurements at unambiguous stations across both Reynolds numbers.
 ====
@@ -328,12 +329,14 @@ The first six cases converged with Newton in 9 to 11 s.
 The last required 156 Picard iterations and took 71 s.
 The relative flux imbalance stayed below stem:[10^{-7}] for all seven.
 The xref:attachment${step-data}/comparison.csv[comparison CSV] reports the signed differences.
-The xref:attachment${step-data}/reattachment.csv[reference table] keeps the five Denham–Patrick points separate because the experiment used a different expansion ratio.
+The xref:attachment${step-data}/reattachment.csv[reference table] keeps the five Denham–Patrick points cite:denham1974[] separate because the experiment used a different expansion ratio.
+The manual transcribes both series from the comparison in <<Armaly,Armaly et al.>> cite:armaly1983[Figure 18(a)].
 Digitization uncertainty and the complete NAFEMS acceptance criteria are unavailable. These comparisons quantify agreement with the transcribed data.
 
 [[_references]]
 == References
 
-* {nafems-volume}[NAFEMS CFD Benchmarks, Volume 1, R0123] lists the laminar isothermal step.
-* [[Armaly]] B. F. Armaly, F. Durst, J. C. F. Pereira and B. Schönung, {armaly-paper}[Journal of Fluid Mechanics 127 (1983), 473–496]. Figures 5 and 16 locate the profiles. Figure 18(a) compares the reattachment series.
-* [[Denham]] M. K. Denham and M. A. Patrick, https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=201002021465668598[Transactions of the Institution of Chemical Engineers 52 (1974), 361–367]. The points follow the manual's transcription of the comparison in <<Armaly,Armaly et al.>>.
+{nafems-volume}[NAFEMS CFD Benchmarks, Volume 1, R0123] lists the laminar isothermal step cite:nafemsR0123[].
+[[Armaly]] The {armaly-paper}[air-channel study] compares its reattachment lengths with those of [[Denham]] https://jglobal.jst.go.jp/en/detail?JGLOBAL_ID=201002021465668598[Denham and Patrick].
+
+references::[]

@@ -26,7 +26,7 @@ Choose a study according to what you want to measure.
 xref:laminar_isothermal_backward_facing_step/index.adoc[*Isothermal air channel*]
 
 How accurately can a steady 2D model reproduce a measured velocity profile?
-Compare 115 measurements at five stations, inspect a second region of reverse flow near the ceiling and check seven reattachment lengths.
+Compare 115 measurements at five stations, inspect a second region of reverse flow near the ceiling and check seven reattachment lengths cite:armaly1983["Figures 5, 16 and 18(a)"].
 
 [source,bash,role=wrap]
 ----
@@ -45,6 +45,7 @@ xref:backwardstep/elman.adoc[Square duct and planar channel]
 
 What changes when the inlet has side walls?
 Compare an expansion of height ratio two in a plane and in a duct. Both inlet profiles have the same maximum speed, but their mean speeds differ.
+Elman and Tuminaro use the planar expansion to test linear solvers cite:elman2009[Section 7].
 
 [source,bash,role=wrap]
 ----
@@ -163,10 +164,21 @@ These are near-wall velocities sampled at stem:[y=-0.98], a distance of 0.02 abo
 For the duct, quote the spanwise position of each profile and use the mean speed of the square inlet.
 Keep the measured air-channel lengths with their own expansion ratio.
 
+=== When does a planar comparison apply?
+
+A three-dimensional disturbance can grow even when a planar solution persists.
+Barkley, Gomes and Henderson studied the stability of a planar base flow at an expansion ratio of two cite:barkley2002[Section 2].
+They define the Reynolds number using the upstream centreline speed and the step height.
+Before comparing a value with stem:[Re_D], convert both the velocity and the length scales.
+The onset of an instability in that model and a change of sign near the floor of a finite duct answer different questions.
+Use the profiles above to compare reattachment only at matching spanwise positions and with the same definition of the zero.
+
 [[_bibliography]]
 == References
 
-* [[Armaly]] B. F. Armaly, F. Durst, J. C. F. Pereira and B. Schönung, https://doi.org/10.1017/S0022112083002839[Experimental and theoretical investigation of backward-facing step flow], _Journal of Fluid Mechanics_ 127 (1983), 473–496.
-* H. C. Elman and R. S. Tuminaro, https://www.cs.umd.edu/users/elman/papers/bc_approx_comm.pdf[Boundary conditions in approximate commutator preconditioners for the Navier–Stokes equations], _Electronic Transactions on Numerical Analysis_ 35 (2009), 257–280.
-* [[Erturk]] E. Erturk, https://doi.org/10.1016/j.compfluid.2007.09.003[Numerical solutions of 2D steady incompressible flow over a backward-facing step, part I], _Computers & Fluids_ 37 (2008), 633–655.
-* [[Stefano]] G. De Stefano, F. M. Denaro and G. Riccardi, _Analysis of 3D backward-facing step incompressible flows via a local average-based numerical procedure_, International Journal for Numerical Methods in Fluids 28 (1998), 1073–1091.
+[[Armaly]] Compare the https://doi.org/10.1017/S0022112083002839[air-channel measurements] with the geometry in the https://www.cs.umd.edu/users/elman/papers/bc_approx_comm.pdf[linear solver study] before choosing a reference length.
+
+For further reading, [[Erturk]] Erturk considers https://doi.org/10.1016/j.compfluid.2007.09.003[steady two-dimensional solutions at high Reynolds numbers] cite:erturk2008[].
+[[Stefano]] De Stefano, Denaro and Riccardi examine three-dimensional flows cite:deStefano1998[].
+
+references::[]

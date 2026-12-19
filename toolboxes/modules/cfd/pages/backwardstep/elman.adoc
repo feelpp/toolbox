@@ -66,7 +66,7 @@ Using twice the upstream height stem:[2h=2] as the common length, stem:[\mathrm{
 A centreline measurement would miss this difference.
 The xref:laminar_isothermal_backward_facing_step/index.adoc[isothermal air benchmark] uses a different expansion ratio, outlet condition and wall diagnostic.
 Its measurements do not provide target values for this geometry.
-https://www.cs.umd.edu/users/elman/papers/bc_approx_comm.pdf#page=19[Elman and Tuminaro, Section 7] use the planar step to compare linear solvers.
+https://www.cs.umd.edu/users/elman/papers/bc_approx_comm.pdf#page=19[Elman and Tuminaro, Section 7] use the planar step to compare linear solvers cite:elman2009[p. 275].
 They report GMRES performance and give no target length for reattachment.
 
 == Check the prescribed inlet profile
@@ -170,3 +170,8 @@ Use `python3 check_elman.py` in an extracted archive to read its original solver
 |3D A |xref:ROOT:attachment${input-set}/step-elman-3d-a/step.cfg[CFG] · xref:ROOT:attachment${input-set}/step-elman-3d-a/step.json[JSON] · xref:ROOT:attachment${input-set}/step-elman-3d-a/step.geo[GEO] |https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe37/download[Replay ZIP] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe4b/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe44/download[Profiles] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe3d/download[VTK.js data]
 |3D B |xref:ROOT:attachment${input-set}/step-elman-3d-b/step.cfg[CFG] · xref:ROOT:attachment${input-set}/step-elman-3d-b/step.json[JSON] · xref:ROOT:attachment${input-set}/step-elman-3d-b/step.geo[GEO] |https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe57/download[Replay ZIP] · https://girder.math.unistra.fr/api/v1/file/6b25e3b42db54981c18bbe69/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe63/download[Profiles] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe5d/download[VTK.js data]
 |===
+
+[#references]
+== References
+
+references::[]

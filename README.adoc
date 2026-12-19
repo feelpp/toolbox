@@ -23,7 +23,7 @@ List of Toolboxes
 
 == Build and check the searchable manual
 
-Use Node.js 22 and keep npm's optional packages enabled for the Pagefind binary.
+Use Node.js 22.12 or later and keep npm's optional packages enabled for the Pagefind binary.
 
 [source,sh]
 ----
@@ -41,6 +41,38 @@ To test a section link, open `/toolboxes/latest/csm/cantilever/index.html` on th
 Search for `skew-shock-fine` and open the oblique advection result.
 It should take you to the commands in the CFPDE study.
 On GitHub Pages both the index and the results use the `/toolbox/` prefix.
+
+== Cite a source in the manual
+
+The link:toolboxes/modules/cfpdes/pages/cahn-hilliard/index.adoc[Cahn–Hilliard example] cites the paper on interfacial energy twice.
+Reuse the same key each time and put one reference list at the end of the page.
+
+[source,asciidoc]
+----
+The squared composition gradient contributes to the interfacial free energy cite:cahnHilliard1958[].
+
+== References
+
+references::[]
+----
+
+Each edition reads its own `toolboxes/modules/ROOT/partials/references.csl.json`.
+Keep it together with `toolboxes/references.lock.json`, which maps source records to stable citation keys.
+To check both files offline after installing `article-cli` 2.2.0, run the following command from `toolboxes/`.
+
+[source,sh]
+----
+article-cli bib update --format csl-json --check \
+  --output modules/ROOT/partials/references.csl.json --lock references.lock.json
+----
+
+An import replaces the complete component bibliography.
+Review the full selection and the key mappings before updating either file.
+The site build needs no Zotero credentials.
+
+Search for `Acta Metallurgica` and follow the result to the references.
+Open *Cited works* to find the passages that cite each paper.
+Only one published page in the assembled site may carry the `page-cited-by` attribute.
 
 == Releases
 
