@@ -1,15 +1,21 @@
-= Coefficient form PDEs and boundary conditions
+= Coefficient form PDEs and their discretization
 :page-tags: manual
 :stem: latexmath
-:description: Choose a flux sign, set boundary conditions and connect scalar and coupled equations to the coefficient form solver.
+:description: Derive the weak form, select spaces and time schemes, and trace Jacobian blocks for coupled coefficient form PDEs.
 :cf-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
-:cf-assembly: {cf-src}/feel/feelmodels/coefficientformpdes/coefficientformpdeassembly.hpp
+:cf-code: {cf-src}/feel/feelmodels/coefficientformpdes
+:cf-core: {cf-src}/feel/feelmodels/modelcore
+:cf-cases: {cf-src}/coefficientformpdes/cases
+:cf-assembly: {cf-code}/coefficientformpdeassembly.hpp
+:cf-gls: {cf-code}/coefficientformpdeassemblystabilizationgls.hpp
 :page-parent: index.adoc
 
 xref:index.adoc[CFPDE gallery] · xref:manual.adoc#input-map[JSON and CFG] · xref:coefficientformpdes.adoc[Command]
 
 Start with one balance law per unknown. Decide which terms exchange a quantity through the boundary, which move it inside the domain and which create or destroy it.
-The same solver can describe a temperature, a concentration or interacting populations.
+Choose a xref:theory.adoc#boundary-map[boundary condition] for each part of the boundary, then select xref:theory.adoc#spaces[spaces], a xref:theory.adoc#time-integration[time scheme] and, for transport, a xref:theory.adoc#transport-methods[stabilization].
+For several fields, use the xref:theory.adoc#jacobian[Jacobian] to see which equations have to be solved together.
+The implementation links below refer to Feel++ v0.112.0.
 
 [[scalar-balance]]
 == Scalar balance and units
@@ -18,14 +24,18 @@ Let stem:[u(\boldsymbol x,t)] be the unknown on a domain stem:[\Omega] with outw
 
 [stem]
 ++++
- \boldsymbol B=c\nabla u+\boldsymbol\alpha u-\boldsymbol\gamma,\qquad
- d\,\partial_t u-\nabla\cdot\boldsymbol B+
- \boldsymbol\beta\cdot\nabla u + a u=f.
+\begin{aligned}
+ \boldsymbol B&=c\nabla u+\boldsymbol\alpha u-\boldsymbol\gamma,\\
+ d\,\partial_t u-\nabla\cdot\boldsymbol B
+ &+\boldsymbol\beta\cdot\nabla u + a u=f.
+\end{aligned}
 ++++
 
 The *outward conservative flux* is stem:[-\boldsymbol B\cdot\boldsymbol n].
 The transport term stem:[\boldsymbol\beta\cdot\nabla u] stays outside the divergence.
-Moving it inside changes the balance if the velocity has nonzero divergence and changes the natural boundary term.
+To transport a density with velocity stem:[\boldsymbol v] in conservative form, set `alpha` to stem:[-\boldsymbol v] and omit `beta`.
+The resulting stem:[\nabla\cdot(\boldsymbol v u)] contains an extra stem:[u\,\nabla\cdot\boldsymbol v] compared with stem:[\boldsymbol v\cdot\nabla u].
+Even for divergence-free flow, the conservative choice changes the natural boundary data.
 
 For a concentration stem:[u] in mol/m³, coordinates in metres and time in seconds, one consistent set of units is
 
@@ -35,7 +45,7 @@ For a concentration stem:[u] in mol/m³, coordinates in metres and time in secon
 |`d` |Storage multiplying the time derivative |1
 |`c` |Diffusivity, scalar or tensor |m²/s
 |`alpha` |Coefficient of the conservative contribution stem:[-\boldsymbol\alpha u] |m/s
-|`gamma` |Prescribed conservative flux |mol/(m²·s)
+|`gamma` |Flux contribution, possibly from another field |mol/(m²·s)
 |`beta` |Transport velocity |m/s
 |`a` |Reaction coefficient, positive for a linear sink |1/s
 |`f` |Volume source |mol/(m³·s)
@@ -58,7 +68,7 @@ For stem:[\Gamma_N] and stem:[\Gamma_R], use the following conventions from the 
 |Dirichlet |stem:[u=u_D] |Value in the same units as the solution. For a first-order transport problem, check where characteristics enter.
 |Neumann |stem:[\boldsymbol B\cdot\boldsymbol n=g_N] |An inward flux. A prescribed outward flux stem:[q] requires stem:[g_N=-q].
 |Robin |stem:[\boldsymbol B\cdot\boldsymbol n+r u=g_R] |A coefficient and a load. For cooling to ambient stem:[T_e], take stem:[r=h] and stem:[g_R=hT_e].
-|Natural |stem:[\boldsymbol B\cdot\boldsymbol n=0] |No added boundary integral. With only diffusion this gives insulation.
+|Natural |stem:[\boldsymbol B\cdot\boldsymbol n=0] |No added boundary integral for a conforming diffusion operator. With diffusion alone this gives insulation.
 |===
 
 Write stem:[(p,q)] for the integral of a product over the domain and stem:[\langle p,q\rangle_i] for a boundary integral over stem:[\Gamma_i].
@@ -67,10 +77,9 @@ Integration by parts gives
 [stem]
 ++++
 \begin{aligned}
- &(d\,\partial_t u,w)+(\boldsymbol B,\nabla w)
- +(\boldsymbol\beta\cdot\nabla u+a u,w)
- +\langle r u,w\rangle_R\\
- &\qquad=(f,w)+\langle g_N,w\rangle_N+\langle g_R,w\rangle_R .
+ &(d\,\partial_t u,w)+(\boldsymbol B,\nabla w)\\
+ &\quad+(\boldsymbol\beta\cdot\nabla u+a u,w)+\langle r u,w\rangle_R\\
+ &\quad=(f,w)+\langle g_N,w\rangle_N+\langle g_R,w\rangle_R .
 \end{aligned}
 ++++
 
@@ -79,20 +88,149 @@ The volume source and the imposed inward flux must sum to zero. A constraint on 
 For a first-order evolution problem, give the initial field for each evolving unknown. Verify its trace against any prescribed initial boundary values.
 See xref:manual.adoc#_boundary_conditions[boundary keywords and examples].
 
+=== Check the sign on a square
+
+Take stem:[u=x] on the unit square with stem:[c=2] and all other coefficients zero.
+Fix stem:[u=0] on the left. The top and bottom have zero normal derivative.
+On the right, stem:[\boldsymbol B=(2,0)] gives stem:[g_N=2], although the outward physical flux is stem:[-2].
+Changing that edge to Robin with stem:[r=3] requires stem:[g_R=2+3\cdot 1=5] to keep the very same solution.
+Use this xref:manual.adoc#flux-test[boundary test] to check a sign or a mesh marker before adding a source.
+
+[[spaces]]
 == Discretization and transport
 
-Choose the approximation per field. For example, `Pch1` interpolates a continuous piecewise linear function on simplices.
-For a cell of size stem:[h_K], constant scalar stem:[c>0] and speed stem:[\lVert\boldsymbol\beta\rVert], estimate the cell Péclet number stem:[\mathrm{Pe}_K=h_K\lVert\boldsymbol\beta\rVert/(2c)].
-Large values warn of unresolved boundary layers. Check extrema and repeat with a finer mesh before attributing oscillations to the model.
-The xref:unit-square.adoc[oblique advection study] has stem:[c=10^{-4}], stem:[\boldsymbol\beta=(0.15,0.10)] and boundary values 0 and 1.
-The sampled range extends outside those limits even with stabilization.
+[[_discretization_and_transport]]
+The {cf-src}/coefficientformpdes/main.cpp#L52-L74[driver] uses straight triangles or tetrahedra.
+The {cf-code}/CMakeLists.txt#L6-L24[registered bases] select the space of each unknown independently of the geometry order.
 
-For an evolution equation stem:[M\dot u+F(u)=0], the theta method combines the residuals at successive times with weights stem:[\theta] and stem:[1-\theta].
-A backward difference formula instead uses earlier solution values to approximate the derivative.
-Check the active time scheme, step and final time for each equation. Compare solutions at the same physical time under time-step refinement.
+[cols="2,3,5",options="header",role="striped compact"]
+|===
+|Basis |Space and trace |When to use it
+|`Pch1`, `Pch2` |Continuous scalar, degree 1 or 2 in stem:[H^1] |Temperature or concentration. Values agree across faces. Normal derivatives may jump.
+|`Pchv1`, `Pchv2` |Continuous vector, degree 1 or 2 in stem:[(H^1)^n] |Displacement or velocity in stem:[n] dimensions. Pair quadratic velocity with linear pressure in xref:stokes-cavity/index.adoc[Stokes flow].
+|`Pdh1` |Discontinuous scalar, degree 1 on each cell |Transport with different traces on either side of a face, as in the xref:rotating-hill/index.adoc[rotating hill].
+|`Ned1h0` |Lowest-order Nédélec edge elements in stem:[H(\mathrm{curl})] |Use a tangential trace and a curl term for the xref:magnetic/index.adoc[magnetic field]. Normal continuity is not required.
+|===
+
+=== Vector equations
+
+Let stem:[\boldsymbol U] be an stem:[n]-component field and stem:[\boldsymbol W] a vector test function.
+With stem:[(\nabla\boldsymbol U)_{ij}=\partial_j U_i], define the row flux tensor
+stem:[B=c\nabla\boldsymbol U+\boldsymbol U\otimes\boldsymbol\alpha-\gamma].
+Integration by parts gives the volume product stem:[B:\nabla\boldsymbol W] (sum over both indices) and the normal trace stem:[B\boldsymbol n].
+Advection acts as stem:[(\nabla\boldsymbol U)\boldsymbol\beta].
+For a curl problem the {cf-assembly}#L166-L183[`zeta` term] adds
+
+[stem]
+++++
+ (\zeta\,\mathrm{curl}\,\boldsymbol U,\mathrm{curl}\,\boldsymbol W).
+++++
+
+In two dimensions the curl of a vector here is a scalar.
+The normal-flux table above describes divergence terms. For curl–curl use the tangential trace appropriate to the edge space.
+The {cf-cases}/magnetostatic/h-convergence/square/case_regularized.json[regularized magnetic example] uses `Ned1h0`, `zeta` equal to the inverse magnetic permeability and `a=1`.
+
+[[transport-methods]]
+=== How to control advection errors
+
+For constant scalar stem:[c>0], cell size stem:[h_K] and speed stem:[\|\boldsymbol\beta\|], the cell Péclet number is
+stem:[\mathrm{Pe}_K=h_K\|\boldsymbol\beta\|/(2c)].
+A large value warns that a layer may lie inside one cell.
+For continuous Lagrange fields the {cf-gls}#L165-L366[residual-based assembly] can add a weighted cell term.
+For stationary scalar transport with constant diffusivity and no `alpha` or `gamma`, write stem:[L_0v=-c\Delta v+a v].
+The correction takes the form
+
+[stem]
+++++
+\begin{aligned}
+ R_K &= L_0 u_h + \boldsymbol\beta\cdot\nabla u_h-f,\\
+ P_s w_h &= \boldsymbol\beta\cdot\nabla w_h +s L_0 w_h,\\
+ S(u_h,w_h)&=\sum_K\tau_K (R_K,P_s w_h)_K .
+\end{aligned}
+++++
+
+Here stem:[u_h,w_h] are the discrete solution and test field, stem:[(\cdot,\cdot)_K] is the cell integral and stem:[\tau_K] weights the correction.
+Streamline upwind/Petrov–Galerkin (SUPG) uses the streamline derivative alone (stem:[s=0]).
+Galerkin least squares (GLS) uses stem:[s=1] and `unusual-gls` uses stem:[s=-1].
+On affine linear elements the cell Laplacian vanishes. For zero reaction these three test operators then coincide.
+The {cf-cases}/adr/FrancaValentin/advection_skew.json[Franca–Valentin input] is an example of this coincidence. It sets `Pch1`, stem:[a=0], stem:[c=10^{-4}] and stem:[\boldsymbol\beta=(0.15,0.10)].
+See the xref:advection-skew/index.adoc[study] for the boundary data.
+
+Shock capturing adds nonlinear diffusion where the residual is large.
+In the xref:skew-supg/index.adoc[matched mesh comparison], compare the extrema *and* the width of the front on the same cut.
+A smaller overshoot can come at the cost of a wider front.
+See xref:manual.adoc#_stabilized_finite_element_methods[the stabilization options] for the limits of this residual.
+
+For the discontinuous `Pdh1` rotating hill, the {cf-assembly}#L247-L282[face terms] follow the interface penalty approach of Ern and Guermond cite:ernGuermond2006[].
+With opposite normals on an interior face stem:[F] and a single velocity trace, the contribution is
+
+[stem]
+++++
+ \tfrac12\int_F |\boldsymbol\beta\cdot\boldsymbol n|\,(u_h^+-u_h^-)(w_h^+-w_h^-).
+++++
+
+Here the superscripts label the two traces in the same orientation.
+The boundary term at inflow, where stem:[\boldsymbol\beta\cdot\boldsymbol n<0], uses zero incoming data for this case.
+Check mass, peak position and error after a full turn. This transport flux alone does not provide a discontinuous diffusion formulation.
+
+[[time-integration]]
+== Time integration
+
+For fixed storage let stem:[M] denote the mass matrix and stem:[F(U,t)] the assembled spatial residual including loads, for the vector of degrees of freedom stem:[U].
+The semi-discrete system is stem:[M\dot U+F(U,t)=0].
+An equation without `d` contributes an algebraic constraint, even if a different equation evolves in time.
+
+For a uniform step stem:[\Delta t], backward Euler (BDF1) and BDF2 evaluate the spatial residual at the new time.
+Their approximations to the derivative are
+
+[stem]
+++++
+\begin{aligned}
+ D_1U^{n+1}&=\frac{U^{n+1}-U^n}{\Delta t},\\
+ D_2U^{n+1}&=\frac{3U^{n+1}-4U^n+U^{n-1}}{2\Delta t}.
+\end{aligned}
+++++
+
+BDF2 needs two previous states. Keep the time history for a restart.
+The theta scheme uses one difference and weights the spatial residuals stem:[F^k=F(U^k,t_k)] at the two ends of the step,
+
+[stem]
+++++
+ M D_1U^{n+1}+\theta F^{n+1}+(1-\theta)F^n=0 .
+++++
+
+For this fixed-mass problem, stem:[\theta=1] gives backward Euler and stem:[\theta=1/2] gives the trapezoidal rule.
+Compare the same observable at the same physical time after halving the step, keeping the mesh fixed.
+The xref:manual.adoc#_time_scheme[CFG examples] separate the step, the output interval and the history needed by the selected scheme.
+
+[[jacobian]]
+== Automatic differentiation and the Newton matrix
+
+Let stem:[R_i(U;w_i)] be the weak residual of equation stem:[i].
+A Newton step solves for corrections stem:[z_j] to all fields together,
+
+[stem]
+++++
+\begin{aligned}
+ \sum_j J_{ij}z_j&=-R_i,\\
+ J_{ij}z_j&=\left.\frac{d}{d\epsilon}
+ R_i(U+\epsilon\,e_j z_j;w_i)\right|_{\epsilon=0}.
+\end{aligned}
+++++
+
+Here stem:[e_j z_j] varies only field stem:[j]. A coefficient can read the field of another equation, or one of its derivatives.
+The {cf-core}/diffsymbolicexpr.hpp#L14-L70[symbolic differentiation helper] finds dependencies, differentiates the expression with respect to each symbol and multiplies by the corresponding trial value or derivative.
+For example, varying stem:[a(U)u-f(U)] gives stem:[a\,\delta u+u\,\delta a-\delta f].
+The last two terms can fill off-diagonal blocks even when the fields use different bases.
+
+The {cf-assembly}#L418-L781[volume Jacobian] contains expression derivatives for `beta`, `c`, `gamma`, `alpha`, `zeta`, `a` and `f` in their applicable spaces.
+The Newton path includes {cf-assembly}#L827-L864[Neumann load derivatives].
+Keep `d` independent of the solution for a consistent mass tangent. The implemented term varies the discrete time derivative but omits stem:[(\delta d)\,\partial_t u].
+The {cf-assembly}#L870-L888[Robin Jacobian] rejects field dependence in either Robin expression.
+See xref:manual.adoc#solver-choice[how the solver selects a linearization].
 
 [[_nonlinear_diffusion_example]]
-== Nonlinear diffusion example
+=== Bratu reaction
 
 The xref:manual.adoc#release-case[Bratu input] has stem:[c=-1] and stem:[f=-\exp(u)]. All four sides of the unit square prescribe zero.
 Multiplying the entire equation by minus one gives stem:[-\Delta u=\exp(u)].
@@ -107,6 +245,26 @@ DR(u)[z;w]&=(\nabla z,\nabla w)-(\exp(u)z,w).
 ++++
 
 Check the maximum near the centre, symmetry across both midlines and the change in the maximum after refinement.
+
+=== Diffusion that depends on a gradient
+
+In the {cf-cases}/p-laplacian/regularized.json[regularized p-Laplacian], set
+stem:[s=\varepsilon^2+\tfrac12\|\nabla u\|^2] and stem:[c=s^{(p-2)/2}].
+For a perturbation stem:[z] the flux changes by
+
+[stem]
+++++
+\begin{aligned}
+ \delta(c\nabla u)&=c\nabla z+\delta c\,\nabla u,\\
+ \delta c&=\frac{p-2}{2}s^{(p-4)/2}(\nabla u\cdot\nabla z).
+\end{aligned}
+++++
+
+The first term freezes the coefficient, as in a Picard step.
+The second term comes from differentiating the gradient symbols. It vanishes when stem:[p=2].
+For the xref:p-laplacian/index.adoc[nonlinear case], check a Jacobian action against the difference of two residuals evaluated with the same boundary values.
+For a smooth residual and a consistent tangent, halving stem:[\epsilon] should reduce
+stem:[\|R(U+\epsilon z)-R(U)-\epsilon Jz\|] by about a factor of four before roundoff dominates.
 
 == Coupled diffusion and reaction
 
@@ -124,6 +282,50 @@ Both are scaled. The {cf-src}/coefficientformpdes/cases/predator-prey/predator-p
 Here stem:[\alpha_0=0.4], stem:[\beta_0=2], stem:[\gamma_0=0.6] and stem:[\delta=1] are reaction and diffusion parameters.
 Neither equation has an advective velocity. With zero normal diffusion, spatial integrals change only through the reactions.
 Plot both populations on the same time axis. For spatial patterns compare fields at matching times with one colour range per species.
+
+For example, the coefficient of stem:[v] in the second equation is
+stem:[a_2(u)=\gamma_0-\beta_0 u/(u+\alpha_0)].
+Varying the prey field gives a contribution to the predator row of
+stem:[-\beta_0\alpha_0\,v\,\delta u/(u+\alpha_0)^2].
+This term is lost if the prey density is replaced with a fixed parameter.
+See xref:manual.adoc#coupled-model[the two field names and expression suffixes].
+
+[[mixed-systems]]
+== Coupling through gradients and constraints
+
+=== Cahn–Hilliard phase separation
+
+In this example stem:[c] denotes composition. The mixed formulation introduces a second unknown, the chemical potential stem:[\mu], so that both fields can use continuous linear elements cite:dolfinxCahnHilliard[].
+The {cf-cases}/cahn-hilliard/ch.json[shipped model] has mobility stem:[M=1], gradient penalty stem:[\lambda=10^{-5}] and bulk energy density stem:[\psi(c)=100c^2(1-c)^2].
+With zero normal derivatives on both fields, test the two equations with stem:[w] and stem:[q] respectively,
+
+[stem]
+++++
+\begin{aligned}
+ (\partial_t c,w)+(M\nabla\mu,\nabla w)&=0,\\
+ (\mu,q)-(\lambda\nabla c,\nabla q)&=(\psi'(c),q).
+\end{aligned}
+++++
+
+Only the first equation has storage. Taking stem:[w=1] shows why the integral of composition should stay constant.
+In the first `gamma` both half-weights multiply the *current* gradient of stem:[\mu].
+The {cf-cases}/cahn-hilliard/ch.cfg[active CFG] uses BDF. Those repeated terms do not average two time levels.
+Follow mass and free energy in the xref:cahn-hilliard/index.adoc[2D and 3D study].
+
+=== Incompressible Stokes flow
+
+In the {cf-cases}/fluid/stokes/stokes.json[cavity input] the vector equation uses
+stem:[\gamma=pI-2\mu D(\boldsymbol U)], where stem:[p] is pressure, stem:[I] the identity,
+stem:[\mu] the dynamic viscosity and stem:[D(\boldsymbol U)=(\nabla\boldsymbol U+\nabla\boldsymbol U^\mathsf{T})/2].
+The resulting flux stem:[B=-\gamma] is the stress.
+The scalar equation sets `f` to stem:[-\nabla\cdot\boldsymbol U], enforcing incompressibility.
+Pressure enters the momentum row and the velocity gradient enters the constraint row.
+For prescribed velocities on every wall, pressures differing by a constant give the same flow.
+Compare pressure differences or subtract the mean before comparing two fields in the xref:stokes-cavity/index.adoc[cavity].
+
+== References
+
+references::[]
 
 ++++
 <link rel="stylesheet" href="_attachments/gallery/manual.css">
