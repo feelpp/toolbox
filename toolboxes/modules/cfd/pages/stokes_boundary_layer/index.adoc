@@ -1,80 +1,372 @@
-= Stokes Boundary Layer Benchmark
-:page-tags: benchmark
-:page-illustration: stokes_boundary_layer/geometry.png
-:description: Oscillatory motion of viscous boundary layer.
+= Flow above an oscillating plate (Stokes’ second problem)
+:navtitle: Oscillating Stokes layer
+:tags: benchmark
+:page-illustration: stokes_boundary_layer/velocity.png
+:description: Follow 40 cycles of an oscillating wall, compare five velocity probes with Stokes' solution and check the effect of the time step.
+:page-parent: index.adoc
+:stem: latexmath
+:stokes-inputs: fpp/v0.112.0/fluid/stokes-layer
+:models-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels
 
-Analysis Type: Oscillatory motion of viscous boundary layer
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Fluid command] · xref:ROOT:fpp-studies.adoc[Install fpp]
 
-The xref:ROOT:fpp-studies.adoc[Toolbox catalog] provides a transient 2D study with 80 steps per cycle.
-It constrains transverse velocity at the ends and leaves horizontal traction free.
-This reproduces the parallel-flow solution. Explicit periodic pairing of the ends remains to be checked.
+[[_introduction]]
+[.lead]
+*How far does the motion of a vibrating plate reach?*
+The plate moves back and forth once per second with a peak speed of 1 m/s.
+At 2 m above it, the computed velocity amplitude is only *0.02875 m/s*.
+At 39.25 s the plate moves forward at full speed while that probe still records flow in the opposite direction.
+
+<<player,Play the simulation>> · <<_output,Compare five probes>> · <<case-inputs,Run with fpp>> · <<study-data,Download the data>>
+
+.Horizontal velocity at the centre of the channel during the last three cycles. A delay with height tilts each band of colour.
+image::stokes_boundary_layer/velocity.png[Velocity reversals propagate upwards while their amplitude decays]
+
+[[_objectives]]
+The https://www.nafems.org/publications/resource_center/r0123/[NAFEMS Stokes boundary layer benchmark] asks how much a numerical scheme damps and delays the oscillation.
+This two-dimensional Fluid study uses the physical data and five probe heights in the benchmark description.
+It checks the parallel-flow solution with open ends constrained in the transverse direction.
+The <<_boundary_conditions,end conditions>> differ from a periodic pairing of the two faces.
+
+[[player]]
+== Follow the motion
+
+Select *y = 2.0 m*, press *Start* and then *Play*. The grey horizontal line marks the probe on the velocity profile.
+Compare the solid teal Feel++ trace with the dashed orange solution for a finite layer starting from rest.
+The dotted purple solution assumes that the plate has always been oscillating. Choose *Last cycle* to see how closely it now follows the other curves.
+Select a legend button to hide or restore a curve on both plots. The numbers give the three velocities at the selected height and time.
+Move the slider one step at a time with the arrow keys. Each step lasts 0.0125 s. The colour scale stays fixed from −1 to +1 m/s.
+
+++++
+<div style="container-type:inline-size"><iframe src="../_attachments/stokes_boundary_layer/index.html" title="Oscillating plate, horizontal velocity and five probe histories" style="width:100%;height:clamp(700px,calc(580px + 39cqw),945px);display:block;border:0" loading="lazy"></iframe></div>
+++++
+
+xref:attachment$stokes_boundary_layer/index.html[Open the VTK.js player in a full window] · <<study-data,Download the probe histories and fields>>
+
+The player loads the 3.2 MiB baseline series once and checks its SHA-256 digest before displaying the 3,200 states, including the initial state.
+The field and vertical profile use the exported mesh vertices. The probe traces use the solver measurements.
+The <<_output,two analytical solutions>> are evaluated at the same heights and times as the numerical samples.
+
+[[_geometry]]
+== Set up the flow
+
+The plate extends from stem:[x=0] to stem:[x=8] m. The fluid fills the region from the plate at stem:[y=0] to a frictionless surface at stem:[H=5] m.
+The original 0.2 m span has symmetry planes at both ends. With no spanwise variation or velocity, the problem reduces to a single stem:[x,y] section.
+
+[[_case_definition]]
+=== Governing equations
+
+Let stem:[\mathbf{u}=(u,v)] denote horizontal and vertical velocity, stem:[p] the relative pressure and stem:[t] time.
+The Fluid toolbox solves the incompressible, transient Stokes equations with Newtonian stress stem:[\boldsymbol{\sigma}].
+The rate of deformation stem:[\mathbf{D}] is the symmetric part of the velocity gradient. In the expression below, stem:[\mathbf I] is the identity tensor, stem:[\rho] is density and stem:[\mu] is dynamic viscosity.
+
+[stem]
+++++
+\begin{aligned}
+ \rho\,\partial_t\mathbf{u} - \nabla\cdot\boldsymbol{\sigma}&=\mathbf{0},
+ &\nabla\cdot\mathbf{u}&=0,\\
+ \boldsymbol{\sigma}&=-p\mathbf{I}+2\mu\mathbf{D},
+ &\mathbf{D}&=\tfrac12\bigl(\nabla\mathbf{u}+(\nabla\mathbf{u})^\mathsf{T}\bigr).
+\end{aligned}
+++++
+
+For parallel flow stem:[\mathbf{u}=(u(y,t),0)] the convective acceleration is zero, even in the full Navier–Stokes equations.
+With no imposed pressure gradient, horizontal momentum reduces to stem:[\partial_t u=\nu\,\partial_{yy}u].
+Viscosity carries momentum away from the plate.
+
+[[_fluid_properties]]
+=== Parameters and initial state
+
+[cols="2,2,3",options="header"]
+|===
+|Quantity |Value |Input
+|Speed amplitude stem:[U_0] |1 m/s |`Parameters.U0`
+|Frequency stem:[f] |1 Hz |`Parameters.frequency`
+|Density stem:[\rho] |1 kg/m³ |`Materials.Fluid.rho`
+|Dynamic viscosity stem:[\mu] |1 Pa·s |`Materials.Fluid.mu`
+|Kinematic viscosity stem:[\nu] |1 m²/s |Derived as stem:[\mu/\rho]
+|===
+
+[[_initial_conditions]]
+Only the ratio stem:[\mu/\rho] sets the diffusion rate. The chosen density and dynamic viscosity realise the specified ratio.
+At stem:[t=0], `InitialConditions.fluid` sets the velocity to zero and the relative pressure to 0 Pa throughout the region marked `Fluid`.
+
+[[_boundary_conditions]]
+=== Boundary conditions
+
+The Gmsh curve names map to entries in `BoundaryConditions.fluid.velocity`.
+Write stem:[\omega=2\pi f] for angular frequency and stem:[\mathbf{n}] for the outward unit normal.
+
+[cols="2,4,4",options="header"]
+|===
+|Marker |Prescribed velocity |Remaining condition
+|`plate` at 0 m
+|stem:[u=U_0\sin(\omega t)], stem:[v=0]
+|No slip relative to the moving wall. The mesh remains fixed.
+|`top` at 5 m
+|stem:[v=0] via `component` set to `y`
+|Free tangential motion with zero shear traction, stem:[\sigma_{xy}=0].
+|`left` and `right` grouped as `ends`
+|stem:[v=0] via `component` set to `y`
+|The horizontal component of stem:[\boldsymbol{\sigma}\mathbf{n}] is free of applied traction, so stem:[\sigma_{xx}=0].
+|===
+
+*Why check both ends?*
+The specification calls for equal streamwise velocities at corresponding points on the two ends.
+Feel++ 0.112.0 builds separate velocity and pressure spaces. Its {models-src}/fluid/fluidmechanicscreate.cpp#L249-L300[Fluid space construction] leaves the code for explicit periodic pairing disabled.
+The {models-src}/modelcore/genericboundaryconditions.cpp#L25-L44[component selector] lets us constrain just the transverse velocity.
+The exact parallel solution with zero relative pressure satisfies these end conditions as well as equality of the two traces.
+
+For the baseline, the largest left–right difference in horizontal velocity over 51 pairs of exported vertices and all 3,200 frames was stem:[3.73\times10^{-9}] m/s.
+The largest difference between a vertex and its counterpart at stem:[x=4] m was stem:[1.73\times10^{-4}] m/s or less.
+This agreement checks how nearly the baseline flow is parallel. A separate calculation with a periodic finite element space is needed to test the original boundary specification.
+
+[[case-inputs]]
+== Run the case or inspect the data
+
+*Baseline inputs* · xref:ROOT:attachment${stokes-inputs}/stokes.cfg[stokes.cfg] · xref:ROOT:attachment${stokes-inputs}/stokes.json[stokes.json] · xref:ROOT:attachment${stokes-inputs}/stokes.geo[stokes.geo]
+
+xref:attachment$stokes_boundary_layer/inputs.zip[Download the offline fpp catalog and all input sets] · <<study-data,Download the measurements and scripts>>
+
+Keep each CFG alongside its JSON and geometry so that `$cfgdir` resolves both files.
+Use the xref:ROOT:fpp-studies.adoc[Toolbox catalog] with `fpp` from a fresh working directory.
+For offline use, extract `inputs.zip` and add `--catalog catalog.json` from the extracted directory.
 
 [source,bash]
 ----
+fpp run fluid stokes-layer --dry-run
 fpp run fluid stokes-layer
 ----
 
-Look for the five centreline velocity histories in `feelppdb/toolboxes/fluid/stokes-boundary-layer/np_1/fluid.measures/values.csv`.
+On a Slurm cluster, use the batch command below in place of the last line.
+Choose a partition appropriate for short jobs.
+Each run used one MPI rank and one CPU with a ten-minute limit. The structured studies requested 4 GiB per job and the MMG studies requested 16 GiB.
+The scheduler did not report peak memory. Job times below include the full allocation, with no queueing time.
 
-== Introduction
+[source,bash]
+----
+fpp run fluid stokes-layer --runtime native --slurm sbatch --time 00:10:00
+----
 
-The Stokes oscillating plate case is one of the few transient flow examples that offer a closed-form solution for laminar flow over a smooth solid wall.
-The fluid motion, which is stimulated by an oscillating boundary, is dominated by viscous forces. It can be shown that the system of transport equations is reduced to a diffusion equation for a single velocity component [1,2]
-The integration of the diffusion equation over a longer time interval shall expose numerical diffusion of the applied spatial and temporal discretisation.
+The baseline writes to `feelppdb/toolboxes/fluid/stokes-boundary-layer/np_1/`.
+Open `fluid.exports/Export.case` in ParaView for both velocity and pressure.
+The file `fluid.measures/values.csv` contains the probe histories.
 
-== Objectives
+=== Match the solver settings to the equations
 
-Examine the accuracy of transient solver and the extent of false, numerical diffusion by comparing the velocity distribution throughout the simulation time interval with the analytical solution. The numerical error is manifested by the accelerated velocity decay and the phase shift of the oscillatory motion.
+[cols="2,3",options="header"]
+|===
+|File and setting |Purpose
+|JSON · `Models.fluid.setup.equation`
+|`StokesTransient` retains the time derivative. A stationary model would miss the phase lag.
+|JSON · `Meshes.fluid.Import.filename`
+|`$cfgdir/stokes.geo` creates 10 intervals along the plate and 50 in height for the baseline. Alternating diagonals give 1,000 triangles, with 0.1 m between rows.
+|CFG · `case.dimension` and `case.discretization`
+|`2` and `P2P1G1` select quadratic velocity, linear pressure and straight triangles. The baseline has 4,242 velocity and 561 pressure degrees of freedom.
+|CFG · `fluid.time-stepping` and `fluid.bdf.order`
+|`BDF` with order `2` advances the transient system. `LinearSystem`, `preonly` and `lu` select a direct linear solve.
+|CFG · `ts.time-step` and `ts.time-final`
+|0.0125 s and 40 s give 80 samples per cycle. The analysis uses stem:[0\leq t<40] s, excluding a repeated endpoint if present.
+|JSON · `PostProcess.fluid`
+|`Exports` saves velocity and pressure. `Measures.Points` samples the two ends and the centre at five heights, plus the plate and the top.
+|===
 
-== Geometry
+[[_output]]
+== Compare the five velocity probes
 
-image::stokes_boundary_layer/geometry.png[Geometry]
+An oscillation that has persisted indefinitely in a semi-infinite fluid has the solution
 
-* Length of the simulation domain stem:[(\mathrm{H} 6)] is stem:[8.0 \mathrm{m}]
-* Domain height (V7) is 5.0 stem:[\mathrm{m}]
-* Domain width stem:[0.2 \mathrm{m}] (although not important due to the case twodimensionality).
+[stem]
+++++
+ u_\infty(y,t)=U_0 e^{-ky}\sin(\omega t-ky),
+ \qquad k=\sqrt{\frac{\pi f}{\nu}}.
+++++
 
-== Case Definition
+The half-space formula follows from https://ocw.mit.edu/courses/2-20-marine-hydrodynamics-13-021-spring-2005/a3e133727b50505f1c1403f1929ca5db_lecture16.pdf#page=14[MIT OpenCourseWare’s _Marine Hydrodynamics_], lecture 16, §4.5.1, equation (10).
+Delaying the cosine forcing there by a quarter-period gives the sine forcing used here.
 
-Sinusoidal oscillations in the stem:[x] -direction are forced by prescribing a plate velocity function stem:[u=U_{0} \sin (2 \pi f t)] to the bottom surface where:
+The penetration depth stem:[1/k] is 0.564 m. Each additional penetration depth divides the amplitude by stem:[e] and adds one radian of phase lag.
+This periodic solution already has nonzero velocities away from the wall at time zero. The simulation starts from rest.
 
-* stem:[U_{0}] is the velocity amplitude set to stem:[1.0 \mathrm{m} / \mathrm{s}]
-* stem:[f] is the forced oscillation frequency set to stem:[1.0 \mathrm{Hz}]
-* stem:[t] is time.
+.At 2 m the first two cycles retain a strong startup effect. During the last two cycles the numerical and analytical curves nearly coincide.
+image::stokes_boundary_layer/startup.png[Computed horizontal velocity compared with the finite layer starting from rest and the periodic half-space at 2 metres]
 
+The open circles show every fourth sample from `Points_mid20_field_velocity_0` in the <<study-data,baseline archive>> at stem:[x=4] m.
+The orange curve uses the finite-height solution below. The purple curve uses stem:[u_\infty].
+The gap between these references during startup shows why the periodic formula alone would overstate the numerical error.
 
-== Fluid Properties
+[[finite-layer]]
+.Finite-height reference for the complete time history
+[%collapsible]
+====
+For a plate starting from rest under a slip surface, define stem:[q=(1+i)k] with stem:[i^2=-1], and stem:[\lambda_n=(n+1/2)\pi/H].
+The first term below enforces the periodic wall speed and zero shear at the top.
+To impose zero initial velocity, expand the negative of that initial profile in the modes stem:[\sin(\lambda_n y)].
+Each mode vanishes at the plate, has zero derivative at the top and decays by viscous diffusion.
 
-Propagation of the low speed oscillatory motion depends solely on kinematic viscosity of the fluid:
+[stem]
+++++
+\begin{aligned}
+\frac{u_H(y,t)}{U_0}
+ &=\operatorname{Im}\left(e^{i\omega t}
+     \frac{\cosh(q(H-y))}{\cosh(qH)}\right)\\
+ &\quad+\sum_{n=0}^{\infty}
+ \frac{2\nu\lambda_n\omega\,
+ e^{-\nu\lambda_n^2t}\sin(\lambda_n y)}
+ {H\bigl((\nu\lambda_n^2)^2+\omega^2\bigr)}.
+\end{aligned}
+++++
 
-* stem:[v] is kinematic viscosity of stem:[1.0 \mathrm{m}^{2} / \mathrm{s}] (comparable to glycerol).
+The `finite` function in the baseline archive’s `compare.py` uses the exact zero state at the initial instant and 120 modes at positive times.
+The player reads these values for the five probe histories and evaluates the same series along the vertical profile.
+====
 
-== Initial Conditions
+=== Amplitude and delay
 
-Zero velocity ( stem:[u] ) and relative pressure ( stem:[p_{r e l}] ) for the whole domain.
+Fit stem:[a\sin(\omega t)+b\cos(\omega t)+c] at stem:[x=4] m over the four complete cycles stem:[36\leq t<40] s.
+The constant captures a small residual offset. At 2 m the largest change between corresponding samples of the last two cycles is 0.000026 m/s.
+The measured amplitude is stem:[A=\sqrt{a^2+b^2}]. Compare it to stem:[A_\infty=U_0e^{-ky}] using stem:[100(A/A_\infty-1)] percent.
+Fitting the entire signal avoids division by zero at a velocity reversal.
 
-== Boundary Conditions
+The extra delay is stem:[-\arg((a+ib)/(A_\infty e^{-iky}))/\omega], wrapped to half a period on either side of zero.
+A positive delay means the computed signal arrives later than the periodic prediction.
 
-* The bottom plate has a prescribed velocity
-* stem:[u=U_{0} \sin (2 \pi f t)] with no slip boundary conditions.
-* At the top surface, slip boundary conditions shall be used.
-* The vertical stem:[Y-Z] surfaces at stem:[x=x_{\min }] and stem:[x_{m a x}] have periodic boundary conditions
-* For the streamwise velocity stem:[\left(u_{1}=u_{2}\right)] assigned to them.
-* For the vertical stem:[X] -Y surfaces, the symmetry or equivalent conditions shall be used.
+.Baseline at 80 steps per cycle. Both amplitudes are in m/s.
+[cols="13,24,24,19,20",options="header",role="measurements"]
+|===
+|y (m) |Periodic |Feel++ |Error (%) |Delay (ms)
+|0.1 |0.837574 |0.837377 |−0.024 |+0.026
+|0.2 |0.701531 |0.701213 |−0.045 |+0.054
+|0.4 |0.492145 |0.491725 |−0.085 |+0.109
+|0.8 |0.242207 |0.241812 |−0.163 |+0.217
+|2.0 |0.028871 |0.028749 |−0.422 |+0.564
+|===
 
-== Output
+The 2 m amplitude error drops to −0.394% when the comparison uses the finite layer starting from rest.
+A small part of the discrepancy with the periodic formula therefore comes from the reference problem itself.
 
-The analytical solution is stem:[u=U_{0} e^{-k y} \sin (2 \pi f t-k y)] where:
+xref:attachment$stokes_boundary_layer/comparison.csv[Download the five-probe comparison for every run (CSV)]. The file includes mean, extrema, RMS velocity, cycle change and errors against both references.
 
-* stem:[k=\sqrt{\pi f / v}] is the wave number;
-* stem:[v] is fluid kinematic viscosity.
+=== Time step and mesh refinement
 
-The velocity distribution should be compared to the analytical solution at different heights stem:[(y)] in the simulation domain. The following elevations are advised:
-stem:[y=0.1,0.2,0.4,0.8] and stem:[2.0 \mathrm{m}]
+Change the selector after `fluid` to repeat any row. The three time steps use the same structured mesh.
+The fourth row halves the vertical spacing alone. The table compares the 2 m probe, where the relative amplitude error is largest.
 
-Dissipation of the velocity amplitude relative to the analytical solution stem:[\left(u_{n u m} / u-1\right)] as well its phase shift stem:[(\Delta t)] should be calculated. The smaller the velocity amplitude difference and the phase shift, the lower the numerical diffusion.
+[cols="26,16,10,16,16,16",options="header",role="study-runs"]
+|===
+|Selector |Steps per cycle |Rows |Error (%) |Delay (ms) |Job time
+|`stokes-coarse` |40 |50 |−1.637 |+2.047 |1 min 56 s
+|`stokes-layer` |80 |50 |−0.422 |+0.564 |3 min 49 s
+|`stokes-small-step` |160 |50 |−0.132 |+0.159 |7 min 51 s
+|`stokes-mesh` |80 |100 |−0.414 |+0.563 |5 min 52 s
+|===
 
+Against the finite-height solution, the full-history RMS error at 2 m falls from 0.416 to 0.106 to 0.0278 mm/s as the time step halves.
+This is close to a fourfold reduction each time, consistent with second-order time integration.
+Doubling the number of vertical intervals at 80 steps changes the error only to 0.105 mm/s.
+For this probe and these meshes, reducing the time step is the more effective refinement.
+
+[[plate-mesh]]
+=== Adapt the mesh to the oscillating wall
+
+The solution varies most rapidly close to the moving wall.
+The natural length for mesh design is the penetration depth stem:[\delta=\sqrt{\nu/(\pi f)}=0.5642] m.
+Doubling the frequency reduces that length by a factor of stem:[\sqrt{2}].
+For this parallel flow, changing the speed amplitude rescales the solution without changing stem:[\delta].
+
+Keep 80 steps per cycle, the same material properties and the same 1,000-triangle input.
+Try two different wall targets on that input.
+
+[source,bash]
+----
+fpp run fluid stokes-wall-5
+fpp run fluid stokes-wall-8
+----
+
+The xref:ROOT:attachment$fpp/v0.112.0/fluid/stokes-wall-5/stokes.json[first model] requests stem:[h_w=\delta/5] (0.11284 m).
+The xref:ROOT:attachment$fpp/v0.112.0/fluid/stokes-wall-8/stokes.json[second] requests stem:[h_w=\delta/8] (0.07052 m).
+Both use the same bulk size stem:[h_b=0.36] m.
+The target length grows with distance stem:[d] from the plate.
+
+[stem]
+++++
+ h(d)=h_w+(h_b-h_w)\min\left(\frac{d}{3\delta},1\right).
+++++
+
+Under `Meshes.fluid`, `DistanceToRange.plate` computes stem:[d] on the imported mesh.
+The {models-src}/modelcore/modelmeshes.cpp#L690-L705[`after_import` event] then requests one isotropic MMG pass through `MeshAdaptation`.
+The initial condition is applied on the adapted mesh. The mesh remains fixed throughout all 40 cycles.
+The {models-src}/modelcore/modelmeshadaptation.cpp#L181-L194[native remesher] requires a build with MMG and ParMMG enabled.
+
+.The orange line marks one penetration depth. Each panel shows the first 2.1 m of the same 5 m high domain.
+image::stokes_boundary_layer/wall-comparison.png[Structured triangles and two MMG meshes near the plate at the same physical scale]
+
+.The plate column reports the actual median length of edges along the wall in metres. Errors and extra delay refer to the 2 m probe. RMS uses the finite layer over the whole run.
+[cols="22,16,16,15,15,16",options="header"]
+|===
+|Mesh |Cells |Plate (m) |Error (%) |Delay (ms) |RMS (mm/s)
+|Structured |1,000 |0.8000 |−0.422 |+0.564 |0.1061
+|MMG δ/5 |1,203 |0.1003 |−0.149 |+0.976 |0.1246
+|MMG δ/8 |1,685 |0.0705 |−0.317 |+0.740 |0.1091
+|===
+
+The plate edge length measures spacing *along* the wall.
+The structured grid has long edges parallel to the flow and a fine vertical spacing of 0.1 m.
+MMG also subdivides the horizontal direction, where this problem has little variation.
+The wall target controls local size and does not guarantee five or eight uniform rows through the layer.
+
+*Which mesh should I use?*
+The first MMG run gives the closest amplitude at 2 m, yet its phase error is the largest.
+Tightening the wall target cuts the extra delay from 0.976 to 0.740 ms and brings the full-history RMS error closer to the structured baseline.
+The structured grid still gives the smallest delay and RMS error here, with fewer triangles.
+Its long edges follow the flow direction. For a more accurate time history, the structured run with 160 steps per cycle offers a larger improvement.
+
+The Slurm allocations lasted 4 min 44 s for stem:[\delta/5] and 5 min 57 s for stem:[\delta/8].
+Both started with the fluid at rest. The horizontal plate speed and zero transverse velocity on each boundary were checked at every saved time.
+The two meshes have independently placed nodes at the ends. Across the five pairs of end probes, the largest left–right differences were 0.334 and 0.723 mm/s respectively.
+The values show why the <<_boundary_conditions,end conditions>> matter even for this nearly parallel solution.
+
+[[study-data]]
+== Inspect the recorded runs
+
+Each archive contains the exact model inputs, its `fpp` catalog, the complete `values.csv` series, `run.json`, the comparison, scripts and SHA-256 checksums.
+The baseline contains the velocity and pressure at all 3,200 instants in EnSight format. Each MMG archive keeps the final 80 fields from 39 to 39.9875 s. The remaining structured runs retain their probe histories.
+The JSON recipes record the mesh, Slurm allocation, solver package and file hashes.
+
+[cols="2,4",options="header"]
+|===
+|Study |Files
+|`stokes-layer`
+|https://girder.math.unistra.fr/api/v1/file/6b25e3b62db54981c18bbed9/download[Data (18.5 MiB)] · https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbef5/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbeef/download[Plot] · https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbee8/download[VTK.js series]
+|`stokes-coarse`
+|https://girder.math.unistra.fr/api/v1/file/6b25e3b52db54981c18bbeb8/download[Data (0.6 MiB)] · https://girder.math.unistra.fr/api/v1/file/6b25e3b62db54981c18bbec6/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b62db54981c18bbebf/download[Plot]
+|`stokes-small-step`
+|https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbf09/download[Data (2.3 MiB)] · https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbf0f/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbf0c/download[Plot]
+|`stokes-mesh`
+|https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbefd/download[Data (1.2 MiB)] · https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbf03/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b72db54981c18bbf00/download[Plot]
+|`stokes-wall-5`
+|https://girder.math.unistra.fr/api/v1/file/6b25e3b82db54981c18bbf15/download[Data (1.9 MiB)] · https://girder.math.unistra.fr/api/v1/file/6b25e3b82db54981c18bbf1b/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b82db54981c18bbf18/download[Plot]
+|`stokes-wall-8`
+|https://girder.math.unistra.fr/api/v1/file/6b25e3b82db54981c18bbf21/download[Data (2.1 MiB)] · https://girder.math.unistra.fr/api/v1/file/6b25e3b82db54981c18bbf27/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b82db54981c18bbf24/download[Plot]
+|===
+
+=== Recompute the table
+
+Extract the archive for the desired run. Its `README.txt` gives the commands to regenerate the curves. The baseline includes `fields.py` to reconstruct the player data from `data/fields/Export.case`.
+Run the comparison and its six checks without a Fluid installation.
+
+[source,bash]
+----
+uv run --with numpy==2.1.1 python compare.py data/values.csv --out check.csv
+uv run --with numpy==2.1.1 python -m unittest -v test_compare
+----
+
+In `data/values.csv`, the column `Points_mid20_field_velocity_0` gives horizontal speed with its sign at 2 m, in m/s.
+Compare `check.csv` with `data/comparison.csv` at the precision shown above. The regression thresholds apply only to this study.
+
+[[_references]]
 == References
 
-1. T.C. Papanastasiou, G.C. Georgiou, A.N. Alexandrou, Viscous Fluid Flow, CRC Press, 1999, p .248
-2. R.L. Panton, Incompressible Flow, 2nd Ed., Wiley \& Sons, 1996, New York, USA, p. 263
+* NAFEMS, https://www.nafems.org/publications/resource_center/r0123/[Computational Fluid Dynamics Benchmarks, Volume 1, R0123], Stokes Boundary Layer Benchmark.
+* T. C. Papanastasiou, G. C. Georgiou and A. N. Alexandrou, _Viscous Fluid Flow_, CRC Press, 1999, p. 248.
+* R. L. Panton, _Incompressible Flow_, 2nd edition, Wiley, 1996, p. 263.

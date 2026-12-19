@@ -1,3 +1,6 @@
 // -*- mode: adoc -*-
 * xref:index.adoc[Computational Fluid Mechanics]
-
+// Each study supplies its own links when present in this edition.
+include::partial$nav/stokes-layer.adoc[opts=optional]
+include::partial$nav/lid-driven-cavity.adoc[opts=optional]
+include::partial$nav/backward-facing-steps.adoc[opts=optional]
