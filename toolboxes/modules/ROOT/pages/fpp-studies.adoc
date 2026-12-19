@@ -62,13 +62,16 @@ fpp run fluid cavity-coarse --output feelppdb/cavity-coarse
 
 === Backward-facing step
 
-Start with the xref:cfd:laminar_isothermal_backward_facing_step/index.adoc[velocity profiles] at a Reynolds number of 389 on two meshes.
-The third command uses 1,095 and a higher iteration limit.
+Start with the xref:cfd:laminar_isothermal_backward_facing_step/index.adoc[velocity profiles] at a Reynolds number of 389 on two structured meshes.
+The two adapted variants keep the same physics and refine the wall and step at import.
+The extended run at 1,095 uses a higher iteration limit.
 
 [source,bash]
 ----
 fpp run fluid step-389-1-profile
 fpp run fluid step-389-2-profile
+fpp run fluid step-389-adapt-a
+fpp run fluid step-389-adapt-b
 fpp run fluid step-1095-1-extended
 ----
 
@@ -84,6 +87,16 @@ fpp run fluid step-300.305306122449-1-profile
 fpp run fluid step-349.97061224489795-1-profile
 fpp run fluid step-496.7379591836734-1-profile
 fpp run fluid step-632.2138775510205-1-longpicard
+----
+
+Compare the xref:cfd:backwardstep/elman.adoc[planar channel and square duct] on two meshes each.
+
+[source,bash]
+----
+fpp run fluid step-elman-2d-a
+fpp run fluid step-elman-2d-b
+fpp run fluid step-elman-3d-a
+fpp run fluid step-elman-3d-b
 ----
 
 == Coefficient form PDEs

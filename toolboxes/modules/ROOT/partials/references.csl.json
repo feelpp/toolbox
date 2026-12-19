@@ -1,5 +1,72 @@
 [
   {
+    "DOI": "10.1017/s0022112083002839",
+    "author": [
+      {
+        "family": "Armaly",
+        "given": "B. F."
+      },
+      {
+        "family": "Durst",
+        "given": "F."
+      },
+      {
+        "family": "Pereira",
+        "given": "J. C. F."
+      },
+      {
+        "family": "Schönung",
+        "given": "B."
+      }
+    ],
+    "container-title": "Journal of Fluid Mechanics",
+    "id": "armaly1983",
+    "issued": {
+      "date-parts": [
+        [
+          1983,
+          2
+        ]
+      ]
+    },
+    "page": "473-496",
+    "title": "Experimental and theoretical investigation of backward-facing step flow",
+    "type": "article-journal",
+    "volume": "127"
+  },
+  {
+    "DOI": "10.1017/s002211200200232x",
+    "author": [
+      {
+        "family": "Barkley",
+        "given": "Dwight"
+      },
+      {
+        "family": "Gomes",
+        "given": "M. Gabriela M."
+      },
+      {
+        "family": "Henderson",
+        "given": "Ronald D."
+      }
+    ],
+    "container-title": "Journal of Fluid Mechanics",
+    "id": "barkley2002",
+    "issued": {
+      "date-parts": [
+        [
+          2002,
+          12,
+          10
+        ]
+      ]
+    },
+    "page": "167-190",
+    "title": "Three-dimensional instability in flow over a backward-facing step",
+    "type": "article-journal",
+    "volume": "473"
+  },
+  {
     "DOI": "10.1016/0001-6160(61)90182-1",
     "author": [
       {
@@ -53,11 +120,121 @@
     "volume": "28"
   },
   {
+    "URL": "https://doi.org/10.1002/%28sici%291097-0363%2819981115%2928%3A7%3C1073%3A%3Aaid-fld755%3E3.0.co%3B2-h",
+    "author": [
+      {
+        "family": "De Stefano",
+        "given": "G."
+      },
+      {
+        "family": "Denaro",
+        "given": "F. M."
+      },
+      {
+        "family": "Riccardi",
+        "given": "G."
+      }
+    ],
+    "container-title": "International Journal for Numerical Methods in Fluids",
+    "id": "deStefano1998",
+    "issue": "7",
+    "issued": {
+      "date-parts": [
+        [
+          1998,
+          11,
+          15
+        ]
+      ]
+    },
+    "page": "1073-1091",
+    "title": "Analysis of 3D backward-facing step incompressible flows via a local average-based numerical procedure",
+    "type": "article-journal",
+    "volume": "28"
+  },
+  {
+    "URL": "https://openalex.org/W3126093068",
+    "author": [
+      {
+        "family": "Denham",
+        "given": "M. K."
+      },
+      {
+        "family": "Patrick",
+        "given": "M. A."
+      }
+    ],
+    "container-title": "Transactions of the Institution of Chemical Engineers",
+    "id": "denham1974",
+    "issue": "4",
+    "issued": {
+      "date-parts": [
+        [
+          1974
+        ]
+      ]
+    },
+    "page": "361-367",
+    "title": "Laminar flow over a downstream-facing step in a two-dimensional flow channel",
+    "type": "article-journal",
+    "volume": "52"
+  },
+  {
     "URL": "https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/demos/demo_cahn-hilliard.html",
     "container-title": "DOLFINx 0.10.0.post5 documentation",
     "id": "dolfinxCahnHilliard",
     "title": "Cahn-Hilliard equation",
     "type": "webpage"
+  },
+  {
+    "URL": "https://etna.ricam.oeaw.ac.at/vol.35.2009/pp257-280.dir/pp257-280.pdf",
+    "author": [
+      {
+        "family": "Elman",
+        "given": "Howard C."
+      },
+      {
+        "family": "Tuminaro",
+        "given": "Ray S."
+      }
+    ],
+    "container-title": "Electronic Transactions on Numerical Analysis",
+    "id": "elman2009",
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "page": "257-280",
+    "title": "Boundary conditions in approximate commutator preconditioners for the Navier-Stokes equations",
+    "type": "article-journal",
+    "volume": "35"
+  },
+  {
+    "DOI": "10.1016/j.compfluid.2007.09.003",
+    "author": [
+      {
+        "family": "Erturk",
+        "given": "Ercan"
+      }
+    ],
+    "container-title": "Computers & Fluids",
+    "id": "erturk2008",
+    "issue": "6",
+    "issued": {
+      "date-parts": [
+        [
+          2008,
+          7
+        ]
+      ]
+    },
+    "page": "633-655",
+    "title": "Numerical solutions of 2-D steady incompressible flow over a backward-facing step, Part I: High Reynolds number solutions",
+    "type": "article-journal",
+    "volume": "37"
   },
   {
     "DOI": "10.1155/2008/754262",
