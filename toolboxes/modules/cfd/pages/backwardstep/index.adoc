@@ -1,112 +1,184 @@
-= Backward Step
-:page-tags: case
-:description: We simulate the 2D and 3D flows past a backward step.
-:page-illustration: pass:[toolboxes::wip/wip-1.svg]
+= Flow separation and reattachment over backward-facing steps
+:navtitle: Backward-facing steps
+:page-parent: index.adoc
+:tags: case
+:page-illustration: laminar_isothermal_backward_facing_step/reattachment.png
+:description: Compare measured reattachment in an air channel with flow in a planar expansion and a square duct. Find the right geometry, inlet and Reynolds number.
+:stem: latexmath
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:fluid-cases: {src}/fluid/cases/backwardfacingstep
+:study: https://github.com/feelpp/toolbox/blob/58787350e63ea0dbcd6ce79eed7bcd0f3a1ab4e7/toolboxes/modules/cfd/examples/backwardstep
 
-We describe the benchmark proposed in <<Armaly>>,<<Erturk>> and <<Stefano>>
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Fluid command] · xref:case-catalog.adoc#solver-backwardfacingstep-cfd2d[Original files]
 
-== Description
+[.lead]
+When a channel suddenly deepens, the stream separates from the edge and a recirculation zone forms below it.
+The point where the wall shear changes sign tells you where the flow reattaches.
+Choose a study according to what you want to measure.
 
-Problem summary::
-Let us consider the backward-facing step benchmark illustrated in Figure <<fig:step,1>>, which is an example of an inflow/outflow problem. The inflow is at stem:[x=-1] and the outflow is at stem:[x=5] for stem:[Re=10] and stem:[Re=100], at stem:[x=10] for stem:[Re=200] and at stem:[x=20] for stem:[Re=400].
+[[_description]]
+== Choose a study
 
-// [[img-step]]
-// .Step geometry: computational domain
-// image::step3D.png[FDA, width="500",align="center"]
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:laminar_isothermal_backward_facing_step/index.adoc[*Isothermal air channel*]
 
-.2D Geometry
-image::backwardstep/geometry.svg[]
+How accurately can a steady 2D model reproduce a measured velocity profile?
+Compare 115 measurements at five stations, inspect a second region of reverse flow near the ceiling and check seven reattachment lengths cite:armaly1983["Figures 5, 16 and 18(a)"].
 
-The mathematical model reads as follows:
+[source,bash,role=wrap]
+----
+fpp run fluid step-389-2-profile
+----
+====
 
-[stem]
-++++
- -\nu\Delta\mathbf{u} +\rho (\mathbf{u} \cdot \nabla \mathbf{u}) \mathbf{u} +\nabla p   =  \mathbf{0},  \mbox{ in } \Omega  \\
-\nabla \cdot \mathbf{u}  =  0, \mbox{ in } \Omega
-++++
-We choose an implicit treatment of the convective term and a non symmetric formulation of the deformation tensor. We will deal with the nonlinear system arising from the discrete Navier-Stokes equations by using Picard iterations.
+image::laminar_isothermal_backward_facing_step/reattachment.png[alt="Computed axial velocity and streamlines in the separated air channel.",xref=laminar_isothermal_backward_facing_step/index.adoc,role="img-fluid img-rounded img-shadow"]
+--
 
-=== Boundary conditions
+[.grid.grid-2.gap-3.items-center]
+--
+[.no-panel]
+====
+xref:backwardstep/elman.adoc[Square duct and planar channel]
 
-- Boundary conditions formulation
+What changes when the inlet has side walls?
+Compare an expansion of height ratio two in a plane and in a duct. Both inlet profiles have the same maximum speed, but their mean speeds differ.
+Elman and Tuminaro use the planar expansion to test linear solvers cite:elman2009[Section 7].
 
-* a no-flow condition is imposed on the wall
+[source,bash,role=wrap]
+----
+fpp run fluid step-elman-2d-a
+fpp run fluid step-elman-3d-a
+----
+====
 
-* a Newmann condition is applied at the outflow boundary
+image::backwardstep/reattachment.png[alt="Separation and reattachment in the Elman–Tuminaro geometry.",xref=backwardstep/elman.adoc,role="img-fluid img-rounded img-shadow"]
+--
 
-* A Poiseuille flow profile is imposed on the inflow boundary. The 2D and 3D Poiseuille profiles are defined respectively as follow:
-[stem]
-++++
-u_x = 6y(1-y)\\
-u_y=0
-++++
-and
-[stem]
-++++
-u_x=24y(1-y)z(1-z)\\
-u_y=0\\
-u_z=0
-++++
+[[_boundary_conditions]]
+== Compare the inlet and outlet conditions
 
+Use the mean velocity stem:[U], upstream height stem:[h], step height stem:[S] and kinematic viscosity stem:[\nu=\mu/\rho].
+The expansion ratio is stem:[1+S/h]. No slip applies to all solid walls in the two studies.
 
-=== Initial conditions
-
-- Initial condition: The initial iterate stem:[(\mathbf{u}_0, p_0)] is obtained by solving the corresponding discrete Stokes problem.
-
-== Inputs
-
-- Parameter set definition
-
-.Fixed and Variable Input Parameters
+[cols="2,2,2,2",options="header"]
 |===
-| Name |Description | Nominal Value
-|stem:[D] | height of the step |  2
-|stem:[L]| length of the step|{ 5, 10, 20 }
-|stem:[\rho] | density of the fluid | 1
-|stem:[\nu] | kinematic viscosity |  { 0.2, 0.1, 0.01, 0.005 }
-|Re| Reynolds number stem:[\quad \quad \frac{2}{\nu}]|{ 10, 100, 200, 400 }
+|Quantity |Isothermal air |Planar channel |Square duct
+|stem:[h] and stem:[S] |5.2 mm and 4.9 mm |1 and 1 |1 and 1
+|Expansion ratio |1.9423 |2 |2
+|Upstream and downstream lengths |0.20 m and 0.50 m |1 and 5 |1 and 5
+|Coordinate of the lower wall after the step |stem:[y=0] |stem:[y=-1] |stem:[y=-1]
+|Mean inlet speed |Set by stem:[Re_D] |1 |stem:[2/3]
+|Outlet |Zero gauge pressure |Zero traction |Zero traction
 |===
 
+The first geometry uses SI units. The last two use the reference scales of the example.
+In the air channel use stem:[u=6U\eta(1-\eta)] with stem:[\eta=(y-S)/h].
+For the planar channel use stem:[u=6y(1-y)] on the unit interval.
+For the duct use stem:[u=24y(1-y)z(1-z)] on the unit square.
+The transverse inlet velocities vanish.
+Integrating the two polynomial profiles gives means of 1 and stem:[2/3] respectively. Both peak at 1.5.
 
-Mesh generation:: Gmsh
-Partitioner:: Metis
-PostProcessing:: Paraview
-Preconditioner:: PCD (GAMG for $$A_p$$ and $$M_p$$ sub-problems, as for $$F_u$$ we coupled Fieldsplit with block Jacobi. For each components of $$F_u$$ we applied a GAMG preconditioner for $$Re=10, 100$$ and  $$Re=200$$. As for $$Re=400$$ we used the DD method GASM with LU in the subdomains for the components of $$F_u$$ sub-matrix. (We used a relative tolerance of $$10^{-6}$$ for each sub-problem).
-Solver:: GCR 
+=== Match the Reynolds number to the measurement
 
-The stopping criterion of the nonlinear iteration is when the vector Euclidean norm of the nonlinear residual reaches  a relative error of $$10^{-6}$$, that is
-[stem]
-++++
-\| \begin{pmatrix} \mathbf{f} - \left( F_\mathbf{u}(\mathbf{u}^{m})\mathbf{u}^{(m)} + B^Tp^{(m)}\right)\\ \mathbf{g} - B\mathbf{u}^{(m)}\end{pmatrix} \|  \leq 10^{-6} \| \begin{pmatrix} \mathbf{f}\\ \mathbf{g}\end{pmatrix}\|
-++++
-As for the starting vector for the linearized iteration it is set to zero and the stopping criterion is
-[stem]
-++++
-\|\mathbf{r}^{(k)}\| \leq 10^{-6}\|S^{(m)}\| ,
-++++
-where stem:[\mathbf{r}^{(k)}] is the residual of the linear system and stem:[S^{(m)}] is the left-hand side residual associated with the final nonlinear system.
+For the air channel use stem:[Re_D=2hU/\nu] for velocity profiles and stem:[Re_S=SU/\nu] for reattachment.
+Thus the air profile at stem:[Re_D=389] corresponds to stem:[Re_S=183.28].
 
+The original planar and duct inputs share stem:[\rho=1] and stem:[\mu=0.02].
+The historical label stem:[2/\nu=100] assumes a reference speed of one.
+Using the actual mean and twice the inlet height gives stem:[Re_D=100] in the plane and approximately 66.67 in the duct.
+Using the step height gives stem:[Re_S=50] and approximately 33.33, respectively.
+The change in mean flux matters when interpreting the 2D and 3D results. Their difference also includes the change in side-wall conditions.
 
-== Discretization
+[[_initial_conditions]]
+=== Starting the steady solves
 
-// The geometry was carried out using Gmsh, and the partitioning was done using Metis. The mesh characteristics and the total number of DOF per configuration is reported in table <<imd-stepDOF,2>>
+The air-channel case starts from the inlet parabola extended downstream above the step.
+The planar and duct cases use the default initial iterate of the Fluid driver.
+All three use the xref:theory.adoc[steady incompressible Navier–Stokes model].
+The earlier manual discussed a Stokes start and Picard iteration. The catalog inputs for the channel and duct select Newton.
 
-// [[img-stepDOF]]
-// .Total number of DOF for the 2D and 3D step geometry for stem:[L=5] , stem:[L=10] and stem:[L=20] with stem:[\mathbb{P}_2\mathbb{P}_1], stem:[\mathbb{P}_3\mathbb{P}_2] and a stem:[\mathbb{P}_4\mathbb{P}_3] configurations.
-// image::DOF-Step.png[FDA, width="500",align="center"]
+[[_inputs]]
+== Trace the source files
 
+The xref:ROOT:fpp-studies.adoc[external fpp catalog] supplies a matching CFG, JSON and geometry for each calculation above.
+The following audit explains why nearby files with similar names require care.
+The links identify the original files in Feel++ and the Toolbox manual.
 
-== Results
+[cols="2,4",options="header"]
+|===
+|Source |What the files specify
 
+|Feel++ 2D +
+{fluid-cases}/cfd2d.cfg[CFG] · {fluid-cases}/cfd2d.json[JSON] · {fluid-cases}/step-elmann-2009.geo[GEO]
+|The CFG sets `L=5:dim=2` and Newton with LU. The JSON requests size 0.05, a planar parabolic inlet and viscosity 0.02.
 
-== Conclusion
+|Feel++ 3D +
+{fluid-cases}/cfd3d.cfg[CFG] · {fluid-cases}/cfd3d.json[JSON] · {fluid-cases}/step-elmann-2009.geo[GEO]
+|The CFG sets `L=5:dim=3` and Newton with GASM. The {src}/fluid/main_fm.cpp[driver] defaults to dimension three. The JSON requests size 0.1 and a square inlet.
 
-== Bibliography
+|Manual 2D +
+{study}/backwardstep2d.cfg[CFG] · {study}/backwardstep2d.json[JSON] · {study}/step-elmann-2009.geo[GEO]
+|The CFG asks for `cfd2d.json` and omits `case.dimension=2`. The adjacent file is named `backwardstep2d.json` and uses the older `velocity.Dirichlet` section.
 
-[bibliography]
-- [[[Armaly]]] Bassem F Armaly, F Durst, JCF Pereira, and B Schönung. Experimental and theoretical investigation of backward-facing step flow. Journal of Fluid Mechanics, 127:473–496, 1983.
+|Manual 3D +
+{study}/backwardstep3d.cfg[CFG] · {study}/backwardstep3d.json[JSON] · {study}/step-elmann-2009.geo[GEO]
+|{study}/backwardstep.cfg[backwardstep.cfg] is an alias of the 3D CFG. This model also uses `velocity.Dirichlet`. The geometry creates a second volume over the extrusion. Gmsh 4.13.1 reported no elements in volume 54.
 
+|Feel++ turbulence input +
+{fluid-cases}/cfd2d_turbulence.cfg[CFG] · {fluid-cases}/cfd2d_turbulence.json[JSON] · {fluid-cases}/step-turbulence.geo[GEO]
+|A third geometry uses a 76.2 mm inlet, a 38.1 mm step and a uniform inlet speed of 18.2 m/s. The CFG selects `step-turbulence.geo`. The {fluid-cases}/step-turbulence_bis.geo[alternative structured geometry] is commented out.
+|===
 
-- [[[Stefano]]] G De Stefano, FM Denaro, and G Riccardi. Analysis of 3 d backward-facing step incompressible flows via a local average-based numerical procedure. International journal for numerical methods in fluids, 28(7):1073–1091, 1998.
+The supplied Fluid models use a legacy `outlet.outlet` entry.
+The {src}/feel/feelmodels/fluid/fluidmechanicsboundaryconditions.cpp[boundary condition reader] accepts `normal_stress` for a prescribed traction and `pressure` for a prescribed pressure.
+The `step-elman-` configurations explicitly set zero traction, while the air-channel configurations explicitly set zero gauge pressure.
 
-- [[[Erturk]]] Ercan Erturk. Numerical solutions of 2D steady incompressible flow over a backward-facing step,part i: High reynolds number solutions. Computers & Fluids, 37(6):633–655, 2008.
+The turbulence input repeats the `fluid` key under `BoundaryConditions` and disables the solver failure check.
+Its requested stem:[k]–stem:[\varepsilon] closure has no active {src}/feel/feelmodels/fluid/fluidmechanicscreate.cpp#L1855-L1858[initialization] in the tagged implementation.
+See the xref:theory-turbulence.adoc[turbulence notes] before using this input.
+Neither set of laminar measurements applies to that geometry.
+
+[[_discretization]]
+== Check the mesh
+
+Use quadratic velocity and linear pressure on straight elements (`P2P1G1`).
+Compare the xref:laminar_isothermal_backward_facing_step/index.adoc#mesh-study[four air-channel meshes] at the same inlet speed.
+The xref:backwardstep/elman.adoc[planar and duct study] has a separate pair of adaptations for each dimension.
+The wall shear probes, marker names and coordinates must match the chosen geometry.
+
+[[_results]]
+== Read the results
+
+At stem:[Re_D=389], the fine structured air-channel calculation gives stem:[x_r/S=8.035].
+The two wall-adapted meshes give 8.027 and 8.030.
+Inspect the xref:laminar_isothermal_backward_facing_step/index.adoc#comparisons[velocity profiles] and the xref:laminar_isothermal_backward_facing_step/index.adoc#data-reattach[reattachment curve].
+The xref:attachment$laminar_isothermal_backward_facing_step/checks.zip[checks and CSV tables] reproduce the plotted comparison offline.
+
+In the xref:backwardstep/elman.adoc[planar and square-duct calculations], the fine adapted meshes give a downstream velocity zero at stem:[x=2.8849] in the plane and stem:[x=1.1301] in the duct midplane.
+These are near-wall velocities sampled at stem:[y=-0.98], a distance of 0.02 above the floor. The isothermal study estimates the derivative on the wall.
+
+[[_conclusion]]
+For the duct, quote the spanwise position of each profile and use the mean speed of the square inlet.
+Keep the measured air-channel lengths with their own expansion ratio.
+
+=== When does a planar comparison apply?
+
+A three-dimensional disturbance can grow even when a planar solution persists.
+Barkley, Gomes and Henderson studied the stability of a planar base flow at an expansion ratio of two cite:barkley2002[Section 2].
+They define the Reynolds number using the upstream centreline speed and the step height.
+Before comparing a value with stem:[Re_D], convert both the velocity and the length scales.
+The onset of an instability in that model and a change of sign near the floor of a finite duct answer different questions.
+Use the profiles above to compare reattachment only at matching spanwise positions and with the same definition of the zero.
+
+[[_bibliography]]
+== References
+
+[[Armaly]] Compare the https://doi.org/10.1017/S0022112083002839[air-channel measurements] with the geometry in the https://www.cs.umd.edu/users/elman/papers/bc_approx_comm.pdf[linear solver study] before choosing a reference length.
+
+For further reading, [[Erturk]] Erturk considers https://doi.org/10.1016/j.compfluid.2007.09.003[steady two-dimensional solutions at high Reynolds numbers] cite:erturk2008[].
+[[Stefano]] De Stefano, Denaro and Riccardi examine three-dimensional flows cite:deStefano1998[].
+
+references::[]
