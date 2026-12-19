@@ -207,6 +207,9 @@ MathJax.Hub.Config({
   </li>
 </ul>
   </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../cited-by.html">Cited works</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="0">
@@ -513,7 +516,9 @@ For <strong>3D · Phase separation</strong>, move the height slider to \(z=0.5\)
 <div class="paragraph">
 <p>Let \(\Omega\) be the unit square or cube. Length, time and the model parameters are dimensionless.
 The order parameter distinguishes the two phases. Values near 0 and 1 minimize the local energy density \(F\).
-A positive gradient penalty \(\lambda\) makes sharp changes in composition expensive.</p>
+The squared composition gradient contributes to the interfacial free energy <a class="citation" id="cite-cahnHilliard1958-1" href="#ref-cahnHilliard1958">[1]</a>.
+A positive gradient penalty \(\lambda\) makes sharp changes in composition expensive.
+These Feel++ examples use a quartic double well for the local term.</p>
 </div>
 <div class="stemblock">
 <div class="content">
@@ -583,6 +588,10 @@ For any test functions \(q,v\in H^1(\Omega)\), the two equations use the domain 
 </div>
 </div>
 <div class="paragraph">
+<p>Compare this mixed weak form with the DOLFINx example and its theta time scheme <a class="citation" id="cite-dolfinxCahnHilliard-1" href="#ref-dolfinxCahnHilliard">[2]</a>.
+The Feel++ runs below use BDF time stepping.</p>
+</div>
+<div class="paragraph">
 <p>The two phase separation runs start from a mean of one half with ten fixed cosine modes.
 Each mode is a product of cosines with integer multiples of \(\pi\) in each coordinate and an amplitude of \(+0.001\) or \(-0.001\).
 The exact lists are in the two JSON files. This makes the initial perturbation repeatable across launches.
@@ -592,7 +601,8 @@ The initial export contains \(\mu=0\) as a starting value. The first coupled sol
 <div class="sect2">
 <h3 id="_which_length_scales_grow"><a class="anchor" href="#_which_length_scales_grow"></a>1.2. Which length scales grow?</h3>
 <div class="paragraph">
-<p>A small Fourier mode of wavenumber \(k\) near \(c=1/2\) grows at the linearized rate
+<p>The growth of small composition fluctuations in an unstable mixture illustrates spinodal decomposition <a class="citation" id="cite-cahn1961-1" href="#ref-cahn1961">[3]</a>.
+For the potential chosen here, a small Fourier mode of wavenumber \(k\) near \(c=1/2\) grows at the linearized rate
 \(\sigma(k)=M k^2(A-\lambda k^2)\), because \(F''(1/2)=-A\).
 Longer waves can grow while the gradient penalty damps high frequencies.
 The fastest growing wavelength in the continuous dispersion relation is \(2\pi\sqrt{2\lambda/A}\).</p>
@@ -818,7 +828,8 @@ Testing instead with \(q=\mu\) and using the second equation gives the continuou
 </div>
 </div>
 <div class="paragraph">
-<p>In the two spinodal runs, the bulk energy falls as regions approach the preferred compositions. The gradient energy initially rises as interfaces appear.
+<p>The gradient term measures the cost of spatial variations in composition <a class="citation" id="cite-cahnHilliard1958-2" href="#ref-cahnHilliard1958">[1]</a>.
+In the two spinodal runs, the bulk energy falls as regions approach the preferred compositions. The gradient energy initially rises as interfaces appear.
 Check the <strong>total</strong> energy. Its decline at every recorded step was verified for these runs. Other time steps need their own check.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch study-runs">
@@ -987,16 +998,9 @@ Use the new simulations for a reproducible study of the mechanism. Even at the s
 <div class="sect1">
 <h2 id="_references"><a class="anchor" href="#_references"></a>6. References</h2>
 <div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p>J. W. Cahn and J. E. Hilliard, <a href="https://doi.org/10.1063/1.1744102">Free Energy of a Nonuniform System. I. Interfacial Free Energy</a>, <em>The Journal of Chemical Physics</em> 28 (1958), 258–267.</p>
-</li>
-<li>
-<p>The <a href="https://docs.fenicsproject.org/dolfinx/main/python/demos/demo_cahn-hilliard.html">DOLFINx Cahn–Hilliard example</a> gives the mixed weak form and a comparison with a theta time scheme.</p>
-</li>
-</ul>
-</div>
+<ol class="references"><li id="ref-cahnHilliard1958"><p>Cahn JW, Hilliard JE. Free Energy of a Nonuniform System. I. Interfacial Free Energy. The Journal of Chemical Physics. 1958 Feb 1;28(2):258–67. <a href="https://doi.org/10.1063/1.1744102">doi:10.1063/1.1744102</a> <a data-pagefind-ignore href="#cite-cahnHilliard1958-1" aria-label="Return to citation 1, occurrence 1">↩ 1</a> <a data-pagefind-ignore href="#cite-cahnHilliard1958-2" aria-label="Return to citation 1, occurrence 2">↩ 2</a></p></li>
+<li id="ref-dolfinxCahnHilliard"><p>DOLFINx 0.10.0.post5 documentation. Cahn-Hilliard equation. <a href="https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/demos/demo_cahn-hilliard.html">Source</a> <a data-pagefind-ignore href="#cite-dolfinxCahnHilliard-1" aria-label="Return to citation 2, occurrence 1">↩ 1</a></p></li>
+<li id="ref-cahn1961"><p>Cahn JW. On spinodal decomposition. Acta Metallurgica. 1961 Sep;9(9):795–801. <a href="https://doi.org/10.1016/0001-6160%2861%2990182-1">doi:10.1016/0001-6160(61)90182-1</a> <a data-pagefind-ignore href="#cite-cahn1961-1" aria-label="Return to citation 3, occurrence 1">↩ 1</a></p></li></ol>
 <link rel="stylesheet" href="../_attachments/gallery/manual.css">
 <script src="../_attachments/gallery/manual.js" defer></script>
 </div>
