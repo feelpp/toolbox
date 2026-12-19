@@ -89,6 +89,7 @@ function checkStudy (path, expectedKeys) {
   }
 }
 
+checkStudy('stokes_boundary_layer/index', ['nafemsR0123', 'yue2005', 'liu2008', 'riccardi2011'])
 checkStudy('lid-driven-cavity/index', [
   'ghia1982', 'erturk2005', 'li2025', 'ghia1982', 'bruneau2006', 'sengupta2025', 'haferssas2018'
 ])

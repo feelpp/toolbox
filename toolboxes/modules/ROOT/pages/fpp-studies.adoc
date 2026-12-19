@@ -37,6 +37,7 @@ The launcher checks the inputs before submission. Use a directory visible from t
 
 Compare the five velocity probes in the xref:cfd:stokes_boundary_layer/index.adoc[Stokes boundary layer].
 The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.
+Use the two wall-adapted meshes to vary spatial resolution at the same time step.
 
 [source,bash]
 ----
@@ -44,6 +45,8 @@ fpp run fluid stokes-coarse
 fpp run fluid stokes-layer
 fpp run fluid stokes-small-step
 fpp run fluid stokes-mesh
+fpp run fluid stokes-wall-5
+fpp run fluid stokes-wall-8
 ----
 
 === Lid-driven cavity
