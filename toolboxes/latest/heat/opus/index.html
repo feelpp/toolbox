@@ -327,6 +327,18 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../cfd/stokes_boundary_layer/index.html">Oscillating Stokes layer</a>
   </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../cfd/backwardstep/index.html">Backward-facing steps</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../cfd/backwardstep/elman.html">Planar channel and square duct</a>
+  </li>
+</ul>
+  </li>
 </ul>
   </li>
 </ul>
@@ -997,7 +1009,7 @@ ICs.</p>
 <p>As the periodicity helps to dissipate the heat in both directions of the PCB, the reference results
 are attended to be lower than the results obtained with Feel++ on these testcases.</p>
 </div>
-<div id="ploty_316dafc8-ca99-4098-9a0d-924bea35f256"></div>
+<div id="ploty_adf314f7-6e70-4888-b0ff-efd992e4bfc8"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1038,7 +1050,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_316dafc8-ca99-4098-9a0d-924bea35f256', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_adf314f7-6e70-4888-b0ff-efd992e4bfc8', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1220,7 +1232,7 @@ else GitHub can refuse the access.</p>
 </tr>
 </tbody>
 </table>
-<div id="ploty_2182a968-b2de-4881-8431-21d90f320d89"></div>
+<div id="ploty_dc2ed518-4f18-4bc7-8925-0985c0aba3af"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1261,7 +1273,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_2182a968-b2de-4881-8431-21d90f320d89', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_dc2ed518-4f18-4bc7-8925-0985c0aba3af', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1330,7 +1342,7 @@ gmsh.hsize=1e-3</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="ploty_1244895d-d27f-414d-b925-11b1cc7d4e9b"></div>
+<div id="ploty_8072e83b-af15-46b7-b6ab-d0255ca1fe38"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1371,7 +1383,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_1244895d-d27f-414d-b925-11b1cc7d4e9b', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_8072e83b-af15-46b7-b6ab-d0255ca1fe38', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1440,7 +1452,7 @@ gmsh.hsize=2e-4</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="ploty_b6769785-7b1c-4c4e-a3ab-7173f6f71166"></div>
+<div id="ploty_b993c56a-d0f1-4e71-b411-5760ccec0b6e"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1481,7 +1493,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_b6769785-7b1c-4c4e-a3ab-7173f6f71166', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_b993c56a-d0f1-4e71-b411-5760ccec0b6e', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1550,7 +1562,7 @@ gmsh.hsize=1e-4</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="ploty_70492bf1-37d4-476a-ac79-53015a479126"></div>
+<div id="ploty_acfe598d-ce90-4ae1-a5a0-35e1c4d8e33a"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1591,7 +1603,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_70492bf1-37d4-476a-ac79-53015a479126', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_acfe598d-ce90-4ae1-a5a0-35e1c4d8e33a', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1659,7 +1671,7 @@ const layout = {
 </tr>
 </tbody>
 </table>
-<div id="ploty_cf0572b6-d9e0-47b2-b0e8-e9ee43390d34"></div>
+<div id="ploty_458303d5-04b2-4027-b57a-ad044605b8f6"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1700,7 +1712,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_cf0572b6-d9e0-47b2-b0e8-e9ee43390d34', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_458303d5-04b2-4027-b57a-ad044605b8f6', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1872,7 +1884,7 @@ order=2</code></pre>
 </tr>
 </tbody>
 </table>
-<div id="ploty_1fb9411d-3d3d-4ed8-b8ff-b9d35efc0f11"></div>
+<div id="ploty_79340a93-1f5a-4bb7-853c-2d14d811dbfb"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -1913,7 +1925,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_1fb9411d-3d3d-4ed8-b8ff-b9d35efc0f11', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_79340a93-1f5a-4bb7-853c-2d14d811dbfb', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)
@@ -1982,7 +1994,7 @@ velocity-convection={0,(2e-3+2e-3&lt;x)*(x&lt;2e-3+4e-3)*1e-3*(3/2/(4e-3-2e-3))*
 </tr>
 </tbody>
 </table>
-<div id="ploty_62621822-5a2c-434d-8e72-a5626b339fc5"></div>
+<div id="ploty_a4f92d13-1f22-463e-8bb1-78e94f95f6a0"></div>
 <script>
   d3.csv("https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download")
     .then((d) => {
@@ -2023,7 +2035,7 @@ const layout = {
   title: 'Temperature'
 }
 
-      Plotly.newPlot('ploty_62621822-5a2c-434d-8e72-a5626b339fc5', data, layout, { showLink: false, responsive: true })
+      Plotly.newPlot('ploty_a4f92d13-1f22-463e-8bb1-78e94f95f6a0', data, layout, { showLink: false, responsive: true })
     })
     .catch((err) => {
       console.log('Unable to get data', err)

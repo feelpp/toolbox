@@ -325,6 +325,18 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="cfd/stokes_boundary_layer/index.html">Oscillating Stokes layer</a>
   </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="cfd/backwardstep/index.html">Backward-facing steps</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="cfd/laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="cfd/backwardstep/elman.html">Planar channel and square duct</a>
+  </li>
+</ul>
+  </li>
 </ul>
   </li>
 </ul>
@@ -570,13 +582,16 @@ fpp run fluid cavity-coarse --output feelppdb/cavity-coarse</code></pre>
 <div class="sect2">
 <h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>2.3. Backward-facing step</h3>
 <div class="paragraph">
-<p>Start with the <a href="cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">velocity profiles</a> at a Reynolds number of 389 on two meshes.
-The third command uses 1,095 and a higher iteration limit.</p>
+<p>Start with the <a href="cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">velocity profiles</a> at a Reynolds number of 389 on two structured meshes.
+The two adapted variants keep the same physics and refine the wall and step at import.
+The extended run at 1,095 uses a higher iteration limit.</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid step-389-1-profile
 fpp run fluid step-389-2-profile
+fpp run fluid step-389-adapt-a
+fpp run fluid step-389-adapt-b
 fpp run fluid step-1095-1-extended</code></pre>
 </div>
 </div>
@@ -593,6 +608,17 @@ fpp run fluid step-300.305306122449-1-profile
 fpp run fluid step-349.97061224489795-1-profile
 fpp run fluid step-496.7379591836734-1-profile
 fpp run fluid step-632.2138775510205-1-longpicard</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Compare the <a href="cfd/backwardstep/elman.html" class="xref page">planar channel and square duct</a> on two meshes each.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid step-elman-2d-a
+fpp run fluid step-elman-2d-b
+fpp run fluid step-elman-3d-a
+fpp run fluid step-elman-3d-b</code></pre>
 </div>
 </div>
 </div>
