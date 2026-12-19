@@ -1,0 +1,5 @@
+= Cited works
+:page-cited-by:
+:page-description: Find where a publication is cited across the Feel++ manuals.
+
+Select a page title to read its reference or an occurrence to jump to the cited passage.

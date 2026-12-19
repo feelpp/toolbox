@@ -1,0 +1,62 @@
+[
+  {
+    "DOI": "10.1016/0001-6160(61)90182-1",
+    "author": [
+      {
+        "family": "Cahn",
+        "given": "John W."
+      }
+    ],
+    "container-title": "Acta Metallurgica",
+    "id": "cahn1961",
+    "issue": "9",
+    "issued": {
+      "date-parts": [
+        [
+          1961,
+          9
+        ]
+      ]
+    },
+    "page": "795-801",
+    "title": "On spinodal decomposition",
+    "type": "article-journal",
+    "volume": "9"
+  },
+  {
+    "DOI": "10.1063/1.1744102",
+    "author": [
+      {
+        "family": "Cahn",
+        "given": "John W."
+      },
+      {
+        "family": "Hilliard",
+        "given": "John E."
+      }
+    ],
+    "container-title": "The Journal of Chemical Physics",
+    "id": "cahnHilliard1958",
+    "issue": "2",
+    "issued": {
+      "date-parts": [
+        [
+          1958,
+          2,
+          1
+        ]
+      ]
+    },
+    "page": "258-267",
+    "title": "Free Energy of a Nonuniform System. I. Interfacial Free Energy",
+    "type": "article-journal",
+    "volume": "28"
+  },
+  {
+    "URL": "https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/demos/demo_cahn-hilliard.html",
+    "container-title": "DOLFINx 0.10.0.post5 documentation",
+    "id": "dolfinxCahnHilliard",
+    "title": "Cahn-Hilliard equation",
+    "type": "webpage"
+  }
+]

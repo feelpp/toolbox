@@ -55,6 +55,24 @@ for (const name of fragments) {
 }
 assert.deepEqual([...expected], [], 'Pages missing from search')
 
+// Check the repeated citation and the links back to both passages.
+const article = '/toolboxes/latest/cfpdes/cahn-hilliard/index.html'
+const works = '/toolboxes/latest/cited-by.html'
+for (const url of [article, works]) {
+  const { content } = pages.get(url)
+  assert.match(content, /Acta Metallurgica/)
+  assert.doesNotMatch(content, /↩|Return to citation|Occurrence 1/)
+}
+const html = readFileSync(join(site, article), 'utf8')
+const bibliography = readFileSync(join(site, works), 'utf8')
+assert.deepEqual([...html.matchAll(/class="citation"[^>]*>\[(\d+)\]/g)].map(m => m[1]), ['1', '2', '3', '1'])
+for (const id of ['cahnHilliard1958-1', 'dolfinxCahnHilliard-1', 'cahn1961-1', 'cahnHilliard1958-2']) {
+  assert(html.includes(`href="#cite-${id}"`), `Missing return link for ${id}`)
+  assert(bibliography.includes(`cfpdes/cahn-hilliard/index.html#cite-${id}"`), `Missing occurrence for ${id}`)
+}
+assert(!readdirSync(site, { recursive: true }).some(name => /(^|[/\\])references\.(csl|lock)\.json$/.test(name)),
+  'The bibliography and key registry must stay out of public assets')
+
 // Check body text that a search limited to navigation titles would miss.
 const study = pages.get('/toolboxes/latest/cfpdes/skew-supg/index.html')
 assert.match(study.content, /skew-shock-fine/)
