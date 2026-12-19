@@ -241,6 +241,34 @@
     "volume": "35"
   },
   {
+    "DOI": "10.1137/050624133",
+    "author": [
+      {
+        "family": "Ern",
+        "given": "A."
+      },
+      {
+        "family": "Guermond",
+        "given": "J. L."
+      }
+    ],
+    "container-title": "SIAM Journal on Numerical Analysis",
+    "id": "ernGuermond2006",
+    "issue": "2",
+    "issued": {
+      "date-parts": [
+        [
+          2006,
+          1
+        ]
+      ]
+    },
+    "page": "753-778",
+    "title": "Discontinuous Galerkin Methods for Friedrichs' Systems. I. General theory",
+    "type": "article-journal",
+    "volume": "44"
+  },
+  {
     "DOI": "10.1002/fld.953",
     "author": [
       {

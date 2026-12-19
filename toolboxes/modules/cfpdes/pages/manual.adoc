@@ -1,49 +1,41 @@
 = Configure coefficient form PDEs
 :stem: latexmath
 :page-tags: manual
-:description: Coefficient Form PDEs toolbox Manual
+:description: Configure fields, boundary markers, time integration, stabilization and coupled Newton solves with CFPDE inputs.
 :page-illustration: pass:[toolboxes::manual.svg]
-:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/coefficientformpdes/__init__.py
+:cf-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:cf-code: {cf-src}/feel/feelmodels/coefficientformpdes
+:cf-cases: {cf-src}/coefficientformpdes/cases
 :page-parent: index.adoc
 
-xref:index.adoc[← CFPDE gallery]
+xref:index.adoc[← CFPDE gallery] · xref:theory.adoc[Theory] · xref:coefficientformpdes.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 [.lead]
-Name each equation, select its unknown and specify the coefficients that enter the weak form.
-
-Browse the xref:case-catalog.adoc[examples and input files] for this model.
+Start with the Bratu problem on a square. Use its equation name to connect the model, boundary markers and solver settings, then add a second field or a time derivative.
 
 [[input-map]]
-== Configure the CFPDE example
+== Map a model to JSON and CFG
 
-xref:theory.adoc[Equations and conditions] · xref:unit-square.adoc[Bratu and transport] · xref:case-catalog.adoc[All inputs]
-
-Start with the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg[complete CFG] and the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json[matching JSON].
-In +[cfpdes]+, `filename` selects the model relative to the CFG directory (`$cfgdir`).
-Dots below identify nested JSON keys. A bracketed prefix identifies the CFG section.
+The {cf-src}/coefficientformpdes/main.cpp#L52-L74[Feel++ v0.112.0 driver] reads the dimension from the CFG and the {cf-code}/coefficientformpdes.cpp#L44-L71[model setup] selects the basis of each field from the JSON.
+Set `case.dimension` before the first section. It defaults to 3, so a square needs an explicit 2.
+Use `filename` under +[cfpdes]+ to load a model relative to the CFG directory (`$cfgdir`).
 
 [cols="2,4,5",options="header",role="striped compact config-map"]
 |===
-|Quantity |JSON path or CFG option |Value and interpretation
-|Equation |`Models.cfpdes.equations` |Select `equation1`. The same name must identify its setup and boundary data.
-
-|Unknown |`Models.equation1.setup.unknown` |The continuous P1 field `solution` has symbol `u`. Expressions refer to `equation1_u`.
-
-|Diffusion and source |`Models.equation1.setup.coefficients` |Together `c=-1` and `f=-exp(equation1_u):equation1_u` give the Bratu equation with a positive exponential source after sign reversal.
-
-|Mesh |`Meshes.cfpdes.Import` |The file `square.geo` uses a target size of 0.03. The active material covers `Omega`.
-
-|Value |`BoundaryConditions.equation1.Dirichlet.mybc` |Prescribe zero on `Left`, `Bottom`, `Right` and `Top`. The group label `mybc` can differ from the actual markers.
-
-|Iteration |+[cfpdes]+ `solver` |Use Newton for the nonlinear reaction and inspect the residual before extracting the peak.
-
-|Output |`PostProcess.cfpdes.Exports.fields` |The input requests all fields. Locate the maximum in the exported solution, then compare it on a finer grid.
-
+|To change |Edit |What to check
+|The domain |`Meshes.cfpdes.Import` and `Materials` |The geometry has the requested dimension. Cell markers identify the material regions.
+|The physics |xref:manual.adoc#_system_of_pdes[`Models.cfpdes.equations`] and `Models.<id>.setup` |Every selected equation has an unknown, a xref:manual.adoc#_finite_element_approximation[basis] and xref:manual.adoc#_coefficients[coefficients] of the right shape.
+|The data |xref:manual.adoc#_boundary_conditions[`BoundaryConditions`] and xref:manual.adoc#_initial_conditions[`InitialConditions`] |Match equation names and markers. Initial fields also use the unknown name.
+|The discretization |+[cfpdes.<id>]+ and +[ts]+ |Choose the xref:manual.adoc#_time_scheme[scheme] and xref:manual.adoc#_stabilized_finite_element_methods[stabilization] for each equation. The time grid is shared.
+|The solve |+[cfpdes]+ `solver` |Check xref:manual.adoc#solver-choice[how field dependencies are linearized].
+|The output |`PostProcess.cfpdes` and +[exporter]+ |Select xref:manual.adoc#outputs[fields and sampling] for the comparison.
 |===
 
 === Read the two files together
 
-The excerpts below show selected entries for xref:unit-square.adoc[Bratu and transport]. Keep the remaining model, mesh and output sections in the full files.
+[[release-case]]
+Open {cf-cases}/bratu/square/bratu.cfg[bratu.cfg] and {cf-cases}/bratu/square/bratu.json[bratu.json] side by side.
+The following excerpts keep the solver and model settings. Retain the mesh, material, boundary and export sections of the full case.
 
 [source,ini]
 ----
@@ -78,30 +70,18 @@ solver=Newton
 }
 ----
 
-See the shared xref:ROOT:modeling-analysis-using-json-files.adoc[JSON model guide] for expressions and material regions and the xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG guide] for option prefixes.
+Here `equation1` identifies the equation, `solution` names the stored field and `u` supplies its symbol.
+The suffix in `-exp(equation1_u):equation1_u` tells the expression parser that the source depends on this field.
+With `c=-1` the equation reads stem:[\Delta u=-\exp(u)]. Changing only one sign changes the problem.
+The model uses `square.geo` with `hsize=0.03`, material marker `Omega` and zero on `Left`, `Bottom`, `Right` and `Top`.
+Follow the xref:theory.adoc#_nonlinear_diffusion_example[Newton derivative] or go to the xref:manual.adoc#cfpdes-bratu[recorded run].
 
-[[release-case]]
-== Bratu problem
+include::partial$introduction.adoc[]
 
-[cols="1,2",options="header",role="striped compact"]
-|===
-|Model |Setting and source
+== Run the two square problems
 
-|Unknown and basis
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json[JSON file] lists `equation1` in `Models.cfpdes.equations`. Its `setup.unknown` selects `Pch1`, names the field `solution` and gives it the symbol `u`.
-
-|Source
-|The coefficients are `c=-1` and `f` given by `-exp(equation1_u)` with the suffix `:equation1_u`. The suffix declares the field dependency. `BoundaryConditions` → `equation1` → `Dirichlet` sets zero on all four sides.
-
-|Solver
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg[CFG file] selects `case.dimension=2`, `filename` in `[cfpdes]` set to `$cfgdir/bratu.json` and `cfpdes.solver=Newton`.
-|===
-
-See xref:theory.adoc[the governing equations] and xref:coefficientformpdes.adoc[the command reference].
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/main.cpp[C++ driver] selects the compiled variants.
-The {python-source}[`cfpdes` factory] is imported from `feelpp.toolboxes.cfpdes` when the binding is installed.
-
-See the xref:toolbox.adoc[Bratu configuration] for a minimal model block.
+Compare xref:unit-square.adoc[Bratu and transport] using their own inputs, mesh and output directory.
+See xref:toolbox.adoc[Bratu configuration] for the minimal model block.
 
 include::ROOT:partial$fpp-run.adoc[]
 
@@ -159,8 +139,6 @@ https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9fc/download[Dow
 https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9f6/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bb9f9/download[Run details and checksums (JSON)]
 
 Open `cfpdes.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/coefficientformpdes/adr/FrancaValentin/advection_skew/case1/np_1/` after a default run.
-
-include::partial$introduction.adoc[]
 
 ++++
 <link rel="stylesheet" href="_attachments/gallery/manual.css">
