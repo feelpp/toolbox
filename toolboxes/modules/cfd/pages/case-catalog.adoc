@@ -67,7 +67,7 @@ xref:backwardstep/index.adoc[Flow separation and reattachment over backward-faci
 
 Compare pressure loss and velocity profiles for the specified inlet and outlet conditions.
 
-xref:pipestokes/index.adoc[Stokes flow in a pipe] · xref:stokes_boundary_layer/index.adoc[Stokes Boundary Layer Benchmark]
+xref:pipestokes/index.adoc[Stokes flow in a pipe] · xref:stokes_boundary_layer/index.adoc[Flow above an oscillating plate (Stokes’ second problem)]
 
 .Solver inputs
 * anchor:solver-nonnewtonian-pipe-cfd[]link:{solver-src}/toolboxes/fluid/cases/nonnewtonian_pipe/cfd.cfg[cfd.cfg] · 2D · link:{solver-src}/toolboxes/fluid/cases/nonnewtonian_pipe/cfd.json[cfd.json]
