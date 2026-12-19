@@ -1,0 +1,403 @@
+= Lid-driven cavity flow from Re = 100 to 20,000
+:page-parent: index.adoc
+:tags: benchmark
+:page-illustration: lid-driven-cavity/sweep.png
+:description: Move the lid of a square or a cube. Track the main vortex as viscosity falls, check velocity profiles and follow startup at Re = 10,000.
+:stem: latexmath
+:cases: fpp/v0.112.0/fluid
+:fluid-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:cavity-files: https://girder.math.unistra.fr/api/v1/file
+
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Fluid command] · xref:case-catalog.adoc#solver-lid-driven-cavity-cfd2d[Original case]
+
+[.lead]
+Slide the top wall to the right while keeping every other wall fixed.
+The fluid travels down the right side, returns along the floor and rises on the left.
+Where does this clockwise circulation turn, and how long does the lid take to set the interior in motion?
+
+.The dots mark the main vortex on the same 4,766 triangles. Reducing the viscosity moves its centre down and to the left. Smaller vortices appear near the corners.
+image::lid-driven-cavity/sweep.png[alt="At Reynolds numbers 100, 1000 and 10000 the vortex centres move from the upper right towards the middle of the square.",link=self]
+
+xref:attachment$lid-driven-cavity/index.html[Open the flow explorer] · <<run,Run with fpp>> · <<profiles,Compare centreline velocities>> · <<data,Download the data>>
+
+++++
+<div style="container-type:inline-size"><iframe src="../_attachments/lid-driven-cavity/index.html" title="Lid-driven cavity velocity, pressure and startup in a square and a cube" loading="lazy" style="border:0;width:100%;height:1050px;height:clamp(1120px,calc(1740px - 84cqw),1490px)"></iframe></div>
+++++
+
+Start with the steady square at Re = 100. Select *Horizontal velocity* to find the return flow.
+Increase Re, keeping the mesh fixed, then change the mesh while keeping Re fixed.
+In the steady profile chart, compare the computed line with circles from Ghia et al. and triangles from Erturk et al.
+At Re = 10,000 both sets of reference points are available.
+For the startup runs, move the time slider to the end of lid acceleration at stem:[t=0.25].
+In the cube, the middle plane shows the full speed. Its lines follow the instantaneous velocity projected onto that plane.
+A particle can move out of the plane.
+
+[[run]]
+== Run a Reynolds number sweep
+
+Follow the xref:ROOT:fpp-studies.adoc[launcher guide] first.
+Run in a fresh directory. The first command checks which inputs and solver the launcher will use.
+
+[source,bash]
+----
+fpp run fluid cavity-100 --dry-run
+fpp run fluid cavity-100
+----
+
+Each run sets a constant viscosity. Continue the sweep on the same mesh with independent steady solves.
+Each output goes into a separate directory. A nonlinear iteration never advances the physical clock.
+
+[source,bash]
+----
+fpp run fluid cavity-400
+fpp run fluid cavity-coarse
+fpp run fluid cavity-3200-ramp
+fpp run fluid cavity-5000-ramp
+fpp run fluid cavity-7500-ramp
+fpp run fluid cavity-10000
+----
+
+To repeat the spatial checks, run the additional steady meshes below.
+Both original Re = 1,000 inputs specify the same directory in their CFG files, so give the second one a separate destination.
+
+[source,bash]
+----
+fpp run fluid cavity-2d --output ./cavity-1000-fine
+fpp run fluid cavity-10000-fine
+----
+
+To continue beyond the Ghia tables, switch to a denser mesh near the walls.
+
+[source,bash]
+----
+fpp run fluid cavity-15000-fine
+fpp run fluid cavity-20000-fine
+----
+
+Finally start the square and the cube from rest at the same target Re = 10,000.
+
+[source,bash]
+----
+fpp run fluid cavity-start-2d
+fpp run fluid cavity-start-2d-fine
+fpp run fluid cavity-start-2d-finer
+fpp run fluid cavity-start-3d
+fpp run fluid cavity-start-3d-fine
+----
+
+To schedule a case on a cluster with a native installation, use a shared working directory.
+
+[source,bash]
+----
+fpp run fluid cavity-start-3d --runtime native --slurm sbatch --time 00:10:00
+----
+
+The reference calculations used the packaged Fluid solver on Ubuntu 24.04 with one MPI rank and one CPU per job.
+The two original Re = 1,000 jobs requested 4 GiB each. Other jobs requested 16 GiB each.
+The wall time limit was ten minutes. The xref:attachment$lid-driven-cavity/comparison.csv[run table] gives elapsed times and requested memory. Peak memory was unavailable.
+
+Look under the directory displayed by the dry run in `feelppdb/toolboxes/fluid/lid-driven-cavity/` unless you supplied a new location with `--output`.
+Open `np_1/fluid.exports/Export.case` in ParaView.
+The solver stores measurements in `np_1/fluid.measures/`.
+
+[[model]]
+== What drives the flow?
+
+Let stem:[L] be the side length, stem:[U] the final lid speed, stem:[\rho] the density and stem:[\mu] the dynamic viscosity.
+Divide coordinates by stem:[L], velocities by stem:[U], pressure by stem:[\rho U^2] and time by stem:[L/U].
+In the resulting unit square or cube, write stem:[\mathbf u=(u,v)] in two dimensions and stem:[\mathbf u=(u,v,w)] in three.
+For a Newtonian fluid with no body force the xref:theory.adoc[incompressible equations] become
+
+[stem]
+++++
+\partial_t\mathbf u+\nabla\cdot(\mathbf u\otimes\mathbf u)
+-\frac{1}{\mathrm{Re}}\Delta\mathbf u+\nabla p=0,
+\qquad \nabla\cdot\mathbf u=0,
+\qquad \mathrm{Re}=\frac{\rho U L}{\mu}.
+++++
+
+For the steady sweep, drop the time derivative.
+The top wall moves with unit speed in the positive stem:[x] direction.
+For startup the fluid begins at rest with zero gauge pressure. The lid speed is
+stem:[a(t)=(1-\cos(4\pi t))/2] up to stem:[t=0.25], then stem:[a(t)=1].
+This fixes the final Reynolds number while the instantaneous lid speed rises.
+
+[cols="2,3,4",options="header"]
+|===
+|Part |Boundary data |JSON or CFG setting
+|Lid at stem:[y=1] |stem:[\mathbf u=a(t)\mathbf e_x] inside the moving face |Set the velocity expression for `moving-wall` under `BoundaryConditions.fluid.velocity`.
+|Sides and bottom |Zero velocity. In the cube the end walls at stem:[z=0,1] are also fixed. |Prescribe zero on `noslip-wall`.
+|Rim of the lid |Fix the two corner points of the square or the four edges of the cube. |The `noslip-corner` marker sets zero velocity at the shared boundary.
+|Pressure |The sealed cavity has no pressure outlet. Only pressure differences drive the flow. |Use `define-pressure-cst=1` in the Fluid section for the algebraic pressure constraint.
+|===
+
+Velocity changes abruptly where the lid meets a fixed wall.
+Use interior velocity profiles to compare runs. A peak stress at a corner depends strongly on how the mesh resolves this jump.
+
+=== Match the model to the inputs
+
+The xref:ROOT:attachment${cases}/cavity-10000/cfd2d.json[steady model] uses the conservative form of Navier–Stokes.
+Set `Parameters.Re` to choose viscosity while keeping density and the geometry unchanged.
+
+[source,json]
+----
+{
+  "Models": {"fluid": {"setup": {"equation": "Navier-Stokes", "formulation": "conservative"}}},
+  "Parameters": {"Re": 10000},
+  "Materials": {"Fluid": {"rho": "1", "mu": "1/Re:Re"}}
+}
+----
+
+Keep the remaining parameters for mesh adaptation when modifying this extract.
+The xref:ROOT:attachment${cases}/cavity-10000/cfd2d.cfg[steady CFG] selects a direct linear solve and streamline upwind stabilization.
+The {fluid-source}/fluid/main_fm.cpp[driver] uses continuous quadratic velocity and linear pressure on straight triangles by default (`P2P1G1`).
+Newton's method uses pseudo-transient continuation.
+The {fluid-source}/feel/feelmodels/fluid/fluidmechanicsassemblyjacobian.hpp#L355-L385[regularization] adds the velocity mass matrix divided by a pseudo-time increment to the Jacobian.
+The steady residual still describes a stationary problem.
+The {fluid-source}/feel/feelmodels/modelcore/modelalgebraicfactory.cpp#L1586-L1606[EXPur update] changes this increment using the accepted line-search step.
+
+At Re = 10,000 the initial pseudo-time increment `delta0` is 10.
+For cases ending in `-ramp`, backtracking failed from rest. Their CFG files request full Newton steps, `snes-line-search-type=basic`, with an initial increment of 0.06 and a growth factor of 1.1.
+Only steady runs meeting a relative residual tolerance of 10⁻⁸ appear below.
+
+For startup, inspect the xref:ROOT:attachment${cases}/cavity-start-2d/cfd2d.cfg[time controls] and xref:ROOT:attachment${cases}/cavity-start-3d/cfd3d.json[cube inputs].
+Both dimensions use a semi-implicit scheme, BDF with requested order two, linear velocity and pressure (`P1P1G1`), and SUPG–PSPG stabilization.
+The basis and time integrator differ from the stationary comparison.
+Use the startup records to compare initial motion at the same time and mesh family.
+
+[[profiles]]
+== How far does the vortex move?
+
+For each stationary solution, find the clockwise zero of the velocity interpolated from the triangle vertices in the central part of the cavity.
+The two minima below use 100 solver samples on each centreline.
+They measure how fast fluid returns to the left along stem:[x=0.5] and descends on the right along stem:[y=0.5].
+All velocities are fractions of the lid speed.
+
+[cols="1,1,1,1,1,1,1",options="header"]
+|===
+|Re |Triangles |Core stem:[x] |Core stem:[y] |Min stem:[u] |Min stem:[v] |Largest gap
+|100 |4,766 |0.61483 |0.73750 |-0.21402 |-0.25367 |0.00798
+|400 |4,766 |0.55420 |0.60549 |-0.32863 |-0.45340 |0.00606
+|1,000 |4,766 |0.53082 |0.56528 |-0.38809 |-0.52767 |0.01650
+|1,000 |64,820 |0.53082 |0.56523 |-0.38819 |-0.52675 |0.01618
+|3,200 |4,766 |0.51794 |0.54040 |-0.43428 |-0.56467 |0.04564
+|5,000 |4,766 |0.51531 |0.53525 |-0.44481 |-0.57183 |0.02327
+|7,500 |4,766 |0.51372 |0.53154 |-0.45376 |-0.57351 |0.02260
+|10,000 |4,766 |0.51272 |0.52955 |-0.45759 |-0.57555 |0.03081
+|10,000 |6,824 |0.51209 |0.52997 |-0.45539 |-0.57977 |0.03366
+|===
+
+The last column compares six positions on each line with the numerical reference of https://doi.org/10.1016/0021-9991(82)90058-4[Ghia, Ghia and Shin, Journal of Computational Physics 48 (1982), 387–411, Tables I and II].
+Interpolate the solver samples linearly to each selected station and take the largest absolute difference across both velocity components.
+The comparison includes sampling error and the resolution of the original calculation.
+The reference tables end at Re = 10,000.
+The largest gap on the common mesh occurs at Re = 3,200 on the horizontal line, close to the right wall.
+At stem:[x=0.9688] the interpolation gives stem:[v=-0.43581] and the reference gives stem:[v=-0.39017].
+The downward flow there differs by 4.56% of the lid speed.
+
+The xref:attachment$lid-driven-cavity/profiles.csv[centreline profiles] contain the quadratic finite-element velocities evaluated by Fluid, including the edge degrees of freedom.
+The xref:attachment$lid-driven-cavity/validation.csv[station comparisons] give both values and the signed difference.
+The interactive view uses the exported vertex values, which omit the quadratic edge data.
+
+Read the horizontal velocity on the vertical line at stem:[x=0.5] and the vertical velocity on the horizontal line at stem:[y=0.5].
+Each circle marks one Ghia reference value at its published position. The lines join solver samples at the same Reynolds number.
+When two meshes share a row, their curves share the same reference points.
+
+image::lid-driven-cavity/profiles.png[alt="Ghia reference circles over the two computed velocity profiles at Reynolds numbers 100, 400, 1000 and 3200.",link=self]
+
+image::lid-driven-cavity/profiles-ghia.png[alt="Ghia reference circles over the two computed velocity profiles at Reynolds numbers 5000, 7500 and 10000.",link=self]
+
+.Largest absolute difference from Ghia et al. per mesh, reported as Feel++ minus reference in units of lid speed
+[cols="1,1,2,1,1,1",options="header"]
+|===
+|Re |Cells |Location |Feel++ |Ghia |Difference
+|100 |4,766 |stem:[v(0.8047,0.5)] |-0.25331 |-0.24533 |-0.00798
+|400 |4,766 |stem:[v(0.9453,0.5)] |-0.23453 |-0.22847 |-0.00606
+|1,000 |4,766 |stem:[v(0.9453,0.5)] |-0.40838 |-0.39188 |-0.01650
+|1,000 |64,820 |stem:[v(0.9453,0.5)] |-0.40806 |-0.39188 |-0.01618
+|3,200 |4,766 |stem:[v(0.9688,0.5)] |-0.43581 |-0.39017 |-0.04564
+|5,000 |4,766 |stem:[u(0.5,0.9766)] |0.50550 |0.48223 |+0.02327
+|7,500 |4,766 |stem:[v(0.9688,0.5)] |-0.56118 |-0.53858 |-0.02260
+|10,000 |4,766 |stem:[v(0.9688,0.5)] |-0.57383 |-0.54302 |-0.03081
+|10,000 |6,824 |stem:[v(0.9688,0.5)] |-0.57668 |-0.54302 |-0.03366
+|===
+
+=== Re = 15,000 and 20,000 · Continue on a denser mesh
+
+Both high-Re runs failed on the 4,766-triangle mesh with interior target `hfar=0.04`.
+Reducing `hfar` to 0.03 gave stationary solutions for both Reynolds numbers.
+On the intermediate mesh (`hfar=0.035`), the Newton line search failed at iteration 98 for Re = 15,000 and 64 for Re = 20,000.
+A finer mesh (`hfar=0.027`) at Re = 20,000 also led to a line search failure, at iteration 71 with a residual norm of about stem:[10^{-5}].
+The table includes only successful solves.
+
+The residual measures convergence of the discrete equations on each individual mesh.
+A mesh convergence study would need consistent changes in the profiles and recirculation across additional successful refinements.
+
+[cols="1,1,1,1,1,1,2",options="header"]
+|===
+|Re |Triangles |Interior target |Core stem:[x] |Core stem:[y] |Iterations |Residual
+|15,000 |6,824 |0.030 |0.51076 |0.52790 |70 |stem:[6.672\times 10^{-8}]
+|20,000 |6,824 |0.030 |0.50982 |0.52687 |84 |stem:[1.135\times 10^{-7}]
+|===
+
+At Re = 15,000 the run on 6,824 triangles uses an initial pseudo-time increment of 10.
+At Re = 20,000 the corresponding run starts at 50.
+Changing this increment affects Newton's path to the stationary solution.
+It leaves the viscosity specified in the model unchanged.
+
+The vortex centre moves less than 0.0015 cavity widths between the two runs on 6,824 triangles.
+The upper left recirculation is more conspicuous in a close view of the corner.
+The xref:attachment$lid-driven-cavity/profiles.csv[profiles] use the same coordinates as the sweep.
+The Ghia tables stop at Re = 10,000.
+
+For an independent comparison, https://onlinelibrary.wiley.com/doi/10.1002/fld.953[Erturk, Corke and Gökçöl (2005), Tables VI and VII] report steady solutions on a 601 × 601 grid.
+At Re = 20,000 the horizontal velocity on the 6,824 triangles is −0.02385 at the centre, compared with −0.0234 in their table.
+At stem:[x=0.5, y=0.97] the corresponding values are 0.52041 and 0.4985.
+The gap is almost fifty times larger near the lid than at the centre.
+The xref:attachment$lid-driven-cavity/erturk.csv[second comparison] reports three stations on each line at Re = 10,000, 15,000 and 20,000.
+
+The triangles show values from Erturk and colleagues at the same stations for each mesh.
+Re = 10,000 appears in both comparisons. The sources use different sets of stations.
+
+image::lid-driven-cavity/profiles-erturk.png[alt="Erturk reference triangles over the two computed velocity profiles at Reynolds numbers 10000, 15000 and 20000.",link=self]
+
+.Largest absolute difference from Erturk et al. per mesh, reported as Feel++ minus reference in units of lid speed
+[cols="1,1,2,1,1,1",options="header"]
+|===
+|Re |Cells |Location |Feel++ |Erturk |Difference
+|10,000 |4,766 |stem:[u(0.5,0.97)] |0.49953 |0.48910 |+0.01043
+|10,000 |6,824 |stem:[u(0.5,0.97)] |0.49733 |0.48910 |+0.00823
+|15,000 |6,824 |stem:[u(0.5,0.97)] |0.51115 |0.49690 |+0.01425
+|20,000 |6,824 |stem:[u(0.5,0.97)] |0.52041 |0.49850 |+0.02191
+|===
+
+image::lid-driven-cavity/corner.png[alt="Upper left quarter of the square at Reynolds numbers 10000, 15000 and 20000 on one common mesh. The flow recirculates just below the moving wall.",link=self]
+
+[[mesh]]
+== Which features depend on the mesh?
+
+The xref:ROOT:attachment${cases}/cavity-coarse/cfd2d.geo[square geometry] starts with 80 points along each side.
+The {fluid-source}/feel/feelmodels/modelcore/modelmeshes.cpp#L691-L702[mesh initialisation] computes the wall distance and remeshes once after import, before solving.
+Keep the same mesh at every subsequent step of each startup calculation.
+Under `Meshes.fluid.DistanceToRange`, include both moving and stationary walls.
+Let stem:[d] be the normalized distance to these walls, zero at a wall and one at the interior maximum.
+With stem:[H] set by `hfar`, the metric targets
+
+[stem]
+++++
+h(d)=H/5+(H-H/5)\min(d/0.2,1).
+++++
+
+For example, the following extract from the xref:ROOT:attachment${cases}/cavity-10000-fine/cfd2d.json[second square mesh] gives an interior target of 0.03 and a wall target of 0.006.
+The wall distance enters through the named field in `Parameters`.
+
+[source,json]
+----
+{
+  "hfar": 0.03,
+  "hclose_wall": "hfar/5:hfar",
+  "d2r_bounded_wall": "min(meshes_fluid_distanceToRange_wall_normalized_min_max,0.2)/0.2:meshes_fluid_distanceToRange_wall_normalized_min_max",
+  "mymetric_wall": "hclose_wall+(hfar-hclose_wall)*d2r_bounded_wall:hclose_wall:hfar:d2r_bounded_wall"
+}
+----
+
+Set `Meshes.fluid.MeshAdaptation.metric` to `mymetric_wall:mymetric_wall` and use the `after_import` event.
+Changing stem:[H] controls the interior size and the spacing near the lid and corners together.
+The actual height normal to the lid is the distance from each boundary triangle's opposite vertex to its lid edge.
+In the cube, use the vertex opposite each triangular lid face.
+
+=== Re = 1,000 · Compare the walls
+
+Going from 4,766 to 64,820 triangles changes the main vortex position by 0.000055 cavity widths.
+The largest absolute changes across the 100 samples are 0.000529 for stem:[u] and 0.000922 for stem:[v].
+The median first height at the lid changes from 0.00824 to 0.00193.
+
+Even with more than thirteen times as many triangles, the largest difference between the two computed profiles stays below 0.1% of the lid speed. The largest difference from the Ghia stations remains above 1.6%.
+
+image::lid-driven-cavity/remesh-1000.png[alt="Upper right corner meshes and velocity profiles next to the lid and right wall at Reynolds number 1000.",link=self]
+
+=== Re = 10,000 · Compare the walls
+
+Going from 4,766 to 6,824 triangles changes the main vortex position by 0.000757 cavity widths.
+The largest absolute changes across the 100 samples are 0.008369 for stem:[u] and 0.015304 for stem:[v].
+The median first height at the lid changes from 0.00824 to 0.00793.
+
+The core moves only slightly, but the profiles respond more strongly to the mesh than at Re = 1,000. The largest gap to Ghia grows on the second mesh. A finer grid alone need not reproduce a historical calculation more closely.
+
+image::lid-driven-cavity/remesh-10000.png[alt="Upper right corner meshes and velocity profiles next to the lid and right wall at Reynolds number 10000.",link=self]
+
+=== Cube · Separate lid spacing from wall-normal resolution
+
+The xref:ROOT:attachment${cases}/cavity-start-3d/cfd3d.geo[cube geometry] starts with 13 points per axis clustered towards both ends.
+The first row of tetrahedra has a height of 0.01529.
+The xref:ROOT:attachment${cases}/cavity-start-3d-fine/cfd3d.json[adapted cube] requests MMG after import with distance to the lid. Its target grows from 0.03 at the lid to 0.15 at a distance of 0.20. The original mesh already has thin layers normal to the walls. Remeshing adds many faces on the lid while increasing the median first height from 0.01529 to 0.02178.
+
+The recorded JSON lists the rim under `required_markers`. The {fluid-source}/feel/feelmodels/modelcore/modelmeshadaptation.cpp#L174-L180[remesher interface] passes only cell and face markers to MMG. The rim is a curve in three dimensions. Its vertex count changes from 48 to 132. Checking the exported velocities confirms that every rim vertex stays fixed throughout both runs.
+
+[[startup]]
+== What happens when the lid starts moving?
+
+The solver takes steps of 0.025 crossing times.
+It records 40 states including rest, with the last common sample at stem:[t=0.975] for the configured upper bound of 1.
+The probes follow the centre and a point 0.03 below the lid, both at stem:[x=0.5] and at mid-span in the cube.
+
+image::lid-driven-cavity/startup.png[alt="Horizontal velocity at the centre and below the moving wall during acceleration and early circulation, with separate curves for each mesh.",link=self]
+
+[cols="1,1,1,1,1,1",options="header"]
+|===
+|Domain |Cells |Lid faces |Median height |Centre stem:[u] |Below lid stem:[u]
+|Square |4,766 |148 |0.00824 |-0.00871 |-0.02193
+|Square |6,824 |158 |0.00793 |-0.00851 |-0.03149
+|Square |14,852 |294 |0.00433 |-0.00842 |-0.00874
+|Cube |10,368 |288 |0.01529 |-0.00754 |0.08871
+|Cube |25,587 |2,968 |0.02178 |-0.01140 |0.22263
+|===
+
+In the square, the centre velocity changes by less than 0.0003 between the first and third meshes. The velocity just below the lid changes nonmonotonically. Its magnitude is largest on the middle mesh. Treat this quantity as sensitive to the spatial resolution.
+In the cube, changing the mesh shifts the near-lid value by 0.13392. A comparison between the square and the cube mixes spatial discretization and end-wall effects.
+
+=== Check probes and wall fluxes
+
+Read `PostProcess.fluid.Measures.Points` in the xref:ROOT:attachment${cases}/cavity-start-3d/cfd3d.json[cube model] to see the coordinates of the probes.
+The cube includes another point at stem:[z=0.25] for an off-centre comparison.
+The solver's `values.csv` contains pressure and velocity components, plus the signed outward flux integrated separately on the moving and fixed walls.
+Both fluxes should vanish because the imposed lid velocity is tangential and the fixed walls have zero velocity.
+
+The xref:attachment$lid-driven-cavity/startup.csv[probe histories] use the solver's measurements at each recorded time.
+Reinterpolating the EnSight vertex fields checks those measurements.
+Across the startup runs the largest absolute probe difference is stem:[2.043\times 10^{-7}]. The maximum absolute net flux on either wall group is stem:[5.300\times 10^{-17}] in scaled units.
+
+[IMPORTANT]
+====
+A converged steady residual gives a candidate equilibrium.
+The startup runs cover less than one crossing time. Assessing stability would require longer, perturbed runs and independent refinement in space and time.
+The calculations use no turbulence closure and establish no DNS resolution claim.
+====
+
+[[data]]
+== Data and reproducibility
+
+Each archive includes a local launcher catalogue, the exact inputs, EnSight fields and solver measurements.
+Extract it into a fresh directory and follow the included instructions to regenerate the figure and viewer data.
+Use the xref:attachment$lid-driven-cavity/comparison.csv[run table] to check recorded states, mesh sizes, timings and residuals.
+
+[cols="2,3",options="header"]
+|===
+|Launcher case |Files on Girder
+|cavity-100 |{cavity-files}/6b25e3f72db54981c18bbf2e/download[PNG] · {cavity-files}/6b25e3f72db54981c18bbf37/download[Recipe] · {cavity-files}/6b25e3f72db54981c18bbf34/download[Inputs and results] · {cavity-files}/6b25e3f72db54981c18bbf31/download[Viewer fields]
+|cavity-400 |{cavity-files}/6b25e3fa2db54981c18bbf97/download[PNG] · {cavity-files}/6b25e3fa2db54981c18bbfa0/download[Recipe] · {cavity-files}/6b25e3fa2db54981c18bbf9d/download[Inputs and results] · {cavity-files}/6b25e3fa2db54981c18bbf9a/download[Viewer fields]
+|cavity-coarse |{cavity-files}/6b25e3fb2db54981c18bbfc4/download[PNG] · {cavity-files}/6b25e3fb2db54981c18bbfcd/download[Recipe] · {cavity-files}/6b25e3fb2db54981c18bbfca/download[Inputs and results] · {cavity-files}/6b25e3fb2db54981c18bbfc7/download[Viewer fields]
+|cavity-2d |{cavity-files}/6b25e3f92db54981c18bbf79/download[PNG] · {cavity-files}/6b25e3f92db54981c18bbf82/download[Recipe] · {cavity-files}/6b25e3f92db54981c18bbf7f/download[Inputs and results] · {cavity-files}/6b25e3f92db54981c18bbf7c/download[Viewer fields]
+|cavity-3200-ramp |{cavity-files}/6b25e3f92db54981c18bbf88/download[PNG] · {cavity-files}/6b25e3fa2db54981c18bbf91/download[Recipe] · {cavity-files}/6b25e3f92db54981c18bbf8e/download[Inputs and results] · {cavity-files}/6b25e3f92db54981c18bbf8b/download[Viewer fields]
+|cavity-5000-ramp |{cavity-files}/6b25e3fa2db54981c18bbfa6/download[PNG] · {cavity-files}/6b25e3fa2db54981c18bbfaf/download[Recipe] · {cavity-files}/6b25e3fa2db54981c18bbfac/download[Inputs and results] · {cavity-files}/6b25e3fa2db54981c18bbfa9/download[Viewer fields]
+|cavity-7500-ramp |{cavity-files}/6b25e3fa2db54981c18bbfb5/download[PNG] · {cavity-files}/6b25e3fb2db54981c18bbfbe/download[Recipe] · {cavity-files}/6b25e3fb2db54981c18bbfbb/download[Inputs and results] · {cavity-files}/6b25e3fb2db54981c18bbfb8/download[Viewer fields]
+|cavity-10000 |{cavity-files}/6b25e3f72db54981c18bbf3d/download[PNG] · {cavity-files}/6b25e3f82db54981c18bbf46/download[Recipe] · {cavity-files}/6b25e3f82db54981c18bbf43/download[Inputs and results] · {cavity-files}/6b25e3f72db54981c18bbf40/download[Viewer fields]
+|cavity-10000-fine |{cavity-files}/6b25e3f82db54981c18bbf4c/download[PNG] · {cavity-files}/6b25e3f82db54981c18bbf55/download[Recipe] · {cavity-files}/6b25e3f82db54981c18bbf52/download[Inputs and results] · {cavity-files}/6b25e3f82db54981c18bbf4f/download[Viewer fields]
+|cavity-15000-fine |{cavity-files}/6b25e3f82db54981c18bbf5b/download[PNG] · {cavity-files}/6b25e3f82db54981c18bbf64/download[Recipe] · {cavity-files}/6b25e3f82db54981c18bbf61/download[Inputs and results] · {cavity-files}/6b25e3f82db54981c18bbf5e/download[Viewer fields]
+|cavity-20000-fine |{cavity-files}/6b25e3f92db54981c18bbf6a/download[PNG] · {cavity-files}/6b25e3f92db54981c18bbf73/download[Recipe] · {cavity-files}/6b25e3f92db54981c18bbf70/download[Inputs and results] · {cavity-files}/6b25e3f92db54981c18bbf6d/download[Viewer fields]
+|cavity-start-2d |{cavity-files}/6b25e3fb2db54981c18bbfd3/download[PNG] · {cavity-files}/6b25e3fb2db54981c18bbfdc/download[Recipe] · {cavity-files}/6b25e3fb2db54981c18bbfd9/download[Inputs and results] · {cavity-files}/6b25e3fb2db54981c18bbfd6/download[Viewer fields]
+|cavity-start-2d-fine |{cavity-files}/6b25e3fc2db54981c18bbfe2/download[PNG] · {cavity-files}/6b25e3fc2db54981c18bbfeb/download[Recipe] · {cavity-files}/6b25e3fc2db54981c18bbfe8/download[Inputs and results] · {cavity-files}/6b25e3fc2db54981c18bbfe5/download[Viewer fields]
+|cavity-start-2d-finer |{cavity-files}/6b25e3fc2db54981c18bbff1/download[PNG] · {cavity-files}/6b25e3fd2db54981c18bbffa/download[Recipe] · {cavity-files}/6b25e3fc2db54981c18bbff7/download[Inputs and results] · {cavity-files}/6b25e3fc2db54981c18bbff4/download[Viewer fields]
+|cavity-start-3d |{cavity-files}/6b25e3fd2db54981c18bc000/download[PNG] · {cavity-files}/6b25e3fd2db54981c18bc009/download[Recipe] · {cavity-files}/6b25e3fd2db54981c18bc006/download[Inputs and results] · {cavity-files}/6b25e3fd2db54981c18bc003/download[Viewer fields]
+|cavity-start-3d-fine |{cavity-files}/6b25e3fd2db54981c18bc00f/download[PNG] · {cavity-files}/6b25e3fd2db54981c18bc018/download[Recipe] · {cavity-files}/6b25e3fd2db54981c18bc015/download[Inputs and results] · {cavity-files}/6b25e3fd2db54981c18bc012/download[Viewer fields]
+|===
