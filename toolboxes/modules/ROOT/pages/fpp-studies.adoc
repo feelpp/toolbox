@@ -51,13 +51,40 @@ fpp run fluid stokes-wall-8
 
 === Lid-driven cavity
 
-Compare the two mesh adaptation targets at a Reynolds number of 1,000.
+Explore the xref:cfd:lid-driven-cavity/index.adoc[lid-driven cavity] in a square and a cube.
+Compare the steady runs at a Reynolds number of 1,000 first.
 The variants share a CFG output path, so use a separate output directory for each run.
 
 [source,bash]
 ----
 fpp run fluid cavity-2d --output feelppdb/cavity-2d
 fpp run fluid cavity-coarse --output feelppdb/cavity-coarse
+----
+
+Vary the Reynolds number in the square. Each command writes to a separate directory.
+
+[source,bash]
+----
+fpp run fluid cavity-100
+fpp run fluid cavity-400
+fpp run fluid cavity-3200-ramp
+fpp run fluid cavity-5000-ramp
+fpp run fluid cavity-7500-ramp
+fpp run fluid cavity-10000
+fpp run fluid cavity-10000-fine
+fpp run fluid cavity-15000-fine
+fpp run fluid cavity-20000-fine
+----
+
+Start the square and cube from rest at a Reynolds number of 10,000. Compare the same saved times across meshes.
+
+[source,bash]
+----
+fpp run fluid cavity-start-2d
+fpp run fluid cavity-start-2d-fine
+fpp run fluid cavity-start-2d-finer
+fpp run fluid cavity-start-3d
+fpp run fluid cavity-start-3d-fine
 ----
 
 === Backward-facing step

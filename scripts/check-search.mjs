@@ -95,6 +95,9 @@ checkStudy('backwardstep/elman', ['elman2009'])
 checkStudy('laminar_isothermal_backward_facing_step/index', [
   'armaly1983', 'armaly1983', 'armaly1983', 'denham1974', 'armaly1983', 'nafemsR0123'
 ])
+checkStudy('lid-driven-cavity/index', [
+  'ghia1982', 'erturk2005', 'li2025', 'ghia1982', 'bruneau2006', 'sengupta2025', 'haferssas2018'
+])
 
 // Check body text that a search limited to navigation titles would miss.
 const study = pages.get('/toolboxes/latest/cfpdes/skew-supg/index.html')
