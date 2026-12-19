@@ -319,7 +319,13 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="cfd/index.html">Computational Fluid Mechanics</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="cfd/stokes_boundary_layer/index.html">Oscillating Stokes layer</a>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -534,14 +540,17 @@ The launcher checks the inputs before submission. Use a directory visible from t
 <h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>2.1. Oscillating plate</h3>
 <div class="paragraph">
 <p>Compare the five velocity probes in the <a href="cfd/stokes_boundary_layer/index.html" class="xref page">Stokes boundary layer</a>.
-The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.</p>
+The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.
+Use the two wall-adapted meshes to vary spatial resolution at the same time step.</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid stokes-coarse
 fpp run fluid stokes-layer
 fpp run fluid stokes-small-step
-fpp run fluid stokes-mesh</code></pre>
+fpp run fluid stokes-mesh
+fpp run fluid stokes-wall-5
+fpp run fluid stokes-wall-8</code></pre>
 </div>
 </div>
 </div>
