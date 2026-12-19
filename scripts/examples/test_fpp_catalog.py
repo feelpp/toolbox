@@ -127,12 +127,27 @@ class CoefficientFormTests(unittest.TestCase):
         self.assertEqual(len(set(targets)), len(targets))
         self.assertEqual(len(images), len(targets))
         self.assertEqual(catalog.count("* anchor:solver-"), 26)
-        self.assertIn("* xref:index.adoc[Coefficient Form PDEs", nav)
+        self.assertTrue(nav.startswith("* xref:index.adoc[Coefficient Form PDEs"))
+        groups = re.findall(r"^\*\* (.+)$", nav, re.MULTILINE)
+        self.assertEqual(
+            groups,
+            [
+                "Reference",
+                "Transport and diffusion",
+                "Nonlinear problems",
+                "Flow and heat transfer",
+                "Meshes and mechanics",
+                "Electromagnetism",
+            ],
+        )
+        # A page must have one parent for Antora to build its breadcrumb trail.
+        entries = re.findall(r"^\*\*\* xref:(.+?)\.adoc\[", nav, re.MULTILINE)
+        reference = ["theory", "manual", "coefficientformpdes", "case-catalog"]
+        self.assertCountEqual(entries, [*targets, *reference, "toolbox", "unit-square"])
         for image in images:
             self.assertTrue((self.module / "images" / image).is_file(), image)
         for target in targets:
             page = target + ".adoc"
-            self.assertIn(f"** xref:{page}[", nav)
             self.assertIn(f"xref:{page}[", catalog)
             body = (self.pages / page).read_text()
             self.assertIn("xref:index.adoc[", body)
