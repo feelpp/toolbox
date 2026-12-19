@@ -26,7 +26,7 @@ xref:attachment$lid-driven-cavity/index.html[Open the flow explorer] · <<run,Ru
 
 Start with the steady square at Re = 100. Select *Horizontal velocity* to find the return flow.
 Increase Re, keeping the mesh fixed, then change the mesh while keeping Re fixed.
-In the steady profile chart, compare the computed line with circles from Ghia et al. and triangles from Erturk et al.
+In the steady profile chart, compare the computed line with circles from Ghia et al. cite:ghia1982[Tables I and II] and triangles from Erturk et al. cite:erturk2005[Tables VI and VII].
 At Re = 10,000 both sets of reference points are available.
 For the startup runs, move the time slider to the end of lid acceleration at stem:[t=0.25].
 In the cube, the middle plane shows the full speed. Its lines follow the instantaneous velocity projected onto that plane.
@@ -169,6 +169,8 @@ Use the startup records to compare initial motion at the same time and mesh fami
 == How far does the vortex move?
 
 For each stationary solution, find the clockwise zero of the velocity interpolated from the triangle vertices in the central part of the cavity.
+Li, Klausner and Mei tabulate vortex centres and strengths for steady flow in a square, including stem:[Re=10\,000], with local refinement near the corners cite:li2025[].
+Their tables provide an independent way to check a core location. The plotted symbols here come from the centreline profiles of Ghia and Erturk.
 The two minima below use 100 solver samples on each centreline.
 They measure how fast fluid returns to the left along stem:[x=0.5] and descends on the right along stem:[y=0.5].
 All velocities are fractions of the lid speed.
@@ -200,7 +202,7 @@ The xref:attachment$lid-driven-cavity/validation.csv[station comparisons] give b
 The interactive view uses the exported vertex values, which omit the quadratic edge data.
 
 Read the horizontal velocity on the vertical line at stem:[x=0.5] and the vertical velocity on the horizontal line at stem:[y=0.5].
-Each circle marks one Ghia reference value at its published position. The lines join solver samples at the same Reynolds number.
+Each circle marks one Ghia reference value at its published position cite:ghia1982[]. The lines join solver samples at the same Reynolds number.
 When two meshes share a row, their curves share the same reference points.
 
 image::lid-driven-cavity/profiles.png[alt="Ghia reference circles over the two computed velocity profiles at Reynolds numbers 100, 400, 1000 and 3200.",link=self]
@@ -337,6 +339,14 @@ The recorded JSON lists the rim under `required_markers`. The {fluid-source}/fee
 [[startup]]
 == What happens when the lid starts moving?
 
+A steady calculation locates an equilibrium. To find out whether the flow approaches it, follow the velocity after the lid accelerates.
+Bruneau and Saad discuss the time dependence in a square cite:bruneau2006[Section 7].
+Sengupta et al. compare three time steps for an unsteady square cavity at stem:[Re=8\,200] cite:sengupta2025[].
+Their comparison motivates repeating a time history with a smaller step. It gives no settling time for stem:[Re=10\,000].
+
+For the cube, Haferssas et al. specify a separate interval for time averaging cite:haferssas2018[Section 5.2].
+Distinguish the startup interval from the interval used to estimate a mean, and check how that mean changes when the averaging window is extended.
+
 The solver takes steps of 0.025 crossing times.
 It records 40 states including rest, with the last common sample at stem:[t=0.975] for the configured upper bound of 1.
 The probes follow the centre and a point 0.03 below the lid, both at stem:[x=0.5] and at mid-span in the cube.
@@ -401,3 +411,8 @@ Use the xref:attachment$lid-driven-cavity/comparison.csv[run table] to check rec
 |cavity-start-3d |{cavity-files}/6b25e3fd2db54981c18bc000/download[PNG] · {cavity-files}/6b25e3fd2db54981c18bc009/download[Recipe] · {cavity-files}/6b25e3fd2db54981c18bc006/download[Inputs and results] · {cavity-files}/6b25e3fd2db54981c18bc003/download[Viewer fields]
 |cavity-start-3d-fine |{cavity-files}/6b25e3fd2db54981c18bc00f/download[PNG] · {cavity-files}/6b25e3fd2db54981c18bc018/download[Recipe] · {cavity-files}/6b25e3fd2db54981c18bc015/download[Inputs and results] · {cavity-files}/6b25e3fd2db54981c18bc012/download[Viewer fields]
 |===
+
+[#references]
+== References
+
+references::[]

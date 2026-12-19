@@ -1,0 +1,250 @@
+[
+  {
+    "DOI": "10.1016/j.compfluid.2004.12.004",
+    "author": [
+      {
+        "family": "Bruneau",
+        "given": "Charles-Henri"
+      },
+      {
+        "family": "Saad",
+        "given": "Mazen"
+      }
+    ],
+    "container-title": "Computers & Fluids",
+    "id": "bruneau2006",
+    "issue": "3",
+    "issued": {
+      "date-parts": [
+        [
+          2006,
+          3
+        ]
+      ]
+    },
+    "page": "326-348",
+    "title": "The 2D lid-driven cavity problem revisited",
+    "type": "article-journal",
+    "volume": "35"
+  },
+  {
+    "DOI": "10.1016/0001-6160(61)90182-1",
+    "author": [
+      {
+        "family": "Cahn",
+        "given": "John W."
+      }
+    ],
+    "container-title": "Acta Metallurgica",
+    "id": "cahn1961",
+    "issue": "9",
+    "issued": {
+      "date-parts": [
+        [
+          1961,
+          9
+        ]
+      ]
+    },
+    "page": "795-801",
+    "title": "On spinodal decomposition",
+    "type": "article-journal",
+    "volume": "9"
+  },
+  {
+    "DOI": "10.1063/1.1744102",
+    "author": [
+      {
+        "family": "Cahn",
+        "given": "John W."
+      },
+      {
+        "family": "Hilliard",
+        "given": "John E."
+      }
+    ],
+    "container-title": "The Journal of Chemical Physics",
+    "id": "cahnHilliard1958",
+    "issue": "2",
+    "issued": {
+      "date-parts": [
+        [
+          1958,
+          2,
+          1
+        ]
+      ]
+    },
+    "page": "258-267",
+    "title": "Free Energy of a Nonuniform System. I. Interfacial Free Energy",
+    "type": "article-journal",
+    "volume": "28"
+  },
+  {
+    "URL": "https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/demos/demo_cahn-hilliard.html",
+    "container-title": "DOLFINx 0.10.0.post5 documentation",
+    "id": "dolfinxCahnHilliard",
+    "title": "Cahn-Hilliard equation",
+    "type": "webpage"
+  },
+  {
+    "DOI": "10.1002/fld.953",
+    "author": [
+      {
+        "family": "Erturk",
+        "given": "E."
+      },
+      {
+        "family": "Corke",
+        "given": "T. C."
+      },
+      {
+        "family": "Gökçöl",
+        "given": "C."
+      }
+    ],
+    "container-title": "International Journal for Numerical Methods in Fluids",
+    "id": "erturk2005",
+    "issue": "7",
+    "issued": {
+      "date-parts": [
+        [
+          2005
+        ]
+      ]
+    },
+    "page": "747-774",
+    "title": "Numerical solutions of 2-D steady incompressible driven cavity flow at high Reynolds numbers",
+    "type": "article-journal",
+    "volume": "48"
+  },
+  {
+    "DOI": "10.1016/0021-9991(82)90058-4",
+    "author": [
+      {
+        "family": "Ghia",
+        "given": "U"
+      },
+      {
+        "family": "Ghia",
+        "given": "K.N"
+      },
+      {
+        "family": "Shin",
+        "given": "C.T"
+      }
+    ],
+    "container-title": "Journal of Computational Physics",
+    "id": "ghia1982",
+    "issue": "3",
+    "issued": {
+      "date-parts": [
+        [
+          1982,
+          12
+        ]
+      ]
+    },
+    "page": "387-411",
+    "title": "High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method",
+    "type": "article-journal",
+    "volume": "48"
+  },
+  {
+    "DOI": "10.1016/j.cma.2018.01.026",
+    "author": [
+      {
+        "family": "Haferssas",
+        "given": "Ryadh"
+      },
+      {
+        "family": "Jolivet",
+        "given": "Pierre"
+      },
+      {
+        "family": "Rubino",
+        "given": "Samuele"
+      }
+    ],
+    "container-title": "Computer Methods in Applied Mechanics and Engineering",
+    "id": "haferssas2018",
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          5
+        ]
+      ]
+    },
+    "page": "371-394",
+    "title": "Efficient and scalable discretization of the Navier–Stokes equations with LPS modeling",
+    "type": "article-journal",
+    "volume": "333"
+  },
+  {
+    "DOI": "10.1016/j.euromechflu.2025.204313",
+    "author": [
+      {
+        "family": "Li",
+        "given": "Like"
+      },
+      {
+        "family": "Klausner",
+        "given": "James F."
+      },
+      {
+        "family": "Mei",
+        "given": "Renwei"
+      }
+    ],
+    "container-title": "European Journal of Mechanics - B/Fluids",
+    "id": "li2025",
+    "issued": {
+      "date-parts": [
+        [
+          2025,
+          11
+        ]
+      ]
+    },
+    "page": "204313",
+    "title": "Flow structures in two-dimensional lid-driven cavity flow: Benchmark numerical results for steady flows",
+    "type": "article-journal",
+    "volume": "114"
+  },
+  {
+    "DOI": "10.1016/j.compfluid.2025.106812",
+    "author": [
+      {
+        "family": "Sengupta",
+        "given": "Aditi"
+      },
+      {
+        "family": "Prakash",
+        "given": "Abhinav"
+      },
+      {
+        "family": "Suman",
+        "given": "Vajjala K."
+      },
+      {
+        "family": "Sengupta",
+        "given": "Tapan K."
+      }
+    ],
+    "container-title": "Computers & Fluids",
+    "id": "sengupta2025",
+    "issued": {
+      "date-parts": [
+        [
+          2025,
+          11
+        ]
+      ]
+    },
+    "page": "106812",
+    "title": "Benchmark study of unsteady flow inside a square lid driven cavity",
+    "type": "article-journal",
+    "volume": "302"
+  }
+]
