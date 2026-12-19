@@ -16,18 +16,27 @@ jobs:
     name: Build, Install, Package documentation
     if: "!contains(github.event.head_commit.message, 'docs skip')"
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Check the published fpp catalog and study inputs
       run: |
         python3 scripts/examples/fpp_catalog.py
         python3 -m unittest discover -s scripts/examples -p test_fpp_catalog.py
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: false
+    - name: Check the versioned bibliography offline
+      working-directory: toolboxes
+      run: |
+        uvx --python 3.12 --from article-cli==2.2.0 article-cli bib update \
+          --format csl-json --check --output modules/ROOT/partials/references.csl.json \
+          --lock references.lock.json
     - name: Install credentials
       run: echo https://$GITHUB_OAUTH:@github.com > $HOME/.git-credentials
       env:
         GITHUB_OAUTH: ${{ secrets.CR_PAT_WORKFLOW }}
-    - uses: actions/setup-node@v5
+    - uses: actions/setup-node@v7
       with:
-        node-version: '22'
+        node-version: '^22.12.0'
     - name: Build
       run: |
         npm ci
@@ -38,6 +47,6 @@ jobs:
       uses: JamesIves/github-pages-deploy-action@v4
       if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'
       with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: gh-pages # The branch the action should deploy to.
           FOLDER: public # The folder the action should deploy.
