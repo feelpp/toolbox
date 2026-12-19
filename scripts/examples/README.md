@@ -34,6 +34,9 @@ After deployment, verify `fpp list --online` and the command without
 
 The CFPDE gallery links 23 studies to the input inventory. Keep each card,
 its entry under `cfpdes/nav.adoc` and the topic in `topics.py` together.
+Add the study once under the relevant subject heading at level three.
+Open its card and check that the breadcrumb shows the gallery, subject and
+study. On small screens use the gallery link in the article to return.
 The offline tests in `test_fpp_catalog.py` check the local figures,
 the external commands, the measurements and their input hashes.
 Keep Girder identifiers and SHA-256 digests in `cfpdes-results.json`.
