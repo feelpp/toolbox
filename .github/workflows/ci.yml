@@ -21,6 +21,8 @@ jobs:
       run: |
         python3 scripts/examples/fpp_catalog.py
         python3 -m unittest discover -s scripts/examples -p test_fpp_catalog.py
+        python3 -m unittest discover -s scripts/examples -p 'test_cfd*.py'
+        python3 -m unittest discover -s scripts/examples -p test_catalog.py -k only_fluid_rigid_body
     - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: false

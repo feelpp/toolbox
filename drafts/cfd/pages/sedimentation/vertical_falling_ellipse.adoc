@@ -1,0 +1,166 @@
+= Settling of a tilted ellipse
+:page-parent: index.adoc
+:guide-base: ..
+:tags: case, bodies
+:page-cards-order: 3
+:page-card-title: Settling ellipse
+:page-card-label: Case · Mesh diagnostic
+:page-illustration: sedimentation/ellipse.svg
+:description: Measure the space available to the fluid at three orientations. Test whether the moving mesh follows the rigid body.
+:stem: latexmath
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:code: {src}/feel/feelmodels
+:inputs: {src}/fluid/cases/moving_body/gravity/falling_ellipse
+:old: https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules/cfd/examples/sedimentation/falling_ellipse
+
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Fluid command] · xref:case-catalog.adoc#_settling_and_rising_bodies[All settling inputs]
+
+[.lead]
+A tilted ellipse falls under gravity. Can it also drift sideways and rotate?
+First check how much of the channel it blocks. Then check that the fluid and the solid move together at their shared boundary.
+
+.The orange line spans the body across the channel. Each crop is scaled by its own channel width. The labels give the projected width as a percentage of that width and the number of boundary edges in the Gmsh mesh.
+image::sedimentation/ellipse.svg[Blockage decreases from 25 percent at zero degrees to 19.76 percent at 45 degrees and 12.5 percent at 90 degrees.,width=960]
+
+== Which problem does each file describe?
+
+The {inputs}/falling_ellipse.geo[solver geometry] starts at 45° to the horizontal.
+The {old}/falling_ellipse_horizontal.cfg[horizontal] and {old}/falling_ellipse_vertical.cfg[vertical] configurations change the vessel, viscosity and density ratio as well as the angle.
+Use them to compare geometry. A study of the effect of angle alone would hold the other inputs fixed.
+
+[cols="3,2,2",options="header",role="striped compact"]
+|===
+|Quantity |Tilted |Horizontal and vertical
+|Channel width stem:[L] and height (cm) |0.4 × 2.8 |2 × 6
+|Initial centre stem:[(x_G,y_G)] (cm) |(0.2, 2.4) |(1, 4)
+|Full axes stem:[2a,2b] (cm) |0.1, 0.05 |0.5, 0.25
+|Fluid and body densities (g/cm³) |1, 1.1 |1, 1.25
+|Dynamic viscosity (g/(cm·s)) |0.01 |0.1
+|===
+
+For a uniform body with semiaxes stem:[a,b] at angle stem:[\theta], the horizontal span is
+stem:[w=2\sqrt{a^2\cos^2\theta+b^2\sin^2\theta}].
+The blockage fraction stem:[w/L] uses the smooth ellipse. A polygonal boundary may miss its exact leftmost or rightmost point.
+The xref:attachment$sedimentation/ellipse.csv[geometry measurements] give both widths and both areas.
+
+== Connect the motion to Fluid
+
+The xref:theory.adoc[incompressible momentum balance] acts on the moving fluid domain.
+Let stem:[V_G] be the body velocity and stem:[\omega] its angular velocity.
+At a point stem:[(x,y)] on the boundary, no slip requires stem:[u=V_G+\omega (-(y-y_G),x-x_G)].
+The driving weight after buoyancy, per unit depth, is stem:[(\rho_s-\rho_f)\pi ab\,g] with stem:[g=(0,-981)] cm/s².
+The {code}/fluid/fluidmechanicscreate.cpp#L2703-L2730[body force calculation] uses the displaced fluid mass.
+
+[cols="2,3",options="header",role="striped compact config-map"]
+|===
+|Where to look |Meaning in the tilted case
+|{inputs}/falling_ellipse.json[JSON] `Models.fluid.setup`
+|Navier–Stokes with `gravity.enable` set to 1. The initial data specify no imposed spin or translation.
+|`BoundaryConditions.fluid.velocity`
+|`Walls` and `Bottom` impose zero velocity. `Top` is absent from this list. The {code}/fluid/fluidmechanicsboundaryconditions.cpp[boundary parser] does not register the legacy `outlet.Top` entry as a prescribed pressure.
+|`BoundaryConditions.fluid.body`
+|`EllipseSurface` identifies the interface. `EllipseVolume` supplies the mass. These markers have different dimensions.
+|{inputs}/falling_ellipse.cfg[CFG] `[fluid]` and `[fluid.bdf]`
+|The 2D driver uses P2 velocity and P1 pressure on first-order triangles. Newton linearizations use LU. BDF order 2 and `[ts] time-step=0.001` specify the time discretization.
+|`PostProcess.fluid.Measures.Quantities`
+|`names=all` requests the centre, rotation, inertia and loads. Add the initial angle to the recorded rotation before comparing orientations.
+|===
+
+The solver CFG requests 0 to 2 s. The older manual CFGs start at −0.001 s and use a different JSON structure.
+The vertical CFG sets `[fluid.bdf] order=1`. Its `[ts] order=2` alone cannot establish that the velocity uses BDF2.
+
+== Check the geometry before solving
+
+Save the three listings and xref:attachment$sedimentation/check_ellipse.py[check_ellipse.py] in one directory.
+The vertical listing rotates the curve *before* constructing the two surfaces.
+With the {old}/falling_ellipse_vertical.geo[older order], Gmsh 4.13.1 produced no shared interface nodes. The corrected mesh shares all 25.
+
+.falling_ellipse.geo
+[%collapsible]
+====
+[source,gmsh]
+----
+include::example$sedimentation/falling_ellipse/falling_ellipse.geo[]
+----
+====
+
+.falling_ellipse_horizontal.geo
+[%collapsible]
+====
+[source,gmsh]
+----
+include::example$sedimentation/falling_ellipse/falling_ellipse_horizontal.geo[]
+----
+====
+
+.falling_ellipse_vertical.geo
+[%collapsible]
+====
+[source,gmsh]
+----
+include::example$sedimentation/falling_ellipse/falling_ellipse_vertical.geo[]
+----
+====
+
+[source,bash,role=wrap]
+----
+for shape in falling_ellipse falling_ellipse_horizontal falling_ellipse_vertical
+do
+  gmsh -2 "$shape.geo" -format msh2 -o "$shape.msh"
+done
+python3 check_ellipse.py > ellipse.csv
+python3 check_ellipse.py --svg > ellipse.svg
+----
+
+The script checks the six physical groups, shared node IDs, area balance and the ellipse equation.
+These meshes use the lengths in the GEO files. The solver can override them.
+
+== Can the computed trajectory be used?
+
+[WARNING]
+====
+The original inputs fail during body initialization before the first time step in the 0.112.0 package.
+The xref:case-catalog.adoc#solver-moving-body-gravity-falling-ellipse-falling-ellipse[shipped CFG] has no verified `fpp run` entry.
+====
+
+The {code}/fluid/fluidmechanicscreate.cpp#L2459-L2466[interface lookup] expects the body name in the {code}/multibody/multibody.cpp#L42-L52[multibody registry].
+The JSON declares `Models.body`. A diagnostic copy replaces that block and adds mesh motion. These are the two added sections.
+
+[source,json]
+----
+{
+  "Models": {
+    "multibody": {
+      "setup": {
+        "bodies": {"name": "EllipseSurface", "materials": ["EllipseVolume"]}
+      }
+    }
+  },
+  "Meshes": {
+    "fluid": {
+      "MeshMotion": {
+        "ComputationalDomain": {"markers": "Fluid"},
+        "Displacement": {"Zero": ["Walls", "Bottom", "Top"]}
+      }
+    }
+  }
+}
+----
+
+The outer mesh stays fixed, including at the open top. The interior fluid mesh must follow the ellipse.
+The diagnostic uses arbitrary Lagrangian–Eulerian (ALE) mesh motion without remeshing.
+Two Slurm runs with one and four MPI ranks reached 0.006 s. Each used one thread per rank.
+At the last export the largest displacement of an interior body node was 0.000563 cm.
+All 56 shared nodes were stationary at the precision of the exported coordinates.
+A rigid motion cannot produce that combination. The time series therefore fails the interface check.
+
+For a new run, compare the motion of the shared nodes with the centre and rotation at every output.
+Check signed triangle areas and preserve the body area. Only then plot lateral position stem:[x_G/L], distance fallen stem:[(2.4-y_G)/L] and angle against time.
+
+== Reference trajectories
+
+* https://doi.org/10.1017/S0022112008005521[Xia et al., figure 5] compare motion at the same aspect ratio, confinement and density ratio. Rotate the coordinate axes into the direction of gravity before comparing paths.
+* https://publication-theses.unistra.fr/public/theses_doctorat/2021/Berti_Luca_2021_ED269.pdf#page=118[Berti, figure II.3.9] and the https://feelpp.github.io/swimmer/swimmer/latest/StageCeline/SimulationToolbox.html#_tilted_falling_ellipse[Feel++ Swimmer study] show the earlier trajectory. Swimmer specifies a gravity magnitude of 980 cm/s². The released input uses 981 cm/s².
+* https://doi.org/10.1016/j.jcp.2022.111367[Ong, Seol and Lai] use a closed vessel with no slip at the top. That changes the comparison with the open boundary here.
+
+include::partial$guide-style.adoc[]

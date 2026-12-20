@@ -41,6 +41,10 @@ Each solution is stationary. The *Centre* slider changes the streamwise coordina
 The streamlines follow the velocity interpolated between EnSight vertices.
 The quantitative comparisons use the separate solver probes, which evaluate the quadratic velocity including its edge degrees of freedom.
 
+Use xref:manual.adoc#_points[signed axial probe values] to reconstruct the floor shear below.
+Here positive shear denotes fluid drag on the floor in the downstream direction.
+The xref:theory.adoc#flow-observables[traction on the fluid] has the opposite sign because its outward normal points down at the floor. The zero occurs at the same position.
+
 [[_geometry]]
 == Geometry and equations
 

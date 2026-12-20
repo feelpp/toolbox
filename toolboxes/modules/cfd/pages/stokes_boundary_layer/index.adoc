@@ -1,6 +1,9 @@
 = Flow above an oscillating plate (Stokes’ second problem)
 :navtitle: Oscillating Stokes layer
-:tags: benchmark
+:tags: benchmark, ducts
+:page-cards-order: 1
+:page-card-title: Oscillating plate
+:page-card-label: Benchmark · Five velocity probes
 :page-illustration: stokes_boundary_layer/velocity.png
 :description: Follow 40 cycles of an oscillating wall, compare five velocity probes with Stokes' solution and check the effect of the time step.
 :page-parent: index.adoc
@@ -174,6 +177,9 @@ The file `fluid.measures/values.csv` contains the probe histories.
 
 [[_output]]
 == Compare the five velocity probes
+
+Measure the signed horizontal velocity, stem:[u_x], with xref:manual.adoc#_points[velocity probes]. Taking the speed would fold the negative half-cycle onto the positive half.
+For each height use the recorded times to separate xref:theory.adoc#flow-time-statistics[complete cycles] from start-up. The spacing of the plotted symbols does not set the fitting interval.
 
 An oscillation that has persisted indefinitely in a semi-infinite fluid has the solution
 

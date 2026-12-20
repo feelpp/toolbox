@@ -1,3 +1,0 @@
-** xref:backwardstep/index.adoc[Backward-facing steps]
-*** xref:laminar_isothermal_backward_facing_step/index.adoc[Isothermal step]
-*** xref:backwardstep/elman.adoc[Planar channel and square duct]

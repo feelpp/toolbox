@@ -15,7 +15,8 @@ xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:fluid.adoc[
 Start with the steady flow around a cylinder and a rigid bar. Check the inlet flow and the sign of the force, then switch to a time-dependent inlet on an adapted mesh.
 
 For your own case, go directly to the <<_models,model and finite elements>>, <<_boundary_conditions,boundary conditions>>, <<time-settings,time and solver settings>>, <<_stabilization_methods,stabilization>> or <<_post_processing,measurements>>.
-The implementation links refer to Feel++ v0.112.0. The checks below use the original archived runs.
+The implementation links refer to Feel++ v0.112.0. The checks below use the linked inputs and measurements.
+For a worked example with an exact solution, follow the xref:pipestokes/index.adoc#channel-balance[channel balance] from the volume and boundary fields to an integrated flow rate.
 
 [[release-case]]
 == Turek–Hron CFD1
@@ -137,16 +138,19 @@ Use these measurements to check start-up. They cannot establish a periodic lift 
 
 image::fluid-cfd3-start.svg[alt="Drag falls from zero to −8.53 N/m while lift rises to 0.0684 N/m over the first 0.1 s.",link=self]
 
-[cols="2,2,2",options="header",role="striped compact"]
+[cols="2,2,2,2",options="header",role="striped compact"]
 |===
-|Statistic |Drag (N/m) |Lift (N/m)
+|Statistic |Drag (N/m) |Lift (N/m) |stem:[p_B-p_A] (Pa)
 
-|Time mean |−3.80063 |0.031205
-|Minimum |−8.53046 at 0.1 s |0 at 0 s
-|Maximum |0 at 0 s |0.06840 at 0.1 s
+|Time mean |−3.80063 |0.031205 |69.88071
+|RMS about the mean |2.58024 |0.020713 |45.52578
+|Minimum |−8.53046 at 0.1 s |0 at 0 s |0 at 0 s
+|Maximum |0 at 0 s |0.06840 at 0.1 s |150.40553 at 0.1 s
 |===
 
-The means use trapezoidal integration over the recorded interval divided by its duration.
+At each time subtract the pressure at A from the pressure at B. The table uses trapezoidal weights for the means and the squared deviations from each mean.
+Here the deviations mainly reflect the increasing inlet speed. They cannot establish turbulence.
+<<time-reductions,Recompute the statistics>> from the xref:attachment$TurekHron/cfd3-start.csv[11 measurements].
 The ZIP contains all 11 samples in `fluid.measures/values.csv` and the EnSight frame at 0.1 s.
 
 https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9e1/download[Download the fluid cfd3-start scene (.vtkjs),role=vtk-scene]

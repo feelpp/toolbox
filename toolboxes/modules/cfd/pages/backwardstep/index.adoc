@@ -1,7 +1,10 @@
 = Flow separation and reattachment over backward-facing steps
 :navtitle: Backward-facing steps
 :page-parent: index.adoc
-:tags: case
+:tags: case, vortices
+:page-cards-order: 2
+:page-card-title: Backward-facing steps
+:page-card-label: Case · Two geometries
 :page-illustration: laminar_isothermal_backward_facing_step/reattachment.png
 :description: Compare measured reattachment in an air channel with flow in a planar expansion and a square duct. Find the right geometry, inlet and Reynolds number.
 :stem: latexmath
@@ -151,6 +154,9 @@ The wall shear probes, marker names and coordinates must match the chosen geomet
 
 [[_results]]
 == Read the results
+
+Keep the two definitions of reattachment separate. A xref:theory.adoc#flow-observables[signed wall shear] changes sign on the wall itself.
+A xref:manual.adoc#_points[velocity probe line] detects a reversal at a chosen distance from that wall. Compare the second estimate at several offsets before attributing a shift to the mesh.
 
 At stem:[Re_D=389], the fine structured air-channel calculation gives stem:[x_r/S=8.035].
 The two wall-adapted meshes give 8.027 and 8.030.
