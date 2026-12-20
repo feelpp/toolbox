@@ -1,0 +1,35 @@
+= Study blocks
+:page-plotly:
+:profile: velocity.csv
+
+[tabs]
+====
+Plate::
++
+--
+xref:attachment$stokes_boundary_layer/datasets.json[Plate data,role=study-view]
+--
+Step::
++
+--
+xref:attachment$laminar_isothermal_backward_facing_step/datasets.json[Step data,role=study-view]
+--
+====
+
+[plotly,{profile},subs=+attributes]
+....
+const data = [{ x: d.map(row => row.y), y: d.map(row => row.u) }]
+const layout = { title: 'Velocity profile' }
+....
+
+[vtkjs,velocity.vtkjs,height=360px]
+----
+{"fields":[{"scene":"Export.case","name":"velocity"}]}
+----
+
+xref:attachment$spring/helical-tube.vtkjs[Download the cutaway (VTK.js),role=vtk-scene]
+
+[source,mpirun]
+----
+mpirun -np 2 feelpp_toolbox_fluid --case "github:{repo:toolbox,path:examples}" --case.config-file flow.cfg
+----
