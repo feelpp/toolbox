@@ -6,7 +6,7 @@
 :stem: latexmath
 :models: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels
 
-xref:index.adoc[← CFD gallery] · xref:theory.adoc[Laminar flow] · xref:manual.adoc#release-case[Fluid inputs] · xref:cyclone/index.adoc[Cyclone geometry]
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Laminar flow] · xref:manual.adoc#release-case[Fluid inputs] · xref:cyclone/index.adoc#turbulence[Cyclone study]
 
 [.lead]
 When a flow fluctuates, the mean velocity alone cannot tell us how much momentum crosses a surface.
@@ -150,6 +150,7 @@ The two cyclone tests used the following keys inside `Models.fluid.setup.turbule
 Both runs stopped during initialization at an inlet Reynolds number of 3,000.
 The error reported a missing `turbulent-dynamic-viscosity` material property.
 In the tagged source the {models}/fluid/fluidmechanicscreate.cpp#L1853-L1863[initialization block] starts under `#if 0`.
-The separate start-up calculations used molecular viscosity alone. They provide no validation of either closure.
+The xref:cyclone/index.adoc#turbulence[cyclone runs] use molecular viscosity alone.
+Their short transients show startup and mesh sensitivity. They provide no validation of either closure.
 
 include::partial$guide-style.adoc[]

@@ -33,6 +33,38 @@ The launcher checks the inputs before submission. Use a directory visible from t
 
 == CFD
 
+=== Water in a cyclone
+
+Start with xref:cfd:cyclone/index.adoc[the cyclone flow explorer].
+Each Reynolds number has a wall-adapted run and a run on the initial mesh with the `-base` suffix.
+The Stokes control uses the initial mesh at Re = 1.
+The three additional startup runs at Re = 100 use time steps of 10, 25 and 50 ms respectively.
+
+[source,bash]
+----
+fpp run fluid cyclone-stokes
+fpp run fluid cyclone-1-base
+fpp run fluid cyclone-1
+fpp run fluid cyclone-10-base
+fpp run fluid cyclone-10
+fpp run fluid cyclone-100-base
+fpp run fluid cyclone-100
+fpp run fluid cyclone-100-start
+fpp run fluid cyclone-100-long
+fpp run fluid cyclone-100-wide
+----
+
+At Re = 3,000 and 4,000 the two meshes show how strongly the first 8 ms depend on resolution.
+These runs use the molecular viscosity of water alone.
+
+[source,bash]
+----
+fpp run fluid cyclone-3000-base
+fpp run fluid cyclone-3000
+fpp run fluid cyclone-4000-base
+fpp run fluid cyclone-4000
+----
+
 === Oscillating plate
 
 Compare the five velocity probes in the xref:cfd:stokes_boundary_layer/index.adoc[Stokes boundary layer].

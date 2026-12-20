@@ -73,6 +73,87 @@ class CatalogTests(unittest.TestCase):
             render(self.root)
 
 
+class CycloneTests(unittest.TestCase):
+    """Keep the hydraulic inputs, mesh levels and recorded frames in agreement."""
+
+    module = ROOT.parents[2] / "cfd"
+    data = module / "attachments/cyclone"
+    cases = ROOT / RELEASE / "fluid"
+
+    def test_cyclone_runs(self):
+        """Check each command, inlet target, mesh event and dataset offline."""
+        page = (self.module / "pages/cyclone/index.adoc").read_text()
+        with (self.data / "comparison.csv").open(newline="") as stream:
+            rows = {
+                r["example"].removeprefix("cyclone-"): r for r in csv.DictReader(stream)
+            }
+        datasets = json.loads((self.data / "datasets.json").read_text())
+        self.assertEqual(len(rows), 14)
+        self.assertEqual(sum(int(row["states"]) for row in rows.values()), 285)
+        self.assertCountEqual(datasets, rows)
+        self.assertIn("xref:attachment$cyclone/compare.html", page)
+        self.assertIn(":page-parent: index.adoc", page)
+        files = set()
+        for key, row in rows.items():
+            with self.subTest(case=key):
+                folder = self.cases / row["example"]
+                model = json.loads((folder / "cyclone.json").read_text())
+                cfg = (folder / "cyclone.cfg").read_text()
+                self.assertIn("fpp run fluid " + row["example"] + "\n", page)
+                self.assertNotIn("turbulence", model["Models"]["fluid"]["setup"])
+                props = model["Materials"]["internal_volume"]
+                target = (
+                    float(row["Re"])
+                    * props["mu"]
+                    * (0.0021 + 0.0044)
+                    / (2 * props["rho"])
+                )
+                self.assertAlmostEqual(model["Parameters"]["Q"] / target, 1)
+                self.assertLess(float(row["max_relative_flux_error"]), 2e-11)
+                self.assertEqual(
+                    (row["inlet_faces"], row["outlet_faces"]), ("50", "34")
+                )
+                if row["last_s"]:
+                    step = float(re.search(r"^time-step=(.+)$", cfg, re.MULTILINE)[1])
+                    self.assertAlmostEqual(
+                        (int(row["states"]) - 1) * step, float(row["last_s"])
+                    )
+                else:
+                    self.assertEqual(row["states"], "1")
+                    self.assertNotIn("[ts]", cfg)
+                mesh = model["Meshes"]["fluid"]
+                if key.isdigit():
+                    self.assertEqual(model["Parameters"]["Re"], int(key))
+                    self.assertEqual(mesh["DistanceToRange"]["wall"]["markers"], "wall")
+                    (rule,) = mesh["MeshAdaptation"]
+                    self.assertEqual(rule["event"], "after_import")
+                    self.assertIn("meshes_fluid_distanceToRange_wall", rule["metric"])
+                    self.assertCountEqual(
+                        rule["required_markers"], ["inlet", "gas_outlet"]
+                    )
+                    base = rows[key + "-base"]
+                    self.assertEqual(base["last_s"], row["last_s"])
+                    self.assertLess(
+                        float(row["wall_height_mm"]), float(base["wall_height_mm"])
+                    )
+                    self.assertGreater(int(row["tetrahedra"]), int(base["tetrahedra"]))
+                    self.assertTrue((self.data / f"re{key}.png").is_file())
+                else:
+                    self.assertNotIn("MeshAdaptation", mesh)
+                    self.assertEqual(row["tetrahedra"], "6065")
+                entry = datasets[key]
+                self.assertTrue(entry["folder"].startswith("cfd/cyclone/"))
+                self.assertTrue(entry["folder"].endswith(f"/{RELEASE}/r01"))
+                for kind in ("archive", "figure", "scene", "recipe"):
+                    record = entry[kind]
+                    self.assertRegex(record["sha256"], r"^[0-9a-f]{64}$")
+                    self.assertGreater(record["size"], 0)
+                    self.assertRegex(record["file_id"], r"^[0-9a-f]{24}$")
+                    self.assertIn(record["file_id"], page)
+                    files.add(record["file_id"])
+        self.assertEqual(len(files), 56)
+
+
 class CoefficientFormTests(unittest.TestCase):
     """Check the study links, input provenance and numerical claims without a solver."""
 
