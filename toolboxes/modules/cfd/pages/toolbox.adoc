@@ -1,260 +1,176 @@
-= CFD Toolbox
+ifndef::fm-guide-embedded[]
+= Fluid configuration reference
+endif::[]
+ifdef::fm-guide-embedded[]
+[[_cfd_toolbox]]
+= Configure a new case
+endif::[]
+:stem: latexmath
+:page-parent: index.adoc
+:fm-repo: https://github.com/feelpp/feelpp/blob/v0.112.0
+:fm-root: {fm-repo}/toolboxes
+:fm-models: {fm-root}/feel/feelmodels
+:fm-core: {fm-models}/modelcore
+:fm-code: {fm-models}/fluid
+:fm-factory: {fm-root}/python/feelpp/toolboxes/fluid/__init__.py
+:fm-cases: {fm-root}/fluid/cases
+:fm-bc: {fm-code}/fluidmechanicsboundaryconditions.cpp
+:fm-linear: {fm-code}/fluidmechanicsassemblylinear.hpp
+:fm-create: {fm-code}/fluidmechanicscreate.cpp
 
-== Models
+ifndef::fm-guide-embedded[]
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc#release-case[CFD1 and CFD3 runs] · xref:fluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
+endif::[]
 
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp[model setup] reads the equation from the fluid model.
-The xref:manual.adoc#release-case[CFD1 example] uses the default convective form.
+[[_features]]
+The {fm-root}/fluid/main_fm.cpp[C++ driver] reads the dimension and discretization from the CFG.
+The JSON connects the physics to mesh markers, materials and measurements.
+See the common guides for xref:ROOT:modeling-analysis-using-json-files.adoc[JSON structure] and xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG sections and paths].
+Each snippet below illustrates part of a file. Keep the remaining sections of the example when changing one setting.
+
+[[_models]]
+== Model and finite elements
+
+Choose the dimension and approximation spaces *before* opening a CFG section.
+This excerpt from {fm-cases}/TurekHron/cfd1.cfg[CFD1] resolves `$cfgdir` to the directory containing the CFG.
+
+[source,ini]
+----
+case.dimension=2
+
+[fluid]
+filename=$cfgdir/cfd1.json
+solver=Newton
+pc-type=lu
+ksp-type=preonly
+----
+
+The {fm-root}/fluid/main_fm.cpp#L59-L91[Fluid executable] defaults to 3D and `case.discretization=P2P1G1`.
+Set the latter key alongside `case.dimension` to change the xref:theory.adoc#weak-form[finite element pair].
+
+[cols="2,5",options="header",role="striped compact config-map"]
+|===
+|Driver value |Velocity, pressure and geometry
+
+|`P2P1G1` or `P2P1`
+|Quadratic velocity, linear pressure and straight-sided elements. Start here for CFD1.
+
+|`P2P1G2`
+|The same solution spaces with a quadratic geometry map. Check the curved boundary representation in the mesh.
+
+|`P1P1G1`
+|Linear velocity, pressure and geometry. Include a <<_stabilization_methods,pressure stabilization term>> and check the pressure field on a second mesh.
+|===
+
+The {fm-factory}[Python factory] has a separate registry.
+It defaults to 2D and lists `P2P1G1` and `P3P2G1` in 2D and 3D. Check the installed bindings before porting a CFG to Python.
+
+In JSON, start with the geometry and physics. The {fm-cases}/TurekHron/cfd1.json[shipped model] uses these entries.
 
 [source,json]
 ----
-{"Models":{"fluid":{"setup":{"equation":"Navier-Stokes"}}}}
-----
-
-Select `Stokes` for the viscous model without convection.
-Other Navier–Stokes forms are `skew-symmetric`, `conservative`, `rotational` and `emac` under `formulation`.
-
-== Materials
-
-.Materials properties defined in the fluid toolbox (symbols are given without components suffix)
-|===
-| Name | Symbol | Shape | Description
-
-| density                     | rho                          | scalar | density
-| dynamic-viscosity           | mu                           | scalar | dynamic viscosity
-| turbulent-dynamic-viscosity | mu_t                         | scalar | turbulent dynamic viscosity
-| consistency-index           | mu_k                         | scalar | consistency index
-| power-law-index             | mu_power_law_n               | scalar | power law index
-| viscosity-min               | mu_min                       | scalar |
-| viscosity-max               | mu_max                       | scalar |
-| viscosity-zero-shear        | mu_0                         | scalar |
-| viscosity-infinite-shear    | mu_inf                       | scalar |
-| carreau-law-lambda          | mu_carreau_law_lambda        | scalar |
-| carreau-law-n               | mu_carreau_law_n             | scalar |
-| carreau-yasuda-law-lambda   | mu_carreau_yasuda_law_lambda | scalar |
-| carreau-yasuda-law-n        | mu_carreau_yasuda_law_n      | scalar |
-| carreau-yasuda-law-a        | mu_carreau_yasuda_law_a      | scalar |
-|===
-
-
-== Fields and symbols expressions
-
-.Fields available
-|===
-| Name | Description | Shape
-
-| velocity | the velocity of fluid | vectorial
-| pressure | the pressure | scalar
-|===
-
-
-.Symbols expressions by considering `fluid` as the keyword used with the toolbox
-|===
-| Symbol | Expression | Description
-
-
-| fluid_U_0              | stem:[u_0]                             | evaluate the component X of fluid velocity
-| fluid_U_1              | stem:[u_1]                             | evaluate the component Y of fluid velocity
-| fluid_U_2              | stem:[u_2]                             | evaluate the component Z of fluid velocity
-| fluid_U_magnitude      | stem:[\lVert \boldsymbol{u} \rVert = \sqrt{\boldsymbol{u} \cdot \boldsymbol{u}}]                | evaluate the magnitude of fluid velocity
-| fluid_curl_U           | stem:[\nabla \wedge \boldsymbol{u}]     | evaluate the curl of fluid velocity
-| fluid_curl_U_magnitude | stem:[\lVert \nabla \wedge \boldsymbol{u} \rVert]     | evaluate the magnitude of curl of fluid velocity
-| fluid_div_U           | stem:[\nabla \cdot \boldsymbol{u}]     | evaluate the div of fluid velocity
-|===
-
-
-The next step is to define the fluid material by setting its properties namely the density stem:[\rho_f] and viscosity stem:[\mu_f].
-In next table, we find the correspondance between the mathematical names and the json names.
-
-[cols="1,1", options="header"]
-.Correspondance between fluid parameters and symbols in JSon files
-|===
-| Parameter | Symbol
-
-| stem:[\mu_f] | `mu`
-| stem:[\rho_f]  | `rho`
-
-|===
-
-A `Materials` section is introduced in json file in order to configure the fluid properties. For each mesh marker, we can define the material properties associated.
-
-[source,json]
-.Listing : Materials section
-----
-"Materials":
 {
-    "<name>"
-    {
-        "markers":"[marker1,marker2]",
-        "rho":"1.0e3",
-        "mu":"1.0"
-    }
+  "Models": {
+    "fluid": {"setup": {"equation": "Navier-Stokes"}}
+  },
+  "Meshes": {
+    "fluid": {"Import": {"filename": "$cfgdir/cfd.geo", "hsize": 0.03}}
+  },
+  "Parameters": {"ubar": "0.2"},
+  "Materials": {"Fluid": {"rho": "1.0e3", "mu": "1.0"}}
 }
 ----
 
-=== Generalised Newtonian fluid
+The {fm-core}/modelphysics.cpp#L474-L524[model parser] reads `equation` under `Models.fluid.setup`. It also reads the spelling `equations` used by the pipe case.
+Use one spelling per model.
 
-Set `viscosity.law` under `[fluid]` in the CFG or `viscosity_law` in the JSON model setup.
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.hpp[viscosity selector] accepts `newtonian`, `power_law`, `carreau_law` and `carreau-yasuda_law`.
-For a power law with exponent stem:[n], the consistency has units of stem:[\mathrm{Pa}\,\mathrm{s}^n].
-See the xref:theory.adoc[constitutive laws] for the shear rate.
-
-== Boundary Conditions
-We start by a listing of boundary conditions supported in fluid mechanics model.
-
-
-
-=== Dirichlet on velocity
-
-A Dirichlet condition on velocity field reads:
-[stem]
-.Dirichlet condition
-++++
-\boldsymbol{u}_f = \boldsymbol{g} \quad \text{ on } \Gamma
-++++
-
-or only a component of vector stem:[\boldsymbol{u}_f =(u_f^1,u_f^2 ,u_f^3 )]
-
-[stem]
-++++
-u_f^i = g \quad \text{ on } \Gamma
-++++
-
-Several methods are available to enforce the boundary condition:
-
-* elimination
-* Nitsche
-* Lagrange multiplier
-
-=== Dirichlet on pressure
-
-
-[stem]
-++++
-\begin{align}
-p & = g \\
-\boldsymbol{u}_f \times {\boldsymbol{ n }} & = \boldsymbol{0}
-\end{align}
-++++
-
-=== Neumann
-
-[cols="1,1", options="header"]
-.Neumann options
+[cols="2,5",options="header",role="striped compact config-map"]
 |===
-| Name  | Expression
-| Neumann_scalar | stem:[\boldsymbol{\sigma}_{f} \boldsymbol{n}  = g \ \boldsymbol{n} ]
-| Neumann_vectorial | stem:[\boldsymbol{\sigma}_{f} \boldsymbol{n}  =   \boldsymbol{g} ]
-| Neumann_tensor2 | stem:[\boldsymbol{\sigma}_{f} \boldsymbol{n}  = g \ \boldsymbol{n}]
+|Key under `setup` |Values and effect
+
+|`equation`
+|`Navier-Stokes` (default), `Stokes` for creeping flow or `StokesTransient` for viscous acceleration without convection. Match the <<time-settings,time settings>> to the selected equation.
+
+|`formulation`
+|`convective` (default), `skew-symmetric` or `conservative` in 2D and 3D. The {fm-models}/modelvf/fluidmecconvectiveterm.hpp#L345-L396[evaluation] and {fm-models}/modelvf/fluidmecconvectiveterm.hpp#L490-L525[Jacobian] restrict `rotational` and `emac` (also `EMAC`) to 2D. Check the xref:theory.adoc#convection[pressure convention].
+
+|`viscosity_law`
+|Overrides the CFG value `viscosity.law`. The default is `newtonian`. Each <<_generalised_newtonian_fluid,shear-dependent law>> needs its own material data.
+
+|`turbulence`
+|The {fm-core}/modelphysics.cpp#L643-L665[parser] recognizes `Spalart-Allmaras` and `k-epsilon`. The {fm-create}#L1853-L1861[closure initialization] is disabled. See the xref:theory-turbulence.adoc#closure-status[observed package limits] before selecting a high-Reynolds-number model.
 |===
 
-=== Slip
+[[_materials]]
+== Materials, expressions and initial data
 
-[stem]
-++++
-\boldsymbol{u}_f \cdot \boldsymbol{ n } = 0
-++++
+Match the material name or its `markers` to the fluid cells. The surface `Fluid` in the 2D {fm-cases}/TurekHron/cfd.geo[CFD1 mesh] carries `rho` in kg/m³ and dynamic viscosity `mu` in Pa·s.
+If you know the kinematic viscosity, multiply it by the density before entering `mu`.
 
-=== Inlet
+The {fm-cases}/lid-driven-cavity/cfd2d.json[unit cavity] instead uses a unit lid speed, unit length, `rho="1"` and `mu="1/Re:Re"`.
+Changing `Parameters.Re` from 1000 to 4000 reduces the dimensionless viscosity from 0.001 to 0.00025.
+Keep the lid profile and mesh fixed for the first comparison, then check wall refinement.
 
-The boundary condition at inlets allow to define a velocity profile on a set of marked faces stem:[\Gamma_{\mathrm{inlet}}] in fluid mesh:
-[stem]
-++++
-\boldsymbol{u}_f = - g \ \boldsymbol{ n } \quad \text{ on } \Gamma_{\mathrm{inlet}}
-++++
+[[_generalised_newtonian_fluid]]
+=== Generalized Newtonian fluids
 
-The function stem:[g] is computed from flow velocity profiles:
+The {fm-core}/modelphysics.hpp#L509-L519[law selector] and {fm-core}/modelphysics.cpp#L52-L69[material dictionary] define these names.
+Retain the density for all four laws. See the xref:theory.adoc#_generalized_newtonian_fluid[shear-rate formulas] for the parameters and units.
 
-Constant profile::
-[stem]
-++++
-\text{Find } g \in C^0(\Gamma) \text{ such that } \\
-\begin{eqnarray}
-g &=& \beta \quad &\text{ in } \Gamma \setminus \partial\Gamma
-\\
-g&=&0 \quad &\text{ on } \partial\Gamma
-\end{eqnarray}
-++++
-Parabolic profile::
-[stem]
-++++
-\text{Find } g \in H^2(\Gamma) \text{ such that : } \\
-\begin{eqnarray}
-\Delta g &=& \beta \quad &\text{ in } \Gamma \\
-g&=&0 \quad &\text{ on } \partial\Gamma
-\end{eqnarray}
-++++
-
-where stem:[\beta] is a constant determined by adding a constraint to the inflow:
-
-velocity_max:: stem:[\max( g ) = \alpha ]
-
-flow_rate:: stem:[\int_\Gamma ( g \ \boldsymbol{n} ) \cdot \boldsymbol{n} = \alpha]
-
-
-[cols="1,1,1,1", options="header"]
-.Inlet flow options
+[cols="2,5",options="header",role="striped compact config-map"]
 |===
-| Option | Value | Default value |Description
-| shape | `constant`,`parabolic` |  | select a shape profile for inflow
-|constraint | `velocity_max`,`flow_rate` | | give a constraint wich controle velocity
-| expr | string | | symbolic expression of constraint value
+|`viscosity_law` |Material keys
+
+|`newtonian` |`mu`
+|`power_law` |Consistency `mu_k`, index `mu_power_law_n` and viscosity bounds `mu_min` and `mu_max`
+|`carreau_law` |Limiting viscosities `mu_0` and `mu_inf`, time scale `mu_carreau_law_lambda` and exponent `mu_carreau_law_n`
+|`carreau-yasuda_law` |`mu_0`, `mu_inf`, `mu_carreau_yasuda_law_lambda`, `mu_carreau_yasuda_law_n` and `mu_carreau_yasuda_law_a`
 |===
 
+For example, the {fm-cases}/nonnewtonian_pipe/cfd.json[pipe] selects `carreau-yasuda_law`.
+It uses limiting viscosities of 0.056 and 0.00345 Pa·s, a time scale of 1.902 s, stem:[n=0.22] and stem:[a=1.25].
+Its material block also lists coefficients for other laws. Only the {fm-models}/modelvf/fluidmecdynamicviscosity.hpp#L880-L888[selected law's inputs] enter the viscosity calculation.
+The `walburn-schneck_law` string in the CFG help is absent from the law selector.
 
-=== Outlet flow
+[[_fields_and_symbols_expressions]]
+=== Fields and expression symbols
 
-Use `normal_stress` for a prescribed traction and `outlet_windkessel` to couple an outlet to a lumped circuit.
+An expression lists its dependencies after the formula, separated by colons.
+For example, `1/Re:Re` depends on `Re`. A component vector in 2D has two entries inside braces.
+Use `x`, `y`, `z` for coordinates as appropriate and `t` for time.
+The {fm-code}/fluidmechanics.hpp#L1666-L1676[Fluid model fields] use the symbols `U` for velocity and `P` for pressure.
+With the default keyword, `fluid_U_0` and `fluid_U_1` are the first two velocity components, `fluid_U_2` is the third in 3D and `fluid_P` is pressure.
+The {fm-code}/fluidmechanics.hpp#L1723-L1725[shear-rate symbol] is `fluid_strain_rate_magnitude`.
+Use the field names `velocity` and `pressure` in export lists.
 
-==== Free outflow
+For a new 2D run starting from rest, this optional block supplies initial fields.
 
-[stem]
-++++
-\boldsymbol{\sigma}_{f} \boldsymbol{ n } = \boldsymbol{0}
-++++
+[source,json]
+----
+{
+  "InitialConditions": {
+    "fluid": {
+      "velocity": {"Expression": {"rest": {"expr": "{0,0}"}}},
+      "pressure": {"Expression": {"initial": {"expr": "0"}}}
+    }
+  }
+}
+----
 
-==== Windkessel model
-We use a 3-element Windkessel model for modeling an outflow boundary condition.
-We define stem:[P_l] a pressure and stem:[Q_l] the flow rate.
-The outflow model is described by the following system of differential equations:
-[stem]
-++++
-\left\{
-\begin{aligned}
-  C_{d,l} \frac{\partial \pi_l}{\partial t} + \frac{\pi_l}{R_{d,l}} = Q_l \\
-  P_l = R_{p,l} Q_l + \pi_l
-\end{aligned}
-\right.
-++++
-Coefficients stem:[R_{p,l}] and stem:[R_{d,l}] represent respectively the proximal and distal resistance.
-The constant stem:[C_{d,l}] is the capacitance of blood vessel.
-The unknowns stem:[P_l] and stem:[\pi_l] are called proximal pressure and distal pressure.
-Then we define the coupling between this outflow model and the fluid model by these two relationships:
+An {fm-repo}/feelpp/feel/feelmodels/modelinitialconditions.cpp#L72-L98[initial condition] has a name under `Expression` or `File`.
+Use the velocity trace of the first time level on the walls. A ramp can avoid an abrupt jump from rest.
+On a {fm-code}/fluidmechanics.hpp#L2327-L2352[restart], the stored solution takes precedence.
 
-[stem]
-++++
-\begin{align}
-  Q_l &= \int_{\Gamma_l} \boldsymbol{u}_f \cdot \boldsymbol{ n }_f  \\
-  \boldsymbol{\sigma}_f \boldsymbol{ n }_f &= -P_l \boldsymbol{ n }_f
-\end{align}
-++++
+[[_boundary_conditions]]
+== Boundary conditions
 
+The {fm-bc}#L427-L522[boundary parser] reads families under `BoundaryConditions.fluid`.
+For a named velocity, inlet, pressure or traction entry, the name supplies the marker unless `markers` overrides it.
+Read the physical groups in the geometry before writing a boundary key.
+See the xref:theory.adoc#boundary-data[boundary equations] for signs.
 
-
-[cols="1,1,1", options="header"]
-.Windkessel options
-|===
-| Option | Value | Description
-| coupling | explicit, implicit |  coupling type with the Navier-Stokes equation
-| Rd | real | distal resistance
-| Rp | real | proximal resistance
-| Cd | real | capacitance
-|===
-
-
-=== Implementation of boundary conditions in JSON
-
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsboundaryconditions.cpp[boundary parser] groups conditions by type and then by name.
-Here `inlet` is the marker for a prescribed velocity. The separate `inlet` condition type generates a profile.
+[[_implementation_of_boundary_conditions_in_json]]
+=== The four boundaries of CFD1
 
 [source,json]
 ----
@@ -262,7 +178,7 @@ Here `inlet` is the marker for a prescribed velocity. The separate `inlet` condi
   "BoundaryConditions": {
     "fluid": {
       "velocity": {
-        "inlet": {"expr": "{1.5*ubar*(4./0.1681)*y*(0.41-y),0}:ubar:y"},
+        "inlet": {"expr": "{ 1.5*ubar*(4./0.1681)*y*(0.41-y),0}:ubar:y"},
         "wall1": {"expr": "{0,0}"},
         "wall2": {"expr": "{0,0}"}
       },
@@ -272,188 +188,385 @@ Here `inlet` is the marker for a prescribed velocity. The separate `inlet` condi
 }
 ----
 
-=== Options summary
+Here `inlet` is the *name* of a prescribed velocity. An alternative <<_inlet,inlet generator>> builds its own normal profile.
+Use only one velocity prescription on each inlet.
 
-Set `Parameters.ubar` to `0.2` for CFD1.
-Other parsed types include `pressure`, `mesh_velocity`, `body` and `outlet_windkessel`.
-Supply `Rd`, `Rp`, `Cd` and `coupling` on a named Windkessel outlet.
+[[_dirichlet_on_velocity]]
+=== Velocity and moving walls
 
-== Body forces
+Use `velocity` (alias `velocity_imposed`) with a vector `expr` for the complete velocity.
+To group stationary walls, CFD3 uses `"markers":["wall1","wall2"]` in a single entry named `walls`.
+The {fm-core}/genericboundaryconditions.cpp#L17-L55[common parser] also reads `component` and `method`.
 
-The momentum equation uses a force density in N/m³.
-The model parser accepts a `gravity` object with `enable` and `expr`, but the explicit gravity contribution in the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsassemblyresidual.hpp[0.112.0 residual] is guarded by `&& false`.
-Check the assembly path of your model before relying on that option.
-The CFD1 example requires no body force.
+[[_options_summary]]
+[cols="2,5",options="header",role="striped compact config-map"]
+|===
+|`method` |How the condition enters the solve
 
-== Post Processing
+|`elimination` (default)
+|Fix the affected degrees of freedom. A single Cartesian component can be fixed using a scalar `expr`.
+
+|`nitsche`
+|Use {fm-linear}#L496-L528[weak boundary terms] and a penalty proportional to `dirichletbc.nitsche.gamma` divided by the local face size. The CFG coefficient defaults to 10.
+
+|`lagrange_multiplier` or `lm`
+|Add a {fm-linear}#L455-L494[boundary multiplier] and its constraint. Allow for the additional unknowns when choosing a preconditioner.
+|===
+
+For a moving mesh, `mesh_velocity` (alias `mesh_velocity_imposed`) takes a single object with `markers`.
+It {fm-bc}#L13-L24[sets the fluid trace to the mesh velocity] supplied by the mesh motion model.
+The separate `body` or `body_interface` family takes {fm-bc}#L308-L394[body properties and motion data].
+See the xref:fsi:manual.adoc[FSI manual] for a deformable structure.
+
+[[_slip]]
+=== Impermeable symmetry plane
+
+There is no `slip` family in this JSON parser.
+On a horizontal straight wall, the normal direction is the y axis.
+Use {fm-core}/genericboundaryconditions.hpp#L199-L224[component elimination] for zero normal velocity and leave tangential traction natural.
 
 [source,json]
 ----
-"PostProcess":
 {
-    "Exports":
-    {
-        "fields":["field1","field2",...]
-    },
-    "Measures":
-    {
-        "<measure type>":
-        {
-            "label":
-            {
-                "<range type>":"value",
-                "fields":["field1","field3"]
-            }
-        }
-    }
-}
-----
-
-=== Exports for vizualisation
-The fields allowed to be exported in the `fields` section are:
-
-- velocity
-- pressure
-- displacement
-- vorticity
-- stress or normal-stress
-- wall-shear-stress
-- density
-- viscosity
-- pid
-- alemesh
-
-=== Measures
-
-- Points
-- Force
-- FlowRate
-- Pressure
-- VelocityDivergence
-
-The following fluid variables are available
-|===
-| Name | Description
-| `fluid_U_magnitude` | magnitude of the velocity
-| `fluid_Ux` | x component of the velocity
-| `fluid_Uy` | y component of the velocity
-| `fluid_Uz` | z component of the velocity
-| `fluid_P` | pressure
-|===
-
-You can use these expressions in Statistics
-
-==== Points
-In order to evaluate velocity or pressure at specific points and save the results in .csv file, the user must define:
-
-- "<tag>" representing this data in the .csv file
-- the coordinate of point
-- the fields evaluated ("pressure" or "velocity")
-
-[source,json]
-----
-"Points":
-{
-  "<tag>":
-  {
-    "coord":"{0.6,0.2,0}",
-    "fields":"pressure"
-  },
- "<tag>":
-  {
-    "coord":"{0.15,0.2,0}",
-    "fields":"velocity"
+  "velocity": {
+    "symmetry": {"markers": "top", "component": "y", "expr": "0"}
   }
 }
 ----
 
+Place this fragment inside `BoundaryConditions.fluid`. Choose `x`, `y` or `z` only when that coordinate is normal to the entire boundary.
+This construction does not impose slip on a curved wall.
 
-==== Flow rate
-The flow rate can be evaluated and save on .csv file.
-The user must define:
+[[_inlet]]
+=== Inlet from a peak speed or a flow rate
 
-- "<tag>" representing this data in the .csv file
-- "<face_marker>" representing the name of marked face
-- the fluid direction ("interior_normal" or "exterior_normal") of the flow rate.
+The `inlet` family takes a scalar `expr`. The {fm-create}#L594-L648[profile construction] solves a Poisson problem on the inlet section for `shape="parabolic"` (default).
+The `constant` shape sets a uniform interior value and zero on the rim.
+The {fm-code}/fluidmechanicsothers.hpp#L22-L47[normalization] uses `constraint="velocity_max"` by default or `"flow_rate"` for an integral.
+A positive value drives flow {fm-linear}#L1008-L1015[into the domain].
 
 [source,json]
 ----
-"FlowRate":
 {
-    "<tag>":
-    {
-        "markers":"<face_marker>",
-        "direction":"interior_normal"
-    },
-    "<tag>":
-    {
-        "markers":"<face_marker>",
-        "direction":"exterior_normal"
+  "inlet": {
+    "feed": {
+      "markers": "inlet",
+      "shape": "parabolic",
+      "constraint": "flow_rate",
+      "expr": "0.082"
     }
+  }
 }
 ----
 
+This alternative inside `BoundaryConditions.fluid` targets the CFD1 flux in m²/s.
+For a 3D section enter m³/s. To prescribe the CFD1 *peak* instead, use `velocity_max` with 0.30 m/s.
+Check the realized profile on the discrete inlet.
 
-==== Forces
-compute lift and drag
+[[_outlet_flow]]
+=== Outlet conditions
 
-[source,json]
+[[_neumann]]
+==== Prescribed traction
+
+The shape of `normal_stress.<name>.expr` determines the {fm-linear}#L539-L564[traction vector].
+A scalar stem:[s] applies stem:[s\boldsymbol n], a vector supplies the traction directly, and a matrix stem:[T] applies stem:[T\boldsymbol n].
+For example, `"expr":"-100"` applies a compressive normal load of 100 Pa.
+
+[[_free_outflow]]
+==== Zero traction
+
+The CFD1 outlet uses `normal_stress` with `"expr":"0"`. This permits tangential velocity.
+Use that explicit condition for a traction-free outlet. The parser has no `outlet_free` family.
+
+[[_dirichlet_on_pressure]]
+==== Pressure opening
+
+Use `pressure` or `pressure_imposed` with a scalar `expr`.
+The {fm-linear}#L569-L645[pressure boundary operator] applies the negative pressure load and enforces zero tangential velocity with one multiplier in 2D or two in 3D.
+The {fm-cases}/nonnewtonian_pipe/cfd.json#L42-L68[pipe] sets 1 Pa on `top` and 0 Pa on `bottom`, with zero velocity on both side walls.
+Recheck which condition is intended before replacing a zero traction by zero pressure.
+
+[[_windkessel_model]]
+==== Windkessel outlet
+
+An `outlet_windkessel` entry specifies proximal and distal resistances `Rp` and `Rd` and distal compliance `Cd`.
+The {fm-bc}#L242-L266[parser] accepts `coupling` values `implicit` (default) and `explicit`.
+For outward flow stem:[Q], distal pressure stem:[p_d] relative to the reference and proximal pressure stem:[p_p], the {fm-code}/fluidmechanicsassemblyresidual.hpp#L426-L522[implicit equations] represent
+
+[stem]
+++++
+C_d\dot p_d+p_d/R_d=Q,\qquad p_p=p_d+R_p Q.
+++++
+
+In 3D use Pa·s/m³ for resistance and m³/Pa for compliance. In 2D scale both consistently with flow per unit depth.
+The reference runs on this page use a traction outlet.
+
+[[_body_forces]]
+=== Body forces and gravity
+
+The {fm-core}/modelphysics.cpp#L523-L546[physics reader] accepts `setup.gravity`.
+The stand-alone momentum terms in the {fm-linear}#L242-L265[linear assembly] and {fm-code}/fluidmechanicsassemblyresidual.hpp#L213-L228[nonlinear residual] both guard gravity with `&& false`.
+A successful parse alone gives no evidence of a hydrostatic response.
+For temperature-driven buoyancy, see the xref:heatfluid:manual.adoc[Heat & Fluid manual].
+
+[[time-settings]]
+== Time, pressure and solver settings
+
+Use `[ts]` for the physical clock and `[fluid]` for the numerical method.
+For a steady solve use `steady=true` under `[ts]`.
+The {fm-core}/modelnumerical.cpp#L43-L67[common time setup] also treats the case where initial time plus one step equals final time as stationary.
+Choose a multi-step interval for a transient test.
+`Stokes` suppresses the local acceleration even if a time loop is requested. Use `StokesTransient` for the oscillating layer.
+
+This example uses BDF2 for an unsteady model. CFD3 uses <<theta-example,Theta>>.
+
+[source,ini]
 ----
-"Forces":["fsi-wall","fluid-cylinder"]
+[fluid]
+time-stepping=BDF
+
+[fluid.bdf]
+order=2
+
+[ts]
+steady=false
+time-initial=0
+time-step=0.01
+time-final=1
+save=true
+save.freq=10
 ----
 
+The {fm-create}#L1314-L1370[velocity history] uses `fluid.bdf.order` when `time-stepping=BDF`.
+Use order 1 for backward Euler or order 2 for a second-order history.
+For a restart keep the checkpoint files, the time step and the matching mesh.
+Set `restart=true` and `restart.at-last-save=true` in `[ts]`. An exported visualization frame alone cannot restore the history.
 
+[[theta-example]]
+For `time-stepping=Theta`, set `time-stepping.theta.value` in `[fluid]`.
+The default is 0.5. A value of 1 weights only the new spatial terms.
+See the xref:theory.adoc#time-integration[time discretization] and xref:manual.adoc#fluid-cfd3-start[CFD3 start-up].
 
-=== Export user functions
-A function defined by a symbolic expression can be represented as a finite element field thanks to nodal projection.
-This function can be exported.
+[[pressure-level]]
+=== Pressure in a closed domain
 
-[source,json]
-----
-"Functions":
-{
-    "toto":{ "expr":"x*y:x:y"},
-    "toto2":{ "expr":"0.5*ubar*x*y:x:y:ubar"},
-    "totoV":{ "expr":"{2*x,y}:x:y"}
-},
-"PostProcess":
-{
-   "Exports":
-   {
-       "fields":["velocity","pressure","pid","totoV","toto","toto2"]
-   }
-}
-----
+The {fm-cases}/lid-driven-cavity/cfd2d.cfg[driven cavity CFG] uses `define-pressure-cst=1` in `[fluid]` because velocity is prescribed on the whole boundary.
+The {fm-create}#L142-L153[method selector] accepts three choices for `define-pressure-cst.method`.
 
+* `algebraic` (default) shifts the discrete pressure to {fm-code}/fluidmechanicsothers.cpp#L877-L893[zero mean] after the solve.
+* `lagrange-multiplier` adds a mean-pressure constraint.
+* `penalisation` adds a pressure penalty controlled by `define-pressure-cst.penalisation-beta`. Check sensitivity to its magnitude.
+
+Keep `define-pressure-cst` off for CFD1, where the traction fixes the gauge.
+A pressure reference removes a constant ambiguity. Equal-order pressure oscillations require a separate stabilization choice.
+
+[[nonlinear-settings]]
+=== Choose the solve
+
+[cols="2,5",options="header",role="striped compact config-map"]
+|===
+|`solver` in `[fluid]` |Meaning
+
+|`automatic`
+|The {fm-create}#L752-L768[default selection] uses `LinearSystem` for Newtonian Stokes flow. It selects `Newton` for Navier–Stokes or a nonlinear viscosity unless the semi-implicit switch is active.
+
+|`Newton`
+|Update the nonlinear velocity and pressure together using the xref:theory.adoc#newton[Fluid Jacobian]. CFD1 uses this choice.
+
+|`Picard`
+|Use a {fm-core}/modelalgebraicfactory.cpp#L569-L580[Picard linearization] in the nonlinear iteration. Monitor the final nonlinear residual separately from the inner linear iterations.
+
+|`Oseen`
+|The {fm-code}/fluidmechanicsothers.cpp#L359-L373[solver setter] enables `use-semi-implicit-time-scheme` and switches to `LinearSystem`. The convection operator uses a known advecting field.
+|===
+
+For a small reference run, CFD1 applies one LU factorization through `ksp-type=preonly` and `pc-type=lu`.
+A successful application of a preconditioner alone does not measure the true residual.
+For suspect spikes, inspect the linear residual, the nonlinear history and a physical observable before using time averages.
+The cavity CFG also uses `pseudo-transient-continuation` to approach a *steady* solution. Those iterations do not measure physical elapsed time.
+
+[[_stabilization_methods]]
 == Stabilization methods
 
-=== GLS family
+Start from the xref:theory.adoc#weak-form[discrete spaces]. The Taylor–Hood CFD1 settings leave the optional terms off.
+The {fm-cases}/lid-driven-cavity/cfd2d.cfg[cavity] activates SUPG for transport.
+For an equal-order pair, select pressure control as well. This is a configuration example for a 2D model.
 
-Galerkin least-squares (GLS) stabilization methods can be activated from the cfg file by adding `stabilization-gls=1` in the `fluid` prefix.
-Others options available are enumerated in the next table and must be given with the prefix `fluid.stabilization-gls`.
-
-[cols="1,1,1,1", options="header"]
-.GLS stabilization options in CFG
-|===
-| Option | Value | Default value |Description
-| type | `gls`,`supg`,`gls-no-pspg`, `supg-pspg`, `pspg` | `gls` | type of stabilization
-| parameter.method | `eigenvalue`,`doubly-asymptotic-approximation` | `eigenvalue` | method used to compute the stabilization parameter
-| parameter.hsize.method | `hmin`,`h`,`meas` | `hmin` | method used for evalute an element mesh size
-| parameter.eigenvalue.penal-lambdaK | real | 0. | add a mass matrix scaled by this factor in the eigen value problem for the stabilization parameter
-| convection-diffusion.location.expressions | string | | if given, the stabilization is apply only on mesh location which verify ```expr>0```
-|===
-
-=== CIP family
-
-NOTE: Documentation pending
-
-== Run simulation
-
-From the Feel++ source root, run the 2D case with the same executable used for 3D.
-
-[source,shell]
+[source,ini]
 ----
-feelpp_toolbox_fluid --config-file toolboxes/fluid/cases/TurekHron/cfd1.cfg
+case.dimension=2
+case.discretization=P1P1G1
+
+[fluid]
+stabilization-gls=true
+stabilization-gls.type=supg-pspg
 ----
 
-See the xref:fluid.adoc[Fluid command reference].
+[[_gls_family]]
+=== Element residuals
+
+The {fm-create}#L125-L139[Fluid constructor] reads `stabilization-gls` with a *z*.
+The {fm-code}/fluidmechanicsassemblystabilisationgls.hpp#L154-L234[GLS assembly] selects velocity and pressure tests independently.
+
+[cols="2,5",options="header",role="striped compact config-map"]
+|===
+|`stabilization-gls.type` |Contribution
+
+|`supg` |Streamline test in the momentum row
+|`pspg` |Pressure-gradient test in the continuity row
+|`supg-pspg` |Both contributions
+|`gls` (default) |Least-squares velocity test and pressure-gradient test
+|===
+
+The {fm-core}/options.cpp#L205-L213[parameter options] default to `stabilization-gls.parameter.method=eigenvalue` and `stabilization-gls.parameter.hsize.method=hmin`.
+Record them when comparing different meshes.
+The option help also lists `gls-no-pspg`. The {fm-code}/fluidmechanicsassemblystabilisationgls.hpp#L414-L423[test coefficient] has a separate branch only for `gls` and the SUPG variants. Do not interpret that extra name as a validated GLS recipe.
+
+[[_cip_family]]
+=== Interior faces
+
+The continuous interior penalty switches use `stabilisation` with an *s*.
+Each term has its own switch and coefficient under `[fluid]`. The {fm-core}/options.cpp#L216-L229[defaults] are off with coefficients of 1.
+
+[cols="3,4",options="header",role="striped compact config-map"]
+|===
+|CFG switch |Jump penalized in the {fm-code}/fluidmechanicsupdatestabilisation.cpp#L92-L160[face integrals]
+
+|`stabilisation-cip-convection` |Velocity derivative across the face
+|`stabilisation-cip-divergence` |Velocity divergence
+|`stabilisation-cip-pressure` |Pressure gradient
+|===
+
+Select the faces as well as the penalty.
+The {fm-create}#L1228-L1265[mesh marking code] uses a third face marker for these integrals.
+`marked-zones.internal-faces` defaults to false. To target all interior faces for pressure stabilization, use this section instead of the GLS settings above.
+
+[source,ini]
+----
+[fluid]
+stabilisation-cip-pressure=true
+stabilisation-cip-pressure-gamma=1
+marked-zones.internal-faces=true
+----
+
+Append `-gamma` to the switch name to adjust its coefficient, for example `stabilisation-cip-pressure-gamma`.
+The separate {fm-code}/fluidmechanicsupdatestabilisation.cpp#L82-L91[div–div term] is commented out.
+Compare one change at a time against the same section profiles and pressure differences.
+
+[[_post_processing]]
+== Post-processing
+
+[[_exports_for_vizualisation]]
+=== Fields and probes
+
+The {fm-create}#L1471-L1485[export registry] includes `velocity`, `pressure`, `vorticity` and partition identifiers (`pid`).
+Moving meshes also have `mesh-displacement` and `alemesh`.
+Boundary quantities `trace.normal-stress` and `trace.wall-shear-stress` belong to the separate trace mesh.
+
+[[_measures]]
+The CFD1 {fm-cases}/TurekHron/cfd1.json#L62-L106[post-processing block] includes the following entries.
+
+[source,json]
+----
+{
+  "PostProcess": {
+    "fluid": {
+      "Exports": {"fields": ["velocity", "pressure", "pid"]},
+      "Measures": {
+        "Forces": "wall2",
+        "Points": {
+          "pointA": {"coord": "{0.6,0.2,0}", "fields": "pressure"},
+          "pointB": {"coord": "{0.15,0.2,0}", "fields": "pressure"}
+        }
+      }
+    }
+  }
+}
+----
+
+[[_points]]
+For a velocity profile, use a segment under `Points`.
+The {fm-cases}/lid-driven-cavity/cfd2d.json#L96-L140[unit cavity] samples 100 points and retains their coordinates.
+Compare horizontal velocity on the vertical centreline and vertical velocity on the horizontal centreline with the xref:lid-driven-cavity/index.adoc[reference profiles].
+
+[source,json]
+----
+{
+  "vertical_centerline": {
+    "over_geometry": {
+      "segment": {
+        "point1": "{0.5,0}",
+        "point2": "{0.5,1}",
+        "n_points": 100
+      }
+    },
+    "fields": "velocity",
+    "include_coordinates": 1,
+    "output": {"type": "table"}
+  }
+}
+----
+
+[[_forces]]
+=== Drag, lift and pressure difference
+
+The {fm-create}#L1568-L1603[Fluid measures] turn each `Forces` marker into a separate integral.
+Use `drag_wall2` and `lift_wall2` in `fluid.measures/values.csv`.
+Subtract `Points_pointA_field_pressure` from `Points_pointB_field_pressure` for the upstream-to-downstream pressure difference.
+See the xref:manual.adoc#fluid-cfd1[measured values] and xref:theory.adoc#_forces[force convention].
+
+[[_flow_rate]]
+=== Check the flow balance
+
+To extend the CFD1 measurements, add this fragment to `PostProcess.fluid.Measures`.
+The archived CFD1 file contains forces and pressure probes only.
+
+[source,json]
+----
+{
+  "FlowRate": {
+    "in": {"markers": "inlet", "direction": "exterior_normal"},
+    "out": {"markers": "outlet", "direction": "exterior_normal"}
+  }
+}
+----
+
+The {fm-core}/modelmeasures.cpp#L346-L373[default direction] is `interior_normal`.
+Set `exterior_normal` on both openings for a negative inflow and positive outflow.
+With impermeable walls, check that `flowrate_in` plus `flowrate_out` is small relative to the incoming flow magnitude.
+
+[IMPORTANT]
+====
+The {fm-code}/fluidmechanics.hpp#L2506-L2516[measure writer] assigns the L² norm to both `velocity_divergence_sum` and `velocity_divergence_normL2` in this release.
+Use the named fluxes for a signed balance. Use the norm to monitor departures from incompressibility over the domain.
+====
+
+.Why does the archived velocity give a slightly different flux?
+[%collapsible]
+====
+The CFD1 EnSight file stores velocities at the vertices of linear triangles.
+There are 14 equal edges across the inlet. Joining adjacent samples by straight lines integrates the parabola with the trapezoidal rule.
+For stem:[N] equal edges the reconstructed inflow magnitude is stem:[UH(1-1/N^2)].
+At stem:[N=14] this gives 0.08158 m²/s, which agrees with the exported samples.
+The prescribed quadratic profile integrates to 0.08200 m²/s.
+Use `FlowRate` on the finite element field when checking conservation. The export has lost the mid-edge velocity data.
+====
+
+[[_export_user_functions]]
+=== Export a derived field
+
+Add expressions under `PostProcess.fluid.Exports.expr`.
+The {fm-cases}/TurekHron/cfd3_meshadapt.json#L54-L65[adaptation file] exports the distance to the obstacle as `d2r_wall2` and also its normalized value.
+Inspect the distance field and mesh together before comparing forces after remeshing.
+
+[[_run_simulation]]
+== Run and check the case
+
+Use the xref:manual.adoc#release-case[CFD1 and CFD3 commands] for the archived inputs.
+For a local variation, copy the complete CFG, JSON files and geometry into a new directory.
+Keep the relative paths together and use the xref:fluid.adoc[Fluid command reference] to select that CFG.
+Record all overrides, the mesh size, the number of ranks and the final time with your measurements.
+For steady results compare force and pressure errors. For transient results overlay profiles at matching physical times and state the time interval used for statistics.
+
+include::partial$guide-style.adoc[]
