@@ -1,37 +1,52 @@
-= Computational Fluid Dynamics
+= Configure incompressible flow
+:page-parent: index.adoc
 :page-tags: manual
-:description:  Computational Fluid Mechanics user manual
+:stem: latexmath
+:description: Set up a Fluid model, match boundary markers, choose discretization and stabilization, then check pressure, forces and a transient inlet ramp.
 :page-illustration: pass:[toolboxes::manual.svg]
-:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/fluid/__init__.py
+:fm-repo: https://github.com/feelpp/feelpp/blob/v0.112.0
+:fm-root: {fm-repo}/toolboxes
+:fm-cases: {fm-root}/fluid/cases
+:fm-code: {fm-root}/feel/feelmodels/fluid
+
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:fluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 [.lead]
-Choose a flow model, boundary data and finite element pair for the velocity and pressure.
+Start with the steady flow around a cylinder and a rigid bar. Check the inlet flow and the sign of the force, then switch to a time-dependent inlet on an adapted mesh.
 
-Browse the xref:case-catalog.adoc[examples and input files] for this model.
+For your own case, go directly to the <<_models,model and finite elements>>, <<_boundary_conditions,boundary conditions>>, <<time-settings,time and solver settings>>, <<_stabilization_methods,stabilization>> or <<_post_processing,measurements>>.
+The implementation links refer to Feel++ v0.112.0. The checks below use the original archived runs.
 
 [[release-case]]
 == Turek–Hron CFD1
 
-[cols="1,2",options="header",role="striped compact"]
+image::cfd1-boundaries.svg[alt="A 2.50 m channel with the inlet at left, a cylinder and rigid bar marked wall2 and an outlet at right. B is upstream and A downstream.",link=self]
+
+The {fm-cases}/TurekHron/cfd1.cfg[CFG] selects the driver and solver. The {fm-cases}/TurekHron/cfd1.json[JSON] assigns the material and boundary conditions to physical groups in the {fm-cases}/TurekHron/cfd.geo[geometry].
+The cylinder and bar are fixed. Use the xref:fsi:manual.adoc[FSI manual] for an elastic bar.
+
+[cols="2,5",options="header",role="striped compact config-map"]
 |===
-|Model |Setting and source
+|Input |What to check before running
 
-|Flow
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.json[JSON model] sets `equation` under `Models.fluid.setup` to `Navier-Stokes`. The material `Fluid` has `rho=1000` kg/m³ and `mu=1` Pa·s.
+|CFG
+|`case.dimension=2` precedes +[fluid]+. That section sets `filename=$cfgdir/cfd1.json` and `solver=Newton`. The default pair is `P2P1G1`.
 
-|Inlet and walls
-|Under `BoundaryConditions` → `fluid` → `velocity`, `inlet` prescribes a parabolic profile with mean velocity `ubar=0.2` m/s. Both walls have zero velocity.
+|Model and mesh
+|`Models.fluid.setup.equation` selects `Navier-Stokes`. `Meshes.fluid.Import` loads `$cfgdir/cfd.geo` with `hsize=0.03`.
 
-|Outlet
-|`normal_stress.outlet.expr` is zero. Integrate the normal velocity over the inlet and outlet to check conservation of mass.
+|`Fluid`
+|`Materials.Fluid` assigns `rho=1000` kg/m³ and `mu=1` Pa·s to the fluid surface. The diameter and mean speed give xref:theory.adoc#_notations_and_units[Re = 20].
 
-|Solver
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd1.cfg[CFG file] specifies `case.dimension=2`, `filename=$cfgdir/cfd1.json` under `[fluid]` and `fluid.solver=Newton`. The driver defaults to `P2P1G1` for velocity, pressure and geometry.
+|`inlet`
+|`Parameters.ubar` is 0.20 m/s. The profile reaches 0.30 m/s at mid-height. Integrating across 0.41 m gives an inflow of 0.082 m²/s per unit depth.
+
+|`wall1` and `wall2`
+|Zero velocity on the channel walls and on the obstacle. Only `wall2` enters the force measurement.
+
+|`outlet`
+|Zero normal stress. With the outward convention, expect approximately +0.082 m²/s at the outlet and −0.082 m²/s at the inlet. Use the <<_flow_rate,optional flow meters>> to check the balance.
 |===
-
-See xref:theory.adoc[the governing equations] and xref:fluid.adoc[the command reference].
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/main_fm.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the {python-source}[`fluid` factory].
 
 include::ROOT:partial$fpp-run.adoc[]
 
@@ -46,18 +61,27 @@ fpp run fluid cfd1
 The reference job took 7 s with a 4 GiB memory request.
 
 Read `fluid.measures/values.csv` to compare drag and lift on `wall2`.
-The signs follow the outward normal of the fluid domain. Forces are per unit depth.
+The {fm-code}/fluidmechanics.hpp#L2524-L2530[force integral] uses the outward normal of the fluid. Forces are per unit depth.
+The table uses the signed values from `PostProcess.fluid.Checkers.Measures` in the {fm-cases}/TurekHron/cfd1.json#L88-L105[model file].
+Reverse both signs to compare loads on the obstacle with the https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf[Turek–Hron benchmark] (CFD1).
 
-[cols="2,2,2,2",options="header",role="striped compact"]
+[cols="2,2,2,2",options="header",role="striped compact measurements"]
 |===
-|Force |Computed (N/m) |Reference (N/m) |Relative error
+|Force |Computed (N/m) |Reference (N/m) |Check error
 
 |Drag |−14.21155 |−14.29 |0.00552
 |Lift |−1.11944 |−1.119 |0.000392
 |===
 
-Both errors are below the configured tolerance of 0.1.
-The same file records the pressure at A (17.63 Pa) and B (147.79 Pa).
+For computed value stem:[c] and reference stem:[r], the {fm-repo}/feelpp/feel/feelmodels/modelpostprocess.cpp#L579-L592[checker] uses
+stem:[\lvert c-r\rvert/\min(\lvert c\rvert,\lvert r\rvert)] here.
+If either magnitude falls below stem:[10^{-10}], it uses absolute error instead.
+Both force checks pass the configured tolerance of 0.1.
+
+The pressure probes lie on the centreline of the obstacle at stem:[y=0.20] m.
+B is upstream on the cylinder (147.79 Pa), A downstream at the tip of the bar (17.63 Pa).
+Subtracting the unrounded samples gives stem:[p_B-p_A=130.16] Pa.
+This is a pressure difference across the obstacle. A channel pressure loss would need inlet and outlet sections.
 
 https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9d4/download[Download the fluid cfd1 scene (.vtkjs),role=vtk-scene]
 
@@ -75,16 +99,41 @@ fpp run fluid cfd3-start
 
 The reference job took 60 s with a 4 GiB memory request.
 
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3.cfg[CFD3 configuration] loads `cfd3.json` and https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron/cfd3_meshadapt.json[cfd3_meshadapt.json].
+The {fm-cases}/TurekHron/cfd3.cfg[CFD3 configuration] loads the {fm-cases}/TurekHron/cfd3.json[flow model] and the {fm-cases}/TurekHron/cfd3_meshadapt.json[mesh adaptation file] in that order.
+Keep both `json.filename` entries. Here are the relevant lines from the CFG.
+
+[source,ini]
+----
+case.dimension=2
+
+[fluid]
+json.filename=$cfgdir/cfd3.json
+json.filename=$cfgdir/cfd3_meshadapt.json
+time-stepping=Theta
+
+[fluid.bdf]
+order=2
+
+[ts]
+time-step=0.01
+time-final=10
+----
+
+The {fm-code}/fluidmechanicscreate.cpp#L1332-L1337[time integrator] reads `order=2` only when `time-stepping=BDF`.
+This run uses the theta scheme with its default weight of 0.5.
+For the first two seconds the mean inlet speed in m/s follows stem:[1-\cos(\pi t/2)] with stem:[t] in seconds.
+It reaches 2 m/s at the end of the ramp, corresponding to stem:[\mathrm{Re}=200].
 Under `Meshes.fluid.MeshAdaptation`, `events.after_import` requests adaptation before the first solve.
-The metric takes the smaller of two target sizes derived from wall distances.
+The target sizes are 0.006 m at `wall1`, 0.003 m at `wall2` and 0.03 m away from the walls.
+The metric takes the smaller of the two local sizes derived from normalized wall distances.
 In this run MMG2D changed the mesh from 6,974 to 20,910 triangles.
 Turn on *Mesh* to inspect the refinement around the obstacle.
 The second entry uses `AAevents`, so its time-step trigger is inactive.
 
 The launcher sets `--ts.time-final=0.1`.
 These 11 samples cover the first 0.1 s of the two-second inlet ramp.
-They cannot establish a periodic lift or drag.
+At the last sample the mean inlet speed is still only 0.01231 m/s.
+Use these measurements to check start-up. They cannot establish a periodic lift or drag.
 
 image::fluid-cfd3-start.svg[alt="Drag falls from zero to −8.53 N/m while lift rises to 0.0684 N/m over the first 0.1 s.",link=self]
 
@@ -106,10 +155,6 @@ https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9db/download[Inp
 
 Open `fluid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/fluid/TurekHron/cfd3/P2P1G1/np_1/` after a default run.
 
-== Features
-
-The driver selects 2D or 3D and recognizes `P2P1G1`, `P2P1G2` and `P1P1G1`.
-For equal-order elements, choose pressure stabilization.
-Use the xref:theory-turbulence.adoc[turbulence notes] for Reynolds-averaged models and the xref:fsi:manual.adoc[FSI manual] for a moving interface.
-
+:fm-guide-embedded:
 include::toolbox.adoc[leveloffset=+1]
+:!fm-guide-embedded:

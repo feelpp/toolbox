@@ -1,5 +1,11 @@
 // -*- mode: adoc -*-
 * xref:index.adoc[Computational Fluid Mechanics]
+** Reference
+*** xref:theory.adoc[Theory]
+*** xref:manual.adoc[JSON and CFG]
+*** xref:theory-turbulence.adoc[Turbulence]
+*** xref:fluid.adoc[Command]
+*** xref:case-catalog.adoc[All inputs]
 // Each study supplies its own links when present in this edition.
 include::partial$nav/stokes-layer.adoc[opts=optional]
 include::partial$nav/lid-driven-cavity.adoc[opts=optional]
