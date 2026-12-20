@@ -229,7 +229,10 @@ The viewer also includes the ten earlier states saved by that same job.
 All eleven measurements and the exported velocity and pressure fields match the first eleven states of the 0.01 s run exactly.
 
 Here `start` contains `fluid.measures` and the complete `fluid.exports` series from a reproduction of `cfd3-start`.
-Use `long-run` for the corresponding directory from `turek-cfd3` and `fine-run` for `turek-cfd3-dt005`.
+For the two longer runs, extract each archive into its own directory. Each contains the inputs, the full measurement history, the analysis scripts and the EnSight fields from 9.50 s onward.
+
+* *0.01 s* — Extract the {th-data}/6b27e89d2db54981c18bc04c/download[archive] into `long-run`. Download the {th-data}/6b27e89d2db54981c18bc055/download[run record] or the {th-data}/6b27e89d2db54981c18bc04f/download[51 VTK.js frames].
+* *0.005 s* — Extract the {th-data}/6b27e89d2db54981c18bc05b/download[archive] into `fine-run`. Download the {th-data}/6b27e89e2db54981c18bc064/download[run record] or the {th-data}/6b27e89e2db54981c18bc05e/download[100 VTK.js frames].
 
 [source,bash]
 ----

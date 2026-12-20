@@ -103,5 +103,75 @@
       "item_id": "6b27b10d2db54981c18bc03f"
     },
     "folder_id": "6b27b10d2db54981c18bc03a"
+  },
+  "turek-cfd3": {
+    "path": "cfd/turek-hron/cfd3/v0.112.0/r01",
+    "dim": 2,
+    "cells": 20910,
+    "states": 51,
+    "figure": {
+      "name": "fluid-turek-cfd3.png",
+      "size": 645476,
+      "sha256": "01ca0a98f21c532c45978f5d547ec60f4b139630ec503bc029d037a767cb383a",
+      "file_id": "6b27e89d2db54981c18bc052",
+      "item_id": "6b27e89d2db54981c18bc051"
+    },
+    "archive": {
+      "name": "fluid-turek-cfd3.zip",
+      "size": 6641675,
+      "sha256": "10f587a2497842ecd5be964d429f69c9e6101ea9a4cbf0ebdb6b1df5804686c7",
+      "file_id": "6b27e89d2db54981c18bc04c",
+      "item_id": "6b27e89d2db54981c18bc04b"
+    },
+    "scene": {
+      "name": "fluid-turek-cfd3.fields.zip",
+      "size": 6587388,
+      "sha256": "1508bb36ad575110888c9ddec1e04f3b4cc98c55fcd8a0e8f63aa868cf7c2f4a",
+      "file_id": "6b27e89d2db54981c18bc04f",
+      "item_id": "6b27e89d2db54981c18bc04e"
+    },
+    "recipe": {
+      "name": "fluid-turek-cfd3.json",
+      "size": 2427,
+      "sha256": "e97c7bd8d1dfb42859697eb5e83167089900d8108a7c896f6b118c5f32e5236f",
+      "file_id": "6b27e89d2db54981c18bc055",
+      "item_id": "6b27e89d2db54981c18bc054"
+    },
+    "folder_id": "6b27e89c2db54981c18bc049"
+  },
+  "turek-cfd3-dt005": {
+    "path": "cfd/turek-hron/cfd3-dt005/v0.112.0/r01",
+    "dim": 2,
+    "cells": 20910,
+    "states": 100,
+    "figure": {
+      "name": "fluid-turek-cfd3-dt005.png",
+      "size": 649043,
+      "sha256": "60c6b400f84189a681de268c07bd39f6345322b73fedefbfbccc04bd20e4d554",
+      "file_id": "6b27e89e2db54981c18bc061",
+      "item_id": "6b27e89e2db54981c18bc060"
+    },
+    "archive": {
+      "name": "fluid-turek-cfd3-dt005.zip",
+      "size": 12797307,
+      "sha256": "6d193ed5eb00f01330b3b8dda0e2745d3509c14a49dc2c3b51f3fabdf85a4bf9",
+      "file_id": "6b27e89d2db54981c18bc05b",
+      "item_id": "6b27e89d2db54981c18bc05a"
+    },
+    "scene": {
+      "name": "fluid-turek-cfd3-dt005.fields.zip",
+      "size": 12683363,
+      "sha256": "2f38771ddb9f8e62c5cb82bc4ebb1fb3c35f8d5a9b9ae0613f07465323638b52",
+      "file_id": "6b27e89e2db54981c18bc05e",
+      "item_id": "6b27e89e2db54981c18bc05d"
+    },
+    "recipe": {
+      "name": "fluid-turek-cfd3-dt005.json",
+      "size": 2461,
+      "sha256": "8c93fa58a56d566c7b1bd8c063df0a899f1275b8b050662181d9b269ae85a4a8",
+      "file_id": "6b27e89e2db54981c18bc064",
+      "item_id": "6b27e89e2db54981c18bc063"
+    },
+    "folder_id": "6b27e89d2db54981c18bc058"
   }
 }

@@ -160,6 +160,7 @@ class FixedObstacle(unittest.TestCase):
 
     def test_measured_cycles_from_both_time_grids(self):
         manifest = json.loads((DATA / "datasets.json").read_bytes())
+        instructions = (PAGES / "cfd3.adoc").read_text(encoding="utf-8").split("[#run]")[1]
         startup = analysis.history(DATA / "cfd3-start.csv")
         for case, dt in [("cfd3", 0.01), ("cfd3-dt005", 0.005)]:
             with self.subTest(case=case):
@@ -171,6 +172,10 @@ class FixedObstacle(unittest.TestCase):
                 for i, sample in enumerate(samples):
                     self.assertAlmostEqual(sample[0], i * dt)
                 record = manifest["turek-" + case]
+                line, = (s for s in instructions.splitlines() if s.startswith(f"* *{dt} s*"))
+                for role in ("archive", "recipe", "scene"):
+                    self.assertIn(f"{{th-data}}/{record[role]['file_id']}/download", line)
+                self.assertIn(f"{record['states']} VTK.js frames", line)
                 self.assertEqual(record["states"], round((end - 9.5) / dt) + 1)
                 self.assertAlmostEqual(samples[-record["states"]][0], 9.5)
                 measured = list(analysis.cycles(samples))
