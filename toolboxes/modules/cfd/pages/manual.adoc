@@ -19,7 +19,7 @@ The implementation links refer to Feel++ v0.112.0. The checks below use the link
 For a worked example with an exact solution, follow the xref:pipestokes/index.adoc#channel-balance[channel balance] from the volume and boundary fields to an integrated flow rate.
 
 [[release-case]]
-== Turek–Hron CFD1
+== Turek–Hron flow benchmarks
 
 image::cfd1-boundaries.svg[alt="A 2.50 m channel with the inlet at left, a cylinder and rigid bar marked wall2 and an outlet at right. B is upstream and A downstream.",link=self]
 
@@ -60,6 +60,7 @@ fpp run fluid cfd1
 ----
 
 The reference job took 7 s with a 4 GiB memory request.
+Inspect the xref:TurekHron/cfd1.adoc#fields[CFD1 wake and pressure] or compare the xref:TurekHron/cfd2.adoc#model[adapted CFD2 inputs] at Re = 100.
 
 Read `fluid.measures/values.csv` to compare drag and lift on `wall2`.
 The {fm-code}/fluidmechanics.hpp#L2524-L2530[force integral] uses the outward normal of the fluid. Forces are per unit depth.
@@ -90,6 +91,23 @@ https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9ce/download[Inp
 
 Open `fluid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/fluid/TurekHron/cfd1/P2P1G1/np_1/` after a default run.
 
+[[fluid-cfd2]]
+=== Compare two steady meshes
+
+The xref:TurekHron/cfd2.adoc#model[CFD2 configuration] raises `Parameters.ubar` from 0.20 to 1.0 m/s and adds a second `json.filename` pointing to `cfd3_meshadapt.json`.
+Its `after_import` event adapts the grid before Newton iteration.
+Keep the material and boundary conditions fixed. Reduce `Parameters.hfar` in the metric from 0.030 to 0.020 m to reduce the target sizes at the walls and in the wake.
+
+[source,bash]
+----
+fpp run fluid turek-cfd2
+fpp run fluid turek-cfd2-fine
+----
+
+At xref:TurekHron/cfd2.adoc#fields[each resolution], check the `wall2` forces in `fluid.measures/values.csv`.
+The lift changes by about 1% even though the residuals of both steady solves are below stem:[10^{-12}].
+Compare the xref:TurekHron/cfd2.adoc#run[wake profiles] to see whether the same change appears in the velocity field.
+
 [[fluid-cfd3-start]]
 === Inspect start-up and mesh adaptation
 
@@ -99,6 +117,8 @@ fpp run fluid cfd3-start
 ----
 
 The reference job took 60 s with a 4 GiB memory request.
+Use the xref:TurekHron/cfd3.adoc#fields[CFD3 time slider] to match each field with its force and probe readings.
+Select *Inlet ramp* to reproduce the measurements in this section.
 
 The {fm-cases}/TurekHron/cfd3.cfg[CFD3 configuration] loads the {fm-cases}/TurekHron/cfd3.json[flow model] and the {fm-cases}/TurekHron/cfd3_meshadapt.json[mesh adaptation file] in that order.
 Keep both `json.filename` entries. Here are the relevant lines from the CFG.
@@ -158,6 +178,24 @@ https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9e1/download[Dow
 https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9db/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6962db54981c18bb9de/download[Run details and checksums (JSON)]
 
 Open `fluid.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/fluid/TurekHron/cfd3/P2P1G1/np_1/` after a default run.
+
+[[fluid-cfd3-cycles]]
+=== Measure periodic loads
+
+The xref:ROOT:fpp-studies.adoc#_cfd[external catalog] also provides two runs with `ts.time-final=10`.
+They use separate output directories and the same adapted mesh. Only `ts.time-step` changes in the solver settings.
+
+[source,bash]
+----
+fpp run fluid turek-cfd3
+fpp run fluid turek-cfd3-dt005
+----
+
+Count the initial state at rest. The 0.010 s run records 1,001 samples through 10.000 s.
+The 0.005 s run records 2,000 samples through 9.995 s. Check the xref:TurekHron/cfd3.adoc#run[last recorded time] before comparing the two series.
+In each `fluid.measures/values.csv`, negate `lift_wall2` and `drag_wall2` to obtain the obstacle loads before measuring the cycles.
+Identify successive rising zeros of lift. Compare the lengths and extrema of several complete cycles before using the xref:TurekHron/cfd3.adoc#periodic[periodic reference].
+The xref:TurekHron/cfd3.adoc#analysis[analysis script] uses all measurements even when you keep only a short window of fields for viewing.
 
 :fm-guide-embedded:
 include::toolbox.adoc[leveloffset=+1]

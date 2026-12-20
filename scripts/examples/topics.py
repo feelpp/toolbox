@@ -186,11 +186,11 @@ TOPICS = {
     ),
     "cfd": (
         Topic(
-            "Flow past a cylinder",
-            "Compare drag and lift under steady and unsteady inflow. The solver CFD3 loads a second JSON for mesh adaptation. The study CFG loads only one. The short run stops at 0.1 s.",
+            "Cylinder and rigid bar",
+            "Compare obstacle loads at two steady inlet speeds and follow the time-dependent wake. The shipped CFD2 and CFD3 use a second JSON for adaptation.",
             "TurekHron",
             "flow_past_cylinder",
-            "TurekHron/index flow_past_cylinder/index",
+            "TurekHron/index TurekHron/cfd1 TurekHron/cfd2 TurekHron/cfd3 flow_past_cylinder/index",
         ),
         Topic(
             "Three-dimensional cylinder wake",

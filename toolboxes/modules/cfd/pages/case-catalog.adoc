@@ -22,11 +22,11 @@ Open a result for the measurements, interactive view and downloadable files.
 *Solver inputs* come from Feel++ v0.112.0. *Study inputs* come from the documentation repository.
 Only cases with a result link have a verified run here. Related studies may use different inputs.
 
-== Flow past a cylinder
+== Cylinder and rigid bar
 
-Compare drag and lift under steady and unsteady inflow. The solver CFD3 loads a second JSON for mesh adaptation. The study CFG loads only one. The short run stops at 0.1 s.
+Compare obstacle loads at two steady inlet speeds and follow the time-dependent wake. The shipped CFD2 and CFD3 use a second JSON for adaptation.
 
-xref:TurekHron/index.adoc[Drag and lift on a rigid cylinder and bar] · xref:flow_past_cylinder/index.adoc[Compare the cylinder and bar input files]
+xref:TurekHron/index.adoc[Turek–Hron flow around a cylinder and rigid bar] · xref:TurekHron/cfd1.adoc[CFD1 · Steady wake at Re = 20] · xref:TurekHron/cfd2.adoc[CFD2 · Mesh sensitivity at Re = 100] · xref:TurekHron/cfd3.adoc[CFD3 · From rest to vortex shedding] · xref:flow_past_cylinder/index.adoc[Compare the cylinder and bar input files]
 
 .Solver inputs
 * anchor:solver-turekhron-turekhron[]link:{solver-src}/toolboxes/fluid/cases/TurekHron/TurekHron.cfg[TurekHron.cfg] · alias of link:{solver-src}/toolboxes/fluid/cases/TurekHron/cfd2.cfg[cfd2.cfg]

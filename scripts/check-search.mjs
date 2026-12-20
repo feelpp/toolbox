@@ -93,6 +93,10 @@ checkStudy('stokes_boundary_layer/index', ['nafemsR0123', 'yue2005', 'liu2008', 
 checkStudy('oscillating_cylinder/index', ['nafemsR0123'])
 checkStudy('backwardstep/index', ['armaly1983', 'elman2009', 'barkley2002', 'erturk2008', 'deStefano1998'])
 checkStudy('backwardstep/elman', ['elman2009'])
+checkStudy('TurekHron/index', ['turekHron2006', 'caccia2021', 'zhang2026'])
+checkStudy('TurekHron/cfd1', ['turekHron2006', 'caccia2021'])
+checkStudy('TurekHron/cfd2', ['turekHron2006', 'caccia2021', 'zhang2026'])
+checkStudy('TurekHron/cfd3', ['turekHron2006', 'caccia2021', 'zhang2026'])
 checkStudy('laminar_isothermal_backward_facing_step/index', [
   'armaly1983', 'armaly1983', 'armaly1983', 'denham1974', 'armaly1983', 'nafemsR0123'
 ])

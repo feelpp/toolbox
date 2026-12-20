@@ -1,11 +1,11 @@
-= Drag and lift on a rigid cylinder and bar
+= Turek–Hron flow around a cylinder and rigid bar
 :page-parent: index.adoc
 :tags: benchmark, bodies
 :page-cards-order: 1
 :page-card-title: Cylinder and bar
 :page-card-label: Benchmark · Drag and lift
-:page-illustration: cfd1-boundaries.svg
-:description: Compare steady loads with the Turek–Hron reference and follow the first 0.1 s of the transient inlet ramp.
+:page-illustration: TurekHron/cfd1-fields.png
+:description: Check drag and lift at Re = 20 and 100, then track the unsteady wake at Re = 200 on two time grids.
 :stem: latexmath
 :th-input: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron
 :th-paper: https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf
@@ -14,12 +14,11 @@
 xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 [.lead]
-At Reynolds number 20 the fluid pushes the obstacle downstream with a force of *14.21 N per metre of depth*.
-Why does the solver report a negative drag?
-Use this steady case to check the force convention, then follow the first 0.1 s of the inlet ramp towards Reynolds number 200.
+How does the force on a fixed obstacle change as the inlet speed rises?
+Start with xref:TurekHron/cfd1.adoc[CFD1 at Re = 20], compare the steady targets in xref:TurekHron/cfd2.adoc[CFD2 at Re = 100], then use the xref:TurekHron/cfd3.adoc#fields[CFD3 time slider] to follow the flow from rest.
 
 [[_introduction]]
-The Turek–Hron CFD tests keep the cylinder and its attached bar rigid.
+In all three fluid tests, the cylinder and bar stay fixed cite:turekHron2006[Section 4.1].
 The xref:csm:TurekHron/index.adoc[structural tests] let the bar deform under load.
 The xref:fsi:TurekHron/index.adoc[coupled tests] let the flow and deformation affect one another.
 
@@ -46,9 +45,9 @@ The Reynolds number stem:[\mathrm{Re}=UD/\nu] uses the target mean inlet speed s
 |===
 |Test |`ubar` (m/s) |Flow and available results
 
-|CFD1 |0.20 |Steady, Re = 20. Measured forces and pressures.
-|CFD2 |1.00 |Steady, Re = 100. Published targets only.
-|CFD3 |2.00 |Transient, target Re = 200. Eleven samples through 0.1 s.
+|xref:TurekHron/cfd1.adoc[CFD1] |0.20 |Re = 20. Steady fields, forces and pressure probes.
+|xref:TurekHron/cfd2.adoc[CFD2] |1.00 |Re = 100. Two adapted meshes and five published grids.
+|xref:TurekHron/cfd3.adoc[CFD3] |2.00 |Re = 200 after 2 s. Two time steps and an interactive wake.
 |===
 
 [[_boundary_conditions]]
@@ -84,44 +83,30 @@ The active scheme is `Theta` with weight 0.5 and step 0.01 s.
 The xref:manual.adoc#fluid-cfd3-start[time integrator] ignores the BDF order in this configuration.
 
 [[_running_the_case]]
-== Run the cases
-
-include::ROOT:partial$fpp-run.adoc[]
+== Choose a run
 
 [[_cfd1]]
-=== CFD1 at Re = 20
+=== CFD1 · Check the steady wake
 
 [[command-line-cfd1]]
-[source,bash,role=wrap]
-----
-fpp run fluid cfd1
-----
-
-The job took 7 s with 4 GiB requested.
-The {th-data}/6b20c6962db54981c18bb9ce/download[CFD1 archive] includes the inputs, the pressure and velocity fields and the measurements.
-Check the file hashes against the {th-data}/6b20c6962db54981c18bb9d1/download[run record].
+Use `fpp run fluid cfd1`. Inspect the xref:TurekHron/cfd1.adoc#fields[velocity and pressure] before checking the two forces.
+The pressure difference from the cylinder nose to the tip of the bar is 130.16 Pa.
 
 [[_cfd2]]
-=== CFD2 at Re = 100
+=== CFD2 · Test the effect of resolution
 
 [[command-line-cfd2]]
-The shipped CFG selects Newton iteration and a direct LU solve.
-There is no verified CFD2 launcher entry for this study.
-Use the paired JSON files below when preparing a run. Keep both `json.filename` lines in the CFG.
+Use `fpp run fluid turek-cfd2`. The xref:TurekHron/cfd2.adoc[steady Re = 100 study] compares the result with a finer solution and two published mesh sequences.
+The xref:TurekHron/cfd2.adoc#scaling[strong-scaling study] compares one to sixteen MPI ranks on the same fine grid.
+Use both JSON files below to reproduce the adapted geometry.
 
 [[_cfd3]]
-=== CFD3 during start-up
+=== CFD3 · Follow the wake
 
 [[command-line-cfd3]]
-[source,bash,role=wrap]
-----
-fpp run fluid cfd3-start
-----
-
-The launcher shortens the configured 10 s to 0.1 s.
-The job took 60 s with 4 GiB requested.
-The {th-data}/6b20c6962db54981c18bb9db/download[CFD3 start-up archive] contains one EnSight frame at 0.1 s and eleven measurement rows.
-The {th-data}/6b20c6962db54981c18bb9de/download[run record] identifies the final-time override and input hashes.
+Use `fpp run fluid cfd3-start` to check the inlet ramp.
+Run `fpp run fluid turek-cfd3` and `fpp run fluid turek-cfd3-dt005` to compare the xref:TurekHron/cfd3.adoc#fields[wake at two time steps].
+The two long jobs start from rest on the same adapted mesh.
 
 [[_data_files]]
 === Input files
@@ -154,78 +139,53 @@ Here stem:[\boldsymbol{\sigma}] is the fluid stress and stem:[\boldsymbol n_f] t
 Drag and lift are forces per unit depth in N/m.
 
 [[_cfd1_3]]
-=== CFD1 · Force and pressure checks
+=== CFD1 · Check the signs
 
-The prescribed inlet gives an exact inflow per unit depth of 0.082 m²/s.
-The obstacle forces depend on the computed wake, so the comparison uses the published Turek–Hron loads.
-
-[cols="2,2,2,2",options="header",role="striped compact"]
-|===
-|Component |CSV |Obstacle |{th-paper}[Table 5]
-
-|Drag |−14.21155 |14.21155 |14.29
-|Lift |−1.11944 |1.11944 |1.119
-|===
-
-For dimensionless coefficients, divide the obstacle loads by stem:[\rho U^2 D/2=2] N/m.
-Using the mean inlet speed of 0.20 m/s gives stem:[C_D=7.106] and stem:[C_L=0.560].
-
-The xref:attachment$TurekHron/cfd1.csv[original CSV] also gives the pressures at B (0.15, 0.20) m and A (0.60, 0.20) m.
-Their difference stem:[p_B-p_A=130.16] Pa spans the obstacle.
-The xref:manual.adoc#fluid-cfd1[two signed force checks] pass the model tolerance.
+The measured drag is *14.21155 N/m* on the obstacle. The solver reports −14.21155 N/m on the fluid.
+See the xref:TurekHron/cfd1.adoc#compare[steady force comparison] for the lift and the relative differences.
 
 [[_cfd2_3]]
-=== CFD2 · Steady targets
+=== CFD2 · Check both components
 
-{th-paper}[Table 6] gives 136.7 N/m of drag and 10.53 N/m of lift on the obstacle.
-The JSON checkers therefore expect −136.7 and −10.53 N/m.
-These are targets for a future run.
+The published targets are 136.7 N/m of drag and 10.53 N/m of lift.
+The xref:TurekHron/cfd2.adoc#compare[finer solution] gives *136.48932 N/m* and *10.47629 N/m*, respectively.
 
 [[_cfd3_3]]
-=== CFD3 · Follow the inlet ramp
+=== CFD3 · Check the observation window
 
 [[ImageModelingCFDTurekHronResultsCFD3]]
-.Signed forces on the fluid during the first ten time steps. The initial state is included.
-image::fluid-cfd3-start.svg[alt="Over 0.1 seconds the signed drag falls to −8.53 N/m while lift rises to 0.0684 N/m.",link=self]
+.Drag, lift and probe pressure difference over ten seconds. Shading marks the two-second inlet ramp.
+image::TurekHron/cfd3-traces.png[alt="The loads change during the inlet ramp. The alternating lift develops later, after the inlet speed is constant.",link=self]
 
-Use the prescribed ramp to compute the mean inlet speed at each sample.
-Subtract the two pressure columns in the xref:attachment$TurekHron/cfd3-start.csv[measurement CSV] to obtain the pressure difference across the obstacle.
-
-[cols="1,2,2,2",options="header",role="striped compact"]
-|===
-|Time (s) |Mean speed (m/s) |B − A (Pa) |Drag on obstacle (N/m)
-
-|0 |0 |0 |0
-|0.05 |0.003083 |68.486 |3.62571
-|0.10 |0.012312 |150.406 |8.53046
-|===
-
-At 0.1 s the instantaneous Reynolds number is only 1.23.
-The force on the obstacle points downstream with a downward lift of 0.06840 N/m.
-The pressure difference already exceeds the CFD1 value, even though the inlet speed is lower. The inlet is still accelerating.
-
-How much impulse does the obstacle receive in the first 0.10 s?
-Integrate `-drag_wall2` by the trapezoidal rule over all ten intervals of the CSV.
-The downstream impulse per unit depth is 0.38006 N·s/m, giving a mean drag of 3.80063 N/m over the recorded 0.10 s.
-Use the xref:manual.adoc#time-reductions[time integration script] to recover the impulse and the mean pressure difference of 69.88071 Pa over the same window.
-Keep dimensional loads during the ramp because the instantaneous inlet speed vanishes at the first sample.
+At 0.10 s the instantaneous Reynolds number is only 1.23.
+At Re = 200 the xref:TurekHron/cfd3.adoc#periodic[last complete lift cycles] give *4.4100 Hz* and *4.4304 Hz* at time steps of 0.01 s and 0.005 s.
+Compare the xref:TurekHron/cfd3.adoc#shear-layers[alternating vortices] with the lift on the obstacle.
 
 [[_geometrical_order]]
-=== What can the mesh comparison establish?
+=== Which comparisons test mesh sensitivity?
 
-The two CFD3 triangle counts describe the mesh before and after adaptation. Only the adapted mesh was solved.
-To test sensitivity, repeat the same inlet ramp and time step with a finer wall mesh and compare the forces at matching times.
-Keep the field and geometry orders fixed for that comparison.
+A mesh before and after a single import event gives only one solved flow.
+Compare two solved meshes at the same speed, geometry order and time step.
+Caccia and Masarati report two resolutions cite:caccia2021[Table 2].
+Zhang et al. report three for CFD2 and CFD3 cite:zhang2026[Table 1].
+The xref:attachment$TurekHron/literature.csv[comparison data] keep the mesh labels, units and table numbers for each study.
 
 [[_conclusion]]
-The ten time steps cannot establish a shedding frequency.
-A comparison with the periodic benchmark requires full inlet speed and several repeating force cycles, followed by a separate time-step check.
+For a transient study, repeat the time-step check separately on the same mesh.
+The xref:TurekHron/cfd3.adoc#periodic[cycle measurements] distinguish amplitude from frequency.
 
 [[_bibliography]]
-== Sources
+== Data and methods
 
 [[TurekHron]]
-The {th-paper}[benchmark proposal by S. Turek and J. Hron] (2006) defines the fixed-obstacle tests in section 4.1. Tables 5 and 6 give the steady targets. Table 7 concerns periodic flow after start-up.
+The {th-paper}[benchmark paper] defines the rigid CFD tests in Tables 5–7.
+Use the forces integrated over the *entire* obstacle. A bare cylinder has a different wake and wetted boundary.
 
 [[Chabannes]]
-The CFD1 and CFD3 CSV files reproduce the original `fluid.measures/values.csv` in the <<_cfd1,steady>> and <<_cfd3,start-up>> archives.
+The {th-data}/6b20c6962db54981c18bb9ce/download[CFD1 archive] and {th-data}/6b20c6962db54981c18bb9db/download[CFD3 start-up archive] include the inputs, `fluid.measures/values.csv` and the last EnSight state of each run.
+The xref:attachment$TurekHron/cfd3-start.fields.zip[transient field data] also contain the ten earlier states of the same run.
+
+[#references]
+== References
+
+references::[]

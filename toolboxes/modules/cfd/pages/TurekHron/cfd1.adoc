@@ -1,0 +1,135 @@
+= CFD1 · Steady wake at Re = 20
+:navtitle: CFD1 · Steady wake
+:page-parent: TurekHron/index.adoc
+:description: Inspect the wake, recover pressure at two probes and compare drag and lift with published results.
+:stem: latexmath
+:th-input: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron
+:th-data: https://girder.math.unistra.fr/api/v1/file
+
+xref:TurekHron/index.adoc[← Cylinder and bar] · xref:index.adoc[CFD gallery] · xref:theory.adoc#flow-observables[Theory] · xref:manual.adoc#fluid-cfd1[JSON and CFG] · xref:fluid.adoc[Command]
+
+[.lead]
+The cylinder is 5 mm below the channel centreline.
+The unequal gaps above and below it break the symmetry of the flow.
+How large is the upward force compared with the drag?
+
+[#fields]
+== Inspect the wake
+
+.Speed and streamlines above the pressure field. The white silhouette is the fixed solid. B marks the nose and A the tip.
+image::TurekHron/cfd1-fields.png[alt="Flow accelerates around the cylinder. The pressure maximum lies at the upstream face, while the bar sits in a slower wake.",link=self]
+
+Select *Horizontal velocity* to locate the small region of reversed flow in orange.
+Switch to *Finer grid* to compare it at the same colour scale.
+Switch to *Pressure* and follow the pressure drop from B to A.
+*Full channel* includes the outlet at 2.50 m.
+
+++++
+<div style="container-type:inline-size"><iframe src="../_attachments/TurekHron/index.html?case=cfd1" title="CFD1 steady speed, horizontal velocity, pressure and mesh" loading="lazy" style="border:0;width:100%;height:650px;height:clamp(500px,calc(325px + 33cqw),660px)"></iframe></div>
+++++
+
+xref:attachment$TurekHron/cfd1.fields.zip[Steady field data] · {th-data}/6b20c6962db54981c18bb9d4/download[VTK.js scene] · xref:attachment$TurekHron/cfd1.csv[Measurements]
+
+[#compare]
+== Compare the obstacle loads
+
+The solver integrates the traction on the *fluid* along `wall2`. Negate both CSV components for the force on the combined cylinder and bar.
+For each load stem:[F], the signed percentage difference is stem:[100(F/F_{\rm ref}-1)].
+
+[cols="2,2,2,2,2",options="header",role="striped compact"]
+|===
+|Load |CSV (N/m) |Obstacle (N/m) |Reference (N/m) |Difference
+|Drag |−14.21155 |14.21155 |14.29 |−0.549%
+|Lift |−1.11944 |1.11944 |1.119 |+0.039%
+|===
+
+Turek and Hron give the targets for *this fixed geometry* cite:turekHron2006[Table 5].
+Caccia and Masarati report 14.28 and 1.11 N/m on both their 25k and 49k grids cite:caccia2021[Table 2].
+Those values agree with each other at the precision printed in their table. They do not establish convergence of the Feel++ mesh.
+
+.Deviation from the reference at zero. Diamonds mark both Feel++ grids and orange circles mark the two grids from Caccia and Masarati.
+image::TurekHron/cfd1-forces.png[alt="Feel++ has slightly lower drag and nearly identical lift. The two independent grid results agree to their reported precision.",link=self]
+
+Lift is about *7.9% of the drag*.
+For the dimensionless coefficients divide each load by stem:[\rho U^2 D/2=2] N/m.
+This gives stem:[C_D=7.106] and stem:[C_L=0.560] using the mean inlet speed.
+
+The upstream pressure is 147.788 Pa at B (0.15, 0.20) m.
+At A (0.60, 0.20) m it is 17.627 Pa.
+Their difference of *130.161 Pa* is independent of the pressure datum.
+These are local probe readings. They cannot replace the boundary integral for drag.
+
+[#run]
+== Reproduce the steady solve
+
+include::ROOT:partial$fpp-run.adoc[]
+
+[source,bash]
+----
+fpp run fluid cfd1 --dry-run
+fpp run fluid cfd1
+----
+
+The {th-input}/cfd1.cfg[CFG] selects Newton iteration and LU.
+The {th-input}/cfd1.json[JSON] sets `Parameters.ubar` to 0.20 m/s.
+The xref:TurekHron/index.adoc#_boundary_conditions[parabolic profile] has a 0.30 m/s peak and an exact flux per unit depth of 0.082 m²/s.
+Both channel walls and the obstacle have zero velocity. The outlet normal stress is zero.
+
+The run used one rank on Gaya, a 4 GiB request and 7 s of elapsed time.
+The 6,974 triangles have straight edges, with quadratic velocity and linear pressure.
+The xref:manual.adoc#fluid-cfd1[model checkers] use the original negative fluid loads and a tolerance of 0.1. Both pass.
+The signed differences in the table above use the published target as denominator.
+
+[#mesh]
+== Check the wake on a second grid
+
+The xref:ROOT:fpp-studies.adoc#_cfd[external catalog] also provides the finer run.
+It reduces `Meshes.fluid.Import.hsize` from 0.030 to 0.020 m with the same solver, boundary data and element orders.
+The repeat of the original run and the new fine-grid solve agree on the force signs.
+
+[source,bash]
+----
+fpp run fluid turek-cfd1-fine --dry-run
+fpp run fluid turek-cfd1-fine
+----
+
+[cols="2,2,2,2,1",options="header",role="striped compact"]
+|===
+|Triangles |Drag (N/m) |Lift (N/m) |B − A (Pa) |Job (s)
+|6,974 |14.21155 |1.11944 |130.161 |7
+|15,082 |14.23625 |1.11920 |130.942 |12
+|===
+
+The repeat and xref:attachment$TurekHron/cfd1-fine.csv[refinement] each used one CPU and a 16 GiB reservation.
+Drag increases by 0.17% while the pressure difference rises by 0.60%.
+The drag deviation from the reference shrinks from −0.55% to −0.38%.
+Two grids show sensitivity. A convergence rate would require more resolutions.
+
+.Wake profiles at x = 0.65 m, 5 cm behind the bar. The shaded band marks the height of the bar upstream.
+image::TurekHron/cfd1-wake.png[alt="The two horizontal velocity and pressure profiles almost coincide. Velocity dips behind the tip.",link=self]
+
+At stem:[y=0.20] m the horizontal velocities are 0.07424 and 0.07417 m/s.
+The xref:attachment$TurekHron/cfd1-wake.csv[411 samples] interpolate the linear triangles of the export.
+The solver evaluates the force on its finite element solution.
+
+[#data]
+== Rebuild the plots
+
+Download the {th-data}/6b20c6962db54981c18bb9ce/download[inputs and EnSight solution] and {th-data}/6b20c6962db54981c18bb9d1/download[run record].
+Extract the {th-data}/6b27b10c2db54981c18bc025/download[finer solution] into a second directory. Its {th-data}/6b27b10c2db54981c18bc022/download[run record] identifies the mesh and the files by SHA-256.
+Open `fluid.exports/Export.case` in ParaView for the full domain.
+To rebuild the figures, place xref:attachment$TurekHron/fields.py[fields.py], xref:attachment$TurekHron/plot.py[plot.py] and xref:attachment$TurekHron/literature.csv[literature.csv] together.
+Use Python 3.10 or later with NumPy and Matplotlib. Replace `run` with the directory containing `fluid.exports` and `fluid.measures`.
+
+[source,bash]
+----
+python3 plot.py CFD1 run figures --fine finer-run
+python3 fields.py run cfd1.fields.zip
+----
+
+Continue with xref:TurekHron/cfd2.adoc[CFD2 at five times the mean inlet speed].
+
+[#references]
+== References
+
+references::[]

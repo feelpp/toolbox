@@ -114,7 +114,16 @@ def fields(archive, study, key, data):
         if prop in data and meta[name] != data[prop]:
             raise ValueError(f"inconsistent {prop}")
     times = [0]
-    if study == "stokes-boundary-layer":
+    if study == "turek-hron":
+        array("points", 3 * meta["nodes"])
+        array("triangles", 4 * meta["cells"])
+        times = []
+        for i, sample in enumerate(meta["samples"]):
+            if len(sample) != 4 or not all(math.isfinite(x) for x in sample):
+                raise ValueError("invalid force or pressure sample")
+            times.append(sample[0])
+            array(str(i), 3 * meta["nodes"])
+    elif study == "stokes-boundary-layer":
         array("points", 3 * meta["nodes"])
         array("velocity", meta["nodes"] * meta["frames"])
         for name in ("finite", "probes"):

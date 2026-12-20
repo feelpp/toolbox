@@ -33,6 +33,22 @@ The launcher checks the inputs before submission. Use a directory visible from t
 
 == CFD
 
+=== Cylinder and rigid bar
+
+Compare xref:cfd:TurekHron/cfd1.adoc[CFD1] and xref:cfd:TurekHron/cfd2.adoc[CFD2] on two grids each.
+For xref:cfd:TurekHron/cfd3.adoc[CFD3], use the short inlet ramp to check the setup before comparing two time steps over 10 s.
+
+[source,bash]
+----
+fpp run fluid cfd1
+fpp run fluid turek-cfd1-fine
+fpp run fluid turek-cfd2
+fpp run fluid turek-cfd2-fine
+fpp run fluid cfd3-start
+fpp run fluid turek-cfd3
+fpp run fluid turek-cfd3-dt005
+----
+
 === Water in a cyclone
 
 Start with xref:cfd:cyclone/index.adoc[the cyclone flow explorer].
