@@ -380,20 +380,59 @@ MathJax.Hub.Config({
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../stokes_boundary_layer/index.html">Oscillating Stokes layer</a>
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Walls and ducts</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../stokes_boundary_layer/index.html">Oscillating plate</a>
   </li>
-  <li class="nav-item is-current-page" data-depth="2">
-    <a class="nav-link" href="index.html">Lid-driven cavity</a>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pipestokes/index.html">Straight channel</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../spring/index.html">Helical tube</a>
+  </li>
+</ul>
   </li>
   <li class="nav-item" data-depth="2">
     <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../backwardstep/index.html">Backward-facing steps</a>
+    <span class="nav-text">Recirculation and swirl</span>
 <ul class="nav-list">
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="index.html">Lid-driven cavity</a>
   </li>
   <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../backwardstep/index.html">Backward-facing steps</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../laminar_isothermal_backward_facing_step/index.html">Isothermal step</a>
+  </li>
+  <li class="nav-item" data-depth="4">
     <a class="nav-link" href="../backwardstep/elman.html">Planar channel and square duct</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../cyclone/index.html">Water in a cyclone</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Cylinder benchmarks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../TurekHron/index.html">Cylinder and bar</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../flow_past_cylinder/index.html">Compare the inputs</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../oscillating_cylinder/index.html">Oscillating cylinder</a>
   </li>
 </ul>
   </li>
@@ -538,6 +577,7 @@ MathJax.Hub.Config({
   <ul>
     <li><a href="../../index.html">Toolboxes Manual</a></li>
     <li><a href="../index.html">Computational Fluid Mechanics</a></li>
+    <li>Recirculation and swirl</li>
     <li><a href="index.html">Lid-driven cavity</a></li>
   </ul>
 </nav>
@@ -1338,6 +1378,11 @@ In the cube, changing the mesh shifts the near-lid value by 0.13392. A compariso
 The cube includes another point at \(z=0.25\) for an off-centre comparison.
 The solver&#8217;s <code>values.csv</code> contains pressure and velocity components, plus the signed outward flux integrated separately on the moving and fixed walls.
 Both fluxes should vanish because the imposed lid velocity is tangential and the fixed walls have zero velocity.</p>
+</div>
+<div class="paragraph">
+<p>Use the <a href="../manual.html#_flow_rate" class="xref page">signed flow meters</a> for these wall integrals.
+Report the <a href="../theory.html#_forces" class="xref page">absolute residual</a> on each group. There is no prescribed through-flow to use as a denominator.
+Keep each run separate when reading the probe histories. Equal times in different runs correspond to different meshes or time steps.</p>
 </div>
 <div class="paragraph">
 <p>The <a href="../_attachments/lid-driven-cavity/startup.csv" class="xref attachment">probe histories</a> use the solver&#8217;s measurements at each recorded time.
