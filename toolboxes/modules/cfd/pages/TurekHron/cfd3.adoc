@@ -1,0 +1,249 @@
+= CFD3 · From rest to vortex shedding
+:navtitle: CFD3 · From rest to shedding
+:page-parent: TurekHron/index.adoc
+:description: Follow the inlet ramp, measure vortex shedding and compare two time steps with published loads on a fixed cylinder and bar.
+:stem: latexmath
+:th-input: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron
+:th-data: https://girder.math.unistra.fr/api/v1/file
+
+xref:TurekHron/index.adoc[← Cylinder and bar] · xref:index.adoc[CFD gallery] · xref:theory.adoc#flow-observables[Theory] · xref:manual.adoc#fluid-cfd3-start[JSON and CFG] · xref:fluid.adoc[Command]
+
+[.lead]
+How long does it take the wake to start shedding vortices?
+The inlet reaches its target after two seconds, but the alternating lift takes longer to develop.
+Compare two time steps on the same adapted mesh and use the lift signal to identify complete cycles.
+
+[#fields]
+== Explore the wake in time
+
+Select *Inlet ramp* for the first 0.10 s, or one of the two *Wake* series to follow the vortices downstream from 9.50 s.
+Press *Play* or move the slider. At each time the field, forces and pressure difference come from the same solver step.
+Choose *Vorticity* to follow the two shear layers downstream. Use *Horizontal velocity* for reversed flow in orange and *Pressure* for the low-pressure wake.
+The colour scale stays fixed through each sequence.
+The inlet ramp is bundled with the page. If a wake series is unavailable, use the vorticity snapshots and the full measurement traces below.
+
+++++
+<div style="container-type:inline-size"><iframe src="../_attachments/TurekHron/index.html?case=cfd3#cfd3-dt005" title="CFD3 inlet ramp and final cycles at two time steps" loading="lazy" style="border:0;width:100%;height:680px;height:clamp(585px,calc(410px + 33cqw),750px)"></iframe></div>
+++++
+
+xref:attachment$TurekHron/index.html[Open the time slider] · xref:attachment$TurekHron/cfd3.csv[Full trace at 0.01 s] · xref:attachment$TurekHron/cfd3-dt005.csv[Full trace at 0.005 s]
+
+[#shear-layers]
+== Relate the wake to lift
+
+Follow the red and blue shear layers just past the tip of the bar at stem:[x=0.60] m.
+At 9.77 s the lower layer bends upward and the lift is +421.0 N/m.
+About half a cycle later, at 9.88 s, the upper layer bends downward and the lift is −443.2 N/m.
+
+.Four snapshots near quarter-period intervals for the 0.01 s step. Each panel uses a recorded field and the obstacle lift at that same time.
+image::TurekHron/cfd3-vorticity.png[alt="Oppositely signed shear layers roll up alternately behind the bar. Lift switches from positive to negative as the wake shifts across the channel.",link=self]
+
+The colours show xref:theory.adoc#flow-observables[signed vorticity] stem:[\omega_z=\partial_x u_y-\partial_y u_x].
+The colour scale saturates at stem:[\pm 60\,\mathrm{s}^{-1}] to keep the downstream wake visible.
+The xref:attachment$TurekHron/vorticity.py[plotting script] differentiates the linear interpolant of the exported vertex velocities on each triangle.
+The coarse triangles near the outlet are visible in the plot. A direct derivative of the quadratic solver field would retain more variation within each element.
+
+[#startup]
+== Measure the first 0.10 seconds
+
+At 0.10 s the mean inlet speed is only 0.01231 m/s.
+Why does the pressure difference already exceed its steady value at 0.20 m/s?
+
+.Speed, instantaneous streamlines and pressure at 0.10 s. The streamlines show the velocity direction at this instant. Particle paths would require integration over time.
+image::TurekHron/cfd3-fields.png[alt="Flow accelerates around the fixed cylinder. The pressure falls downstream from B at the nose to A at the bar tip.",link=self]
+
+The {th-input}/cfd3.json[inlet expression] uses `Parameters.ubar` = 2 m/s.
+For the first two seconds its mean is stem:[\bar{u}(t)=U(1-\cos(\pi t/2))/2] with stem:[t] in seconds.
+The peak speed is stem:[1.5\bar{u}(t)] and the incoming flux per unit depth is stem:[0.41\,\bar{u}(t)].
+The xref:TurekHron/index.adoc#_boundary_conditions[no-slip walls and stress outlet] are unchanged.
+
+.Dots mark solver samples. The obstacle loads reverse the two fluid force signs in the CSV.
+image::TurekHron/cfd3-history.png[alt="Drag and pressure difference rise during start-up, while the lift on the obstacle becomes negative.",link=self]
+
+[cols="1,2,2,2",options="header",role="striped compact"]
+|===
+|Time (s) |Mean speed (m/s) |B − A (Pa) |Drag (N/m)
+|0 |0 |0 |0
+|0.05 |0.003083 |68.486 |3.62571
+|0.10 |0.012312 |150.406 |8.53046
+|===
+
+At the last sample, lift is −0.06840 N/m and the instantaneous Reynolds number is *1.23*.
+The pressure difference exceeds the xref:TurekHron/cfd1.adoc#compare[steady CFD1 value] of 130.161 Pa.
+A pressure gradient must also accelerate the fluid during the ramp.
+
+Use the trapezoidal rule over the ten intervals of the CSV to recover the downstream impulse per unit depth, *0.38006 N·s/m*.
+Dividing by 0.10 s gives the time average of drag, 3.80063 N/m.
+The time average of the pressure difference is 69.88071 Pa.
+
+Download the xref:attachment$TurekHron/cfd3-start.fields.zip[eleven field states] and xref:attachment$TurekHron/cfd3-start.csv[start-up CSV].
+Run xref:attachment$TurekHron/flow_history.py[flow_history.py] for the xref:manual.adoc#time-reductions[time reduction] using Python 3.10 or later.
+
+[source,bash]
+----
+python3 flow_history.py cfd3-start.csv
+----
+
+[#periodic]
+== Measure the last complete cycle
+
+The target inlet speed of 2 m/s gives Re = 200 after 2 s.
+In the 0.01 s run the first upward lift crossing after the ramp occurs at 5.228 s.
+Over the next three cycles the lift half-range grows from 146 to 281 N/m.
+Waiting until the inlet reaches its final speed would miss this growth.
+
+.Force on the obstacle and probe pressure difference from rest to 10 s. Shading marks the inlet ramp. Both curves use physical time.
+image::TurekHron/cfd3-traces.png[alt="Drag follows the inlet ramp. A growing oscillation in lift develops several seconds later and persists to the end of both runs.",link=self]
+
+For the periodic regime, Turek and Hron use the extrema of the last complete cycle cite:turekHron2006[Table 7].
+For a force stem:[F] and a measured cycle duration stem:[T], report
+
+[stem]
+++++
+F_{\rm mid}=\frac{F_{\max}+F_{\min}}{2},
+\qquad A_F=\frac{F_{\max}-F_{\min}}{2},
+\qquad f=\frac{1}{T}.
+++++
+
+The midpoint of the extrema can differ from the time average. Here stem:[\pm] denotes the half-range of the oscillation.
+The reference frequency corresponds to a period of about 0.228 s. Even one such cycle is longer than the entire recorded start-up.
+To find a cycle after the ramp, interpolate between successive samples where the lift on the obstacle crosses zero in the upward direction.
+Take the interval between two such crossings. Include the two interpolated endpoints when finding the extrema and omit the unfinished cycle at the end of each run.
+The frequency here counts *lift* cycles. Counting peaks of drag can give a different result.
+
+.Align the two final cycles at the rising zero of lift. The dashed lines show the reference maxima and minima. The markers are the sampled values and the two interpolated endpoints.
+image::TurekHron/cfd3-phase.png[alt="Each run has two drag peaks and one positive and one negative lift extremum over a lift period.",link=self]
+
+[#compare]
+== Compare the time steps and published results
+
+[cols="3,3,3,1",options="header",role="striped compact"]
+|===
+|Source |Drag (N/m) |Lift (N/m) |Hz
+|Feel++, 0.01 s |437.230 ± 5.647 |−11.095 ± 432.06 |4.4100
+|Feel++, 0.005 s |437.291 ± 5.725 |−12.724 ± 434.78 |4.4304
+|Turek and Hron |439.45 ± 5.6183 |−11.893 ± 437.81 |4.3956
+|Caccia and Masarati, 49k |441.45 ± 5.17 |−15.51 ± 412.03 |4.41
+|Zhang et al., 120k |442.38 ± 6.11 |−11.87 ± 453.06 |4.45
+|===
+
+Both histories contain 21 complete lift cycles after the ramp.
+At 0.01 s the last complete cycle spans 9.7118–9.9385 s. At 0.005 s it spans 9.6726–9.8983 s.
+The approximately 0.04 s offset explains why the two fields can look different at the same clock time.
+Use the cycle plot to compare the forces at the same phase.
+
+Halving the time step raises the measured lift amplitude by 0.63% and the frequency by 0.46%.
+The lift amplitude moves closer to the reference, from 1.31% low to 0.69% low.
+Frequency moves farther away, from 0.33% high to 0.79% high.
+The drag midpoint changes by only 0.014%, but its much smaller oscillation changes by 1.38%.
+
+.The diamonds show the final complete Feel++ cycle. Horizontal segments span the last five cycles. The dots show published results and the dashed lines mark the benchmark targets.
+image::TurekHron/cfd3-periodic.png[alt="The two time steps lie close to the reference frequency. Across five published grids, lift amplitude varies from 384.22 to 480.43 N/m and frequency from 4.38 to 4.50 Hz.",link=self]
+
+Caccia and Masarati obtain a frequency within 0.33% of the reference on their 49k grid while lift amplitude is about 5.9% lower cite:caccia2021[Table 2].
+Zhang et al. report a lift amplitude about 3.5% higher on their 120k grid cite:zhang2026[Table 1].
+The xref:attachment$TurekHron/literature.csv[full grid comparison] shows why checking frequency alone misses an important difference in loading.
+
+[#repeatability]
+=== How repeatable are the cycles?
+
+For each quantity, divide its range over the last five complete cycles by its five-cycle mean.
+This measures cycle-to-cycle variation within one run.
+
+[cols="2,2,2,2",options="header",role="striped compact"]
+|===
+|Step (s) |Frequency |Lift amplitude |Drag amplitude
+|0.01 |0.022% |0.83% |1.31%
+|0.005 |0.007% |0.37% |0.29%
+|===
+
+At 0.01 s there are only about 23 samples per lift period.
+A peak may fall between samples. A local quadratic fit reduces the spread in lift amplitude from 0.83% to 0.23% at that step.
+At 0.005 s the sampled lift amplitude still rises from 433.17 to 434.78 N/m over the last five cycles.
+The shedding frequency repeats closely, while the force extrema retain some drift and sampling error.
+Only one mesh was solved at Re = 200. Establishing spatial convergence would require a separate refinement study at this Reynolds number.
+
+[#analysis]
+== Recompute the cycle statistics
+
+Use the two complete measurement CSV files and xref:attachment$TurekHron/cycles.py[cycles.py] with Python 3.10 or later.
+The CSV forces act on the fluid. The script reverses both signs before finding the crossings.
+Each output row gives the start and end times, the frequency, both force midpoints and half-ranges.
+The extra `quadratic_amplitude` columns estimate how much a peak could change between samples by fitting a parabola through each interior extremum and its two neighbours.
+The comparisons above use the sampled extrema.
+
+Download the cycle tables for xref:attachment$TurekHron/cfd3-cycles.csv[0.01 s] and xref:attachment$TurekHron/cfd3-dt005-cycles.csv[0.005 s] or regenerate them locally.
+
+[source,bash]
+----
+python3 cycles.py cfd3.csv cfd3-cycles.csv
+python3 cycles.py cfd3-dt005.csv cfd3-dt005-cycles.csv
+----
+
+To reproduce the comparisons, place xref:attachment$TurekHron/shedding.py[shedding.py], xref:attachment$TurekHron/fields.py[fields.py], xref:attachment$TurekHron/plot.py[plot.py] and the reference CSV beside `cycles.py`.
+With NumPy and Matplotlib installed, run `python3 shedding.py . figures`.
+
+[#run]
+== Reproduce the ramp and the two long runs
+
+include::ROOT:partial$fpp-run.adoc[]
+
+[source,bash]
+----
+fpp run fluid cfd3-start --dry-run
+fpp run fluid cfd3-start
+fpp run fluid turek-cfd3 --dry-run
+fpp run fluid turek-cfd3
+fpp run fluid turek-cfd3-dt005
+----
+
+Only `cfd3-start` shortens the {th-input}/cfd3.cfg[configured 10 s] to *0.10 s*.
+Keep the {th-input}/cfd3.json[flow model] and {th-input}/cfd3_meshadapt.json[adaptation file] in that order.
+The `after_import` event changed 6,974 triangles to 20,910 before solving. The mesh remains fixed.
+The xref:manual.adoc#fluid-cfd3-start[theta scheme] uses weight 0.5 with quadratic velocity and linear pressure.
+The `[fluid.bdf]` order in the shipped CFG is inactive when `time-stepping=Theta`.
+For the time-step study, keep `time-final=10` and change only `time-step` in `[ts]` from 0.01 to 0.005 s.
+
+The https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelts/tsbase.hpp#L230-L271[time loop] adds the step to a floating-point clock and stops when the result exceeds the configured limit.
+Adding 0.005 s repeatedly gives a time just above 10 s at step 2,000. The last recorded field is at *9.995 s*.
+The 0.01 s run reaches 10.00 s. Both runs cover the last complete cycle used above.
+
+The start-up job took 60 s on Gaya with one rank and a 4 GiB memory request.
+Each long run used one MPI rank, one CPU core and a 16 GiB memory request under Slurm.
+Both produced the same mesh. Every nonlinear step converged in two or three Newton iterations.
+
+[cols="2,2,2,3,2",options="header",role="striped compact"]
+|===
+|Step (s) |Samples |VTK.js frames |Field window (s) |Wall time
+|0.01 |1,001 |51 |9.50–10.00 |1 h 14 min 37 s
+|0.005 |2,000 |100 |9.500–9.995 |2 h 29 min
+|===
+
+Each measurement trace includes the initial state at rest.
+Pressure at both probes, interpolated from the single-precision exports, agrees with the solver to within 0.00029 Pa over all 3,001 states.
+Both field windows include the last complete lift cycle. Use the full traces to study the onset of vortex shedding.
+
+The {th-data}/6b20c6962db54981c18bb9db/download[start-up archive] retains the inputs, all measurements and the final EnSight state.
+Compare the {th-data}/6b20c6962db54981c18bb9de/download[start-up record] with the CSV and final fields.
+The viewer also includes the ten earlier states saved by that same job.
+All eleven measurements and the exported velocity and pressure fields match the first eleven states of the 0.01 s run exactly.
+
+Here `start` contains `fluid.measures` and the complete `fluid.exports` series from a reproduction of `cfd3-start`.
+For the two longer runs, extract each archive into its own directory. Each contains the inputs, the full measurement history, the analysis scripts and the EnSight fields from 9.50 s onward.
+
+* *0.01 s* — Extract the {th-data}/6b27e89d2db54981c18bc04c/download[archive] into `long-run`. Download the {th-data}/6b27e89d2db54981c18bc055/download[run record] or the {th-data}/6b27e89d2db54981c18bc04f/download[51 VTK.js frames].
+* *0.005 s* — Extract the {th-data}/6b27e89d2db54981c18bc05b/download[archive] into `fine-run`. Download the {th-data}/6b27e89e2db54981c18bc064/download[run record] or the {th-data}/6b27e89e2db54981c18bc05e/download[100 VTK.js frames].
+
+[source,bash]
+----
+python3 fields.py start cfd3-start.fields.zip
+python3 plot.py CFD3 start figures
+python3 fields.py long-run cfd3.fields.zip --from-time 9.5
+python3 fields.py fine-run cfd3-dt005.fields.zip --from-time 9.5
+python3 vorticity.py long-run cfd3-vorticity.png
+----
+
+[#references]
+== References
+
+references::[]

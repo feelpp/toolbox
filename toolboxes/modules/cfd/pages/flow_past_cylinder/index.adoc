@@ -124,15 +124,16 @@ Check the xref:manual.adoc#_post_processing[output settings] against the xref:at
 [[_running_the_model]]
 == Check the measured quantities
 
-The xref:TurekHron/index.adoc#_running_the_case[verified commands] select the shipped CFD1 and the shortened CFD3.
+The xref:TurekHron/index.adoc#_running_the_case[verified commands] use the two steady cases and the transient CFD3 inputs.
 The earlier inputs have no independent run attached to them.
 
 [[_results]]
-CFD1 has a xref:TurekHron/index.adoc#_cfd1_3[steady force comparison]. CFD2 has xref:TurekHron/index.adoc#_cfd2_3[reference targets].
+CFD1 has a xref:TurekHron/cfd1.adoc#compare[steady force comparison]. CFD2 has xref:TurekHron/cfd2.adoc#compare[measured loads and two published grid studies].
 
 [[ImageModelingCFDTurekHronResultsCFD3]]
-The xref:TurekHron/index.adoc#ImageModelingCFDTurekHronResultsCFD3[CFD3 plot] uses the first 0.1 s of measured forces.
-The launcher overrides the 10 s end time in the CFG. Compare the eleven samples from 0 to 0.1 s in steps of 0.01 s.
+In the xref:TurekHron/cfd3.adoc#fields[CFD3 viewer], select *Inlet ramp* to inspect the eleven samples from 0 to 0.1 s in steps of 0.01 s.
+Only `fpp run fluid cfd3-start` overrides the 10 s end time in the CFG.
+Use the full xref:TurekHron/cfd3.adoc#periodic[force histories] to study vortex shedding.
 
 [[_geometrical_order]]
 Check the xref:TurekHron/index.adoc#_geometrical_order[adaptation step] before comparing mesh sizes. The CFD3 measurements all come from the adapted mesh.

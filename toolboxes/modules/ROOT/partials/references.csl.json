@@ -95,6 +95,30 @@
     "volume": "35"
   },
   {
+    "DOI": "10.23967/coupled.2021.014",
+    "author": [
+      {
+        "family": "Caccia",
+        "given": "C."
+      },
+      {
+        "family": "Masarati",
+        "given": "P."
+      }
+    ],
+    "container-title": "9th edition of the International Conference on Computational Methods for Coupled Problems in Science and Engineering",
+    "id": "caccia2021",
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "title": "Coupling multi-body and fluid dynamics analysis with preCICE and MBDyn",
+    "type": "paper-conference"
+  },
+  {
     "DOI": "10.1016/0001-6160(61)90182-1",
     "author": [
       {
@@ -523,6 +547,32 @@
     "volume": "302"
   },
   {
+    "DOI": "10.1007/3-540-34596-5_15",
+    "author": [
+      {
+        "family": "Turek",
+        "given": "Stefan"
+      },
+      {
+        "family": "Hron",
+        "given": "Jaroslav"
+      }
+    ],
+    "container-title": "Fluid-Structure Interaction",
+    "id": "turekHron2006",
+    "issued": {
+      "date-parts": [
+        [
+          2006
+        ]
+      ]
+    },
+    "page": "371-385",
+    "publisher": "Springer Berlin Heidelberg",
+    "title": "Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow",
+    "type": "chapter"
+  },
+  {
     "URL": "https://ocw.mit.edu/courses/2-20-marine-hydrodynamics-13-021-spring-2005/resources/lecture16/",
     "author": [
       {
@@ -541,5 +591,46 @@
     },
     "title": "Marine Hydrodynamics, Lecture 16",
     "type": "webpage"
+  },
+  {
+    "DOI": "10.3390/aerospace13080691",
+    "author": [
+      {
+        "family": "Zhang",
+        "given": "Zhengdong"
+      },
+      {
+        "family": "Yang",
+        "given": "Zhijie"
+      },
+      {
+        "family": "Golubev",
+        "given": "Vasily"
+      },
+      {
+        "family": "Liu",
+        "given": "Lingchen"
+      },
+      {
+        "family": "Chen",
+        "given": "Gang"
+      }
+    ],
+    "container-title": "Aerospace",
+    "id": "zhang2026",
+    "issue": "8",
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          7,
+          30
+        ]
+      ]
+    },
+    "page": "691",
+    "title": "Numerical Simulation Method for Fluid–Structure Interaction of Deformable Structures Based on Multibody Dynamics",
+    "type": "article-journal",
+    "volume": "13"
   }
 ]

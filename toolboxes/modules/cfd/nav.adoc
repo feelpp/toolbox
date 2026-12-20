@@ -18,5 +18,8 @@
 *** xref:cyclone/index.adoc[Water in a cyclone]
 ** Cylinder benchmarks
 *** xref:TurekHron/index.adoc[Cylinder and bar]
+**** xref:TurekHron/cfd1.adoc[CFD1 · Steady wake]
+**** xref:TurekHron/cfd2.adoc[CFD2 · Mesh sensitivity]
+**** xref:TurekHron/cfd3.adoc[CFD3 · From rest to shedding]
 **** xref:flow_past_cylinder/index.adoc[Compare the inputs]
 *** xref:oscillating_cylinder/index.adoc[Oscillating cylinder]

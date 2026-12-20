@@ -647,17 +647,18 @@ Inspect distance and mesh together before comparing forces across a remeshing ev
 
 Check the {fm-code}/fluidmechanics.hpp#L2443-L2454[measurement and export calls] separately.
 `exporter.freq` controls the cadence of saved fields. Read the actual times in `values.csv` and the EnSight time set before deciding which samples can be compared.
-The xref:manual.adoc#fluid-cfd3-start[CFD3 start-up] contains 11 scalar observations and one stored field. Only the scalar history supports time statistics here.
+The xref:manual.adoc#fluid-cfd3-start[CFD3 start-up archive] retains 11 measurement rows and the final EnSight state.
+The xref:TurekHron/cfd3.adoc#fields[interactive series] pairs each row with its original velocity and pressure fields.
 
 Download xref:attachment$TurekHron/cfd3-start.csv[cfd3-start.csv] and xref:attachment$TurekHron/flow_history.py[flow_history.py].
 Run `python3 flow_history.py cfd3-start.csv` to check the start-up interval, form stem:[p_B-p_A] at each timestamp and compute the xref:theory.adoc#flow-time-statistics[time integrals and means].
 The pressure signal has a mean of 69.88071 Pa over the first 0.10 s. Reversing the signed fluid drag gives a downstream impulse on the obstacle of 0.38006 N·s/m.
-Use the xref:stokes_boundary_layer/index.adoc[oscillating plate] to study amplitude and lag over complete cycles.
+For oscillations, compare the xref:TurekHron/cfd3.adoc#periodic[lift periods and force extrema] or measure amplitude and lag against the prescribed motion of an xref:stokes_boundary_layer/index.adoc[oscillating plate].
 
 [[_run_simulation]]
 == Run and check the case
 
-Use the xref:manual.adoc#release-case[CFD1 and CFD3 commands] for the archived inputs.
+Use the xref:manual.adoc#release-case[Turek–Hron commands] for the archived inputs.
 For a local variation, copy the complete CFG, JSON files and geometry into a new directory.
 Keep the relative paths together and use the xref:fluid.adoc[Fluid command reference] to select that CFG.
 Record all overrides, the mesh size, the number of ranks and the final time with your measurements.

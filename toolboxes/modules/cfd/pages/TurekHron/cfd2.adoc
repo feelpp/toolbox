@@ -1,0 +1,246 @@
+= CFD2 · Mesh sensitivity at Re = 100
+:navtitle: CFD2 · Mesh sensitivity
+:page-parent: TurekHron/index.adoc
+:description: Compare drag and lift with published targets, then measure strong scaling on a fixed grid with one to sixteen MPI ranks.
+:stem: latexmath
+:th-input: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron
+:th-data: https://girder.math.unistra.fr/api/v1/file
+
+xref:TurekHron/index.adoc[← Cylinder and bar] · xref:index.adoc[CFD gallery] · xref:theory.adoc#flow-observables[Theory] · xref:manual.adoc#fluid-cfd2[JSON and CFG] · xref:fluid.adoc[Command]
+
+[.lead]
+At a mean inlet speed of 1 m/s the target drag reaches *136.7 N/m*.
+How much of a difference can the mesh make?
+On the finer Feel++ grid, the drag differs from the target by −0.15%, while the lift is 0.51% low.
+Both force checks pass on both grids.
+See <<scaling,how the solve time changes with MPI ranks>> on the finer grid.
+
+[#fields]
+== Inspect the steady fields
+
+.Speed and streamlines on 20,910 triangles. The pressure maximum lies near B, upstream of the cylinder.
+image::TurekHron/cfd2-fields.png[alt="Two fast streams pass above and below the fixed bar. Pressure falls sharply past the nose of the cylinder.",link=self]
+
+Choose *Horizontal velocity* to distinguish reversed flow (orange) from near-zero velocity (cream).
+Switch to *Finer grid* to compare at the same colour scale.
+Select *Mesh* to inspect the small triangles along the obstacle and beyond the tip.
+The pressure difference stem:[p_B-p_A] is about 1.94 kPa.
+
+++++
+<div style="container-type:inline-size"><iframe src="../_attachments/TurekHron/index.html?case=cfd2" title="CFD2 steady flow and adapted mesh at Reynolds number 100" loading="lazy" style="border:0;width:100%;height:650px;height:clamp(560px,calc(385px + 33cqw),725px)"></iframe></div>
+++++
+
+xref:attachment$TurekHron/cfd2.fields.zip[Steady field data] · xref:attachment$TurekHron/cfd2.csv[Measurements] · xref:attachment$TurekHron/cfd2-fine.csv[Finer mesh measurements]
+
+[#compare]
+== Compare the mesh studies
+
+Turek and Hron give the steady loads on the obstacle cite:turekHron2006[Table 6].
+Caccia and Masarati compare two grids cite:caccia2021[Table 2].
+Zhang et al. refine near the walls and in the wake, reporting three grids in their fluid-only validation cite:zhang2026[Section 3.2, Table 1].
+The last study approaches the steady flow by time stepping at 0.001 s. The shipped CFD2 model solves a steady problem directly.
+
+.Percentage difference from the reference, stem:[100(F/F_{\rm ref}-1)]. Each row shows drag and lift for the same grid.
+image::TurekHron/cfd2-forces.png[alt="Diamonds show the two Feel++ results. The finer mesh brings drag closer to the target, while lift crosses below it.",link=self]
+
+[cols="3,1,1,1",options="header",role="striped compact"]
+|===
+|Source |Grid |Drag (N/m) |Lift (N/m)
+|Turek and Hron |Reference |136.7 |10.53
+|Caccia and Masarati |25k |139.49 |10.77
+|Caccia and Masarati |49k |137.34 |10.46
+|Zhang et al. |25k |140.20 |10.76
+|Zhang et al. |46k |137.00 |10.55
+|Zhang et al. |120k |136.90 |10.54
+|Feel++ |20,910 |136.25618 |10.58555
+|Feel++ |42,360 |136.48932 |10.47629
+|===
+
+On the 49k grid, drag is 0.47% high and lift is 0.66% low.
+On the 120k grid, the respective differences are +0.15% and +0.095%.
+Follow each refinement sequence separately. Matching cell counts across codes do not imply matching wall resolution, element order or outlet treatment.
+
+xref:attachment$TurekHron/literature.csv[Download all reference values] · xref:attachment$TurekHron/plot.py[Plotting script]
+
+[#model]
+== Configure the Feel++ comparison
+
+Use the shared xref:TurekHron/index.adoc#_problem_description[geometry and material properties].
+Set `Parameters.ubar` to 1.0 m/s, giving a peak of 1.5 m/s and flux of 0.41 m²/s per unit depth.
+The inlet is parabolic, `wall1` and `wall2` impose no slip, and the outlet normal stress vanishes.
+
+Keep the {th-input}/cfd2.cfg[CFG], {th-input}/cfd2.json[model], {th-input}/cfd3_meshadapt.json[mesh metric] and {th-input}/cfd.geo[geometry] together.
+The second JSON file supplies the metric for *both* CFD2 and CFD3.
+
+[source,ini]
+----
+case.dimension=2
+
+[fluid]
+json.filename=$cfgdir/cfd2.json
+json.filename=$cfgdir/cfd3_meshadapt.json
+solver=Newton
+pc-type=lu
+ksp-type=preonly
+----
+
+The `after_import` event adapts the grid before the first Newton iteration.
+The quadratic velocity and linear pressure use straight-sided triangles.
+Refine the channel walls, obstacle and downstream line through `Parameters.hfar` in the metric file.
+
+[cols="2,2,2,2",options="header",role="striped compact"]
+|===
+|Input |Far field |`wall1` |`wall2` and wake
+|Shipped |0.030 m |0.006 m |0.003 m
+|Finer |0.020 m |0.004 m |0.002 m
+|===
+
+[#run]
+== Reproduce both grids
+
+include::ROOT:partial$fpp-run.adoc[]
+
+[source,bash]
+----
+fpp run fluid turek-cfd2 --dry-run
+fpp run fluid turek-cfd2
+fpp run fluid turek-cfd2-fine
+----
+
+The xref:ROOT:fpp-studies.adoc#_cfd[external catalog] assigns separate output directories.
+Both runs used one Slurm rank on Gaya with 16 GiB requested. Each took seven Newton steps.
+
+[cols="2,2,2,1",options="header",role="striped compact"]
+|===
+|Triangles |Final residual |B − A (Pa) |Job (s)
+|20,910 |2.39 × 10⁻¹³ |1,940.62 |32
+|42,360 |3.20 × 10⁻¹³ |1,943.50 |49
+|===
+
+Drag increases by 0.17% on refinement, while lift falls by 1.03%.
+The lift deviation changes from +0.53% to −0.51%. A small Newton residual alone cannot guarantee an accurate load.
+
+.Wake profiles 5 cm behind the tip at x = 0.65 m. The band marks the vertical extent of the bar upstream.
+image::TurekHron/cfd2-wake.png[alt="The two grids give almost identical velocity and pressure profiles, including the velocity deficit around y = 0.20 m.",link=self]
+
+At stem:[y=0.20] m the two horizontal velocities are 0.15645 and 0.15679 m/s.
+These xref:attachment$TurekHron/cfd2-wake.csv[profiles] use linear interpolation of exported vertex values.
+
+[#scaling]
+== How many cores help on the finer grid?
+
+For a single steady 2D solution, how much time can extra MPI ranks save?
+Use the *same* 42,360 triangles for every run. The two velocity components have 173,344 unknowns together and the pressure has 22,156.
+This keeps the work fixed at 195,500 unknowns while the number of ranks changes.
+
+For a quick turnaround on this grid, use *eight ranks*. They cut the median elapsed time from 31.82 s to 10.10 s.
+Sixteen ranks saved just 0.56 s more at an 89% increase in active core time.
+The timing ranges overlap. The three runs took 9.57–10.23 s on eight ranks and 9.36–9.96 s on sixteen.
+For a parameter sweep, four ranks per solve are a useful compromise at 13.31 s and 0.89 core-minutes.
+
+.Strong scaling on one Gaya node. Each point is a median of three runs. The bars span the fastest and slowest runs.
+image::TurekHron/cfd2-scaling.png[alt="Elapsed time drops steeply through four ranks. Speedup rises from 3.15 at eight ranks to 3.34 at sixteen.",link=self]
+
+.Median elapsed time, parallel efficiency and active core-minutes per solve
+[cols="1,1,1,1,1",options="header"]
+|===
+|Ranks |Median (s) |Speedup |Efficiency |Core-min
+|1 |31.816 |1.00× |100% |0.530
+|2 |19.715 |1.61× |80.7% |0.657
+|4 |13.310 |2.39× |59.8% |0.887
+|8 |10.097 |3.15× |39.4% |1.346
+|16 |9.537 |3.34× |20.8% |2.543
+|===
+
+All 15 solves took seven Newton steps with final residuals below stem:[3.3\times 10^{-13}].
+Drag, lift and pressure difference agreed with the original adapted run to within 0.0001%.
+These timings apply to the steady 2D solve with this mesh and solver. Measure transient steps and 3D systems separately.
+
+[#scaling-method]
+=== What the clock measures
+
+The xref:attachment$TurekHron/scaling.py[scaling script] reconstructs one Gmsh mesh from the fine-grid EnSight export.
+It recovers the boundary markers and restores the wall and probe coordinates from the geometry.
+Import this mesh directly, omitting the adaptation file. Its coordinates come from a single-precision export.
+Before comparing timings, check that drag, lift and the pressure difference each agree with the original adapted run within 0.01%.
+
+[source,json]
+----
+{
+  "Meshes": {
+    "fluid": {
+      "Import": {
+        "filename": "$cfgdir/fixed.msh",
+        "partition": true
+      }
+    }
+  }
+}
+----
+
+[IMPORTANT]
+====
+For a single, unpartitioned `.msh` file, enable https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeshes.cpp#L22-L66[partitioning on import].
+In a two-rank check with partitioning disabled, each rank read the entire mesh.
+The global count became 84,720 triangles and the integrated drag doubled to 272.98 N/m.
+The pressure difference still read 1,943.50 Pa. Check both the global element count and an integrated quantity.
+====
+
+The measurements use a single Gaya node with two 64-core AMD EPYC 7713 processors.
+Each MPI rank uses one physical core with one thread. The 2D solver uses Newton with PETSc `preonly` and MUMPS LU.
+The installed packages were Feel++ 0.112.0, Open MPI 4.1.6, PETSc 3.19.6 and MUMPS 5.6.2.
+The timer starts just before `srun` and stops when the step exits.
+It includes launch, mesh import, partitioning, assembly, solution and output. Queue time, mesh reconstruction and result checks are outside that interval.
+The 49 s job above includes mesh generation and adaptation and has a different timing boundary.
+
+For each rank count stem:[p], let stem:[T_p] denote the median of three step times.
+Speedup is stem:[S_p=T_1/T_p], parallel efficiency is stem:[S_p/p], and the cost of the active ranks is stem:[p T_p/60] core-minutes for stem:[T_p] in seconds.
+The allocation reserved 16 cores throughout, including the runs with fewer active ranks.
+Slurm recorded 255 s for the 15-run job, or 68 allocated core-minutes. Summing the active rank times gives 17.9 core-minutes.
+
+[#scaling-run]
+=== Repeat the measurements
+
+Download the {th-data}/6b27b10d2db54981c18bc043/download[fine-grid archive] as `fluid-turek-cfd2-fine.zip` and keep it compressed.
+Place it next to xref:attachment$TurekHron/scaling.py[scaling.py] and xref:attachment$TurekHron/speedup.py[speedup.py].
+Use a single-node Slurm allocation with 16 tasks, one CPU per task and 16 GiB of memory. Use the same native Feel++ installation for every rank count.
+The script uses the single-rank `fpp` dry run to locate the driver. It calls `srun` once per measured step with the requested rank count and the fixed input file.
+
+[source,bash]
+----
+python3 scaling.py fluid-turek-cfd2-fine.zip runs --ranks 1 2 4 8 16 --repeats 3
+python3 speedup.py runs/scaling.csv
+----
+
+Use a fresh output directory for each experiment. The second pass reverses the order of the rank counts.
+To regenerate the figure, download the xref:attachment$TurekHron/scaling.csv[recorded timings and measurements] and place xref:attachment$TurekHron/plot.py[plot.py] and xref:attachment$TurekHron/fields.py[fields.py] beside the script.
+With NumPy and Matplotlib installed, run `python3 speedup.py scaling.csv --plot cfd2-scaling.png`.
+
+[#data]
+== Rebuild the comparison
+
+Extract the {th-data}/6b27b10d2db54981c18bc034/download[adapted grid] into `run` and the {th-data}/6b27b10d2db54981c18bc043/download[finer grid] into `finer-run`.
+Both archives contain the plotting scripts, inputs, measurements and EnSight fields.
+The two records give file hashes and settings for {th-data}/6b27b10d2db54981c18bc031/download[20,910 triangles] and {th-data}/6b27b10d2db54981c18bc040/download[42,360 triangles].
+Open either `fluid.exports/Export.case` in ParaView. To reconstruct the plots and viewer archive with NumPy and Matplotlib, run
+
+[source,bash]
+----
+python3 run/plot.py CFD2 run figures --fine finer-run
+python3 run/fields.py run cfd2.fields.zip
+----
+
+[#checks]
+== Check the signs before judging agreement
+
+In `PostProcess.fluid.Checkers.Measures`, `drag_wall2` targets *−136.7* and `lift_wall2` targets *−10.53* N/m. Both tolerances are 0.1.
+The xref:manual.adoc#fluid-cfd1[force convention] uses the fluid normal.
+Negate each raw value before comparing with the positive obstacle loads above.
+The coefficient denominator stem:[\rho U^2 D/2=50] N/m gives reference values stem:[C_D=2.734] and stem:[C_L=0.2106].
+
+Compare the xref:TurekHron/cfd1.adoc#compare[measured steady loads at Re = 20] or follow the xref:TurekHron/cfd3.adoc#fields[transient inlet ramp].
+
+[#references]
+== References
+
+references::[]
