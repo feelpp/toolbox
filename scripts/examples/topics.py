@@ -216,6 +216,7 @@ TOPICS = {
             "Cavity and moving boundaries",
             "Identify the main recirculation zone and track the moving boundary.",
             "lid-driven-cavity movingboundary",
+            studies="lid-driven-cavity/index",
         ),
         Topic(
             "Settling and rising bodies",

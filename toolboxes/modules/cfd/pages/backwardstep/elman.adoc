@@ -1,0 +1,177 @@
+= Flow over a step in a planar channel and a square duct
+:navtitle: Planar channel and square duct
+:page-parent: backwardstep/index.adoc
+:description: Locate the end of the return flow over an Elman–Tuminaro step using three probe lines and two adapted meshes in each dimension.
+:stem: latexmath
+:input-set: fpp/v0.112.0/fluid
+:original: https://github.com/feelpp/feelpp/tree/v0.112.0/toolboxes/fluid/cases/backwardfacingstep
+
+xref:backwardstep/index.adoc[← Backward-facing steps] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Fluid command] · <<datasets,Data>>
+
+[.lead]
+The two inlets have the same maximum speed.
+Does the return flow extend the same distance behind the step?
+On the denser mesh, the measured axial velocity near the floor changes from negative to positive at *2.885 step heights* in the plane and *1.130* in the duct midplane.
+The duct adds two side walls and receives a smaller mean inlet velocity.
+These runs change both effects together.
+
+.The shaded region shows reverse flow on the probe line. The orange dot locates the last crossing on mesh B. The vertical profiles intersect the separated region half a step height downstream.
+image::backwardstep/reattachment.png[Two return-flow curves and vertical profiles for the planar and three-dimensional steps,role="img-fluid",link=self]
+
+xref:attachment$elman-step/profiles.csv[All solver samples (CSV)] · xref:attachment$elman-step/lengths.csv[Crossings and residuals (CSV)] · xref:attachment$elman-step/verify-profiles.zip[Reproduce the figure and checks (ZIP)]
+
+== Locate the flow reversal
+
+Choose the planar channel or duct, then switch between mesh levels A and B.
+Look at the horizontal velocity close to the floor. A positive velocity points downstream.
+Compare the reverse-flow pocket with the zero crossing of the probe curve.
+In three dimensions the cut follows stem:[z/S=0.5], halfway between the side walls.
+
+++++
+<div style="container-type:inline-size"><iframe src="../_attachments/elman-step/index.html" title="Elman–Tuminaro flow, step geometry and axial velocity near the floor" loading="lazy" style="border:0;width:100%;height:1030px;height:clamp(945px,calc(700px + 34cqw),1030px)"></iframe></div>
+++++
+
+xref:attachment$elman-step/index.html[Open the interactive section in a separate window]
+
+The colours interpolate exported vertex values.
+The probes evaluate the quadratic velocity in the solver.
+Use the CSV profiles for the numerical comparisons, especially in the first layer of elements.
+
+== Set up the flow
+
+The {original}[Feel++ example] uses the Elman–Tuminaro geometry in `step-elmann-2009.geo`.
+Scale every length by the step height stem:[S=1].
+The upstream channel occupies stem:[-1<x<0] and stem:[0<y<1].
+Downstream, stem:[0<x<5] and stem:[-1<y<1].
+The duct extrudes this section across stem:[0<z<1].
+
+Solve the steady xref:theory.adoc[incompressible Navier–Stokes equations] for velocity stem:[\mathbf u] and pressure stem:[p].
+The density is stem:[\rho=1] and dynamic viscosity stem:[\mu=0.02] in model units.
+There is no body force.
+The symmetric rate of strain is stem:[D(\mathbf u)=(\nabla\mathbf u+\nabla\mathbf u^\mathsf{T})/2].
+The stress is stem:[\boldsymbol\sigma=-pI+2\mu D(\mathbf u)].
+
+[cols="2,3,3",options="header"]
+|===
+|Marker |Boundary condition |JSON under `BoundaryConditions.fluid`
+|`inlet` |Impose stem:[u=6y(1-y)] in 2D and stem:[u=24y(1-y)z(1-z)] in 3D. Set transverse velocities to zero. |`velocity.inlet.expr`
+|`stepwall` |No slip on the ledge, riser and floor. These faces also define the remeshing distance. |`velocity.stepwall.expr`
+|`wall` |No slip on the ceiling and on both side walls in the duct. |`velocity.wall.expr`
+|`outlet` |Zero traction stem:[\boldsymbol\sigma\,\mathbf n=0], with outward unit normal stem:[\mathbf n]. |`normal_stress.outlet.expr`
+|===
+
+Integrating each prescribed inlet profile gives stem:[\bar u=1] in the plane and stem:[\bar u=2/3] in the duct.
+Both peaks are stem:[1.5].
+Using twice the upstream height stem:[2h=2] as the common length, stem:[\mathrm{Re}_{2h}=\rho\bar u(2h)/\mu] is *100* and *66.67*, respectively.
+A centreline measurement would miss this difference.
+The xref:laminar_isothermal_backward_facing_step/index.adoc[isothermal air benchmark] uses a different expansion ratio, outlet condition and wall diagnostic.
+Its measurements do not provide target values for this geometry.
+https://www.cs.umd.edu/users/elman/papers/bc_approx_comm.pdf#page=19[Elman and Tuminaro, Section 7] use the planar step to compare linear solvers cite:elman2009[p. 275].
+They report GMRES performance and give no target length for reattachment.
+
+== Check the prescribed inlet profile
+
+At the inlet stem:[x/S=-1], the planar profile and the duct trace at stem:[z/S=0.5] both equal stem:[6y(1-y)] in model coordinates.
+Compare this expression with the velocity sampled by the solver at 101 heights.
+
+.The upper panels show alternate samples from meshes A and B. The lower panels show every signed difference, computed as the solver value minus the prescribed value, multiplied by 10,000.
+image::backwardstep/inlet.png[Prescribed inlet profiles with simulation markers and magnified signed differences in the channel and duct,role="img-fluid",link=self]
+
+In 2D the quadratic velocity space represents the parabola exactly.
+The largest difference in the exported table is below stem:[3\times 10^{-16}].
+In 3D the product stem:[24y(1-y)z(1-z)] has degree four on the inlet face.
+Its quadratic interpolant gives a maximum difference of stem:[3.863\times 10^{-4}] on the central line for both meshes.
+This checks the imposed inlet values only. Use the downstream probes to assess sensitivity to the mesh.
+
+xref:attachment$elman-step/inlet.csv[Download all 404 inlet samples with the prescribed values and signed differences (CSV)].
+
+== Run both mesh levels
+
+xref:ROOT:fpp-studies.adoc[Install the launcher and check the available studies].
+Start with the command preview to see the executable and output directory.
+Each run writes to a separate directory below `feelppdb/toolboxes/fluid/step-elman/`.
+
+[source,bash]
+----
+fpp run fluid step-elman-2d-a --dry-run
+fpp run fluid step-elman-2d-a
+fpp run fluid step-elman-2d-b
+fpp run fluid step-elman-3d-a
+fpp run fluid step-elman-3d-b
+----
+
+For a batch job, add `--runtime native --slurm sbatch --time 00:10:00` on a system with a native Fluid installation.
+The reference runs used one MPI rank, one thread and a 16 GiB memory request.
+The measured wall times include job startup.
+
+The CFG selects `P2P1G1` with quadratic velocity, linear pressure and straight-sided elements.
+Newton iterations use direct LU solves.
+The JSON sets `Meshes.fluid.MeshAdaptation` to run once at `after_import`.
+If stem:[d] is the distance to the marked step wall, the requested local size is
+stem:[h_w+(h_b-h_w)\min(d/0.45,1)].
+The inlet and outlet markers are required during adaptation.
+Check the actual cell counts in the exported mesh.
+
+[cols="2,2,2,2,2,2",options="header"]
+|===
+|Run |Wall target |Bulk target |Cells |Newton iterations |Wall time
+|2D A |0.040 |0.160 |2,049 triangles |6 |6 s
+|2D B |0.022 |0.098 |5,176 triangles |6 |7 s
+|3D A |0.165 |0.400 |8,603 tetrahedra |5 |35 s
+|3D B |0.121 |0.310 |15,013 tetrahedra |5 |57 s
+|===
+
+== Check the sensitivity to mesh and probe distance
+
+Each floor line has 491 points at intervals of stem:[0.01S] from stem:[x/S=0.05] to stem:[4.95].
+For each distance stem:[d/S] above the floor, locate the minimum axial velocity.
+Continue downstream and interpolate the last negative-to-positive crossing stem:[x(d)] between successive samples.
+This excludes a small corner eddy near the foot of the step.
+
+[cols="2,2,2,2,2",options="header"]
+|===
+|Run |stem:[x(0.01)/S] |stem:[x(0.02)/S] |stem:[x(0.04)/S] |Wall estimate
+|2D A |2.89463 |2.88358 |2.85940 |2.90568
+|2D B |2.89624 |2.88485 |2.86071 |2.90763
+|3D A |1.13476 |1.12672 |1.11160 |1.14280
+|3D B |1.13729 |1.13007 |1.11550 |1.14451
+|===
+
+The last column extrapolates the two closest crossings linearly to the wall using stem:[(2x(0.01)-x(0.02))/S].
+The no-slip velocity vanishes along the entire floor, so sampling velocity on the wall cannot locate reattachment.
+This extrapolation is an estimate of where the near-wall flow reverses.
+It is sensitive to the probe spacing and does not directly measure the wall shear stress.
+
+At stem:[d/S=0.02], changing the mesh shifts the crossing by stem:[0.00127S] in 2D and stem:[0.00335S] in 3D.
+On mesh B, moving the probe from stem:[0.02S] to stem:[0.04S] shifts it by stem:[0.02414S] and stem:[0.01457S], respectively.
+The probe location matters more than this change of mesh.
+Two levels alone do not establish an order of convergence.
+
+[[datasets]]
+== Reproduce the measurements
+
+Unpack the xref:attachment$elman-step/verify-profiles.zip[small verification archive]. The first command checks the crossings with the Python standard library alone.
+The optional plots of the inlet and the recirculation zone use Matplotlib.
+
+[source,bash]
+----
+python3 compare_elman.py
+uv run --with matplotlib python compare_elman.py --plot
+----
+
+The standalone solver archives include the exact input catalog, CFG, JSON and geometry, eleven sampling lines, the complete EnSight result, plotting code and checksums.
+Use `python3 check_elman.py` in an extracted archive to read its original solver tables.
+
+[cols="1,3,4",options="header"]
+|===
+|Run |Inputs |Results
+|2D A |xref:ROOT:attachment${input-set}/step-elman-2d-a/step.cfg[CFG] · xref:ROOT:attachment${input-set}/step-elman-2d-a/step.json[JSON] · xref:ROOT:attachment${input-set}/step-elman-2d-a/step.geo[GEO] |https://girder.math.unistra.fr/api/v1/file/6b25e3b22db54981c18bbdfb/download[Replay ZIP] · https://girder.math.unistra.fr/api/v1/file/6b25e3b22db54981c18bbe0e/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b22db54981c18bbe08/download[Profiles] · https://girder.math.unistra.fr/api/v1/file/6b25e3b22db54981c18bbe01/download[VTK.js data]
+|2D B |xref:ROOT:attachment${input-set}/step-elman-2d-b/step.cfg[CFG] · xref:ROOT:attachment${input-set}/step-elman-2d-b/step.json[JSON] · xref:ROOT:attachment${input-set}/step-elman-2d-b/step.geo[GEO] |https://girder.math.unistra.fr/api/v1/file/6b25e3b22db54981c18bbe19/download[Replay ZIP] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe2c/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe25/download[Profiles] · https://girder.math.unistra.fr/api/v1/file/6b25e3b22db54981c18bbe1f/download[VTK.js data]
+|3D A |xref:ROOT:attachment${input-set}/step-elman-3d-a/step.cfg[CFG] · xref:ROOT:attachment${input-set}/step-elman-3d-a/step.json[JSON] · xref:ROOT:attachment${input-set}/step-elman-3d-a/step.geo[GEO] |https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe37/download[Replay ZIP] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe4b/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe44/download[Profiles] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe3d/download[VTK.js data]
+|3D B |xref:ROOT:attachment${input-set}/step-elman-3d-b/step.cfg[CFG] · xref:ROOT:attachment${input-set}/step-elman-3d-b/step.json[JSON] · xref:ROOT:attachment${input-set}/step-elman-3d-b/step.geo[GEO] |https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe57/download[Replay ZIP] · https://girder.math.unistra.fr/api/v1/file/6b25e3b42db54981c18bbe69/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe63/download[Profiles] · https://girder.math.unistra.fr/api/v1/file/6b25e3b32db54981c18bbe5d/download[VTK.js data]
+|===
+
+[#references]
+== References
+
+references::[]

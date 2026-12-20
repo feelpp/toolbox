@@ -1,171 +1,281 @@
-:cfpdes: Coefficient form PDE
 :stem: latexmath
-
-== What are Coefficient Form PDEs?
-
-The toolbox assembles one partial differential equation for each named unknown.
-For example, the stationary model stem:[-\nabla\cdot(c\nabla u)+a u=f] requires a diffusion coefficient `c`, a reaction factor `a` and a source `f`.
-To model two interacting species, give each equation its own unknown and let the reaction factors depend on the other field.
+:cf-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:cf-code: {cf-src}/feel/feelmodels/coefficientformpdes
+:cf-core: {cf-src}/feel/feelmodels/modelcore
+:cf-cases: {cf-src}/coefficientformpdes/cases
+:cf-assembly: {cf-code}/coefficientformpdeassembly.hpp
+:cf-gls: {cf-code}/coefficientformpdeassemblystabilizationgls.hpp
+:python-source: {cf-src}/python/feelpp/toolboxes/coefficientformpdes/__init__.py
 
 == System of PDEs
 
-Use `Models.cfpdes.equations` to select one equation or a list of equation names.
-Each name identifies an entry under `Models` with its own `setup.unknown` and `setup.coefficients`.
-The xref:toolboxes:cfpdes:theory.adoc#scalar-balance[scalar balance] defines the signs of diffusion, advection, reaction and source terms.
+[[_what_are_coefficient_form_pdes]]
+Use one equation identifier per unknown. A single `Models.cfpdes.equations` string selects one equation.
+An array selects a system {cf-code}/coefficientformpdes.cpp#L775-L787[solved as a single block vector]. Each equation can use its own test space.
+The {cf-core}/modelphysics.cpp#L1126-L1186[unknown parser] requires a `name`. Set `symbol` explicitly for short expressions. It defaults to the name.
 
-For the xref:toolboxes:cfpdes:prey-predator/index.adoc[two populations], `equation1_u` refers to prey, `equation2_v` to predators.
-Use the same symbols in the expressions and in their dependency lists after the colon.
-For example, the following part of the predator equation depends on both populations.
+[[coupled-model]]
+=== Couple two populations
 
-[source,json]
+The {cf-cases}/predator-prey/predator-prey.json[prey–predator JSON] puts the following entries under `Models`.
+The two coefficients `a` multiply the unknown of their own row. The second row therefore already multiplies the predator density, even though its coefficient reads only the prey field.
+
+[source,json,role=wrap]
 ----
 {
-  "a": "-((thebeta*equation1_u)/(equation1_u+thealpha)-thegamma):thebeta:thealpha:thegamma:equation1_u",
-  "c": "thedelta:thedelta",
-  "d": "1"
+  "cfpdes": { "equations": ["equation1", "equation2"] },
+  "equation1": {
+    "setup": {
+      "unknown": { "basis": "Pch1", "name": "prey", "symbol": "u" },
+      "coefficients": {
+        "d": "1", "c": "1",
+        "a": "-( (1-equation1_u) - equation2_v/(equation1_u+thealpha) ):thealpha:equation1_u:equation2_v"
+      }
+    }
+  },
+  "equation2": {
+    "setup": {
+      "unknown": { "basis": "Pch1", "name": "predator", "symbol": "v" },
+      "coefficients": {
+        "d": "1", "c": "thedelta:thedelta",
+        "a": "-( (thebeta*equation1_u)/(equation1_u+thealpha) - thegamma ):thebeta:thealpha:thegamma:equation1_u"
+      }
+    }
+  }
 }
 ----
 
-The coefficient `a` depends on prey density. The solver multiplies it by the predator unknown.
-Adding that unknown to the expression a second time would change the reaction law.
-Use the {cfpdes} xref:toolboxes:cfpdes:theory.adoc#boundary-map[weak form] to check the sign and units of boundary loads.
+Keep `thealpha=0.4`, `thebeta=2`, `thegamma=0.6` and `thedelta=1` under `Parameters`.
+The colon-separated suffix lists every symbol in the expression, including parameters.
+Check the xref:toolboxes:cfpdes:theory.adoc#_coupled_diffusion_and_reaction[signs of both reactions] before comparing the xref:toolboxes:cfpdes:prey-predator/index.adoc[population histories].
+
+=== Read a field or a derivative
+
+[cols="3,4,5",options="header",role="striped compact config-map"]
+|===
+|Input |Symbol |Meaning
+|{cf-cases}/predator-prey/predator-prey.json[Populations] |`equation1_u`, `equation2_v` |The value of each scalar field.
+|{cf-cases}/p-laplacian/regularized.json[Regularized diffusion] |`equation1_grad_u_0` |The first spatial derivative of the scalar `u`, used in `c` alongside the second component of the gradient.
+|{cf-cases}/cahn-hilliard/ch.json[Cahn–Hilliard] |`equation2_grad_mu_1` |The second component of the chemical potential gradient, used in the composition flux `gamma`.
+|{cf-cases}/fluid/stokes/stokes.json[Stokes] |`mass_p`, `momentum_grad_u_01` |The pressure in the stress and the derivative of velocity component 0 with respect to coordinate 1.
+|===
+
+For the xref:toolboxes:cfpdes:theory.adoc#mixed-systems[mixed systems], read the `d` entries first.
+In Cahn–Hilliard only the composition evolves. In stationary Stokes flow the mass row enforces a constraint by using `f` equal to minus the sum of `momentum_grad_u_00` and `momentum_grad_u_11` in 2D.
 
 == Coefficients
 
-Match the coefficient shapes to the unknown and the dimension. The following table covers the scalar balance in the xref:theory.adoc#scalar-balance[theory].
+Place these keys in `Models.<id>.setup.coefficients`. Use the xref:toolboxes:cfpdes:theory.adoc#scalar-balance[balance law] to choose signs and units.
+Here stem:[n] is the space dimension. The {cf-core}/modelphysics.cpp#L1197-L1227[coefficient parser] checks the shape of expressions.
 
-[cols="2,4,5",options="header"]
+[cols="1,3,5",options="header",role="striped compact config-map"]
 |===
-|Key |Meaning |Example
-|`d` |Scalar storage |`"d":"1"` for both populations
-|`c` |Diffusion |`"c":1e-4` for the oblique transport problem
-|`beta` |Transport vector |`"beta":"{0.15,0.1}"` in two dimensions
-|`a` |Reaction factor multiplying the unknown |`"a":1` in reaction–diffusion
-|`f` |Source with the shape of the unknown |`"f":1` for a unit scalar load
-|`alpha`, `gamma` |Conservative terms |For scalar stem:[u], both enter the flux as vectors. Check the signs in the weak form.
+|Key |Shape |Role
+|`d` |Scalar |Storage multiplying the first time derivative. For temperature use volumetric heat capacity.
+|`c` |Scalar or stem:[n\times n] matrix |Diffusion inside the divergence. Check the additional limits of residual stabilization below.
+|`alpha` |Vector of length stem:[n] |Adds stem:[-\nabla\cdot(\boldsymbol\alpha u)] to the scalar equation.
+|`gamma` |Vector for a scalar unknown, matrix for a vector unknown |Adds a positive divergence. It also enters Neumann and Robin data through the total flux.
+|`beta` |Vector of length stem:[n] |Advection outside the divergence.
+|`a` |Scalar |Multiplies the unknown on the left. A positive constant gives a sink.
+|`f` |Same shape as the unknown |Source on the right.
+|`zeta` |Scalar for a vector unknown |Weights the curl–curl term in the xref:toolboxes:cfpdes:magnetic/index.adoc[magnetic problem].
 |===
 
-For the xref:advection-skew/index.adoc[oblique advection example], the following fragment belongs inside `Models.equation1.setup`.
-The transport vector is prescribed directly. The angle parameter in the input file affects only the commented alternative.
+[IMPORTANT]
+====
+The parser recognizes `m` for a second time derivative.
+The {cf-assembly}#L58-L245[linear assembly] and {cf-assembly}#L946-L1139[residual] implement first-order storage only.
+Do not rely on `m` to advance a wave equation.
+====
+
+=== Set a scalar transport velocity
+
+The {cf-cases}/adr/FrancaValentin/advection_skew.json[oblique advection model] uses this `Models.equation1.setup`.
+Change `beta` directly to vary the velocity. The angle parameter appears only in a commented alternative expression.
 
 [#ex:scalar]
 [source,json]
 ----
 {
-  "unknown": {"basis": "Pch1", "name": "solution", "symbol": "u"},
-  "coefficients": {"beta": "{0.15,0.1}", "c": 1e-4, "a": 0}
+  "unknown": { "basis": "Pch1", "name": "solution", "symbol": "u" },
+  "coefficients": { "beta": "{0.15,0.1}", "c": 1e-4, "a": 0 }
 }
 ----
 
+=== Use different materials
+
+The {cf-cases}/heat/thermo2d/testsuite_thermo2d.cfg[heat test CFG] selects {cf-cases}/heat/thermo2d/thermo2d.json[thermo2d.json].
+In `Models.heat.common.setup` the temperature has symbol `T` and storage
+`materials_rho*materials_Cp:materials_rho:materials_Cp`.
+Each entry of `Models.heat.models` supplies a material name and its own `setup.coefficients.c`.
+The material markers select scalar conductivity 10 on `Omega1` and the diagonal matrix `{100,0,0,100}` on `Omega2`, in W/(m·K).
+Check which JSON the CFG selects before comparing two cases in the same directory.
+
+== Finite element approximation
+
+Set `basis` inside `setup.unknown` for each field.
+The {cf-code}/CMakeLists.txt#L6-L24[compiled list] gives six choices. See xref:toolboxes:cfpdes:theory.adoc#spaces[spaces and traces] for their continuity.
+
+[cols="2,3,4",options="header",role="striped compact"]
+|===
+|Basis |Field |Example
+|`Pch1` (default), `Pch2` |Continuous scalar, linear or quadratic |xref:toolboxes:cfpdes:bratu/index.adoc[Bratu] and xref:toolboxes:cfpdes:taylor-green-vortex/index.adoc[Taylor–Green transport]
+|`Pchv1`, `Pchv2` |Continuous vector, linear or quadratic |xref:toolboxes:cfpdes:harmonic/index.adoc[Harmonic motion] and xref:toolboxes:cfpdes:stokes-cavity/index.adoc[Stokes flow]
+|`Pdh1` |Discontinuous linear scalar |xref:toolboxes:cfpdes:rotating-hill/index.adoc[Rotating hill]
+|`Ned1h0` |Lowest-order Nédélec edge field |xref:toolboxes:cfpdes:magnetic/index.adoc[Magnetostatics]
+|===
+
 [#ex:vectorial]
-For a vector field, use as many components as spatial dimensions for the source.
-The xref:beam/index.adoc[elasticity model] builds the stress from the displacement gradient, while the xref:stokes-cavity/index.adoc[cavity] couples a vector velocity to a scalar pressure.
-Do not apply a scalar diffusion example unchanged to a system with a different flux law.
+For the Stokes pair, use `{"basis":"Pchv2","name":"velocity","symbol":"u"}` in `momentum` and `{"basis":"Pch1","name":"pressure","symbol":"p"}` in `mass`.
+Changing a global `case.discretization` string does not select this pair in the {cf-src}/coefficientformpdes/main.cpp#L52-L74[driver].
 
-== Initial Conditions
+== Initial conditions
 
-Supply initial values under `InitialConditions.<equation>.<unknown>`. Use the unknown's `name` as the key. Its `symbol` identifies it in expressions.
-For the xref:prey-predator/index.adoc[population pair], `ustar` and `vstar` are equilibrium parameters and `Omega` is the surface marker.
-The suffix on each expression lists the symbols that must be bound at evaluation time.
+Under `InitialConditions`, first select the equation identifier, then the unknown *name*.
+In {cf-cases}/heat/thermo2d/thermo2d.json[the heat example] the path uses `heat.temperature`, although the expression symbol is `heat_T`.
+The two cell markers give a uniform initial value on the first region and a linear ramp on the second.
 
 [#ex:initialconditions]
 [source,json]
 ----
 {
   "InitialConditions": {
-    "equation1": {"prey": {"Expression": {"myic": {
-      "markers": "Omega",
-      "expr": "ustar-(2e-7)*(x-0.1*y-225)*(x-0.1*y-675):ustar:x:y"
-    }}}},
-    "equation2": {"predator": {"Expression": {"myic": {
-      "markers": "Omega",
-      "expr": "vstar-(3e-5)*(x-450)-(1.2e-4)*(y-150):vstar:x:y"
-    }}}}
+    "heat": {
+      "temperature": {
+        "Expression": {
+          "myic1": { "markers": "Omega1", "expr": "293" },
+          "myic2": { "markers": "Omega2", "expr": "293+(305-293)*(x-1)/0.4:x" }
+        }
+      }
+    }
   }
 }
 ----
 
-Check the first exported state before interpreting later patterns. For an imported field, see the xref:forced-convection/index.adoc[mesh and velocity dependencies].
+For several evolving fields, initialize each one on its own support. Check the first saved state against the intended initial data.
+A restart requires the saved time history.
 
-== Boundary Conditions
+== Boundary conditions
 
-Use the equation identifier directly below `BoundaryConditions`. It matches the name in `Models.cfpdes.equations`.
-Use `markers` to group several mesh entities under one entry. With no explicit list, check the entry name against the mesh.
-The xref:toolboxes:cfpdes:theory.adoc#boundary-map[weak form] uses stem:[\boldsymbol B=c\nabla u+\boldsymbol\alpha u-\boldsymbol\gamma] and the exterior unit normal stem:[\boldsymbol n].
+Use `BoundaryConditions.<id>.<type>.<label>`.
+The {cf-code}/coefficientformpdeboundaryconditions.cpp#L107-L149[CFPDE parser] recognizes `Dirichlet`, `Neumann` and `Robin`.
+If `markers` is absent the label doubles as the mesh marker. Otherwise give a marker string or a list.
+Use boundary markers for these data and cell markers for the materials.
+See the xref:toolboxes:cfpdes:theory.adoc#boundary-map[weak form and outward normal convention].
 
 === Dirichlet
 
-[.def#def:dirichlet]
-A Dirichlet condition fixes the trace stem:[u=u_D]. Set `expr` to the prescribed value.
+[#def:dirichlet]
+Supply the prescribed trace in `expr`. The {cf-assembly}#L325-L368[CFPDE elimination path] imposes essential degrees of freedom directly.
+For a vector field, give a vector expression to constrain every component, or combine a scalar with `component` to select one coordinate.
 
-[.examp#ex:boudaryconditions:dirichlet]
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/bratu/square/bratu.json[Bratu square] groups all four edges in a single entry.
-
+[#ex:boudaryconditions:dirichlet]
 [source,json]
 ----
-{"BoundaryConditions":{"equation1":{"Dirichlet":{"mybc":{
-  "markers":["Left","Bottom","Right","Top"],"expr":"0"
-}}}}}
+{
+  "Dirichlet": {
+    "GammaMove": { "markers": ["Top"], "expr": "{0,ampl*x*(1-x)+0.1}:x:ampl" },
+    "GammaFix": { "markers": ["Bottom"], "expr": "{0,0}" },
+    "GammaFixX": { "markers": ["Left","Right"], "expr": "0", "component": "x" }
+  }
+}
 ----
+
+These entries under `BoundaryConditions.equation1` in the {cf-cases}/mesh-motion/harmonic-extension.json[harmonic extension] let the side walls move vertically.
+For the scalar heat model, `"expr":"293+0.38*t:t"` prescribes a time-dependent wall temperature.
 
 === Neumann
 
-[.def#def:neumann]
-A Neumann condition sets stem:[\boldsymbol B\cdot\boldsymbol n=g_N]. Put `expr` on the right-hand side with the sign of the *inward* flux.
+[#def:neumann]
+Use `expr` for the normal component of stem:[\boldsymbol B].
+For a prescribed outward heat flux of 20 W/m² and diffusion alone, use `"expr":"-20"`.
+The two heat boundaries below are insulated.
 
-[.examp#ex:boudaryconditions:neumann]
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.json[CFPDE plate] sets two edges to zero flux.
-
+[#ex:boudaryconditions:neumann]
 [source,json]
 ----
-{"BoundaryConditions":{"heat":{"Neumann":{"MarkerNeumann":{
-  "markers":["MarkerNeumann_1","MarkerNeumann_2"],"expr":"0"
-}}}}}
+{
+  "Neumann": {
+    "MarkerNeumann": { "markers": ["MarkerNeumann_1","MarkerNeumann_2"], "expr": "0" }
+  }
+}
 ----
-
-A pure Neumann solution may require a compatibility check and a constraint on its mean.
-For heat diffusion, a positive prescribed outward heat loss of 30 W/m² would require `"expr":"-30"`.
 
 === Robin
 
-[.def#def:robin]
-A Robin condition has the form stem:[\boldsymbol B\cdot\boldsymbol n+r u=g_R]. The solver adds `expr1` times the unknown to the left-hand side and `expr2` to the right-hand side.
+[#def:robin]
+Set `expr1` to the coefficient multiplying the unknown and `expr2` to the load.
+For the heat study the exchange coefficient is 16.667 W/(m²·K) and the ambient temperature is 297 K.
 
-[.examp#ex:boudaryconditions:robin]
-For the xref:toolboxes:cfpdes:heat/ISO_10211_2007/index.adoc[thermal bridge], set stem:[r=h] and stem:[g_R=hT_e]. The resulting *outward* heat flow density is stem:[h(T-T_e)].
+[#ex:boudaryconditions:robin]
+[source,json]
+----
+{
+  "Robin": {
+    "MarkerRobin": { "expr1": "16.667", "expr2": "297*16.667" }
+  }
+}
+----
+
+This adds stem:[16.667\,T] on the left and stem:[16.667\times297] on the right of the boundary equation.
+Use data independent of the current unknowns for both entries. The Newton assembly stops on a field-dependent Robin expression.
+
+[[flux-test]]
+=== Check the marker and flux direction
+
+For the xref:toolboxes:cfpdes:theory.adoc#boundary-map[unit-square sign check], keep the Bratu geometry, set `coefficients` to `{"c":"2"}` and replace its entire `BoundaryConditions.equation1` object with
 
 [source,json]
 ----
-{"BoundaryConditions":{"heat":{"Robin":{
-  "top":{"expr1":"h_top:h_top","expr2":"h_top*T0_top:h_top:T0_top"},
-  "bottom":{"expr1":"h_bottom:h_bottom",
-            "expr2":"h_bottom*T0_bottom:h_bottom:T0_bottom"}
-}}}}
+{
+  "Dirichlet": { "Left": { "expr": "0" } },
+  "Neumann": { "Right": { "expr": "2" } }
+}
 ----
 
-In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.json[complete JSON], the two exchange coefficients are 1/0.06 and 1/0.11 W/(m²·K), with ambient temperatures of 0 and 20 °C respectively.
-On the top face `expr2` vanishes while `expr1` still enforces exchange.
-For the xref:heat-plate/index.adoc[CFPDE plate], use the exterior temperature of 297 K at the Robin edge.
-
-== Finite Element Approximation
-
-Set `Models.<equation>.setup.unknown.basis` for each unknown.
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/CMakeLists.txt#L6-L24[CFPDE build definition] registers these names.
-
-[cols="2,3,4",options="header"]
-|===
-|JSON value |Space |Example
-|`Pch1`, `Pch2` |Continuous scalar, degree 1 or 2 |xref:two-spaces/index.adoc[Two scalar fields]
-|`Pchv1`, `Pchv2` |Continuous vector, degree 1 or 2 |xref:stokes-cavity/index.adoc[Velocity]
-|`Pdh1` |Discontinuous scalar, degree 1 |xref:rotating-hill/index.adoc[Rotating hill], discontinuous variant
-|`Ned1h0` |First-family Nédélec edge elements, lowest order |xref:magnetic/index.adoc[Magnetic potential]
-|===
+Leave the top and bottom natural. In a second run replace the Neumann entry with
+`"Robin":{"Right":{"expr1":"3","expr2":"5"}}`.
+Both problems have exact solution stem:[u=x]. Check the value 1 at the right and 0.5 at the centre.
+This is an analytical check of the inputs, separate from the recorded Bratu run.
 
 == Time scheme
 
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp#L112-L121[equation options] default to `BDF`. Choose the scheme in the CFG section for each evolving field.
-Use `[ts]` for the shared time interval. The output frequency counts solver steps.
-For example, the following settings reproduce the time grid of the xref:prey-predator/index.adoc[early growth study].
+The {cf-src}/coefficientformpdes/main.cpp#L15-L44[driver] solves once in stationary mode.
+For an evolution it exports the initial state on a fresh start and then solves and exports in a time loop.
+Put `steady` and the time grid under +[ts]+. Set `time-stepping`, `stabilization` and their options under +[cfpdes.<id>]+ for each row, as read by the {cf-code}/coefficientformpdebase.cpp#L43-L54[equation setup].
+The {cf-code}/coefficientformpde.cpp#L143-L152[scheme selection] accepts `BDF` or `Theta`.
+
+[WARNING]
+====
+The {cf-core}/modelnumerical.cpp#L46-L66[time initialization] also selects stationary mode when `time-initial + time-step == time-final`.
+For a short transient test set `steady=false` and choose a final time at least two steps from the initial time.
+Check that the time loop actually ran.
+====
+
+[[_backward_differences_formula]]
+=== Backward differentiation formulas
+
+`BDF` is the default. The {cf-cases}/heat/thermo2d/testsuite_thermo2d.cfg[heat test] requests second order for `heat`.
+For backward Euler choose `order=1`. The scheme is shown explicitly below.
+
+[source,ini]
+----
+[cfpdes.heat]
+time-stepping=BDF
+
+[cfpdes.heat.bdf]
+order=2
+
+[ts]
+time-initial=0
+time-step=0.1
+time-final=1
+----
+
+=== Theta scheme
+
+The {cf-cases}/predator-prey/predator-prey.cfg[population CFG] selects `Theta` for both rows. Here the default weight is written explicitly.
+The two rows share a step of 0.05 and the exporter samples every tenth step, which gives a spacing of 0.5 between scheduled outputs.
 
 [source,ini]
 ----
@@ -179,63 +289,118 @@ time-stepping.theta.value=0.5
 
 [ts]
 time-initial=0
-time-final=50
-time-step=0.25
+time-step=0.05
+time-final=1000
 
 [exporter]
-freq=2
+freq=10
 ----
 
-=== Backward Differences Formula
+The theta scheme uses one history level even if `bdf.order=2` appears elsewhere.
+The xref:toolboxes:cfpdes:prey-predator/index.adoc[recorded studies] use their own steps and shorter intervals.
+Compare physical times in the files. A frame index alone does not determine the time.
 
-For a uniform time step stem:[\Delta t], backward Euler approximates stem:[\partial_t u] by stem:[(u^{n+1}-u^n)/\Delta t].
-Once two previous states are available, second-order BDF uses stem:[(3u^{n+1}-4u^n+u^{n-1})/(2\Delta t)].
-To request the latter, set `time-stepping=BDF` and `bdf.order=2` in the equation section.
+[[solver-choice]]
+== Solver selection and automatic differentiation
 
-=== Theta scheme
+Use `solver` under +[cfpdes]+ for the coupled system.
+The {cf-code}/coefficientformpdes.cpp#L509-L543[automatic selection] looks for trial-field dependencies in coefficients and {cf-code}/coefficientformpde.hpp#L310-L339[Neumann and Robin data], and for active shock capturing.
 
-For a semidiscrete system stem:[M\dot u+F(u,t)=0], with mass matrix stem:[M] and spatial residual stem:[F], the method solves
+[cols="2,6",options="header",role="striped compact"]
+|===
+|Value |When to use it
+|`automatic` |Default. Selects `Newton` when a dependency or active shock capturing is detected and `Linear` otherwise. A linear cross-field expression can still trigger Newton.
+|`Linear` |Use when coefficients and data are prescribed independently of the solution, as for constant diffusion with fixed boundary data.
+|`Newton` |Use the xref:toolboxes:cfpdes:theory.adoc#jacobian[automatically differentiated Jacobian] for problems such as Bratu and the coupled populations.
+|`Picard` |The {cf-core}/modelalgebraicfactory.cpp#L564-L579[solver dispatch] uses a frozen-coefficient linearization. Check that the retained terms define a solvable problem for each iterate.
+|===
 
-[stem]
-++++
- M\frac{u^{n+1}-u^n}{\Delta t}+
- \theta F(u^{n+1},t^{n+1})+(1-\theta)F(u^n,t^n)=0 .
-++++
+For a new nonlinear model start with the following diagnostics from {cf-cases}/bratu/square/bratu.cfg[Bratu].
 
-The formula gives backward Euler at stem:[\theta=1] and forward Euler at stem:[\theta=0].
-The default weight for `Theta` is 0.5, which averages both residuals (Crank–Nicolson).
+[source,ini]
+----
+[cfpdes]
+solver=Newton
+snes-monitor=1
+ksp-monitor=1
+----
+
+Inspect the nonlinear residual after each Newton step and the linear residual inside each step.
+If convergence degrades, check the expression suffixes and the signs of `a` and `f`.
+The volume derivative can include a gradient symbol from another equation.
+Keep storage `d` independent of the current solution for a consistent Newton tangent, and check the xref:toolboxes:cfpdes:theory.adoc#jacobian[boundary derivative limits].
+
 == Stabilized finite element methods
 
-Start with the xref:theory.adoc[Galerkin form]. The equation option `stabilization` defaults to false.
-The xref:advection-skew/index.adoc[oblique advection study] switches it on for `equation1`.
+Start from the {cf-cases}/adr/FrancaValentin/advection_skew.cfg[Franca–Valentin CFG]. Its `equation1` turns on `unusual-gls`.
+For a controlled comparison, keep the same JSON, mesh and polynomial degree. First set `stabilization=false`, then enable SUPG as below, then change only the shock-capturing switch to `true`.
 
 [source,ini]
 ----
 [cfpdes.equation1]
-stabilization=1
-stabilization.type=unusual-gls
+stabilization=true
+stabilization.type=supg
+stabilization.gls.shock-capturing=false
 ----
 
-For constant scalar diffusion and stationary advection–diffusion–reaction, define the element residual
-stem:[R_K(u_h)=-c\Delta u_h+\boldsymbol\beta\cdot\nabla u_h+a u_h-f].
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/coefficientformpdes/coefficientformpdeassemblystabilizationgls.hpp#L169-L366[assembly] adds a weighted residual term
-stem:[\sum_K \tau_K(R_K(u_h),P_K(w_h))_K] to the weak equation.
-Here stem:[\tau_K] is an element weight, and the test operator in this setting is
-stem:[P_K(w_h)=\boldsymbol\beta\cdot\nabla w_h+s(-c\Delta w_h+a w_h)].
-
-[cols="2,1,5",options="header"]
+[cols="4,2,5",options="header",role="striped compact config-map"]
 |===
-|`stabilization.type` |stem:[s] |Effect
-|`gls` |1 |Galerkin least squares. This is the default type when stabilization is enabled.
-|`supg` |0 |Test along the streamline direction. See xref:skew-supg/index.adoc[transport on a skew mesh].
-|`unusual-gls` |−1 |Reverse the sign of the diffusion and reaction terms in the test operator.
+|Key under +[cfpdes.<id>]+ |Default |Effect
+|`stabilization` |`false` |Enable the continuous Lagrange residual correction for this row.
+|`stabilization.type` |`gls` |Choose `supg`, `gls` or `unusual-gls`. Compare the xref:toolboxes:cfpdes:theory.adoc#transport-methods[test operators].
+|`stabilization.gls.parameter.method` |`eigenvalue` |Choose the weight calculation. The alternative is `doubly-asymptotic-approximation`.
+|`stabilization.gls.parameter.hsize.method` |`hmin` |Cell size convention for the weight. Other choices include `h` and `meas`.
+|`stabilization.do-assembly-with-grad-diffusion-coeff` |`true` |Include the gradient of spatially varying scalar diffusion in the stabilization operator.
+|`stabilization.gls.shock-capturing` |`false` |Add nonlinear shock capturing. Supply an advective velocity `beta` and check nonlinear convergence.
 |===
 
-On affine triangles the element Laplacian vanishes for `Pch1`. The reaction term still matters in xref:reaction-diffusion/index.adoc[reaction and diffusion], which has zero transport velocity.
-Check the nodal range as well as an integral. Stabilization does not guarantee a discrete maximum principle.
+The {cf-core}/options.cpp#L112-L128[option names] and the {cf-gls}#L165-L366[assembled residual] serve different purposes.
+The residual does not include every coefficient of the Galerkin form. In particular, do not assume that `alpha`, `gamma` or `zeta` enter this correction.
+The implementation rejects spatially varying matrix diffusion and matrix diffusion for a vector field in this path.
+For `Pdh1` transport examine the {cf-assembly}#L247-L282[face fluxes].
+Use the xref:toolboxes:cfpdes:skew-supg/index.adoc[stabilization comparison] to inspect the front, extrema and mesh sensitivity together.
 
-== Next steps
+[[outputs]]
+== Output and restart checks
 
-* xref:toolboxes:cfpdes:theory.adoc[Derive the Bratu residual]
-* xref:toolboxes:cfpdes:toolbox.adoc[Configure the Bratu case]
-* xref:toolboxes:cfpdes:coefficientformpdes.adoc[Run the coefficient form solver]
+In `PostProcess.cfpdes.Exports.fields` choose `["all"]` as in Bratu, or request a field by its equation and unknown name as in the heat test.
+
+[source,json]
+----
+{
+  "PostProcess": {
+    "cfpdes": { "Exports": { "fields": ["heat.temperature"] } }
+  }
+}
+----
+
+Use +[exporter]+ `freq` for the visualization stride.
+For a restart use +[ts]+ `save` and `save.freq` to write solver history, then `restart=true` with `restart.at-last-save=true` to read the last save.
+Keep the mesh, step and scheme consistent. Check an overlapping time against an uninterrupted run.
+For a mixed system compare both fields at each saved time, and check an integral such as the total composition in Cahn–Hilliard.
+
+=== Measure a boundary balance
+
+The {cf-cases}/heat/ThermalBridgesENISO10211/thermo2dCase2.json#L111-L162[thermal bridge model] puts the following entry in `PostProcess.cfpdes.Measures.Statistics`.
+
+[source,json,role=wrap]
+----
+{
+  "Check_Heat-Flux_top": {
+    "type": "integrate",
+    "expr": "-materials_Concrete_k*heat_dn_T - h_top*(heat_T-T0_top):materials_Concrete_k:heat_dn_T:heat_T:h_top:T0_top",
+    "markers": "top"
+  }
+}
+----
+
+The symbol `heat_dn_T` is the outward normal derivative of temperature.
+This integral compares the conductive heat leaving the top with the heat exchanged there by the Robin law.
+Check the mismatch as the mesh is refined. Positive and negative local errors can cancel in the integral, so also compare the xref:toolboxes:cfpdes:heat/ISO_10211_2007/index.adoc[point temperatures].
+
+[[_next_steps]]
+== Related guides
+
+Use the xref:toolboxes:ROOT:modeling-analysis-using-json-files.adoc[JSON model guide] for expressions and material regions, and the xref:toolboxes:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG guide] for option prefixes.
+The {python-source}[`cfpdes` factory] is available through `feelpp.toolboxes.cfpdes` when the binding is installed.
+For the executable, see the xref:toolboxes:cfpdes:coefficientformpdes.adoc[command reference] and the xref:toolboxes:cfpdes:manual.adoc#cfpdes-bratu[Bratu run].

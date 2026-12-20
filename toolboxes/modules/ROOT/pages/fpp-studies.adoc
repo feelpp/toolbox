@@ -69,6 +69,7 @@ fpp run fluid cyclone-4000
 
 Compare the five velocity probes in the xref:cfd:stokes_boundary_layer/index.adoc[Stokes boundary layer].
 The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.
+Use the two wall-adapted meshes to vary spatial resolution at the same time step.
 
 [source,bash]
 ----
@@ -76,11 +77,14 @@ fpp run fluid stokes-coarse
 fpp run fluid stokes-layer
 fpp run fluid stokes-small-step
 fpp run fluid stokes-mesh
+fpp run fluid stokes-wall-5
+fpp run fluid stokes-wall-8
 ----
 
 === Lid-driven cavity
 
-Compare the two mesh adaptation targets at a Reynolds number of 1,000.
+Explore the xref:cfd:lid-driven-cavity/index.adoc[lid-driven cavity] in a square and a cube.
+Compare the steady runs at a Reynolds number of 1,000 first.
 The variants share a CFG output path, so use a separate output directory for each run.
 
 [source,bash]
@@ -89,15 +93,44 @@ fpp run fluid cavity-2d --output feelppdb/cavity-2d
 fpp run fluid cavity-coarse --output feelppdb/cavity-coarse
 ----
 
+Vary the Reynolds number in the square. Each command writes to a separate directory.
+
+[source,bash]
+----
+fpp run fluid cavity-100
+fpp run fluid cavity-400
+fpp run fluid cavity-3200-ramp
+fpp run fluid cavity-5000-ramp
+fpp run fluid cavity-7500-ramp
+fpp run fluid cavity-10000
+fpp run fluid cavity-10000-fine
+fpp run fluid cavity-15000-fine
+fpp run fluid cavity-20000-fine
+----
+
+Start the square and cube from rest at a Reynolds number of 10,000. Compare the same saved times across meshes.
+
+[source,bash]
+----
+fpp run fluid cavity-start-2d
+fpp run fluid cavity-start-2d-fine
+fpp run fluid cavity-start-2d-finer
+fpp run fluid cavity-start-3d
+fpp run fluid cavity-start-3d-fine
+----
+
 === Backward-facing step
 
-Start with the xref:cfd:laminar_isothermal_backward_facing_step/index.adoc[velocity profiles] at a Reynolds number of 389 on two meshes.
-The third command uses 1,095 and a higher iteration limit.
+Start with the xref:cfd:laminar_isothermal_backward_facing_step/index.adoc[velocity profiles] at a Reynolds number of 389 on two structured meshes.
+The two adapted variants keep the same physics and refine the wall and step at import.
+The extended run at 1,095 uses a higher iteration limit.
 
 [source,bash]
 ----
 fpp run fluid step-389-1-profile
 fpp run fluid step-389-2-profile
+fpp run fluid step-389-adapt-a
+fpp run fluid step-389-adapt-b
 fpp run fluid step-1095-1-extended
 ----
 
@@ -113,6 +146,16 @@ fpp run fluid step-300.305306122449-1-profile
 fpp run fluid step-349.97061224489795-1-profile
 fpp run fluid step-496.7379591836734-1-profile
 fpp run fluid step-632.2138775510205-1-longpicard
+----
+
+Compare the xref:cfd:backwardstep/elman.adoc[planar channel and square duct] on two meshes each.
+
+[source,bash]
+----
+fpp run fluid step-elman-2d-a
+fpp run fluid step-elman-2d-b
+fpp run fluid step-elman-3d-a
+fpp run fluid step-elman-3d-b
 ----
 
 == Coefficient form PDEs

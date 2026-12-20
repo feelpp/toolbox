@@ -1,149 +1,288 @@
-= Theory of Laminar Flows
+= Incompressible flow and its discretization
+:page-parent: index.adoc
 :page-tags: manual
-:description: Computation Fluid Mechanics laminar flow theory
+:stem: latexmath
+:description: Derive the Fluid weak form, choose boundary data, velocity and pressure spaces, time integration and stabilization, then interpret forces and fluxes.
 :page-illustration: pass:[toolboxes::manual.svg]
+:fm-root: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:fm-models: {fm-root}/feel/feelmodels
+:fm-code: {fm-models}/fluid
+:fm-cases: {fm-root}/fluid/cases
+:fm-residual: {fm-code}/fluidmechanicsassemblyresidual.hpp
 
-The xref:manual.adoc#release-case[CFD1 case] uses constant density and viscosity.
-Each term of the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicsassemblyresidual.hpp[momentum residual] has units of force per volume before integration against the test function.
-A gravitational acceleration stem:[\boldsymbol g] would contribute stem:[\rho_f\boldsymbol g].
+xref:index.adoc[← CFD gallery] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
+
+[.lead]
+Why does a rightward inlet flow give a *negative* drag in the CFD1 results?
+Start with the normal to the fluid boundary. The same normal determines the sign of a traction, a flow rate and the force on a solid.
+
+image::cfd1-boundaries.svg[alt="Flow enters on the left. The outward fluid normal points into the cylinder at B and into the bar at A. The outlet is on the right.",link=self]
+
+The diagram shows the xref:manual.adoc#release-case[CFD1 geometry] and probe positions. Take the lower left corner as the origin, with x pointing downstream and y pointing up.
 
 == Notations and units
 
-|===
-| Notation | Quantity | Unit
+Let stem:[\Omega] be the fluid region, with position stem:[\boldsymbol x] in metres, time stem:[t] in seconds and outward unit normal stem:[\boldsymbol n].
+The {fm-root}/fluid/main_fm.cpp#L10-L23[Feel++ v0.112.0 Fluid driver] solves for velocity and pressure in two or three dimensions.
 
-|stem:[\rho_f]|fluid density|stem:[kg \cdot m^{-3}]
-|stem:[\boldsymbol{u}_f]|fluid velocity|stem:[m \cdot s^{-1}]
-|stem:[\boldsymbol{\sigma}_f]|fluid stress tensor|stem:[N \cdot m^{-2}]
-|stem:[\boldsymbol{f}^t_f]| force per unit volume | stem:[N \cdot m^{-3}]
-|stem:[p_f]|pressure fields|stem:[kg \cdot m^{-1} \cdot s^{-2}]
-|stem:[\mu_f]| dynamic viscosity|stem:[kg \cdot m^{-1} \cdot s^{-1}]
-|stem:[\bar{U}]|characteristic inflow velocity|stem:[m \cdot s^{-1}]
-|stem:[\nu]|kinematic viscosity|stem:[m^2 \cdot s^{-1}]
-|stem:[L]| characteristic length|stem:[m]
+[cols="2,5,2",options="header",role="striped compact"]
+|===
+|Symbol |Meaning |SI unit
+
+|stem:[\boldsymbol u] |Fluid velocity |m/s
+|stem:[p] |Mechanical pressure in the convective form |Pa
+|stem:[\rho] |Mass per unit volume |kg/m³
+|stem:[\mu], stem:[\nu=\mu/\rho] |Dynamic and kinematic viscosity |Pa·s, m²/s
+|stem:[D(\boldsymbol u)] |Rate of strain, the symmetric part of the velocity gradient |s⁻¹
+|stem:[\boldsymbol\sigma] |Cauchy stress in the fluid |Pa
+|stem:[\boldsymbol f] |Applied force per unit volume |N/m³
+|stem:[\boldsymbol g] |Traction acting on the fluid boundary |N/m²
 |===
 
+For a speed scale stem:[U] and length scale stem:[L], the Reynolds number stem:[\mathrm{Re}=\rho U L/\mu] compares inertia and viscosity.
+State both scales. In CFD1, stem:[L] is the cylinder diameter (0.10 m) and stem:[U] is the *mean* inlet speed (0.20 m/s).
+With stem:[\rho=1000] kg/m³ and stem:[\mu=1] Pa·s, stem:[\nu=0.001] m²/s and stem:[\mathrm{Re}=20].
+Using the peak speed would give 30 for the same flow.
 
 == Equations
 
-Navier-Stokes model is used to model incompressible Newtonian fluid.
-It can be described by these conservative laws :
-
-[stem]
-.Momentum conservation equation
-++++
-\rho_{f} \left. \frac{\partial\mathbf{u}_f}{\partial t} \right|_\mathrm{x}
-+ \rho_{f} \left( \boldsymbol{u}_{f} \cdot \nabla_{\mathrm{x}} \right) \boldsymbol{u}_{f}
-- \nabla_{\mathrm{x}} \cdot \boldsymbol{\sigma}_{f} = \boldsymbol{f}^t_f , \quad \text{ in } \Omega^t_f \times \left[t_i,t_f \right]
-++++
-
-
-[stem]
-.Mass conservation equation
-++++
-\nabla_{\mathrm{x}} \cdot \boldsymbol{u}_{f} = 0, \quad \text{ in } \Omega^t_f \times \left[t_i,t_f \right]
-++++
-
-we complete this set of equations with the fluid constitutive law
-
-[stem]
-.Material constitutive equation
-++++
-\boldsymbol{\sigma}_{f} = -p_f \boldsymbol{I} + 2\mu_f D(\boldsymbol{u}_{f})
-++++
-
-with rate-of-strain tensor stem:[D(\boldsymbol{u}_{f})] defined by :
-
-[stem]
-.Strain tensor
-++++
-D(\boldsymbol{u}_{f}) = \frac{1}{2} (\nabla_\mathrm{x} \boldsymbol{u}_f + (\nabla_\mathrm{x} \boldsymbol{u}_f)^T)
-++++
-
-An alternative model is the Stokes model. It is valid in the case of small Reynolds number. It corresponds to the same formulation than Navier-Stokes equations but without the convective term stem:[\left( \boldsymbol{u}_{f} \cdot \nabla_{\mathrm{x}} \right) \boldsymbol{u}_{f}] .
-
-=== Generalized Newtonian fluid
-
-A non newtonian fluid is characterized by a non constant viscosity, which is a function of strain rate stem:[\boldsymbol{D}\left(\boldsymbol{u}_{f}\right)].
-
-We start by introducing a metric of the rate of deformation, denoted by stem:[\dot{\gamma}]:
-
-[stem]
-.Rate of deformation
-++++
-\dot{\gamma} \equiv \sqrt{2 \operatorname{tr} \left( \boldsymbol{D}\left(\boldsymbol{u}_{f}\right)^{2} \right)  }
-++++
-
-We represent the viscosity stem:[\mu_f] as a function of stem:[\dot{\gamma}].  The deviatoric stress tensor stem:[\boldsymbol{\tau}] is obtained thanks to generalised Newtonian model, which takes the following form:
-
-[stem]
-.Deviatoric stress tensor
-++++
-  \boldsymbol{\tau} = 2 \mu_f \left(\dot{\gamma} \right) \boldsymbol{D}\left(\boldsymbol{u}_{f}\right)
-++++
-
-The simplest example of a generalised Newtonian model is the power-law fluid, which has a viscosity given by:
-
-[stem]
-.Power law
-++++
-\mu_f \left(\dot{\gamma} \right) = k \dot{\gamma}^{n-1}
-++++
-
-where stem:[k] and stem:[n < 1] are two parameters related to fluid properties.
-
-[NOTE]
-.Blood flow viscosity
-====
-As background beyond the built-in viscosity laws, an extension of the power model was proposed by Walburn and Schneck.
-
-The parameters stem:[k] and stem:[n] are related to the hematocrit stem:[Ht] and Total Proteins Minus Albumin (TPMA) as follows
+For an incompressible fluid of constant density on a fixed domain, write
 
 [stem]
 ++++
-k = C_1 e^{C_2 Ht} e^{C_4 \text{TPMA} / Ht }, \quad\quad    n = 1- C_3 H t
-++++
-====
-
-and stem:[C_i, i=1,..,4] are parameters to fit with experimental data.
-
-
-Another family of generalised Newtonian model can be defined from a function stem:[\Phi] express by:
-
-[stem]
-++++
-  \Phi\left( \dot{\gamma}, \mu_{\infty},\mu_{0} \right)
-  = \frac{\mu\left(\dot{\gamma}\right) - \mu_{\infty}}{\mu_{0}-\mu_{\infty}}
+\begin{aligned}
+\rho\big(\partial_t\boldsymbol u+(\boldsymbol u\cdot\nabla)\boldsymbol u\big)
+ -\nabla\cdot\boldsymbol\sigma &= \boldsymbol f,\\
+\nabla\cdot\boldsymbol u &= 0,\\
+\boldsymbol\sigma &= -p\boldsymbol I+2\mu D(\boldsymbol u),\\
+D(\boldsymbol u)&=\tfrac12\big(\nabla\boldsymbol u+(\nabla\boldsymbol u)^T\big).
+\end{aligned}
 ++++
 
-where stem:[\mu_0] and stem:[\mu_{\infty}] are the asymptotic viscosities at zero and infinite shear rate.
+Here stem:[\boldsymbol I] is the identity. Each term in the momentum balance has units of N/m³.
+For constant viscosity and zero divergence the viscous force reduces to stem:[\mu\Delta\boldsymbol u].
+Retain the full stress when prescribing traction, integrating forces or varying viscosity.
 
-
-[cols="1,1", options="header"]
+[cols="2,4,4",options="header",role="striped compact config-map"]
 |===
-| Viscosity law | stem:[\Phi\left( \dot{\gamma}, \mu_{\infty},\mu_{0} \right) ]
-| Carreau | stem:[\left(1+\left(\lambda\dot{\gamma}\right)^{2}\right)^{(n-1)/2}]
-| Carreau-Yasuda | stem:[\left(1+\left(\lambda\dot{\gamma}\right)^{a}\right)^{(n-1)/a}]
+|Equation |Terms retained |When to use it
+
+|`Stokes`
+|Viscous stress, pressure and applied force
+|Steady creeping flow with negligible inertia.
+
+|`StokesTransient`
+|Stokes plus local acceleration stem:[\rho\,\partial_t\boldsymbol u]
+|Viscous diffusion after a change in wall speed. In a parallel flow stem:[\boldsymbol u=(u(y,t),0)] the convective term vanishes exactly.
+
+|`Navier-Stokes`
+|Stress, pressure, force and convection. Local acceleration is included in a time-dependent run.
+|Recirculation behind a cylinder or inside a driven cavity. A steady solve seeks an equilibrium even if perturbations would grow in time.
 |===
 
-== Forces
+The {fm-models}/modelcore/modelphysics.cpp#L620-L627[equation selector] and the {fm-code}/fluidmechanicsothers.cpp#L387-L412[stationary test] act together.
+The xref:manual.adoc#time-settings[time controls] determine whether a history is advanced.
+The force in these equations is general. For the shipped stand-alone examples take it to be zero and check the xref:manual.adoc#_body_forces[gravity implementation] before adding a source.
 
-The force stem:[\mathbf{F}] applied by the fluid flowing in stem:[\Omega] on a suface stem:[\Gamma] writes:
+For a moving mesh with velocity stem:[\boldsymbol w], the time derivative follows a fixed mesh coordinate.
+The {fm-residual}#L161-L175[mesh transport correction] subtracts stem:[\rho(\boldsymbol w\cdot\nabla)\boldsymbol u] from the fixed-grid transport term.
+Mesh motion and the fluid velocity at a solid surface are separate data. See the xref:fsi:manual.adoc[fluid–structure interaction manual] for a moving interface.
+
+[[boundary-data]]
+== What each boundary prescribes
+
+Split the boundary into a velocity part stem:[\Gamma_D] and a traction part stem:[\Gamma_N] for the basic problem.
+Their interiors are disjoint. A pressure opening adds a different constraint on tangential motion.
+
+* *Prescribed velocity.* Set stem:[\boldsymbol u=\boldsymbol u_D] on stem:[\Gamma_D].
+No slip means matching the wall velocity, including on a moving lid.
+For a fixed impermeable wall this gives zero velocity.
+For a channel of height stem:[H], CFD1 imposes stem:[u_x=6U(y/H)(1-y/H)] and stem:[u_y=0].
+The profile vanishes at both ends and integrates to stem:[UH] per unit depth.
+* *Prescribed traction.* Set stem:[\boldsymbol\sigma\boldsymbol n=\boldsymbol g] on stem:[\Gamma_N].
+A scalar normal stress stem:[s] means stem:[\boldsymbol g=s\boldsymbol n].
+With zero traction the pressure and viscous normal stress balance at the outlet. The pressure can vary across that outlet.
+* *Pressure opening.* A positive prescribed pressure stem:[p_b] contributes stem:[-p_b\boldsymbol n].
+The Fluid pressure condition also constrains the tangential velocity through a multiplier.
+Choose the xref:manual.adoc#_neumann[traction condition] if tangential motion should remain free.
+* *Perfect slip.* The mathematical data are zero penetration and zero tangential traction, with projector stem:[\boldsymbol I-\boldsymbol n\otimes\boldsymbol n] onto the tangent plane.
+See the xref:manual.adoc#_slip[axis-aligned example] for the corresponding component constraint.
+* *Coupled outlet.* A xref:manual.adoc#_windkessel_model[Windkessel model] uses the instantaneous outward flux to drive a pressure equation. The resulting pressure feeds back into the traction.
+
+On a boundary left out of the basic weak form, an unconstrained velocity test receives no applied traction.
+An omitted wall can therefore become an opening. Check the full list of markers against the mesh.
+
+For a closed boundary with velocity specified everywhere, the prescribed net flux must vanish.
+Only the pressure gradient matters, so choose a pressure reference, for example stem:[\int_\Omega p\,d\Omega=0].
+A prescribed traction already fixes the pressure level. Adding a second gauge can change the problem.
+
+A transient calculation also needs an initial velocity stem:[\boldsymbol u_0] compatible with incompressibility and the initial boundary data.
+Pressure enforces incompressibility at each solve. A stored initial pressure supplies an initial field or a solver guess.
+
+[[weak-form]]
+== Weak form and finite element spaces
+
+Take a velocity test function stem:[\boldsymbol v] with zero trace on stem:[\Gamma_D] and a pressure test function stem:[q].
+Write stem:[(a,b)] for an integral over the fluid and stem:[\langle a,b\rangle_{\Gamma_N}] for an integral over the traction boundary.
+Integrating the divergence of stress by parts puts the prescribed traction on the right.
+For the convective form, the {fm-residual}#L85-L129[momentum row] and {fm-residual}#L284-L296[continuity row] are
+
+[stem]
+++++
+\begin{aligned}
+(\rho\,\partial_t\boldsymbol u,\boldsymbol v)
+ +(\rho(\boldsymbol u\cdot\nabla)\boldsymbol u,\boldsymbol v)
+ &+ (2\mu D(\boldsymbol u),D(\boldsymbol v))\\
+ &- (p,\nabla\cdot\boldsymbol v)\\
+ &= (\boldsymbol f,\boldsymbol v)
+ +\langle\boldsymbol g,\boldsymbol v\rangle_{\Gamma_N},\\
+-(q,\nabla\cdot\boldsymbol u)&=0 .
+\end{aligned}
+++++
+
+The tensor pairing sums products of corresponding entries.
+This form assumes strong velocity data. Nitsche enforcement adds boundary integrals, whereas a Lagrange multiplier adds another unknown.
+The pressure opening and a pressure gauge can also enlarge the block system.
+
+Velocity belongs to stem:[H^1(\Omega)^d] with the prescribed trace, where stem:[d] is the spatial dimension.
+Pressure lies in stem:[L^2(\Omega)], restricted to zero mean when a gauge is needed.
+The driver uses continuous Lagrange elements on triangles or tetrahedra.
+
+* *Taylor–Hood* uses quadratic velocity and linear pressure. This mixed pair is the starting point for CFD1.
+The suffix G1 or G2 selects the order of the geometry map.
+* *Equal order* uses linear velocity and linear pressure. This pair needs pressure stabilization to control spurious pressure modes.
+Streamline stabilization of velocity alone does not provide that control. See https://doi.org/10.1016/0045-7825(86)90025-3[Hughes, Franca and Balestra] and the xref:manual.adoc#_stabilization_methods[pressure options].
+
+[[convection]]
+== Convection and pressure conventions
+
+Let stem:[\boldsymbol c=(\boldsymbol u\cdot\nabla)\boldsymbol u] and stem:[d_u=\nabla\cdot\boldsymbol u].
+Continuity holds against the discrete pressure tests. The pointwise value of stem:[d_u] can therefore affect the numerical solution.
+The {fm-models}/modelvf/fluidmecconvectiveterm.hpp#L302-L396[transport operator] implements the following forms for the fully implicit velocity.
+
+[cols="2,4,2",options="header",role="striped compact config-map"]
+|===
+|`formulation` |Acceleration |Dimension
+
+|`convective` |stem:[\boldsymbol c] |2D, 3D
+|`skew-symmetric` |stem:[\boldsymbol c+\tfrac12 d_u\boldsymbol u] |2D, 3D
+|`conservative` |stem:[\boldsymbol c+d_u\boldsymbol u] |2D, 3D
+|`rotational` |stem:[(\nabla\times\boldsymbol u)\times\boldsymbol u] |2D only
+|`emac` |stem:[2D(\boldsymbol u)\boldsymbol u+d_u\boldsymbol u] |2D only
+|===
+
+For the 2D curl, embed the velocity in three dimensions with zero third component.
+The last two formulations move a kinetic-energy gradient between convection and pressure.
+Let stem:[K=\rho\,\boldsymbol u\cdot\boldsymbol u/2].
+The corresponding pressure variable for the same continuous flow is stem:[p+K] for the rotational form and stem:[p-K] for EMAC.
+Account for this change in boundary data and pressure comparisons.
+https://doi.org/10.1016/j.jcp.2017.02.039[Charnyi and colleagues] discuss the conservation properties of these choices.
+
+[[newton]]
+== Nonlinear solution and the Jacobian
+
+A Newton step corrects velocity by stem:[\boldsymbol z] and pressure by stem:[r].
+For a momentum residual stem:[R_m] and a continuity residual stem:[R_c], the linearized system has the form
+
+[stem]
+++++
+\begin{pmatrix} A(\boldsymbol u)& B^T\\ B&0\end{pmatrix}
+\binom{\boldsymbol z}{r}
+=-\binom{R_m}{R_c},
+\qquad (B\boldsymbol z,q)=-(q,\nabla\cdot\boldsymbol z).
+++++
+
+Here stem:[A] contains the velocity derivatives of time, viscosity and convection.
+For convective acceleration the directional derivative is
+
+[stem]
+++++
+(\boldsymbol u\cdot\nabla)\boldsymbol z
++(\boldsymbol z\cdot\nabla)\boldsymbol u.
+++++
+
+Picard freezes the advecting velocity and keeps the first term.
+The {fm-code}/fluidmechanicsassemblyjacobian.hpp#L196-L241[Fluid Jacobian] calls specialized stress and convection derivatives.
+This differs from the xref:cfpdes:theory.adoc#jacobian[symbolic differentiation of coefficient expressions] in CFPDE.
+The displayed zero block describes the unstabilized pair. Pressure stabilization adds contributions to the pressure row.
+
+[[time-integration]]
+== Time integration and stabilization
+
+Let stem:[n] now denote the time level. For a constant step stem:[\Delta t], backward Euler approximates the time derivative at step stem:[n+1] by the first backward difference.
+BDF2 also needs the preceding state,
+
+[stem]
+++++
+\frac{3\boldsymbol u^{n+1}-4\boldsymbol u^n+\boldsymbol u^{n-1}}{2\Delta t}.
+++++
+
+The theta scheme uses a first difference in time and weights the spatial evolution terms at the new and previous levels by stem:[\theta] and stem:[1-\theta].
+The incompressibility constraint still acts at the new time.
+For the xref:manual.adoc#fluid-cfd3-start[CFD3 start-up], stem:[\theta=1/2].
+Compare solutions at common physical times after halving the step. Preserve the history when restarting a multistep method.
+
+On an element of diameter stem:[h], the local Péclet number stem:[\lVert\boldsymbol u\rVert h/(2\nu)] measures transport relative to diffusion.
+A large value motivates a resolution check in shear layers.
+Choose stabilization according to the observed error.
+
+* *SUPG* tests the momentum residual along the flow. It targets oscillations where transport dominates.
+* *PSPG* tests that residual against a pressure gradient. It supplies pressure control for equal-order interpolation.
+* *GLS* uses a least-squares test of the element residual, including a pressure contribution for the `gls` selection.
+* *CIP* penalizes jumps of derivatives across interior faces. The available terms target convection, divergence or pressure. See https://doi.org/10.1016/j.cma.2005.05.009[Burman and Hansbo] for the pressure stabilization principle.
+
+Keep the boundary data and scheme fixed when refining the mesh.
+Compare a pressure difference, a velocity profile and an integrated force. Then vary the time step separately.
+The xref:manual.adoc#_gls_family[GLS switches] and xref:manual.adoc#_cip_family[CIP switches] use different spellings.
+
+[[_generalized_newtonian_fluid]]
+== Generalized Newtonian fluids
+
+A generalized Newtonian fluid uses the same instantaneous stress law with viscosity depending on the shear rate
+stem:[\dot\gamma=\sqrt{2D(\boldsymbol u):D(\boldsymbol u)}] in s⁻¹.
+For simple shear stem:[\boldsymbol u=(a y,0)], this gives stem:[\dot\gamma=\lvert a\rvert].
+
+With flow index stem:[n], the power law uses stem:[\mu=K_p\dot\gamma^{n-1}] between lower and upper viscosity bounds.
+Here stem:[K_p] is the consistency in Pa·sⁿ and stem:[n] is dimensionless.
+The Carreau–Yasuda law gives a smooth transition,
+
+[stem]
+++++
+\mu=\mu_\infty+(\mu_0-\mu_\infty)
+\left(1+(\lambda\dot\gamma)^a\right)^{(n-1)/a}.
+++++
+
+The limiting viscosities stem:[\mu_0] and stem:[\mu_\infty] are in Pa·s, stem:[\lambda] is in seconds and stem:[a] is dimensionless.
+Taking stem:[a=2] gives the Carreau law.
+The xref:manual.adoc#_generalised_newtonian_fluid[pipe configuration] sets these parameters.
+A variable molecular viscosity is a material law. Modeling unresolved fluctuations requires a separate xref:theory-turbulence.adoc[Reynolds stress closure].
+
+[[_forces]]
+== Forces, fluxes and comparisons
 
 [[def-force]]
+For a boundary marker stem:[S], the signed outward flux and force on the fluid are
+
 [stem]
 ++++
-\mathbf{F} = \int_\Gamma \boldsymbol{\sigma}_f(\mathbf{u},p) \mathbf{n} 
+Q_S=\int_S\boldsymbol u\cdot\boldsymbol n\,dS,
+\qquad \boldsymbol F_S=\int_S\boldsymbol\sigma\boldsymbol n\,dS .
 ++++
-where
 
-* stem:[\boldsymbol{\sigma}_f(\mathbf{u},p)] is the stress tensor defined above
-* stem:[\mathbf{n}] is the unit outward normal to stem:[\Gamma]
+In 3D these are m³/s and N. In 2D they are m²/s and N/m per unit depth.
+The {fm-code}/fluidmechanics.hpp#L2475-L2489[force output] records the first two Cartesian components as drag and lift.
+On an obstacle, the force exerted by the fluid on the solid is stem:[-\boldsymbol F_S].
+For CFD1 this reversal converts the recorded negative drag to positive downstream loading.
+The xref:manual.adoc#_flow_rate[flow rate measure] has its own direction setting.
 
-There two ways to compute stem:[F]:
+Choose an observable that can distinguish the effects you want to measure.
 
-direct:: we compute the force from the <<def-force,formula>> above.
-weak:: we derive the force computation from the weak formulation.
+* In the xref:stokes_boundary_layer/index.adoc[oscillating layer], compare phase and attenuation at the same probe heights with the periodic solution cite:yue2005[]. Check the initial transient separately.
+* In the xref:lid-driven-cavity/index.adoc[driven cavity], compare steady centreline velocities with the tabulated profiles cite:ghia1982[]. A short time history at the same Reynolds number tests a different question.
+* For a xref:backwardstep/index.adoc[backward-facing step], match the inlet, expansion and Reynolds-number definition to the measurements cite:armaly1983[]. A zero of velocity above the wall approximates reattachment. Wall shear supplies the wall criterion. Three-dimensional instability can limit the comparison with a planar solution cite:barkley2002[].
 
+== References
 
+references::[]
 
+include::partial$guide-style.adoc[]

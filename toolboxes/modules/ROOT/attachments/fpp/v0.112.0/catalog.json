@@ -362,6 +362,66 @@
         "tracer.json": "46d2ef93e2e4975fabe90e2c517e95c9c43371a2f36df07416fe5d54ee46f86a"
       }
     },
+    "fluid cavity-100": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-100",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "895e4e590d1ad8999a34e8e184e5142d19e9a6d1d7901d4034362be473bec880",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "185942be7a924f532911994e580d59dfacb3d856e826bcc2d58978b2037c3c1d"
+      }
+    },
+    "fluid cavity-10000": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-10000",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "8ffd545dfb1d4f43f603cf4c337f5d8157b8976daf3d2e5ce41c54480ea9188c",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "8d783fad207375f4b6dcf82701d338225320b3e00a7df4fd56a6a14c7cb220dc"
+      }
+    },
+    "fluid cavity-10000-fine": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-10000-fine",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "aa8e7e7761ea44c6ebe9f80baf8137c5d1ac3f5a60a6c07a60768725b9316caf",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "f15c4a7db4940811b9e9602af8185445ec13800f1f68ba6c33052e8930ce8459"
+      }
+    },
+    "fluid cavity-15000-fine": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-15000-fine",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "d97cc42d756c7f44997a4fbd2da6fa126f0c8714ffea09e39d338f6116153a68",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "aa511e8fb155afab2a3828557c3f367842790ab221502cb170276ca2c8182d4e"
+      }
+    },
+    "fluid cavity-20000-fine": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-20000-fine",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "f8344528ae1e61d8659435098f07efba533b9fdc815843240d50d6425323d6f7",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "a892e36d7a7b26675a35f5ed1e3bb3bcb09ca1db3a010322da5a2aa78ea842d0"
+      }
+    },
     "fluid cavity-2d": {
       "config": "cfd2d.cfg",
       "directory": "toolboxes/fluid/lid-driven-cavity/2d/P2P1G1",
@@ -374,6 +434,54 @@
         "cfd2d.json": "b9ee0861f176456356173a787f5f63657f9b9b46138dc7da32231cc243c1163d"
       }
     },
+    "fluid cavity-3200-ramp": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-3200-ramp",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "bf57db0b6758f41bf92b8117ec1c8ac946d47e1e1a2f3623c86dd41e395a99fb",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "88104785fde807db443aef40b85ea11e7635fd7c19566efdd74fe2d569b8563e"
+      }
+    },
+    "fluid cavity-400": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-400",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "6ec7555bee9ad6ec8f8278e1111e626788bcb6bdb5f964a27233ae722c21712a",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "7ef82431a5517271a5bd460c376105cc0209f2edbc3f41054e46470ab44d93b4"
+      }
+    },
+    "fluid cavity-5000-ramp": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-5000-ramp",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "50afafcc81c70f48db02c4531c1fc3183fef2ec0229e0b783337dfe98a47779e",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "d0e703f7d1f9db584c71c874878be4644cc7c447d48469486f6cf403b3a0dd14"
+      }
+    },
+    "fluid cavity-7500-ramp": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/steady-7500-ramp",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "85eb03bf5c91ee1f9bbcd050de181bf0f538fe17eb9508182fcbb6b737ecadf7",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "123a907741015d5512a753feaa3dd328c08c8b6de202247e5a2e792fc7a43fae"
+      }
+    },
     "fluid cavity-coarse": {
       "config": "cfd2d.cfg",
       "directory": "toolboxes/fluid/lid-driven-cavity/2d/P2P1G1",
@@ -384,6 +492,66 @@
         "cfd2d.cfg": "cc1bcdeff935cfc7c503f0aa94e8764dd297b4dd71b56647d8c666671b0a8334",
         "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
         "cfd2d.json": "85c55409767ee5c2258fc94a851aced04f6e74c4f0f5d74d402aa20e7c7b2230"
+      }
+    },
+    "fluid cavity-start-2d": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/start-2d",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "8c950d5d1e01c19e4ef65a102fa40187a5effe4f8883d1acb93e25cf88760e24",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "a92992e53c90c1a738e9b593321f92922eb04b013fbc8566ba3248fa9fcc479d"
+      }
+    },
+    "fluid cavity-start-2d-fine": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/start-2d-fine",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "784b85caa3cb7cd053c30772d8cccf74b6a3fc7c4717271279d31829f7536fd8",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "8a821a848f5bdee5592622e13ae000201ef25f931e8f8a6ccaa54f21df5b6ce4"
+      }
+    },
+    "fluid cavity-start-2d-finer": {
+      "config": "cfd2d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/start-2d-finer",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd2d.cfg": "dbf3124881c7bdd0f1f0927329cfe1def4e4098c9849641eca9a277541d889d3",
+        "cfd2d.geo": "97f4b6fa2fba124ba4fd0e00bb49888a171c64f436b17a9beb0dfbba8da4ef10",
+        "cfd2d.json": "ebc577668b93450b99116825b8469ab3a28187742797785edfba29386979fd3e"
+      }
+    },
+    "fluid cavity-start-3d": {
+      "config": "cfd3d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/start-3d",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd3d.cfg": "4cf7453f7500ee86fe04001bad257bc5f0c6583af45b97101727aaa05028949a",
+        "cfd3d.geo": "aa0ca8b6f853869e75770c7ca900b47fdb5dd44777f3c0a194b6ec9edda1a646",
+        "cfd3d.json": "cd70c8492c2bd6f2dc05725f045d896278b881857268ceab393cec0eaa3efe6b"
+      }
+    },
+    "fluid cavity-start-3d-fine": {
+      "config": "cfd3d.cfg",
+      "directory": "toolboxes/fluid/lid-driven-cavity/start-3d-fine",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "cfd3d.cfg": "4097246e8dae952fcdb1013a41aeb77d930e6bbe2a8ce9873a7c6a3d4671e618",
+        "cfd3d.geo": "aa0ca8b6f853869e75770c7ca900b47fdb5dd44777f3c0a194b6ec9edda1a646",
+        "cfd3d.json": "adabfbce14e12664ca09bab1e2bf116f172e74e71268a308a546ba7445f121dd"
       }
     },
     "fluid cyclone-1": {
@@ -638,6 +806,30 @@
         "step.json": "8fa380a905b8511df997fd43fe38a13e28c0661e55ef6116bd6e7fd8955cc2e6"
       }
     },
+    "fluid step-389-adapt-a": {
+      "config": "step.cfg",
+      "directory": "toolboxes/fluid/nafems-step/Re389/adapt-a",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "step.cfg": "b8cc000992411130471d6f8c321abf1ca6d8073ccd9432e19428b28ef29f88a5",
+        "step.geo": "4512a252312cd5b7ce56734e07c812fc6c3a8a654184ff414eff8515cf3227f7",
+        "step.json": "8983bb1819b52f04f56c6c7f0778e366407398f7596020e6c6ad4077bb88e91e"
+      }
+    },
+    "fluid step-389-adapt-b": {
+      "config": "step.cfg",
+      "directory": "toolboxes/fluid/nafems-step/Re389/adapt-b",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "step.cfg": "5530aca99f47e0877538409cc8a76af0f7cb86f41bc6fa0302b80d0faa141fce",
+        "step.geo": "4512a252312cd5b7ce56734e07c812fc6c3a8a654184ff414eff8515cf3227f7",
+        "step.json": "e7abfcb28ad82d42a991344884c5b0c401b9a1d9824db859c8f94db6eab0d2c8"
+      }
+    },
     "fluid step-496.7379591836734-1-profile": {
       "config": "step.cfg",
       "directory": "toolboxes/fluid/nafems-step/Re496.737959184/mesh1",
@@ -672,6 +864,54 @@
         "step.cfg": "ea00ee4a5db5efbcf9c60ed3472ca64588a61c93a405a32aab7183f810a5d670",
         "step.geo": "f9fb4831c21a57a5bf1ab3240ba80b32a19b8f74a480fa6a7f12f8cbbf707df4",
         "step.json": "bf88e3292912cd3629a67c183dbf29c25019bdc738d2dcce9914711d1ebc7b74"
+      }
+    },
+    "fluid step-elman-2d-a": {
+      "config": "step.cfg",
+      "directory": "toolboxes/fluid/step-elman/2d-a",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "step.cfg": "abff16575b0a9bd89299c4b19cef0477b8725a82a95938fed90eddcf58eff9fb",
+        "step.geo": "73ca7f51fc106839025a3a343a6ae7ba7c8d13621b64c7699ce3e8220d53d275",
+        "step.json": "79e7a062f5cf2ddaa55de8689bef1a633f61027447007507d567dd472998beb7"
+      }
+    },
+    "fluid step-elman-2d-b": {
+      "config": "step.cfg",
+      "directory": "toolboxes/fluid/step-elman/2d-b",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "step.cfg": "54fb0281aba2d55be045b0fc51d84169e308d814b1aaae14b9cb9d1ee2d8716f",
+        "step.geo": "73ca7f51fc106839025a3a343a6ae7ba7c8d13621b64c7699ce3e8220d53d275",
+        "step.json": "15cc379ab7b2deacf47e7295bcfc1c525c657c500f9bbe8e957327884e0e6774"
+      }
+    },
+    "fluid step-elman-3d-a": {
+      "config": "step.cfg",
+      "directory": "toolboxes/fluid/step-elman/3d-a",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "step.cfg": "f419b1df8d8d24d09445cd9091c2c67986ccb0280e87d2da02b2fe2d2b14ead1",
+        "step.geo": "343b89e4c4805ef4e2b7053e755acfa662340df9a7f8d36a5b6b4911d3be8573",
+        "step.json": "363bab96a8872c859977e9986866acaaf60656f420703f6f9f4c260d02d0c882"
+      }
+    },
+    "fluid step-elman-3d-b": {
+      "config": "step.cfg",
+      "directory": "toolboxes/fluid/step-elman/3d-b",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "step.cfg": "6799347681d62a3e8cf64ad3a328b6b98f37218be5056a8b26b3aa74e0492e6b",
+        "step.geo": "343b89e4c4805ef4e2b7053e755acfa662340df9a7f8d36a5b6b4911d3be8573",
+        "step.json": "86bb57e9fe562d57fdcdf7cec31e292c5ca334ba25c4cfc4953d713d62a96b99"
       }
     },
     "fluid stokes-coarse": {
@@ -720,6 +960,30 @@
         "stokes.cfg": "8c6b83694e8407a32a338572c6d4f1619099452ec79fdcb85d22a708d3b116a7",
         "stokes.geo": "4ccbd3fef55677f2e4b1559106cb87c336ff17faa89a8223ba8dd40cbe141d46",
         "stokes.json": "493233c7104b4358454436ae8d5053d8d949e65073f677606e84ada112185c60"
+      }
+    },
+    "fluid stokes-wall-5": {
+      "config": "stokes.cfg",
+      "directory": "toolboxes/fluid/stokes-boundary-layer-wall-5",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "stokes.cfg": "e0cba03c7a893b8f973d9c36d58bdc0eea849c41a3d273bc91bf45e3594f2235",
+        "stokes.geo": "4ccbd3fef55677f2e4b1559106cb87c336ff17faa89a8223ba8dd40cbe141d46",
+        "stokes.json": "b532f0bd90e383c4ed021f4ddbf146df80446b24ef82bde2b54eb148dc1709bc"
+      }
+    },
+    "fluid stokes-wall-8": {
+      "config": "stokes.cfg",
+      "directory": "toolboxes/fluid/stokes-boundary-layer-wall-8",
+      "profiles": [
+        "noble"
+      ],
+      "files": {
+        "stokes.cfg": "ae9314cbf65ea5d222d285ebbedb66df1c29bb24ed581d389823373afb582231",
+        "stokes.geo": "4ccbd3fef55677f2e4b1559106cb87c336ff17faa89a8223ba8dd40cbe141d46",
+        "stokes.json": "44192a04e42b58968a560e2aade7b0522f9668089e42cc371a6b88082c374450"
       }
     }
   }

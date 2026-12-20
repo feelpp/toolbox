@@ -51,7 +51,7 @@ xref:oscillating_cylinder/index.adoc[Oscillating cylinder]
 
 Locate reattachment downstream of the step and compare velocity profiles at fixed sections.
 
-xref:backwardstep/index.adoc[Backward Step] · xref:laminar_isothermal_backward_facing_step/index.adoc[Laminar, Isothermal Backward Facing Step Benchmark]
+xref:backwardstep/index.adoc[Flow separation and reattachment over backward-facing steps] · xref:laminar_isothermal_backward_facing_step/index.adoc[Laminar flow over an isothermal backward-facing step]
 
 .Solver inputs
 * anchor:solver-backwardfacingstep-cfd2d[]link:{solver-src}/toolboxes/fluid/cases/backwardfacingstep/cfd2d.cfg[cfd2d.cfg] · 2D · link:{solver-src}/toolboxes/fluid/cases/backwardfacingstep/cfd2d.json[cfd2d.json]
@@ -67,7 +67,7 @@ xref:backwardstep/index.adoc[Backward Step] · xref:laminar_isothermal_backward_
 
 Compare pressure loss and velocity profiles for the specified inlet and outlet conditions.
 
-xref:pipestokes/index.adoc[Stokes flow in a pipe] · xref:stokes_boundary_layer/index.adoc[Stokes Boundary Layer Benchmark]
+xref:pipestokes/index.adoc[Stokes flow in a pipe] · xref:stokes_boundary_layer/index.adoc[Flow above an oscillating plate (Stokes’ second problem)]
 
 .Solver inputs
 * anchor:solver-nonnewtonian-pipe-cfd[]link:{solver-src}/toolboxes/fluid/cases/nonnewtonian_pipe/cfd.cfg[cfd.cfg] · 2D · link:{solver-src}/toolboxes/fluid/cases/nonnewtonian_pipe/cfd.json[cfd.json]
@@ -83,6 +83,8 @@ xref:pipestokes/index.adoc[Stokes flow in a pipe] · xref:stokes_boundary_layer/
 == Cavity and moving boundaries
 
 Identify the main recirculation zone and track the moving boundary.
+
+xref:lid-driven-cavity/index.adoc[Lid-driven cavity flow from Re = 100 to 20,000]
 
 .Solver inputs
 * anchor:solver-lid-driven-cavity-cfd2d[]link:{solver-src}/toolboxes/fluid/cases/lid-driven-cavity/cfd2d.cfg[cfd2d.cfg] · 2D · link:{solver-src}/toolboxes/fluid/cases/lid-driven-cavity/cfd2d.json[cfd2d.json]

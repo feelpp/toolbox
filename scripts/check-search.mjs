@@ -55,6 +55,50 @@ for (const name of fragments) {
 }
 assert.deepEqual([...expected], [], 'Pages missing from search')
 
+// Check the repeated citation and the links back to both passages.
+const article = '/toolboxes/latest/cfpdes/cahn-hilliard/index.html'
+const works = '/toolboxes/latest/cited-by.html'
+for (const url of [article, works]) {
+  const { content } = pages.get(url)
+  assert.match(content, /Acta Metallurgica/)
+  assert.doesNotMatch(content, /↩|Return to citation|Occurrence 1/)
+}
+const html = readFileSync(join(site, article), 'utf8')
+const bibliography = readFileSync(join(site, works), 'utf8')
+assert.deepEqual([...html.matchAll(/class="citation"[^>]*>\[(\d+)\]/g)].map(m => m[1]), ['1', '2', '3', '1'])
+for (const id of ['cahnHilliard1958-1', 'dolfinxCahnHilliard-1', 'cahn1961-1', 'cahnHilliard1958-2']) {
+  assert(html.includes(`href="#cite-${id}"`), `Missing return link for ${id}`)
+  assert(bibliography.includes(`cfpdes/cahn-hilliard/index.html#cite-${id}"`), `Missing occurrence for ${id}`)
+}
+assert(!readdirSync(site, { recursive: true }).some(name => /(^|[/\\])references\.(csl|lock)\.json$/.test(name)),
+  'The bibliography and key registry must stay out of public assets')
+
+// A work can occur several times on one page and on several CFD pages.
+function checkStudy (path, expectedKeys) {
+  const relative = 'cfd/' + path + '.html'
+  const url = '/toolboxes/latest/' + relative
+  assert(pages.has(url), 'Missing study in Pagefind: ' + url)
+  const studyHtml = readFileSync(join(site, url), 'utf8')
+  const calls = [...studyHtml.matchAll(/id="cite-([\w-]+)-(\d+)"/g)]
+  assert.deepEqual(calls.map(match => match[1]).sort(), [...expectedKeys].sort(), url)
+  for (const [, key, occurrence] of calls) {
+    const id = 'cite-' + key + '-' + occurrence
+    assert(studyHtml.includes('id="ref-' + key + '"'), 'Missing work on ' + url + ': ' + key)
+    assert(studyHtml.includes('href="#' + id + '"'), 'Missing return link for ' + id)
+    assert(bibliography.includes(relative + '#' + id + '"'), 'Missing index link for ' + id)
+  }
+}
+
+checkStudy('stokes_boundary_layer/index', ['nafemsR0123', 'yue2005', 'liu2008', 'riccardi2011'])
+checkStudy('backwardstep/index', ['armaly1983', 'elman2009', 'barkley2002', 'erturk2008', 'deStefano1998'])
+checkStudy('backwardstep/elman', ['elman2009'])
+checkStudy('laminar_isothermal_backward_facing_step/index', [
+  'armaly1983', 'armaly1983', 'armaly1983', 'denham1974', 'armaly1983', 'nafemsR0123'
+])
+checkStudy('lid-driven-cavity/index', [
+  'ghia1982', 'erturk2005', 'li2025', 'ghia1982', 'bruneau2006', 'sengupta2025', 'haferssas2018'
+])
+
 // Check body text that a search limited to navigation titles would miss.
 const study = pages.get('/toolboxes/latest/cfpdes/skew-supg/index.html')
 assert.match(study.content, /skew-shock-fine/)
