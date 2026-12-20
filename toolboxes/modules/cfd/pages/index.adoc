@@ -1,5 +1,19 @@
 = Computational Fluid Mechanics
-:page-layout: case-study
+:page-layout: manuals
+:page-cards-layout: topics
 :page-tags: toolbox
-:page-illustration: FlowAroundCylinder-600x300.png
-:description: Explore pressure, recirculation and swirl in flows ranging from creeping motion to unsteady startup.
+:page-illustration: laminar_isothermal_backward_facing_step/reattachment.png
+:page-cards-tag: ducts, vortices, bodies
+:page-cards-ducts-title: Walls and ducts
+:page-cards-vortices-title: Recirculation and swirl
+:page-cards-bodies-title: Cylinder benchmarks
+:description: Explore viscous flow, recirculation, loads on a fixed obstacle and prescribed mesh motion.
+
+[.lead]
+How far does a moving wall set the fluid in motion? Where does a flow reattach after a step? Choose a study to compare a prediction with analytical profiles, measurements or mesh checks.
+
+[[manuals]]xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:theory-turbulence.adoc[Turbulence] · xref:fluid.adoc[Fluid command]
+
+[[cases]]xref:case-catalog.adoc[All inputs] lists the published examples from both repositories.
+[[benchmarks]]Use the xref:ROOT:fpp-studies.adoc#_cfd[run guide] for reproducible simulations.
+A benchmark gives a reference for comparison. Some studies provide only the geometry or the reference solution so far.

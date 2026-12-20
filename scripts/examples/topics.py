@@ -194,8 +194,12 @@ TOPICS = {
         ),
         Topic(
             "Three-dimensional cylinder wake",
-            "Check how a third spatial dimension affects the wake. Compare the boundary conditions with those of the oscillating cylinder.",
+            "Examine the spanwise boundaries in the three-dimensional extension of the cylinder and bar problem.",
             "TurekHronExt3d",
+        ),
+        Topic(
+            "Oscillating cylinder",
+            "Check the prescribed displacement and mesh quality criteria. The benchmark still needs a matching input set.",
             studies="oscillating_cylinder/index",
         ),
         Topic(
@@ -203,32 +207,29 @@ TOPICS = {
             "Locate reattachment downstream of the step and compare velocity profiles at fixed sections.",
             "backwardfacingstep",
             "backwardstep",
-            "backwardstep/index laminar_isothermal_backward_facing_step/index",
+            "backwardstep/index laminar_isothermal_backward_facing_step/index backwardstep/elman",
         ),
         Topic(
             "Pipe and boundary conditions",
-            "Compare pressure loss and velocity profiles for the specified inlet and outlet conditions.",
+            "Compare the inlet and outlet conditions with a fully developed Stokes profile.",
+            docs="pipestokes",
+            studies="pipestokes/index",
+        ),
+        Topic(
+            "Non-Newtonian pipe flow",
+            "Check the constitutive law before comparing velocity profiles with a Newtonian tube.",
             "nonnewtonian_pipe",
-            "pipestokes",
-            "pipestokes/index stokes_boundary_layer/index",
+        ),
+        Topic(
+            "Oscillating plate",
+            "Measure attenuation and phase lag above a wall. The study links to the external fpp inputs.",
+            studies="stokes_boundary_layer/index",
         ),
         Topic(
             "Cavity and moving boundaries",
-            "Identify the main recirculation zone and track the moving boundary.",
+            "Identify the main recirculation zone in the cavity. Check the prescribed wall motion in the separate channel case against the exported mesh.",
             "lid-driven-cavity movingboundary",
             studies="lid-driven-cavity/index",
-        ),
-        Topic(
-            "Settling and rising bodies",
-            "Track vertical position, orientation and terminal speed. Check confinement before comparing curves.",
-            "moving_body/gravity",
-            "sedimentation",
-            "sedimentation/vertical_falling_ellipse",
-        ),
-        Topic(
-            "Profiles and interacting spheres",
-            "Compare trajectories and fluid forces around the airfoil or spheres.",
-            "moving_body/naca0012_profile moving_body/sphere_testcase moving_body/three_sphere moving_body/three_sphere_2D",
         ),
         Topic(
             "Turbulent channel",
@@ -236,10 +237,16 @@ TOPICS = {
             "turbulence-plane-channel",
         ),
         Topic(
-            "Cyclone and spring",
-            "Inspect the flow through the helical tube or the swirling velocity inside the cyclone.",
-            docs="cyclone spring",
-            studies="cyclone/index spring/index",
+            "Water in a cyclone",
+            "Compare the original geometry with the inlet conditions and mesh levels in the study.",
+            docs="cyclone",
+            studies="cyclone/index",
+        ),
+        Topic(
+            "Helical tube",
+            "Check the flow balance and pressure drop in a coiled tube. Use the study’s local fpp catalog to reproduce the cutaway.",
+            docs="spring",
+            studies="spring/index",
         ),
     ),
     "cfpdes": (
@@ -588,7 +595,6 @@ RELATED = {
     ),
     "cfd": (
         ("toolboxes/python/tests/test_fluid.py", "Python flow tests"),
-        ("toolboxes/python/tests/test_collision.py", "Collision tests"),
         ("mor/examples/eads/eadsmfem.cfg", "Air flow in an electronics cooling model"),
     ),
     "csm": (

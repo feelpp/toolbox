@@ -1,465 +1,241 @@
-= Stokes flow in a pipe
-JARAIB Raoua jaraibrawaa@gmail.com
+= Stokes flow in a straight channel
+JARAIB Raoua
+:page-parent: index.adoc
+:tags: benchmark, ducts
+:page-cards-order: 2
+:page-card-title: Straight channel
+:page-card-label: Benchmark · Exact profile
+:page-illustration: pipestokes/channel-reference.svg
+:description: Compare traction, velocity and pressure outlets against the exact Poiseuille profile and check the 40 Pa pressure drop.
 :stem: latexmath
-:page-tags: benchmark
-:page-illustration: pipestokes/arrow.png
-:description: Benchmark (flow of a fluid in a pipe).
-:uri-data: https://github.com/raouajaraib/toolbox/blob/master/examples/modules/cfd/examples
-:uri-data-edit: https://github.com/raouajaraib/toolbox/edit/master/examples/modules/cfd/examples
+:channel-src: https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules/cfd/examples/pipestokes
+:corrected: {channel-src}/case_corrections
 
-== Running the model
+xref:index.adoc[← CFD gallery] · xref:theory.adoc#boundary-data[Theory] · xref:manual.adoc#_boundary_conditions[JSON and CFG] · xref:fluid.adoc[Fluid command] · xref:case-catalog.adoc#study-pipestokes-case-original-pipestokes[All inputs]
 
-The command line to run this pipestokes case
+[.lead]
+Can three different outlet conditions produce the same flow?
+In a straight channel, prescribing traction, velocity or pressure gives the same parabola and the same *40 Pa pressure drop* when the outlet data are compatible.
+The three calculations below test that prediction against the exact solution.
 
-[[command-line-first]]
-[source,sh]
-----
-mpirun -np 4 feelpp_toolbox_fluid --case "github:{repo:toolbox,path:examples/modules/cfd/examples/pipestokes/case_original}"
-----
+xref:attachment$pipestokes/straight-channel.zip[Download the three runs] · <<_running_the_model,Run with fpp>> · <<_results,Check the errors>> · <<channel-profile,Plot a cross-section>>
 
+.Inlet expressions evaluated at 101 heights in the unit-height channel
+image::pipestokes/channel-reference.svg[Two parabolas with peaks at 0.25 and 1 metre per second,width=720]
+
+[[_geometry_input_parameters]]
+== Define the channel
+
+anchor:_data_files[]The {corrected}/pression/pipestokes.geo[Gmsh geometry] is a rectangle of length stem:[L=5] m and height stem:[H=1] m.
+All fluxes are per unit depth. The circular pipes in the input catalogue are separate three-dimensional models.
+
+[cols="1,2,3",options="header"]
+|===
+|Marker |Location |Data
+|`Fluid`
+|Interior
+|anchor:_materials[]Newtonian fluid with density stem:[\rho=1] kg/m³ and dynamic viscosity stem:[\mu=1] Pa·s
+|`wall1`, `wall2`
+|stem:[y=H] and stem:[y=0]
+|anchor:_boundary_conditions[]No slip on both walls
+|`inlet`
+|stem:[x=0]
+|anchor:_parameters[]Axial speed stem:[Ay(H-y)] with peak stem:[U=1] m/s, stem:[A=4U/H^2]. Transverse speed is zero.
+|`outlet`
+|stem:[x=L]
+|Prescribe traction, velocity or pressure as described below.
+|===
+
+anchor:_initial_conditions[]The steady Stokes equations have no initial state.
+With zero body force, the streamwise momentum balance is stem:[\partial_x p=\mu\,\partial_{yy}u_x].
+The xref:theory.adoc#weak-form[weak form] uses the symmetric viscous stress.
+
+[[_benchmark]]
+== Derive the reference solution
+
+anchor:_model_toolbox[]Write stem:[p_L] for the outlet pressure. The plane Poiseuille solution is
+
+[stem]
 ++++
-<button class="btn" data-clipboard-target="#command-line">
-Copy command line to clipboard
-</button>
-<button class="btn" data-clipboard-text="github:{repo:toolbox,path:examples/modules/cfd/examples/pipestokes}">
-Copy case option to clipboard
-</button>
+\begin{aligned}
+\boldsymbol u &= (Ay(H-y),0),\\
+p(x)&=p_L+2\mu A(L-x).
+\end{aligned}
 ++++
 
-Some useful commande lines:
+The pressure gradient is stem:[-8] Pa/m. Only the pressure offset changes between compatible outlet conditions.
+Integrating the profile gives two independent checks,
 
+[stem]
+++++
+\begin{aligned}
+Q' &= \int_0^H u_x\,dy = \frac{2HU}{3},\\
+\|\boldsymbol u\|_{L^2(\Omega)}
+&= U\sqrt{\frac{8LH}{15}}.
+\end{aligned}
+++++
 
--To edit the mesh step we must add
-----
---gmsh.hsize=
-----
--To edit other parameter in the geo file ( height for exemple) we must add
-----
---fluid.gmsh.geo-variables-list="height="
-----
--To edit json parameters we must add
-----
- --json-editions Parameters.height:n
-----
+Here stem:[Q'=0.666667] m²/s and the velocity norm is stem:[1.63299316] m²/s.
+The flux is a line integral and the norm uses the full area.
+See MIT OpenCourseWare, https://ocw.mit.edu/courses/2-25-advanced-fluid-mechanics-fall-2013/1a114d602956fa0dd328155f9b45f93d_MIT2_25F13_Couet_and_Pois.pdf[Couette and Poiseuille flows, part b] for the pressure-driven profile between fixed plates.
 
-== Data files
-=== Json file
-==== Names and Type of Model
+[[_issues]]
+=== Check the original expression
 
-A model JSON file starts by giving names (long and short) as well as the type of model which will be used by the toolbox.
-The latter allows to configure the set of equations associated the toolbox physics.
+anchor:_json_file[]The {channel-src}/case_original/pipestokes.json[original inlet expression] evaluates `vmax/(height-height/2)*(height/2)` from left to right.
+At the supplied height this yields stem:[y(1-y)] and a peak of only 0.25 m/s.
+All three runs divide by the entire product, giving stem:[4y(1-y)] and a peak of 1 m/s.
+In the traction variant `D` denotes stem:[A], the coefficient of the parabola.
+
 [source,json]
 ----
-"Name": "Stokes flow in a pipe", <1>
-"ShortName":"pipestokes", <2>
-"Models": <3>
 {
-   "equations":"Stokes" <4>
+  "D": "4*vmax/(height*height):vmax:height"
 }
 ----
-<1> Name of the example, usually printed on-screen and in log files during simulations
-<2> Short name of the example, it is used to create directories to store the results of the simulation of the model
-<3> Section `Models` defined by the toolbox to define the main configuration of a toolbox and in particular the set of equations to be solved
-<4> toolbox specific option to define set of equations to be solved, read the toolbox manual to learn about the possible options.
 
-==== Parameters
+[[_boundary_conditions_2]]
+== Choose one outlet condition
 
-This section of the Model JSON file defines the parameters that may enter expressions used in the subsequent sections.
+anchor:_names_and_type_of_model[]All three files in the xref:attachment$pipestokes/straight-channel.zip[reproduction package] select `Stokes` under `Models.fluid.setup.equations`.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelphysics.cpp#L493-L501[Fluid parser] accepts both `equation` and `equations` there.
+The entries below are alternatives under `BoundaryConditions.fluid`.
 
-[source,json]
-.Example of a `Parameters` section
-----
-"Parameters": <1>
-    {
-        "ubar":"1.0", <2>
-        "height":"1.0", <3>
-        "vmax":"1.0",<4>
-    }
-----
-<1> name of the section
-<2> defines a new parameter `ubar` and its associated value
-<3> define the height of the geometry
-<4> define the maximal velocity
+[[_first_case]]
+=== Prescribed traction
 
-==== Materials
-
-This section of the Model JSON file defines material properties linking the Physical Entities in the mesh data structures to these properties.
-
-.Example of Materials section
-[source,json]
-----
-"Materials":
-    {
-        "Fluid": <1>
-        {
-            "rho":"1.0", <2>
-            "mu":"1.0" <3>
-        }
-    }
-----
-<1> gives the name of the physical entity (here `Physical Surface`) associated to the Material.
-<2> density stem:[\rho] is called `rho` and is given in SI units, in the stocks model there is no rho, but in the implementation of stoks equations it isused so we have to choose rho=1 in this case.
-<3> viscosity stem:[\mu] is called `mu` and is given in SI units
-
-
-==== Boundary Conditions
-
-This section of the Model JSON file defines the boundary conditions.
-
-[source,json]
-.Example of a `BoundaryConditions` section
-----
-"BoundaryConditions":
-    {
-        "velocity":  <1>
-        {
-            "Dirichlet": <2>
-            {
-                "inlet": <3>
-                {
-                    "expr":"{(vmax/(height-(height/2.))*(height/2.))*y*(height-y),0}:y:height:vmax" <4>
-                },
-                "wall1": <5>
-                {
-                    "expr":"{0,0}" <6>
-                },
-                "wall2": <7>
-                {
-                    "expr":"{0,0}" <8>
-                }
-            }
-        },
-        "fluid": <9>
-        {
-            "outlet": <10>
-            {
-                "outlet": <11>
-                {
-                    "expr":"0" <12>
-                }
-            }
-        }
-    }
-----
-<1> the field name of the toolbox to which the boundary condition is associated
-<2> the type of boundary condition to apply, here `Dirichlet`
-<3> the physical entity (associated to the mesh) to which the condition is applied
-<4> the mathematical expression associated to the condition
-<5> another physical entity to which `Dirichlet` conditions are applied
-<6> the associated expression to the entity
-<7> another physical entity to which `Dirichlet` conditions are applied
-<8> the associated expression to the entity
-<9> the variable toolbox to which the condition is applied, here `fluid` which corresponds to velocity and pressure stem:[(\mathbf{u},p)]
-<10> the type of boundary condition applied, here outlet or outflow boundary condition
-<11> the hysical entity to which outflow condition is applied
-<12> the expression associated to the outflow condition, note that it is scalar and corresponds in this case to the condition stem:[\sigma(\mathbf{u},p).n=0]
-
-----
-"PostProcess": <1>
-    {
-        "Exports": <2>
-        {
-            "fields":["velocity","pressure","pid"] <3>
-        },
-
-    }
-----
-<1> the name of the section
-<2> the `Exports` identifies the toolbox fields that have to be exported for visualisation
-<3> the list of fields to be exported
-
-=== CFG file
-
-The Model CFG (`.cfg`) files allow to pass command line options to {feelpp} applications. In particular, it allows to
-
-* setup the mesh
-* define the solution strategy and configure the linear/non-linear algebraic solvers.
-
-The Cfg file used in this benchmark
-----
-directory=pipestokes  <1>
-case.dimension=2 <2>
-[fluid] <3>
-filename=$cfgdir/pipestokes.json <4>
-mesh.filename=$cfgdir/pipestokes.geo <5>
-gmsh.hsize=0.1 <6>
-pc-type=lu #gasm,lu <7>
-----
-<1> the directory where the results are exported
-<2>	the dimension of the application, by default 3D
-<3> toolboxe prefix
-<4> the associated Json file
-<5> the geometric file
-<6> the mesh step
-<7> the chosen method for decomposition
-
-We didn't configure the solver, cause in this case, the systeme is linear, and by default the solver chosen is the linear one.
-
-== Geometry & Input parameters
-
-=== Model & Toolbox
-
-We consider a 2D model representative of a pipe, the flow domain is the rectangle stem:[ \lbrack 0,length \rbrack \times \lbrack 0,height \rbrack ] and is characterized by its dynamic viscosity stem:[\mu].
-we chose for this case the Stokes model.
-
-image::pipestokes/newfigure.png[alt="Figure",align="center"]
-
-We remind the Stokes model:
+anchor:command-line[]For `channel-traction` the outward normal at the right end is stem:[\boldsymbol n=(1,0)].
+The traction from the symmetric stress is
 
 [stem]
 ++++
-  \left\{
-  \begin{aligned}
-   \mu\Delta\boldsymbol{u}+\nabla p=\boldsymbol{f}\\
-   \nabla\cdot\boldsymbol{u}=0
-  \end{aligned}
-  \right.
+\boldsymbol{\sigma}\boldsymbol n
+=\left(-p_L,\ \mu A(H-2y)\right).
 ++++
 
-with stem:[\boldsymbol{\mu}] is the dynamic viscosity, stem:[p] is the pressure, stem:[\boldsymbol{f}] the source term and stem:[\boldsymbol{u}] the velocity field.
+Choose stem:[p_L=-20] Pa so that the mean pressure is zero.
+With stem:[y] in metres, set `normal_stress.outlet.expr` to `{20,4-8*y}:y`.
+The tangential component decreases from +4 to −4 Pa. A traction-free end would suppress this shear and disturb the exact profile.
+The packaged run evaluates the coefficients explicitly for this geometry and viscosity.
+If you change either, recompute both components from the formula.
 
-=== Initial conditions
-* Since we are not considering the time evolution in this case,
-we have stem:[v_{inlet}] = stem:[D] stem:[y(height-y)]. To determine stem:[D], we use the fact that for stem:[y=\frac{height}{2}] we have the maximal velocity, so
+[[_second_case]]
+=== Prescribed velocity
+
+anchor:command-line-second[]For `channel-velocity`, apply the inlet parabola again in `velocity.outlet.expr`.
+The two fluxes balance. With velocity fixed everywhere on the boundary, pressure is determined up to an additive constant.
+The CFG sets `define-pressure-cst=1` under `[fluid]` to impose a xref:manual.adoc#time-settings[zero mean pressure].
+This gives stem:[p_L=-20] Pa. Another pressure reference shifts both end values by the same amount.
+
+[[_third_case]]
+=== Prescribed pressure
+
+anchor:command-line-third[]For `channel-pressure`, set `pressure.outlet.expr` to 10 Pa.
+The xref:manual.adoc#_dirichlet_on_pressure[pressure opening] also constrains tangential velocity to zero.
+The reference inlet pressure is therefore 50 Pa.
+
+[[_running_the_model]]
+== Run the comparison
+
+anchor:command-line-first[]Download the xref:attachment$pipestokes/stokes_reference.py[Python script] and run it with Python 3.9 or later.
+It uses the standard library and evaluates the expressions independently of the solver.
+
+[source,bash]
+----
+python3 stokes_reference.py channel > channel-reference.csv
+python3 stokes_reference.py channel --svg > channel-reference.svg
+----
+
+Compare your file with the xref:attachment$pipestokes/channel-reference.csv[reference CSV].
+At stem:[y=0.5] m the corrected speed is 1 m/s and the outlet shear vanishes.
+
+anchor:_cfg_file[]Extract the xref:attachment$pipestokes/straight-channel.zip[inputs, measurements and EnSight fields] into an empty directory.
+From that directory, run `python3 check_channel.py` with Python 3.10 or later to verify the supplied records offline.
+To repeat the calculations, xref:ROOT:fpp-studies.adoc[install fpp] and use the local catalogue in the archive.
+The commands below assume a native Fluid installation on Ubuntu 24.04.
+
+[source,bash]
+----
+fpp run fluid channel-traction --catalog v0.112.0/catalog.json --profile noble --runtime native --dry-run
+fpp run fluid channel-traction --catalog v0.112.0/catalog.json --profile noble --runtime native
+fpp run fluid channel-velocity --catalog v0.112.0/catalog.json --profile noble --runtime native
+fpp run fluid channel-pressure --catalog v0.112.0/catalog.json --profile noble --runtime native
+python3 check_channel.py feelppdb
+----
+
+The three CFGs use `case.dimension=2` and `case.discretization=P2P1G1`.
+A quadratic velocity and linear pressure can represent the exact solution on straight triangles.
+The runs used Feel++ 0.112.0 and Gmsh 4.12.1 on Gaya.
+Each Slurm job requested one rank on one CPU, 8 GiB and three minutes on the `debug` partition.
+All three used the same mesh of 1,198 triangles and 660 vertices.
+Newton with an LU solve reached the absolute residual tolerance in one iteration for each outlet.
+
+[[_results]]
+== Check the velocity and pressure
+
+anchor:_error[]Two fields can have the same norm and different profiles.
+Under `PostProcess.fluid.Measures.Norm`, `mynorm` measures the computed velocity norm and `myerror` measures the error against the exact profile.
+The checker applies both tests to every outlet. Both absolute tolerances are in m²/s.
 
 [stem]
 ++++
-D=\frac{v_{max}}{\frac{height}{2}\left(height-\frac{height}{2}\right)}
+\begin{aligned}
+\left|\,\|\boldsymbol u_h\|_{L^2(\Omega)}-\sqrt{8/3}\,\right| &\leq 10^{-9},\\
+E_u=\|\boldsymbol u_h-\boldsymbol u\|_{L^2(\Omega)} &\leq 10^{-9}.
+\end{aligned}
 ++++
 
-* In this case, there is no source term so, stem:[\boldsymbol{f}=\boldsymbol{0}].
-
-=== Boundary conditions
-* On **wall**, a homogenous Dirichlet condition stem:[\boldsymbol{u}=\boldsymbol{0}]
-* On **outlet**, a Neumann condition stem:[\boldsymbol{\sigma} . \boldsymbol{n}=0], where stem:[\boldsymbol{\sigma}=-p\boldsymbol{I}_d+2\mu\boldsymbol{D}(\boldsymbol{u})] and stem:[\boldsymbol{D}(\boldsymbol{u})=\frac{1}{2}(\nabla \boldsymbol{u}+\nabla \boldsymbol{u}^{T})],  stem:[\boldsymbol{\sigma} ]  is the contraint tensor and stem:[\boldsymbol{D}] is the deformation tensor.
-* On **inlet**, an inflow Dirichlet condition :
- stem:[ \boldsymbol{u}=(v_{inlet},0) ]
-
-
-
-== Benchmark
-=== Results
-
-We find the Results in "/feel/pipestokes/np_1/fluid.exports", if we want to show the figure using Paraview we have to use the file Export.case
-Using height=1, lenght=5 and vmax=1 we found thoses figures
-
-* For the pressure
-
-image::pipestokes/pression.png[alt="Pressure",align="center"]
-
-* For the velocity
-
-image::pipestokes/vitesse.png[alt="Velocity",align="center"]
-
-we can also show the arrows to see the direction of the flow, the figure below that the directions is from the left to the right, which means that the theory expectation
-are verified, I mean by the theory expectation  that the flow of blood must go from the highest pression to the lowest.
-
-
-image::pipestokes/arrow.png[alt="Direction of the flow",align="center"]
-
-Using height=3, lenght=5 and vmax=1, to change it we can use
-----
-feelpp_toolbox_fluid --case "github:{repo:toolbox,path:examples/modules/cfd/examples/pipestokes}"  --fluid.gmsh.geo-variables-list="height=3" --json-editions Parameters.height:3
-----
-* For the pressure
-
-image::pipestokes/pression2.png[alt="Pressure",align="center"]
-
-* For the velocity
-
-image::pipestokes/vitesse2.png[alt="Velocity",align="center"]
-
-=== Issues
-
-We notice in the case above, the presence of two white points on the top of the outlet, we can also see the deflection of the arrows in the figure above. which is not normal, the probleme is in the bondary conditions, precisly the outlet one.
-besides,we added the calculation of the error in the file json
-
-Three solutions were suggested by PRUD'HOMME and CHABANNES
-
-==== First case
-
-Instead of putting stem:[\sigma.n=0], We calculate the expression of stem:[\sigma] and put the exact expression.
-
-The command line to run this case is
-
-[[command-line]]
-[source,sh]
-----
-mpirun -np 4 feelpp_toolbox_fluid --case "github:{repo:toolbox,path:examples/modules/cfd/examples/pipestokes/case_corrections/naumann}"
-----
-
-
-
-We already know the expression of stem:[u=Dy(1-y)], and we know that the pression p is linear so stem:[p=ax+b]. +
-The first equation of stokes give us that stem:[f=-\mu\Delta u+\nabla p], we have stem:[\nabla p=(a,0)] and stem:[\Delta u=(-2D,0)]. +
-so stem:[f=(2\mu D+a,0)], in our case we had no external force (stem:[f=0]), to respect that, we have to choose a=-2\mu D. +
-To detect the expression of b, we assumed that the pressure has a zero average, it means that
-[stem]:
-++++
- \begin{array}{rcr}
-\frac{1}{\Omega}\int_{\Omega}p=0 & \Rightarrow \int_{0}^{height}\int_{0}^{lenght} -2\mu Dx+b \quad dx dy=0 \\
-& \Rightarrow  height[-2\frac{1}{2}\mu Dx^{2}+bx]_{0}^{lenght}=0 \\
-& \Rightarrow -height *\mu D *lenght^{2}+b*lenght=0
-\end{array}
-++++
-So stem:[b*lenght=height* \mu D*lenght^{2}], b=stem:[heigh \mu D*lenght] +
-The expression of p is p=-2 stem:[\mu Dx+height*\mu *D* lenght].
-
-We know that stem:[\sigma.n=-pI_{d}+2\mu D(u)]
-we calculate D(u)
-[stem]
-++++
-D(u)=\frac{1}{2}
- \left(
-  \begin{array}{ c c }
-     0 & D-2Dy  \\
-     D-2Dy & 0
-  \end{array} \right)
-++++
-
-So
-[stem]
-++++
-\sigma =
- \left(
-  \begin{array}{ c c }
-     -p & \mu(D-2Dy)  \\
-     \mu(D-2Dy)& -p
-  \end{array} \right)
-
-++++
-
-On as
-[stem]
-++++
-n_{out}=\left(
-  \begin{array}{ c c }
-     1  \\
-     0
-  \end{array} \right)
-++++
-
-So
-[stem]
-++++
-\sigma.n_{out}=\left(
-  \begin{array}{ c c }
-     -p  \\
-     \mu(D-2Dy)
-  \end{array} \right)
-
-++++
-
-That's means that
-[stem]
-++++
-\sigma.n_{out}=\left(
-  \begin{array}{ c c }
-     2\mu Dx-height*\mu D *lenght \\
-     \mu (D-2Dy)
-  \end{array} \right)
-++++
-
-For the data files the cfg didn't change, we changed just the boundary conditions in the json, precisely the outlet condition.
-
-
-* link:{uri-data}/pipestokes/case_corrections/neumann/pipestokes_neumann.cfg[CFG file] - [link:{uri-data-edit}/pipestokes/case_corrections/neumann/pipestokes_neumann.cfg[Edit the file]]
-* link:{uri-data}/pipestokes/case_corrections/neumann/pipestokes_neumann.json[JSON file] - [link:{uri-data-edit}/pipestokes/case_corrections/neumann/pipestokes_neumann.json[Edit the file]]
-
-image::pipestokes/arrow_neumann.png[alt="Direction of the flow",align="center"]
-
-==== Second case
-
-We put Dirichlet conditions everywhere, we know that the velocity is quadratic, so the velocity in outlet is the same that the one in inlet.
-
-The command line to run this case is
-
-[[command-line-second]]
-[source,sh]
-----
-mpirun -np 4 feelpp_toolbox_fluid --case "github:{repo:toolbox,path:examples/modules/cfd/examples/pipestokes/case_corrections/dirichlet}"
-----
-
-The data files for this case
-
-* link:{uri-data}/pipestokes/case_corrections/neumann/pipestokes_dirichlet.cfg[CFG file] - [link:{uri-data-edit}pipestokes/case_corrections/dirichlet/pipestokes_dirichlet.cfg[Edit the file]]
-* link:{uri-data}/pipestokes/case_corrections/neumann/pipestokes_dirichlet.json[JSON file] - [link:{uri-data-edit}pipestokes/case_corrections/dirichlet/pipestokes_dirichlet.json[Edit the file]]
-
-image::pipestokes/arrow_dirichlet.png[alt="Direction of the flow",align="center"]
-
-==== Third case
-
-We fixe that the tengential velocity is null and we fixe a value for p.
-
-The command line to run this case is
-
-[[command-line-third]]
-[source,sh]
-----
-mpirun -np 4 feelpp_toolbox_fluid --case "github:{repo:toolbox,path:examples/modules/cfd/examples/pipestokes/case_corrections/pression}"
-----
-
-The data files for this case
-
-* link:{uri-data}/pipestokes/case_corrections/neumann/pipestokes_pression.cfg[CFG file] - [link:{uri-data-edit}/pipestokes/case_corrections/pression/pipestokes_pression.cfg[Edit the file]]
-* link:{uri-data}/pipestokes/case_corrections/neumann/pipestokes_pression.cfg[JSON file] - [link:{uri-data-edit}/pipestokes/case_corrections/pression/pipestokes_pression.json[Edit the file]]
-
-image::pipestokes/arrow_pression.png[alt="Direction of the flow",align="center"]
-
-==== Error
-
-To calculate the error, I add this part in the json file (based on the documentation of CHABANNES).
-----
-    "PostProcess":
-    {
-          "Measures":
-        {
-
-             "Norm":
-             {
-               "mynorm": <1>
-               {
-                 "type":"L2", <2>
-                 "field":"velocity" <3>
-               },
-              "myerror": <4>
-              {
-                "type":"L2-error", <5>
-                "field":"velocity", <6>
-                "solution":"{(vmax/((height-(height/2.))*(height/2.)))*y*(height-y),0}:y:height:vmax" <7>
-              }
-            }
-        }
-    }
-----
-<1> the name associated with the first norm computation
-<2> the norm type
-<3> the field `u` evaluated in the norm (here the velocity field in the fluid toolbox)
-<4> the name associated with the second norm computation
-<5> the norm type
-<6> the field `u` evaluated in the norm
-<7> the expression `v` with the error norm type
-
-The results are stored in a CSV file at columns named `Norm_mynorm_L2` and `Norm_myerror_L2-error`.
-Results:
+.Measured velocity errors and end pressures for the three outlet conditions
+[cols="2,2,1,1,1",options="header"]
 |===
-| cases | Norm_mynorm_L2 | Norm_myerror_L2-error
-
-| `Neumann` |   1.6329931618554512e+00 |  3.3760622864791791e-15
-| `Dirichlet` |  1.6329931618555187e+00 |  2.0511969262388929e-11
-| `Pression` |   1.6329931618554521e+00 | 3.7887047021696832e-15
+|Condition |stem:[E_u] (m²/s) |Inlet (Pa) |Outlet (Pa) |Drop (Pa)
+|Traction |2.377 × 10⁻¹⁵ |20 |−20 |40
+|Velocity |2.066 × 10⁻¹⁵ |20 |−20 |40
+|Pressure |2.747 × 10⁻¹⁵ |50 |10 |40
 |===
 
-=== Comparison
+anchor:_comparison[]All three velocity norms agree with stem:[\sqrt{8/3}] to within stem:[10^{-13}] m²/s.
+Read `Norm_mynorm_L2` and `Norm_myerror_L2-error` in `fluid.measures/values.csv` for the full finite-element measurements.
+The checker also compares velocity and pressure at each exported vertex. The end pressures are constant across all 11 vertices on each opening.
+The single-precision EnSight fields round coordinates and values. Their largest nodal discrepancies are stem:[1.1\times10^{-7}] m/s and stem:[1.91\times10^{-6}] Pa.
+Use the solver measurements to assess the quadratic field between vertices.
 
-We saw that in CFG file, we can choose between two decomposition LU and Gasm, in the theory, the option Gasm is faster than LU, in fact Gasm decompose the domaine and it use LU in every part in parallel.
+[[channel-profile]]
+=== Plot a cross-section and integrate the flow
 
-We decide to refine the mesh and compare the run time for both options.
+Open `fluid.exports/Export.case` and sample `fluid.velocity` along the line from stem:[(2.5,0,0)] to stem:[(2.5,1,0)] m.
+Plot the signed axial component stem:[u_x] against height stem:[y] and compare it with stem:[4y(1-y)] in SI units.
+For pressure, compare the section means of `fluid.pressure` at the two ends. Subtract the outlet mean from the inlet mean to remove the pressure offset.
+See xref:theory.adoc#flow-observables[flow rate and pressure drop] and xref:manual.adoc#_post_processing[how to configure the measurements].
 
-image::pipestokes/Figure_1.png[alt="Curve",align="center"]
+From the extracted archive, generate the xref:attachment$pipestokes/channel-cut.csv[profile CSV] and figure with the supplied checker.
+Append `feelppdb` to use your own runs.
 
-we notice that the execution time decreases for both options, when the mesh step becomes coarse, which coincides with the theoretical results. And we can see also that the curve corresponds to the Gasm method is faster.
+[source,bash]
+----
+python3 check_channel.py --profile
+----
 
-image::pipestokes/Figure_2.png[alt="Curve",align="center"]
+.Mid-channel cut. The three exported profiles coincide. The lower panel magnifies the difference from the exact parabola.
+image::pipestokes/channel-cut.svg[Axial velocity versus height and the shortfall between exported mesh points,width=720]
 
-The curve above corresponds to the time difference between the two methods, we can see that when the mesh step is large, the time differance is really small, on the other hand the time differance is big when the step mesh is small.
+Why is the flow rate from the plot slightly low?
+The cut crosses 20 mesh edges (`mesh_crossing=1` in the CSV).
+Integrating the straight segments between these points gives *0.661655 m²/s* per unit depth in all three exports, *0.752% below* the exact stem:[2/3] m²/s.
+The exported triangles retain only vertex values. Straight segments between them lie below the concave parabola.
+Adding plot samples cannot recover the missing quadratic degrees of freedom.
+
+[[channel-balance]]
+=== Measure the same flow in the solver
+
+The pressure-outlet case also records the xref:manual.adoc#_flow_rate[signed flow rates and section averages].
+Its xref:attachment$pipestokes/values.csv[boundary measurements] give stem:[-2/3] at the inlet and stem:[+2/3] m²/s at the outlet to the displayed precision.
+With `direction="exterior_normal"` the signs differ because the normal points out of the fluid.
+The xref:attachment$pipestokes/table.midline.0.csv[101 points on the same line] sample the quadratic solution directly, including stem:[u_x=1] m/s at stem:[y=0.5] m.
+In this example the difference between the two profiles comes from the representation used after solving.
+
+Inspect the xref:manual.adoc#field-representation[speed, vorticity and wall traction] with `python3 check_fields.py --plot`.
+For stem:[u_x=4y(1-y)] in SI coordinates the vorticity is stem:[8y-4] s⁻¹.
+It changes sign at the centreline. The wall normals reverse as well, so the two horizontal walls exert the same tangential traction, −4 Pa along x.
+Compare the curl at triangle centres and the traction at boundary edge midpoints.
+The other two outlet cases record the velocity norms and fields only.

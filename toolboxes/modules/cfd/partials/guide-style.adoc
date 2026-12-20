@@ -1,3 +1,5 @@
+ifndef::guide-base[:guide-base: .]
+[subs=attributes]
 ++++
-<link rel="stylesheet" href="_attachments/guide.css">
+<link rel="stylesheet" href="{guide-base}/_attachments/guide.css">
 ++++

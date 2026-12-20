@@ -257,8 +257,61 @@ Taking stem:[a=2] gives the Carreau law.
 The xref:manual.adoc#_generalised_newtonian_fluid[pipe configuration] sets these parameters.
 A variable molecular viscosity is a material law. Modeling unresolved fluctuations requires a separate xref:theory-turbulence.adoc[Reynolds stress closure].
 
+[[flow-observables]]
+== From flow fields to quantities of interest
+
+Choose the measurement before choosing the view.
+In a duct the pressure drop tells us how much driving pressure the flow needs.
+The speed profile shows where the fluid moves fastest.
+They require different observations of the same solution.
+
+=== Which field answers the question?
+
+[cols="2,3,3",options="header",role="striped compact"]
+|===
+|Field |Definition and units |How to read it
+
+|Velocity component or speed
+|For a unit direction stem:[\boldsymbol e], stem:[\boldsymbol u\cdot\boldsymbol e] retains its sign. Speed stem:[\lVert\boldsymbol u\rVert] is nonnegative. Both are in m/s.
+|Use the axial component to identify reverse flow after a step. Cut through the core to see the speed inside a no-slip tube.
+
+|Vorticity
+|stem:[\boldsymbol\omega=\nabla\times\boldsymbol u] in s⁻¹. A planar flow has one out-of-plane component stem:[\omega_z=\partial_x u_y-\partial_y u_x].
+|Opposite signs reveal the two shear layers of a straight channel. Vorticity alone cannot distinguish rigid rotation from shear.
+
+|Traction and wall shear
+|stem:[\boldsymbol t=\boldsymbol\sigma\boldsymbol n] and stem:[\boldsymbol\tau_w=\boldsymbol t-(\boldsymbol t\cdot\boldsymbol n)\boldsymbol n] in Pa.
+|The tangential component removes the normal pressure load. In 2D use its signed component along the wall to locate a change of flow direction.
+
+|Pressure
+|At a probe use stem:[p(\boldsymbol x,t)]. Over a section stem:[S] use stem:[\langle p\rangle_S=\frac{1}{\lvert S\rvert}\int_S p\,dS]. Both are in Pa.
+|A point difference such as stem:[p_B-p_A] characterizes two locations. Use section means for the drop stem:[\Delta p=\langle p\rangle_{\rm in}-\langle p\rangle_{\rm out}]. A common pressure offset cancels.
+|===
+
+[[field-transfer]]
+=== What survives an export?
+
+For a finite element field stem:[u_h], interpolation stem:[I_V u_h] assigns values at the degrees of freedom of a target space stem:[V].
+An stem:[L^2] projection stem:[\Pi_V u_h] solves a different problem.
+
+[stem]
+++++
+\int_\Omega (\Pi_V u_h-u_h)\,v\,d\Omega=0
+\quad\text{for all }v\in V .
+++++
+
+If stem:[1\in V] and the integrals are exact, that projection preserves the integral over the domain. This property need not hold on a smaller section.
+Interpolating at vertices alone can even change the integral of a quadratic profile on a straight line.
+Differentiation also matters. The curl of a velocity reconstructed from linear triangles can differ from the curl evaluated on the original quadratic field.
+Use the xref:manual.adoc#field-representation[export settings] to identify what the viewer received.
+
+In the xref:pipestokes/index.adoc#channel-profile[straight channel] the axial velocity is stem:[4y(1-y)] in SI coordinates.
+The solver integrates the quadratic field to give stem:[2/3] m²/s per unit depth.
+Integrating between exported vertices gives 0.661655 m²/s on this cut.
+Sampling the same straight segments more densely cannot restore the lost curvature.
+
 [[_forces]]
-== Forces, fluxes and comparisons
+=== Forces, fluxes and comparisons
 
 [[def-force]]
 For a boundary marker stem:[S], the signed outward flux and force on the fluid are
@@ -274,6 +327,37 @@ The {fm-code}/fluidmechanics.hpp#L2475-L2489[force output] records the first two
 On an obstacle, the force exerted by the fluid on the solid is stem:[-\boldsymbol F_S].
 For CFD1 this reversal converts the recorded negative drag to positive downstream loading.
 The xref:manual.adoc#_flow_rate[flow rate measure] has its own direction setting.
+
+For fixed impermeable walls and an incompressible fluid, the sum of all signed boundary fluxes vanishes.
+Divide the absolute imbalance by the total incoming flow magnitude for a relative check when inflow is nonzero.
+For a sealed cavity give an absolute residual or a separately justified scale.
+On a moving control surface, account for the surface velocity and the change in enclosed volume.
+In the xref:spring/index.adoc#_results[helical tube], the wall flux is checked separately so a leak cannot hide in a global sum.
+
+[[flow-time-statistics]]
+=== Turn the measurements into a time history
+
+Evaluate the spatial quantity stem:[q_i=q(t_i)] on the appropriate mesh at each accepted measurement time.
+For example, integrate traction on the obstacle first. The resulting stem:[q_i] is a force per unit depth.
+On a fully covered interval stem:[T=t_N-t_0>0], linear interpolation between samples gives the impulse per unit depth stem:[I_q] and the mean stem:[\bar q].
+
+[stem]
+++++
+\begin{aligned}
+ I_q &= \sum_{i=0}^{N-1}\frac{q_i+q_{i+1}}{2}(t_{i+1}-t_i),\\
+ \bar q &= I_q/T .
+\end{aligned}
+++++
+
+The impulse has units N·s/m. The mean retains N/m.
+To measure fluctuations, apply the same time weighting to stem:[(q_i-\bar q)^2] and take the square root of the resulting mean.
+State whether a plotted RMS uses the raw signal or its fluctuations. Opposite velocities can cancel in a vector mean while their mean speed stays positive.
+
+Use the actual timestamps and split the series at gaps or conflicting restart records.
+For a periodic response compare complete cycles after the initial transient. Check whether a shifted window changes the mean and amplitude.
+The xref:manual.adoc#fluid-cfd3-start[CFD3 start-up] covers only 0.1 s of a 2 s ramp. Its mean describes the ramp segment alone.
+
+=== Choose the reference
 
 Choose an observable that can distinguish the effects you want to measure.
 

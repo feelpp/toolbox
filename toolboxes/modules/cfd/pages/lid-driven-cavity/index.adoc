@@ -1,6 +1,9 @@
 = Lid-driven cavity flow from Re = 100 to 20,000
 :page-parent: index.adoc
-:tags: benchmark
+:tags: benchmark, vortices
+:page-cards-order: 1
+:page-card-title: Lid-driven cavity
+:page-card-label: Benchmark · Reference profiles
 :page-illustration: lid-driven-cavity/sweep.png
 :description: Move the lid of a square or a cube. Track the main vortex as viscosity falls, check velocity profiles and follow startup at Re = 10,000.
 :stem: latexmath
@@ -372,6 +375,10 @@ Read `PostProcess.fluid.Measures.Points` in the xref:ROOT:attachment${cases}/cav
 The cube includes another point at stem:[z=0.25] for an off-centre comparison.
 The solver's `values.csv` contains pressure and velocity components, plus the signed outward flux integrated separately on the moving and fixed walls.
 Both fluxes should vanish because the imposed lid velocity is tangential and the fixed walls have zero velocity.
+
+Use the xref:manual.adoc#_flow_rate[signed flow meters] for these wall integrals.
+Report the xref:theory.adoc#_forces[absolute residual] on each group. There is no prescribed through-flow to use as a denominator.
+Keep each run separate when reading the probe histories. Equal times in different runs correspond to different meshes or time steps.
 
 The xref:attachment$lid-driven-cavity/startup.csv[probe histories] use the solver's measurements at each recorded time.
 Reinterpolating the EnSight vertex fields checks those measurements.

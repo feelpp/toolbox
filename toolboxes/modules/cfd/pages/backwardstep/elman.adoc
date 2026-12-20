@@ -37,6 +37,9 @@ The colours interpolate exported vertex values.
 The probes evaluate the quadratic velocity in the solver.
 Use the CSV profiles for the numerical comparisons, especially in the first layer of elements.
 
+Choose the x component in the xref:manual.adoc#_points[segment output]. Plot it against the saved x coordinate, keeping the height and spanwise plane fixed.
+The xref:theory.adoc#flow-observables[speed magnitude] would hide the sign change used to locate reattachment.
+
 == Set up the flow
 
 The {original}[Feel++ example] uses the Elman–Tuminaro geometry in `step-elmann-2009.geo`.

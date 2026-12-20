@@ -1,58 +1,141 @@
-= Oscillating cylinder
+= Mesh motion around an oscillating cylinder
+:page-parent: index.adoc
+:tags: benchmark, bodies
+:page-cards-order: 2
+:page-card-title: Oscillating cylinder
+:page-card-label: Benchmark · Wall mesh check
+:page-illustration: oscillating_cylinder/motion.svg
+:description: Compare three moving wall meshes over two cycles. The interior deformation still needs the starting clearances.
 :stem: latexmath
-:page-tags: benchmark
-:page-illustration: oscillating_cylinder/geometry.png
-:description: Numerical grid deformation Benchmark.
+:motion-source: https://github.com/feelpp/toolbox/blob/6cafe741c7dde1308fc23c6badc380a1523cbcd3/toolboxes/modules/cfd/pages/oscillating_cylinder/index.adoc
 
-Analysis Type: Numerical grid deformation Benchmark
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:case-catalog.adoc[All inputs]
 
-WARNING: this benchmark has been published by NAFEMS, it has not yet been implemented/tested using {feelpp}
+[.lead]
+When a cylinder returns to its starting position, does the mesh recover its original quality?
+The cylinder travels one diameter on either side of its initial position every 50 ms.
+This benchmark prescribes every wall position. It checks the mesh alone, without computing fluid forces or solving a rigid-body equation.
 
+[[_introduction]]
+The NAFEMS collection lists the oscillating cylinder as a benchmark cite:nafemsR0123[].
+The dimensions and motion below come from the {motion-source}[original Feel++ specification].
+The <<wall-check,wall check>> follows three triangulated surfaces through two cycles.
+The volume mesh and its angle history remain to be verified.
 
-== Introduction
-CFD simulations often require moving boundaries either to model the prescribed motion of the structural elements (e.g. closure of a valve) or the direct response of the body to the fluid motion (e.g. a cylinder in cross-flow).
-When the so-called body fitted numerical meshes and underlying models are used, the numerical grid has to follow such boundary motion.
-This requires the numerical grid to deform without losing the ability to discretize the fluid flow equations and to reach a converging solution.
+[[_objectives]]
+== Measure the effect of repeated motion
 
-The quality of the numerical grid is often judged by the size and distribution of the control volume angles.
-If any element angle becomes too small or even negative, the numerical simulation will fail.
-Although the numerical grid deformation may decrease the minimum size of the control volume angle, any periodic deformations shall not lead to its permanent reduction.
+The boundary follows exactly the same path on each cycle.
+An interior node can drift even when every boundary node returns to its starting position.
+Track the worst face angle both at peak excursion and at the end of each cycle.
+https://doi.org/10.1007/s00466-020-01950-x[Shamanskiy and Simeon] discuss how mesh motion algorithms can accumulate distortion.
 
-== Objectives
-Test the grid deformation capability by examining the extent of permanent element deformation due to periodic boundary displacements.
-Minimal face angle of all control volumes in the simulation domain can be used to characterize performance of the grid deformation algorithm.
-
+[[_geometry]]
 == Geometry
 
-image::oscillating_cylinder/geometry.png[Geometry]
+A cylinder 0.20 m in diameter passes through a box 1.60 m long, 1.60 m wide and 0.20 m high.
+The plan view centres the initial position for illustration.
+The source gives only the sums H4 + H5 and V2 + V3. Building the volume mesh requires the initial distance from the axis to one side in each direction.
 
-* Cylinder diameter stem:[\left(2 \mathrm{R}_{1}\right)] is stem:[0.2 \mathrm{m}]
-* Domain length stem:[(\mathrm{H} 4+\mathrm{H} 5)] and width stem:[(\mathrm{V} 2+\mathrm{V} 3)] are stem:[1.6 \mathrm{m}]
-* Domain height is stem:[0.2 \mathrm{m}].
+image::oscillating_cylinder/motion.svg[alt="Plan view of the box and three cylinder positions, with sinusoidal displacement from zero to 0.2 m, down to −0.2 m and back to zero in 50 ms.",link=self]
 
-== Case Definition
+[[_case_definition]]
+== Prescribe the boundary displacement
 
-Sinusoidal oscillations in the y-direction are forced by prescribing a displacement function stem:[\Delta y=A_{y} \sin (2 \pi f t)] to the cylinder where:
+For amplitude stem:[A_y=0.20] m and frequency stem:[f=20] Hz the cylinder displacement in metres is
 
-* stem:[A_{y}] is the displacement amplitude set to stem:[0.2 \mathrm{m}]
-* stem:[\cdot f] is the forced oscillation frequency set to stem:[20 \mathrm{Hz}] (the oscillation frequency does not influence the grid deformation although it determines the size of the integration timestep):
-* stem:[t] is time.
+[stem]
+++++
+\Delta y(t)=A_y\sin(2\pi f t),\qquad T=1/f=0.05\ \mathrm{s}.
+++++
 
-== Fluid Properties
-Not applicable; the test scenario is limited to the grid deformation capability of the simulation algorithm.
+[[_initial_conditions]]
+At stem:[t=0] the mesh is undeformed and the cylinder starts moving in the positive stem:[y] direction.
+The same zero displacement occurs half a period later with the opposite direction of motion.
 
-== Initial Conditions
-- Zero displacement stem:[(\Delta y=0)] of the cylinder walls.
+[[_boundary_conditions]]
+[cols="2,4",options="header",role="striped compact"]
+|===
+|Boundary |Mesh condition
 
-== Boundary Conditions
+|Cylinder |Prescribe zero displacement in stem:[x] and the sinusoidal displacement in stem:[y].
+|Four outer sides |Fix the displacement in both stem:[x] and stem:[y].
+|Top and bottom |Enforce symmetry or equivalent zero normal motion in stem:[z].
+|===
 
-* Zero displacement stem:[(\Delta x=0, \Delta y=0)] for the external domain boundaries at stem:[\mathrm{x}_{\min }, \mathrm{x}_{\max }, \mathrm{y}_{\min }] and stem:[\mathrm{y}_{\max }]
-* Prescribed grid displacement stem:[\left(\Delta x=0, \Delta y=A_{y} \sin (2 \pi f t)\right)] for the cylinder walls; Symmetry or equivalent conditions for any motion in the z-direction.
+Download the xref:attachment$oscillating_cylinder/displacement.csv[analytical input samples (CSV)].
+The figure samples one cycle at 40 equal intervals, including both endpoints.
+This spacing is a plotting choice. A numerical study must also check time-step sensitivity.
 
-== Output
+[[_fluid_properties]]
+=== Which model applies?
 
-Investigate the minimum face angle using:
+This test moves a mesh without solving for fluid velocity or pressure. Density, viscosity and Reynolds number do not enter.
+The xref:TurekHron/index.adoc[rigid cylinder and bar] has a fixed obstacle in a channel.
+Its 3D extension also holds the obstacle fixed. Neither configuration reproduces the displacement above.
 
-* Diagram of the minimum face angle as a function of the simulated time
-* Diagram of the minimum face angle as a function of the displacement;
-* Minimum face angle change per period. In general, the smaller the change of the minimum angle, the better the gi deformation algorithm.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/movingboundary/cfd.json#L21-L43[shipped moving channel] illustrates the JSON syntax for a different geometry.
+Under `Meshes.fluid.MeshMotion.Displacement`, the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeshes.cpp#L328-L366[parser] reads `Imposed` for moving markers and `Zero` for fixed markers.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/modelmeshes.hpp#L744-L767[mesh update] applies the displacement on the initial domain.
+There is no matching `fpp` entry for this cylinder.
+
+[CAUTION]
+====
+Check the exported coordinates before using the moving channel as a starting point.
+In a two-step test with the 0.112.0 Fluid package, the prescribed displacement reached the ALE boundary field on both walls.
+At 0.02 s its largest magnitude was 0.015666 in mesh units, yet the computed mesh displacement was zero.
+The surface test below applies the prescribed motion directly and does not exercise the ALE extension.
+====
+
+[[wall-check]]
+== Check the moving wall
+
+The wall moves as a rigid surface. Its triangles should keep their angles even at the largest displacement.
+The independent Python check places the origin on the initial cylinder axis, divides the circumference into equal sectors, and splits each panel into two triangles.
+At every step it translates the original vertices by the prescribed displacement. The connectivity stays fixed.
+
+The xref:attachment$oscillating_cylinder/wall-quality.csv[wall measurements (CSV)] cover 81 instants from 0 to 0.10 s at 1.25 ms intervals for each mesh.
+Every face kept its orientation. At both complete cycles every vertex returned within 10⁻¹² m of its initial position.
+
+[cols="3,2,2,2",options="header",role="striped compact"]
+|===
+|Sectors × layers |Triangles |Min. angle |Gap (mm)
+
+|16 × 5 |160 |44.288° |1.921
+|32 × 10 |640 |44.426° |0.482
+|64 × 20 |2,560 |44.461° |0.120
+|===
+
+The angle remains constant during each run. The gap measures how far a flat face falls inside the circular wall at the chord midpoint.
+For radius stem:[R] and stem:[N] sectors the exact gap is stem:[R(1-\cos(\pi/N))].
+Doubling the resolution roughly quarters this error, even though the angle changes very little.
+
+Download xref:attachment$oscillating_cylinder/check-wall.py[the wall check] and run it with Python 3.10 or later using only the standard library.
+
+[source,bash,role=wrap]
+----
+python3 check-wall.py > wall-quality.csv
+----
+
+[[_output]]
+== What remains to check in the volume
+
+The prescribed wall motion guarantees a return by construction. A Feel++ mesh motion run is still needed to test how the *interior* responds.
+
+For an ALE run, inspect the xref:manual.adoc#_exports_for_vizualisation[mesh displacement] and the reference coordinates together.
+A wall trajectory alone cannot supply an interior quality history.
+Use the xref:theory.adoc#flow-time-statistics[physical timestamps] to match cycle phases before reducing each mesh to a minimum angle.
+Once the missing offsets are known, use the following checks.
+
+. Keep the mesh connectivity fixed for a deformation test. At each step record the time, the signed displacement and the smallest interior face angle stem:[\alpha_{\min}] in degrees across all cells.
+. Plot the angle against time for several complete cycles. Compare consecutive values at the same phase to separate reversible distortion from drift.
+. Plot the angle against signed displacement, distinguishing outward and return motion. A loop reveals a dependence on the path.
+. At each return to the initial phase evaluate stem:[\alpha_{\min}((k+1)T)-\alpha_{\min}(kT)] for cycle stem:[k]. A negative change indicates deterioration in this metric.
+
+Also check that every cell retains a positive oriented Jacobian.
+The minimum angle alone cannot detect every inversion or prove that all nodes return.
+If a run replaces its mesh, report the remeshing events separately because the set of faces has changed.
+
+== References
+
+references::[]

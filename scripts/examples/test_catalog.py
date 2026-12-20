@@ -11,7 +11,7 @@ import unittest
 from pathlib import PurePosixPath
 from unittest.mock import patch
 
-from catalog import anchor, describe, location, render, select
+from catalog import anchor, describe, location, pending_rigid_body, render, select
 from sources import MODULES, ROOT, STUDIES, Case, cases, parse, tree
 from topics import NAMES, RUNS, Topic
 
@@ -96,7 +96,30 @@ class PublishedSourcesTests(unittest.TestCase):
                     r"^\* anchor:study-[^\n]*?\[\]link:\{study-src\}/([^\[]+\.cfg)\[", body, re.M
                 )
             )
-        self.assertCountEqual(seen, expected)
+        pending = {p for p in expected if p.startswith("toolboxes/modules/cfd/examples/sedimentation/")}
+        self.assertTrue(pending)
+        self.assertCountEqual(seen, expected - pending)
+
+    def test_only_fluid_rigid_body_dynamics_are_pending(self):
+        examples = (
+            ("cfd", "Solver", "moving_body/gravity/cfd.cfg", True),
+            ("cfd", "Solver", "TurekHron/moving_body/cfd3.cfg", True),
+            ("cfd", "Study", "sedimentation/falling_ellipse/falling_ellipse.cfg", True),
+            ("cfd", "Solver", "TurekHron/cfd3.cfg", False),
+            ("cfd", "Solver", "movingboundary/cfd.cfg", False),
+            ("cfd", "Study", "flow_past_cylinder/cfd1.cfg", False),
+            ("fsi", "Solver", "moving_body/gravity/cfd.cfg", False),
+        )
+        for module, origin, path, pending in examples:
+            with self.subTest(path=path, module=module):
+                case = Case(module, origin, path, path, (), (), ())
+                self.assertEqual(pending_rigid_body(case), pending)
+        pages = MODULES / "cfd/pages"
+        body = (pages / "case-catalog.adoc").read_text()
+        self.assertFalse((pages / "sedimentation/vertical_falling_ellipse.adoc").exists())
+        self.assertNotRegex(body, r"/(sedimentation|moving_body)/")
+        for path in ("TurekHron/cfd3.cfg", "movingboundary/cfd.cfg", "oscillating_cylinder/index.adoc"):
+            self.assertIn(path, body)
 
     def test_runs_link_to_the_exact_manual_anchor(self):
         names = []

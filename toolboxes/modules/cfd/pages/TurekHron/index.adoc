@@ -1,307 +1,231 @@
-= CFD Benchmarks
-:uri-data: https://github.com/feelpp/feelpp/blob/develop/toolboxes/fluid
-:uri-data-edit: https://github.com/feelpp/feelpp/edit/develop/toolboxes/fluid
-:page-tags: benchmark
-:page-illustration: TurekHron/TurekHronCFD2_velocity.png
-:description: Benchmark on a fluid flow around a rigid obstacle, initially proposed by Turek and Hron. We simulate a fluid flow.
+= Drag and lift on a rigid cylinder and bar
+:page-parent: index.adoc
+:tags: benchmark, bodies
+:page-cards-order: 1
+:page-card-title: Cylinder and bar
+:page-card-label: Benchmark · Drag and lift
+:page-illustration: cfd1-boundaries.svg
+:description: Compare steady loads with the Turek–Hron reference and follow the first 0.1 s of the transient inlet ramp.
+:stem: latexmath
+:th-input: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/fluid/cases/TurekHron
+:th-paper: https://wwwold.mathematik.tu-dortmund.de/lsiii/cms/papers/TurekHron2006.pdf
+:th-data: https://girder.math.unistra.fr/api/v1/file
 
-== Introduction
+xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:fluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-We implement the benchmark proposed by <<TurekHron>>, on the behavior of drag and lift forces of a flow around an object composed by a pole and a bar, see Figure <<ImageModelingCFDTurekHronGeometry>>.
+[.lead]
+At Reynolds number 20 the fluid pushes the obstacle downstream with a force of *14.21 N per metre of depth*.
+Why does the solver report a negative drag?
+Use this steady case to check the force convention, then follow the first 0.1 s of the inlet ramp towards Reynolds number 200.
 
-The software and the numerical results were initially obtained from  <<Chabannes>>.
+[[_introduction]]
+The Turek–Hron CFD tests keep the cylinder and its attached bar rigid.
+The xref:csm:TurekHron/index.adoc[structural tests] let the bar deform under load.
+The xref:fsi:TurekHron/index.adoc[coupled tests] let the flow and deformation affect one another.
 
-NOTE: This benchmark is linked to the xref:csm:TurekHron/index.adoc[Turek-Hron CSM] and xref:fsi:TurekHron/index.adoc[Turek-Hron FSI] benchmarks.
+<<_running_the_case,Run the cases>> · <<_results,Compare the forces>> · xref:flow_past_cylinder/index.adoc[Compare input files]
 
-== Problem Description
-
-We consider a 2D model representative of a laminar incompressible flow around an obstacle. The flow domain, named stem:[\Omega_f], is contained into
-the rectangle stem:[ \lbrack 0,2.5 \rbrack \times \lbrack 0,0.41 \rbrack ]. It is characterised, in particular, by its dynamic viscosity stem:[\mu_f] and by its density stem:[\rho_f]. In this case, the fluid material we used is glycerine.
+[[_problem_description]]
+== What changes between the three tests?
 
 [[ImageModelingCFDTurekHronGeometry]]
-.Geometry of the Turek & Hron CFD Benchmark
-image::TurekHron/TurekHronCFDGeometry.png[alt="TurekHron Geometry",align="center"]
+.The obstacle sits 5 mm below the channel centreline. The entire cylinder and bar boundary carries the marker `wall2`.
+image::cfd1-boundaries.svg[alt="A channel with inlet on the left, a circular cylinder and thin rigid bar, and an outlet on the right. Pressure probes B and A lie at the front and back of the obstacle.",link=self]
 
-In order to describe the flow, the incompressible Navier-Stokes model is chosen for this case, define by the conservation of momentum equation and the conservation of mass equation. At them, we add the material constitutive equation, that help us to define stem:[\boldsymbol{\sigma}_f]
+The {th-input}/cfd.geo[2D geometry] is 2.50 m long and stem:[H=0.41] m high.
+A cylinder of diameter stem:[D=0.10] m is centred at (0.20, 0.20) m.
+The bar spans stem:[0.19\le y\le 0.21] m and ends at stem:[x=0.60] m.
+Its presence changes the wake and the area over which the forces are integrated.
 
-The goal of this benchmark is to study the behavior of lift forces stem:[F_L] and drag forces stem:[F_D], with three different fluid dynamics applied on the obstacle, i.e on stem:[\Gamma_{obst}], we made rigid by setting specific structure parameters. To simulate these cases, different mean inflow velocities, and thus different Reynolds numbers, will be used.
+[[_inputs]]
+The xref:theory.adoc#_notations_and_units[incompressible Navier–Stokes equations] use constant density stem:[\rho=1000] kg/m³ and dynamic viscosity stem:[\mu=1] Pa·s.
+The kinematic viscosity is stem:[\nu=\mu/\rho=0.001] m²/s.
+The Reynolds number stem:[\mathrm{Re}=UD/\nu] uses the target mean inlet speed stem:[U].
 
+[cols="2,2,4",options="header",role="striped compact"]
+|===
+|Test |`ubar` (m/s) |Flow and available results
+
+|CFD1 |0.20 |Steady, Re = 20. Measured forces and pressures.
+|CFD2 |1.00 |Steady, Re = 100. Published targets only.
+|CFD3 |2.00 |Transient, target Re = 200. Eleven samples through 0.1 s.
+|===
+
+[[_boundary_conditions]]
 === Boundary conditions
 
-We set
-
-* on stem:[\Gamma_{in}], an inflow Dirichlet condition :
- stem:[ \boldsymbol{u}_f=(v_{in},0) ]
-
-* on stem:[\Gamma_{wall}] and stem:[\Gamma_{obst}], a homogeneous Dirichlet condition :
-stem:[ \boldsymbol{u}_f=\boldsymbol{0} ]
-
-* on stem:[\Gamma_{out}], a Neumann condition :
-stem:[ \boldsymbol{\sigma}_f\boldsymbol{ n }_f=\boldsymbol{0} ]
-
-
-=== Initial conditions
-
-We use a parabolic velocity profile, in order to describe the flow inlet by stem:[ \Gamma_{in} ], which can be express by
+In `BoundaryConditions.fluid` the inlet profile has zero transverse velocity and streamwise velocity
 
 [stem]
 ++++
-  v_{cst} = 1.5 \bar{U} \frac{4}{0.1681} y \left(0.41-y\right)
-++++
-where stem:[\bar{U}] is the mean inflow velocity.
-
-However, we want to impose a progressive increase of this velocity profile. That's why we define
-
-[stem]
-++++
-  v_{in} =
-  \left\{
-  \begin{aligned}
-   & v_{cst} \frac{1-\cos\left( \frac{\pi}{2} t \right) }{2}  \quad & \text{ if } t < 2 \\
-   & v_{cst}  \quad & \text{ otherwise }
-  \end{aligned}
-  \right.
+u_x(0,y,t)=6\,\bar u(t)\frac{y(H-y)}{H^2}.
 ++++
 
-With t the time.
+Its peak is stem:[1.5\,\bar u(t)]. The flux per unit depth is stem:[H\,\bar u(t)].
+Both channel walls (`wall1`) and the obstacle (`wall2`) impose zero velocity.
+The outlet imposes zero normal stress.
 
-Moreover, in this case, there is no source term, so stem:[f_f\equiv 0].
+[[_initial_conditions]]
+CFD1 and CFD2 impose the full mean speed stem:[\bar u=U] in a steady solve.
+CFD3 starts from rest and ramps up over stem:[t_r=2] s.
+Until then, stem:[\bar u(t)=U(1-\cos(\pi t/t_r))/2]. Afterwards stem:[\bar u=U].
 
-== Inputs
+[[_discretization]]
+=== Spatial and temporal resolution
 
-The following table displays the various fixed and variables
-parameters of this test-case.
+The 2D driver defaults to `P2P1G1`, with quadratic velocity, linear pressure and straight mesh edges.
+The initial mesh size in `Meshes.fluid.Import` is 0.03 m.
+CFD2 and CFD3 also load {th-input}/cfd3_meshadapt.json[the same adaptation file].
+The `after_import` event targets 0.006 m at the channel walls, 0.003 m at the obstacle and 0.03 m away from the walls.
+The second entry uses `AAevents` and does not trigger during time stepping.
 
-[cols="1,1,^1a,1"]
-.Fixed and Variable Input Parameters
-|===
-| Name |Description | Nominal Value | Units
+In the archived CFD3 start-up, MMG2D changed 6,974 triangles to 20,910 before the first solve.
+The active scheme is `Theta` with weight 0.5 and step 0.01 s.
+The xref:manual.adoc#fluid-cfd3-start[time integrator] ignores the BDF order in this configuration.
 
+[[_running_the_case]]
+== Run the cases
 
-|stem:[l] | elastic structure length | stem:[0.35] |stem:[m]
-|stem:[h] | elastic structure height | stem:[0.02] | stem:[m]
-|stem:[r] | cylinder radius | stem:[0.05] | stem:[m]
-|stem:[C] | cylinder center coordinates | stem:[(0.2,0.2)]|stem:[m]
-|stem:[\nu_f] | kinematic viscosity | stem:[1\times 10^{-3}]  |stem:[m^2/s]
-|stem:[\mu_f] | dynamic viscosity | stem:[1]  | stem:[kg/(m \times s)]
-|stem:[\rho_f] | density | stem:[1000]  | stem:[kg/m^3]
-|stem:[f_f]| source term | 0  | stem:[kg/(m^3 \times s)]
-|stem:[\bar{U}]| characteristic inflow velocity |
+include::ROOT:partial$fpp-run.adoc[]
 
-!====
-!CFD1!CFD2!CFD3
-
-!stem:[0.2]!stem:[1]!stem:[2]
-!====
-|stem:[m/s]
-|===
-
-== Outputs
-
-As defined above, the goal of this benchmark is to measure the drag and lift forces, stem:[F_D] and stem:[F_L], to control the fluid solver behavior. They can be obtain from
-
-[stem]
-++++
-(F_D,F_L)=\int_{\Gamma_{obst}}\boldsymbol{\sigma}_f \boldsymbol{ n }_f
-++++
-where stem:[\boldsymbol{n}_f] the outer unit normal vector from stem:[\partial \Omega_f].
-
-== Discretization
-
-To realize these tests, we made the choice to used stem:[P_N]-stem:[P_{N-1}] Taylor-Hood finite elements, described by <<Chabannes>>, to discretize space. With the time discretization, we use BDF, for Backward Differentation Formulation, schemes at different orders stem:[q].
-
-
-== Running the case
-
-The command line to run this case is
-
-=== CFD1
+[[_cfd1]]
+=== CFD1 at Re = 20
 
 [[command-line-cfd1]]
-[source,sh]
+[source,bash,role=wrap]
 ----
-mpirun -np 4 feelpp_toolbox_fluid --case "github:{path:toolboxes/fluid/TurekHron}" --case.config-file cfd1.cfg
+fpp run fluid cfd1
 ----
 
-++++
-<button class="btn" data-clipboard-target="#command-line-cfd1">
-Copy command line to clipboard
-</button>
-++++
+The job took 7 s with 4 GiB requested.
+The {th-data}/6b20c6962db54981c18bb9ce/download[CFD1 archive] includes the inputs, the pressure and velocity fields and the measurements.
+Check the file hashes against the {th-data}/6b20c6962db54981c18bb9d1/download[run record].
 
-=== CFD2
+[[_cfd2]]
+=== CFD2 at Re = 100
 
 [[command-line-cfd2]]
-[source,sh]
-----
-mpirun -np 4 feelpp_toolbox_fluid --case "github:{path:toolboxes/fluid/TurekHron}" --case.config-file cfd2.cfg
-----
+The shipped CFG selects Newton iteration and a direct LU solve.
+There is no verified CFD2 launcher entry for this study.
+Use the paired JSON files below when preparing a run. Keep both `json.filename` lines in the CFG.
 
-++++
-<button class="btn" data-clipboard-target="#command-line-cfd2">
-Copy command line to clipboard
-</button>
-++++
-
-=== CFD3
+[[_cfd3]]
+=== CFD3 during start-up
 
 [[command-line-cfd3]]
-[source,sh]
+[source,bash,role=wrap]
 ----
-mpirun -np 4 feelpp_toolbox_fluid --case "github:{path:toolboxes/fluid/TurekHron}" --case.config-file cfd3.cfg
+fpp run fluid cfd3-start
 ----
 
-++++
-<button class="btn" data-clipboard-target="#command-line-cfd3">
-Copy command line to clipboard
-</button>
-++++
+The launcher shortens the configured 10 s to 0.1 s.
+The job took 60 s with 4 GiB requested.
+The {th-data}/6b20c6962db54981c18bb9db/download[CFD3 start-up archive] contains one EnSight frame at 0.1 s and eleven measurement rows.
+The {th-data}/6b20c6962db54981c18bb9de/download[run record] identifies the final-time override and input hashes.
 
+[[_data_files]]
+=== Input files
 
-== Data files
+[[_cfd1_2]]
+*CFD1* uses {th-input}/cfd1.cfg[cfd1.cfg] and {th-input}/cfd1.json[cfd1.json].
+The `filename` setting selects a single model.
 
-The case data files are available in Github link:{uri-data}/TurekHron/[here]
+[[_cfd2_2]]
+*CFD2* uses {th-input}/cfd2.cfg[cfd2.cfg], {th-input}/cfd2.json[cfd2.json] and {th-input}/cfd3_meshadapt.json[cfd3_meshadapt.json].
 
-=== CFD1
+[[_cfd3_2]]
+*CFD3* uses {th-input}/cfd3.cfg[cfd3.cfg], {th-input}/cfd3.json[cfd3.json] and {th-input}/cfd3_meshadapt.json[cfd3_meshadapt.json].
+All three tests use {th-input}/cfd.geo[cfd.geo].
 
-* link:{uri-data}/TurekHron/cfd1.cfg[CFG file] - [link:{uri-data-edit}/TurekHron/cfd1.cfg[Edit the file]]
-* link:{uri-data}/TurekHron/cfd1.json[JSON file] - [link:{uri-data-edit}/TurekHron/cfd1.json[Edit the file]]
+[[_results]]
+== Compare the forces
 
-=== CFD2
-
-* link:{uri-data}/TurekHron/cfd2.cfg[CFG file] - [link:{uri-data-edit}/TurekHron/cfd2.cfg[Edit the file]]
-* link:{uri-data}/TurekHron/cfd2.json[JSON file] - [link:{uri-data-edit}/TurekHron/cfd2.json[Edit the file]]
-
-=== CFD3
-
-* link:{uri-data}/TurekHron/cfd3.cfg[CFG file] - [link:{uri-data-edit}/TurekHron/cfd3.cfg[Edit the file]]
-* link:{uri-data}/TurekHron/cfd3.json[JSON file] - [link:{uri-data-edit}/TurekHron/cfd3.json[Edit the file]]
-
-
-== Results
-
-Here are results from the different cases studied in this benchmark.
-
-=== CFD1
-
-[cols="1,1,1,1,1", options="header"]
-.Results for CFD1
-|===
-|stem:[\mathbf{N_{geo}}]|stem:[\mathbf{N_{elt}}] |stem:[\mathbf{N_{dof}}]|Drag|Lift
-3+^.^|Reference <<TurekHron>> |14.29|1.119
-|1|9874|45533 (stem:[P_2/P_1])|14.217|1.116
-|1|38094|173608 (stem:[P_2/P_1])|14.253|1.120
-|1|59586|270867 (stem:[P_2/P_1])|14.262|1.119
-|2|7026|78758 (stem:[P_3/P_2])|14.263|1.121
-|2|59650|660518 (stem:[P_3/P_2])|14.278|1.119
-|3|7026|146057 (stem:[P_4/P_3])|14.270|1.120
-|3|59650|1228831 (stem:[P_4/P_3])|14.280|1.119
-|===
-
-All the files used  for this case can be found in this https://github.com/feelpp/feelpp/tree/develop/toolboxes/solid/TurekHron[rep] [https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd.geo[geo file], https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd1.cfg[config file], https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd1.json[json file]]
-
-=== CFD2
-
-[cols="1,1,1,1,1", options="header"]
-.Results for CFD2
-|===
-|stem:[\mathbf{N_{geo}}]|stem:[\mathbf{N_{elt}}] |stem:[\mathbf{N_{dof}}]|Drag|Lift
-3+^.^|Reference <<TurekHron>> |136.7|10.53
-|1|7020|32510 (stem:[P_2/P_1])|135.33|10.364
-|1|38094|173608 (stem:[P_2/P_1])|136.39|10.537
-|1|59586|270867 (stem:[P_2/P_1])|136.49|10.531
-|2|7026|78758 (stem:[P_3/P_2])|136.67|10.548
-|2|59650|660518 (stem:[P_3/P_2])|136.66|10.532
-|3|7026|146057 (stem:[P_4/P_3])|136.65|10.539
-|3|59650|1228831 (stem:[P_4/P_3])|136.66|10.533
-|===
-
-All the files used  for this case can be found in this https://github.com/feelpp/feelpp/tree/develop/toolboxes/solid/TurekHron[rep] [https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd.geo[geo file], https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd2.cfg[config file], https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd2.json[json file]]
-
-=== CFD3
-
-As CFD3 is time-dependent ( from BDF use ), results will be expressed as
+[[_outputs]]
+The xref:manual.adoc#_post_processing[force measure] integrates the traction over the cylinder and bar together (`wall2`).
+With the xref:theory.adoc#flow-observables[outward fluid normal], `drag_wall2` and `lift_wall2` give the load on the fluid.
+Reverse both signs to obtain the force on the obstacle,
 
 [stem]
 ++++
-mean ± amplitude [frequency]
+(F_D,F_L)=-\int_{\mathrm{wall2}}\boldsymbol{\sigma}\,\boldsymbol n_f\,\mathrm{d}s.
 ++++
 
-where
+Here stem:[\boldsymbol{\sigma}] is the fluid stress and stem:[\boldsymbol n_f] the outward unit normal.
+Drag and lift are forces per unit depth in N/m.
 
-* mean is the average of the min and max values at the last period of oscillations.
+[[_cfd1_3]]
+=== CFD1 · Force and pressure checks
 
-[stem]
-++++
-mean=\frac{1}{2}(max+min)
-++++
+The prescribed inlet gives an exact inflow per unit depth of 0.082 m²/s.
+The obstacle forces depend on the computed wake, so the comparison uses the published Turek–Hron loads.
 
-* amplitude is the difference of the max and the min at the last oscillation.
-
-[stem]
-++++
-amplitude=\frac{1}{2}(max-min)
-++++
-
-* frequency can be obtain by Fourier analysis on periodic data and retrieve the lowest frequency or by the following formula, if we know the period time T.
-
-[stem]
-++++
-frequency=\frac{1}{T}
-++++
-
-[cols="1,1,1,1,1,1,1", options="header"]
-.Results for CFD3
+[cols="2,2,2,2",options="header",role="striped compact"]
 |===
-|stem:[\mathbf{\Delta t}]|stem:[\mathbf{N_{geo}}]|stem:[\mathbf{N_{elt}}]|stem:[\mathbf{N_{dof}}]|stem:[\mathbf{N_{bdf}}]|Drag|Lift
-|0.005 4+^.^|Reference <<TurekHron>> |439.45 ± 5.6183[4.3956]|−11.893 ± 437.81[4.3956]
+|Component |CSV |Obstacle |{th-paper}[Table 5]
+
+|Drag |−14.21155 |14.21155 |14.29
+|Lift |−1.11944 |1.11944 |1.119
 |===
 
+For dimensionless coefficients, divide the obstacle loads by stem:[\rho U^2 D/2=2] N/m.
+Using the mean inlet speed of 0.20 m/s gives stem:[C_D=7.106] and stem:[C_L=0.560].
 
-|===
-.3+|0.01|1|8042|37514 (stem:[P_2/P_1])|2|437.47 ± 5.3750[4.3457]|-9.786 ± 437.54[4.3457]
-|2|2334|26706 (stem:[P_3/P_2])|2|439.27 ± 5.1620[4.3457]|-8.887 ± 429.06[4.3457]
-|2|7970|89790 (stem:[P_2/P_2])|2|439.56 ± 5.2335[4.3457]|-11.719 ± 425.81[4.3457]
-|===
+The xref:attachment$TurekHron/cfd1.csv[original CSV] also gives the pressures at B (0.15, 0.20) m and A (0.60, 0.20) m.
+Their difference stem:[p_B-p_A=130.16] Pa spans the obstacle.
+The xref:manual.adoc#fluid-cfd1[two signed force checks] pass the model tolerance.
 
+[[_cfd2_3]]
+=== CFD2 · Steady targets
 
-|===
-.6+|0.005|1|3509|39843stem:[(P_3/P_2)]|2|438.24 ± 5.5375[4.3945]|-11.024 ± 433.90[4.3945]
-|1|8042|90582 (stem:[P_3/P_2])|2|439.25 ± 5.6130[4.3945]|-10.988 ± 437.70[4.3945]
-|2|2334|26706 (stem:[P_3/P_2])|2|439.49 ± 5.5985[4.3945]|-10.534 ± 441.02[4.3945]
-|2|7970|89790 (stem:[P_3/P_2])|2|439.71 ± 5.6410[4.3945]|-11.375 ± 438.37[4.3945]
-|3|3499|73440 (stem:[P_4/P_3])|3|439.93 ± 5.8072[4.3945]|-14.511 ± 440.96[4.3945]
-|4|2314|78168 (stem:[P_5/P_4])|2|439.66 ± 5.6412[4.3945]|-11.329 ± 438.93[4.3945]
-|===
+{th-paper}[Table 6] gives 136.7 N/m of drag and 10.53 N/m of lift on the obstacle.
+The JSON checkers therefore expect −136.7 and −10.53 N/m.
+These are targets for a future run.
 
-|===
-.3+|0.002|2|7942|89482 (stem:[P_3/P_2)]|2|439.81 ± 5.7370[4.3945]|-13.730 ± 439.30[4.3945]
-|3|2340|49389 (stem:[P_4/P_3])|2|440.03 ± 5.7321[4.3945]|-13.250 ± 439.64[4.3945]
-|3|2334|49266 (stem:[P_4/P_3])|3|440.06 ± 5.7773[4.3945]|-14.092 ± 440.07[4.3945]
-|===
-
-All the files used  for this case can be found in this https://github.com/feelpp/feelpp/tree/develop/toolboxes/solid/TurekHron[rep] [https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd.geo[geo file], https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd3.cfg[config file], https://github.com/feelpp/feelpp/tree/develop/toolboxes/fluid/TurekHron/cfd3.json[json file]].
+[[_cfd3_3]]
+=== CFD3 · Follow the inlet ramp
 
 [[ImageModelingCFDTurekHronResultsCFD3]]
-.Lift and drag forces
-image::TurekHron/TurekHronCFD3resultsLiftDrag.png[alt="TurekHron CFD3 results",align="center"]
+.Signed forces on the fluid during the first ten time steps. The initial state is included.
+image::fluid-cfd3-start.svg[alt="Over 0.1 seconds the signed drag falls to −8.53 N/m while lift rises to 0.0684 N/m.",link=self]
 
+Use the prescribed ramp to compute the mean inlet speed at each sample.
+Subtract the two pressure columns in the xref:attachment$TurekHron/cfd3-start.csv[measurement CSV] to obtain the pressure difference across the obstacle.
 
-== Geometrical Order
+[cols="1,2,2,2",options="header",role="striped compact"]
+|===
+|Time (s) |Mean speed (m/s) |B − A (Pa) |Drag on obstacle (N/m)
 
-NOTE: Add a section on geometrical order.
+|0 |0 |0 |0
+|0.05 |0.003083 |68.486 |3.62571
+|0.10 |0.012312 |150.406 |8.53046
+|===
 
-== Conclusion
+At 0.1 s the instantaneous Reynolds number is only 1.23.
+The force on the obstacle points downstream with a downward lift of 0.06840 N/m.
+The pressure difference already exceeds the CFD1 value, even though the inlet speed is lower. The inlet is still accelerating.
 
-The reference results of <<TurekHron>> have been obtained with a time step stem:[\Delta t=0.05]. When we compare our results, with the same step and stem:[\mathrm{BDF}_2], we observe that they are in accordance with the reference results.
+How much impulse does the obstacle receive in the first 0.10 s?
+Integrate `-drag_wall2` by the trapezoidal rule over all ten intervals of the CSV.
+The downstream impulse per unit depth is 0.38006 N·s/m, giving a mean drag of 3.80063 N/m over the recorded 0.10 s.
+Use the xref:manual.adoc#time-reductions[time integration script] to recover the impulse and the mean pressure difference of 69.88071 Pa over the same window.
+Keep dimensional loads during the ramp because the instantaneous inlet speed vanishes at the first sample.
 
-With a larger stem:[\Delta t], a discrepancy is observed, in particular for the drag force. It can also be seen at the same time step, with a higher order stem:[\mathrm{BDF}_n] ( _e.g._ stem:[\mathrm{BDF}_3] ). This suggests that the couple stem:[\Delta t=0.05] and stem:[\mathrm{BDF}_2] isn't enough accurate.
+[[_geometrical_order]]
+=== What can the mesh comparison establish?
 
+The two CFD3 triangle counts describe the mesh before and after adaptation. Only the adapted mesh was solved.
+To test sensitivity, repeat the same inlet ramp and time step with a finer wall mesh and compare the forces at matching times.
+Keep the field and geometry orders fixed for that comparison.
 
-== Bibliography
+[[_conclusion]]
+The ten time steps cannot establish a shedding frequency.
+A comparison with the periodic benchmark requires full inlet speed and several repeating force cycles, followed by a separate time-step check.
 
-[bibliography]
-.References for this benchmark
-- [[[TurekHron]]] S. Turek and J. Hron, _Proposal for numerical benchmarking of fluid-structure interaction between an elastic object and laminar incompressible flow_, Lecture Notes in Computational Science and Engineering, 2006.
+[[_bibliography]]
+== Sources
 
-- [[[Chabannes]]] Vincent Chabannes, _Vers la simulation numérique des écoulements sanguins_, Équations aux dérivées partielles [math.AP], Universitée de Grenoble, 2013.
+[[TurekHron]]
+The {th-paper}[benchmark proposal by S. Turek and J. Hron] (2006) defines the fixed-obstacle tests in section 4.1. Tables 5 and 6 give the steady targets. Table 7 concerns periodic flow after start-up.
+
+[[Chabannes]]
+The CFD1 and CFD3 CSV files reproduce the original `fluid.measures/values.csv` in the <<_cfd1,steady>> and <<_cfd3,start-up>> archives.

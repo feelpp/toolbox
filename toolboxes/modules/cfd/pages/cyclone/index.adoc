@@ -1,6 +1,9 @@
 = Water in a cyclone
 :page-parent: index.adoc
-:page-tags: case
+:tags: case, vortices
+:page-cards-order: 3
+:page-card-title: Water in a cyclone
+:page-card-label: Case · Mesh comparison
 :page-illustration: cyclone/circulation.png
 :description: Follow the onset of swirl from Re = 1 to 4,000. Compare pressure slices, streamlines and speed on two meshes.
 :stem: latexmath
@@ -63,7 +66,7 @@ image::cyclone/startup.png[alt="Three time steps capture different pressure peak
 At 1.25 s both longer runs are within 0.11% of the steady value of 5.3361 Pa.
 On the sampling ring the 25 ms run gives 6.148 mm/s, close to the steady 6.139 mm/s.
 The early pressure peak is more sensitive to time step, ranging from 18.82 to 22.47 Pa.
-This evidence supports a decaying transient over the observed interval on this mesh.
+The pressure histories suggest a decaying transient over the observed interval on this mesh.
 A finer spatial test, perturbations and longer records would be needed to establish stability.
 
 === Re = 3,000 and 4,000 · Watch the jet enter
@@ -87,6 +90,9 @@ They measure how startup depends on the mesh. They cannot establish a transition
 For an outward normal stem:[\boldsymbol n], define stem:[Q_\mathrm{in}=-\int_{\Gamma_i}\boldsymbol u\cdot\boldsymbol n\,dA] and stem:[Q_\mathrm{out}=\int_{\Gamma_o}\boldsymbol u\cdot\boldsymbol n\,dA].
 The pressure difference stem:[\Delta p=\langle p\rangle_i-\langle p\rangle_o] uses area averages of *static* pressure.
 It includes the effect of acceleration during startup. Computing total pressure loss would also require the kinetic contributions at both ports.
+
+To reproduce the sign convention with xref:manual.adoc#_flow_rate[outward flow meters], negate the inlet reading and keep the outlet reading.
+Average pressure over each port before subtracting. A xref:theory.adoc#flow-observables[point reading] on the axis would sample only the core.
 
 [cols="1,2,2,2,1",options="header"]
 |===
@@ -254,7 +260,6 @@ D_h=\frac{2wb}{w+b},\qquad U=\frac{Q}{wb},\qquad
 
 The xref:case-catalog.adoc#study-cyclone-cyclone[historical input] prescribes stem:[10^{-3}] m³/s.
 At this scale that would give Re ≈ 307,077, far outside the creeping-flow assumption.
-The {cyclone-files}/5b1f9818b0e9570499f66bd3/download[historical scene] is retained for comparison only.
 
 [[_model_toolbox]]
 == Equations and solver settings
@@ -302,7 +307,7 @@ In local coordinates stem:[a=(x-0.0029)/0.0021] and stem:[b_*=(z-0.1296)/0.0044]
 u_y=Q\,r(t)\,\frac{a(1-a)b_*(1-b_*)}{A_\mathrm{profile}}.
 ++++
 
-The denominator `areaProfile` = stem:[2.37383906394\times10^{-7}] m² is the integral of the P1 interpolant of this shape over the retained inlet triangulation.
+The denominator `areaProfile` = stem:[2.37383906394\times10^{-7}] m² is the integral of the P1 interpolant of this shape over the inlet triangulation used for this run.
 Recompute it if the inlet mesh changes. Verify the integrated flux, especially on different Gmsh versions.
 The change of inlet profile and discretization limits comparisons across the two Reynolds ranges.
 

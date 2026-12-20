@@ -457,12 +457,47 @@ Compare one change at a time against the same section profiles and pressure diff
 [[_post_processing]]
 == Post-processing
 
+Choose the xref:theory.adoc#flow-observables[physical quantity] and its support first.
+The same simulation can write a volume field, a separate boundary mesh, a line of probe values and a time series of scalar measurements.
+The examples below use the Fluid namespace `PostProcess.fluid`. Merge the entries under the existing keys in your JSON.
+
+[cols="2,2,3",options="header",role="striped compact"]
+|===
+|Question |Setting under `PostProcess.fluid` |Where to inspect it
+
+|Where is the fast flow or reverse flow?
+|`Exports.fields` and `Exports.expr`
+|Open `fluid.exports/Export.case` in ParaView. Compare a signed velocity component to speed on a xref:spring/index.adoc#_3d_viewer[cut through the volume].
+
+|Where does wall shear change sign?
+|`Exports.fields` with `trace.wall-shear-stress`
+|Open `fluid.exports/Export_trace.case`. Select the wall and a component along it. A speed or stress magnitude loses the sign.
+
+|What is the profile at a section?
+|`Measures.Points` with a segment
+|Plot `fluid.measures/table.<name>.<index>.csv` against the saved coordinate. A row represents a location on this line.
+
+|What crosses a boundary?
+|`Measures.FlowRate` and `Measures.Forces`
+|Check the signed integrals in `fluid.measures/values.csv`. Record the normal direction, units and force convention.
+
+|What is the pressure drop?
+|`Measures.Statistics` with two face means
+|Subtract the outlet mean from the inlet mean at each common time. `pressure_mean` is a domain mean.
+
+|How accurate is the field?
+|`Measures.Norm` and `Checkers.Measures`
+|Use the xref:pipestokes/index.adoc#_results[exact profile] to check the error in the original finite element space.
+|===
+
 [[_exports_for_vizualisation]]
 === Fields and probes
 
 The {fm-create}#L1471-L1485[export registry] includes `velocity`, `pressure`, `vorticity` and partition identifiers (`pid`).
 Moving meshes also have `mesh-displacement` and `alemesh`.
 Boundary quantities `trace.normal-stress` and `trace.wall-shear-stress` belong to the separate trace mesh.
+The {fm-create}#L1488-L1524[initialization code] selects each exporter by its registered fields.
+Request a volume field alongside a custom volume expression. Select a trace field for the boundary exporter, available for geometry order up to two.
 
 [[_measures]]
 The CFD1 {fm-cases}/TurekHron/cfd1.json#L62-L106[post-processing block] includes the following entries.
@@ -520,7 +555,8 @@ See the xref:manual.adoc#fluid-cfd1[measured values] and xref:theory.adoc#_force
 === Check the flow balance
 
 To extend the CFD1 measurements, add this fragment to `PostProcess.fluid.Measures`.
-The archived CFD1 file contains forces and pressure probes only.
+The supplied CFD1 measurements contain forces and pressure probes only.
+The xref:pipestokes/index.adoc#channel-balance[pressure-outlet channel] uses these two meters together with the statistics below.
 
 [source,json]
 ----
@@ -528,6 +564,11 @@ The archived CFD1 file contains forces and pressure probes only.
   "FlowRate": {
     "in": {"markers": "inlet", "direction": "exterior_normal"},
     "out": {"markers": "outlet", "direction": "exterior_normal"}
+  },
+  "Statistics": {
+    "pin":  {"field": "pressure", "markers": "inlet", "type": "mean"},
+    "pout": {"field": "pressure", "markers": "outlet", "type": "mean"},
+    "div":  {"expr": "fluid_div_U:fluid_div_U", "type": "integrate"}
   }
 }
 ----
@@ -536,13 +577,19 @@ The {fm-core}/modelmeasures.cpp#L346-L373[default direction] is `interior_normal
 Set `exterior_normal` on both openings for a negative inflow and positive outflow.
 With impermeable walls, check that `flowrate_in` plus `flowrate_out` is small relative to the incoming flow magnitude.
 
+The {fm-core}/modelmeasuresstatisticsevaluation.hpp#L114-L209[statistics evaluator] reduces in space at a given time.
+Use one kind of entity per statistic, such as faces for the pressure means and volume elements for the divergence integral.
+Choose `mean` for an average or `integrate` for an integral. `min`, `max` and `min-max` describe extrema over the evaluation samples.
+In the xref:attachment$pipestokes/values.csv[channel measurements], `Statistics_pin_mean` and `Statistics_pout_mean` give 50 and 10 Pa.
+The signed volume integral `Statistics_div_integrate` is within stem:[6\times10^{-16}] m²/s of zero.
+
 [IMPORTANT]
 ====
 The {fm-code}/fluidmechanics.hpp#L2506-L2516[measure writer] assigns the L² norm to both `velocity_divergence_sum` and `velocity_divergence_normL2` in this release.
 Use the named fluxes for a signed balance. Use the norm to monitor departures from incompressibility over the domain.
 ====
 
-.Why does the archived velocity give a slightly different flux?
+.Why does the exported velocity give a slightly different flux?
 [%collapsible]
 ====
 The CFD1 EnSight file stores velocities at the vertices of linear triangles.
@@ -556,9 +603,56 @@ Use `FlowRate` on the finite element field when checking conservation. The expor
 [[_export_user_functions]]
 === Export a derived field
 
-Add expressions under `PostProcess.fluid.Exports.expr`.
-The {fm-cases}/TurekHron/cfd3_meshadapt.json#L54-L65[adaptation file] exports the distance to the obstacle as `d2r_wall2` and also its normalized value.
-Inspect the distance field and mesh together before comparing forces after remeshing.
+[[field-representation]]
+The xref:attachment$pipestokes/straight-channel.zip[straight-channel package] contains the following `Exports` entry in `channel-pressure/channel.json`.
+The symbol after the colon declares the dependency of the expression.
+
+[source,json]
+----
+{
+  "Exports": {
+    "fields": [
+      "velocity", "pressure", "vorticity",
+      "trace.normal-stress", "trace.wall-shear-stress"
+    ],
+    "expr": {
+      "speed": {
+        "expr": "fluid_U_magnitude:fluid_U_magnitude",
+        "representation": "nodal"
+      }
+    }
+  }
+}
+----
+
+The {fm-repo}/feelpp/feel/feeldiscr/exportfieldset.hpp#L621-L666[exporter interpolates] the expression.
+`nodal` uses the continuous output space. `element` stores a constant per element. Neither setting requests an xref:theory.adoc#field-transfer[orthogonal projection].
+The {fm-code}/fluidmechanics.hpp#L1778-L1807[Fluid field definitions] compute vorticity from the velocity curl and the boundary vectors from the stress tensor.
+
+.One pressure-outlet calculation, two representations. The centreline is fastest and the signed vorticity changes sign there.
+image::pipestokes/channel-fields.png[Speed at vertices and signed vorticity per triangle in the straight channel,width=720]
+
+. Open `Export.case`. Select the point array `fluid.expr.speed` in m/s, then the cell array `fluid.vorticity` in s⁻¹. Use a colour range symmetric about zero for the planar curl. In 3D select a curl component or its norm.
+. Open `Export_trace.case` alongside it. Inspect the element vectors `fluid.trace.normal_stress` for the full traction and `fluid.trace.wall_shear_stress` for the tangential part. The EnSight array names use underscores where the JSON field names have hyphens.
+. On each horizontal wall select the x component. Both walls exert −4 Pa on the fluid in this example. The signed load and the zero velocity at the wall are consistent because shear depends on the velocity gradient.
+
+Run `python check_fields.py --plot` in the extracted directory to check the 660 vertex values, 1,198 cell values, four boundary parts and xref:attachment$pipestokes/table.midline.0.csv[101 probe locations].
+The package lists the required Python modules. Use `python check_fields.py feelppdb` to check a fresh run.
+
+For a mesh diagnostic, the {fm-cases}/TurekHron/cfd3_meshadapt.json#L54-L65[CFD3 adaptation file] exports the distance to the obstacle as `d2r_wall2` and also its normalized value.
+Inspect distance and mesh together before comparing forces across a remeshing event.
+
+[[time-reductions]]
+=== From spatial measurements to time statistics
+
+Check the {fm-code}/fluidmechanics.hpp#L2443-L2454[measurement and export calls] separately.
+`exporter.freq` controls the cadence of saved fields. Read the actual times in `values.csv` and the EnSight time set before deciding which samples can be compared.
+The xref:manual.adoc#fluid-cfd3-start[CFD3 start-up] contains 11 scalar observations and one stored field. Only the scalar history supports time statistics here.
+
+Download xref:attachment$TurekHron/cfd3-start.csv[cfd3-start.csv] and xref:attachment$TurekHron/flow_history.py[flow_history.py].
+Run `python3 flow_history.py cfd3-start.csv` to check the start-up interval, form stem:[p_B-p_A] at each timestamp and compute the xref:theory.adoc#flow-time-statistics[time integrals and means].
+The pressure signal has a mean of 69.88071 Pa over the first 0.10 s. Reversing the signed fluid drag gives a downstream impulse on the obstacle of 0.38006 N·s/m.
+Use the xref:stokes_boundary_layer/index.adoc[oscillating plate] to study amplitude and lag over complete cycles.
 
 [[_run_simulation]]
 == Run and check the case

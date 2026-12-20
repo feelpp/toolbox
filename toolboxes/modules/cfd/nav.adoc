@@ -6,7 +6,17 @@
 *** xref:theory-turbulence.adoc[Turbulence]
 *** xref:fluid.adoc[Command]
 *** xref:case-catalog.adoc[All inputs]
-// Each study supplies its own links when present in this edition.
-include::partial$nav/stokes-layer.adoc[opts=optional]
-include::partial$nav/lid-driven-cavity.adoc[opts=optional]
-include::partial$nav/backward-facing-steps.adoc[opts=optional]
+** Walls and ducts
+*** xref:stokes_boundary_layer/index.adoc[Oscillating plate]
+*** xref:pipestokes/index.adoc[Straight channel]
+*** xref:spring/index.adoc[Helical tube]
+** Recirculation and swirl
+*** xref:lid-driven-cavity/index.adoc[Lid-driven cavity]
+*** xref:backwardstep/index.adoc[Backward-facing steps]
+**** xref:laminar_isothermal_backward_facing_step/index.adoc[Isothermal step]
+**** xref:backwardstep/elman.adoc[Planar channel and square duct]
+*** xref:cyclone/index.adoc[Water in a cyclone]
+** Cylinder benchmarks
+*** xref:TurekHron/index.adoc[Cylinder and bar]
+**** xref:flow_past_cylinder/index.adoc[Compare the inputs]
+*** xref:oscillating_cylinder/index.adoc[Oscillating cylinder]

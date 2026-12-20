@@ -30,6 +30,12 @@ Antora publishes the manifest and its inputs at the same relative paths.
 After deployment, verify `fpp list --online` and the command without
 `--catalog`. A successful preview checks the launch plan only.
 
+## Replay a Fluid study
+
+Use the [CFD verification guide](cfd-replay.md) to check the release inputs, cache
+the public reference files by ID and compare new solver output at the recorded
+coordinates and times. The default checks do not submit jobs.
+
 ## Check the coefficient form PDE studies
 
 The CFPDE gallery links 23 studies to the input inventory. Keep each card,
