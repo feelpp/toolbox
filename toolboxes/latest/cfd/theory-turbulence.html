@@ -568,7 +568,7 @@ MathJax.Hub.Config({
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="index.html" class="xref page">← CFD gallery</a> · <a href="theory.html" class="xref page">Laminar flow</a> · <a href="manual.html#release-case" class="xref page">Fluid inputs</a> · <a href="cyclone/index.html" class="xref page">Cyclone geometry</a></p>
+<p><a href="index.html" class="xref page">← CFD gallery</a> · <a href="theory.html" class="xref page">Laminar flow</a> · <a href="manual.html#release-case" class="xref page">Fluid inputs</a> · <a href="cyclone/index.html#turbulence" class="xref page">Cyclone study</a></p>
 </div>
 <div class="paragraph lead">
 <p>When a flow fluctuates, the mean velocity alone cannot tell us how much momentum crosses a surface.
@@ -818,7 +818,8 @@ The <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelm
 <p>Both runs stopped during initialization at an inlet Reynolds number of 3,000.
 The error reported a missing <code>turbulent-dynamic-viscosity</code> material property.
 In the tagged source the <a href="https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/fluid/fluidmechanicscreate.cpp#L1853-L1863">initialization block</a> starts under <code>#if 0</code>.
-The separate start-up calculations used molecular viscosity alone. They provide no validation of either closure.</p>
+The <a href="cyclone/index.html#turbulence" class="xref page">cyclone runs</a> use molecular viscosity alone.
+Their short transients show startup and mesh sensitivity. They provide no validation of either closure.</p>
 </div>
 <link rel="stylesheet" href="_attachments/guide.css">
 </div>

@@ -609,7 +609,42 @@ The launcher checks the inputs before submission. Use a directory visible from t
 <h2 id="_cfd"><a class="anchor" href="#_cfd"></a>2. CFD</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>2.1. Oscillating plate</h3>
+<h3 id="_water_in_a_cyclone"><a class="anchor" href="#_water_in_a_cyclone"></a>2.1. Water in a cyclone</h3>
+<div class="paragraph">
+<p>Start with <a href="cfd/cyclone/index.html" class="xref page">the cyclone flow explorer</a>.
+Each Reynolds number has a wall-adapted run and a run on the initial mesh with the <code>-base</code> suffix.
+The Stokes control uses the initial mesh at Re = 1.
+The three additional startup runs at Re = 100 use time steps of 10, 25 and 50 ms respectively.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cyclone-stokes
+fpp run fluid cyclone-1-base
+fpp run fluid cyclone-1
+fpp run fluid cyclone-10-base
+fpp run fluid cyclone-10
+fpp run fluid cyclone-100-base
+fpp run fluid cyclone-100
+fpp run fluid cyclone-100-start
+fpp run fluid cyclone-100-long
+fpp run fluid cyclone-100-wide</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>At Re = 3,000 and 4,000 the two meshes show how strongly the first 8 ms depend on resolution.
+These runs use the molecular viscosity of water alone.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">fpp run fluid cyclone-3000-base
+fpp run fluid cyclone-3000
+fpp run fluid cyclone-4000-base
+fpp run fluid cyclone-4000</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_oscillating_plate"><a class="anchor" href="#_oscillating_plate"></a>2.2. Oscillating plate</h3>
 <div class="paragraph">
 <p>Compare the five velocity probes in the <a href="cfd/stokes_boundary_layer/index.html" class="xref page">Stokes boundary layer</a>.
 The baseline uses 80 steps per period. Try 40 or 160 steps, then keep 80 steps and double the number of vertical mesh intervals.
@@ -627,7 +662,7 @@ fpp run fluid stokes-wall-8</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_lid_driven_cavity"><a class="anchor" href="#_lid_driven_cavity"></a>2.2. Lid-driven cavity</h3>
+<h3 id="_lid_driven_cavity"><a class="anchor" href="#_lid_driven_cavity"></a>2.3. Lid-driven cavity</h3>
 <div class="paragraph">
 <p>Explore the <a href="cfd/lid-driven-cavity/index.html" class="xref page">lid-driven cavity</a> in a square and a cube.
 Compare the steady runs at a Reynolds number of 1,000 first.
@@ -669,7 +704,7 @@ fpp run fluid cavity-start-3d-fine</code></pre>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>2.3. Backward-facing step</h3>
+<h3 id="_backward_facing_step"><a class="anchor" href="#_backward_facing_step"></a>2.4. Backward-facing step</h3>
 <div class="paragraph">
 <p>Start with the <a href="cfd/laminar_isothermal_backward_facing_step/index.html" class="xref page">velocity profiles</a> at a Reynolds number of 389 on two structured meshes.
 The two adapted variants keep the same physics and refine the wall and step at import.
