@@ -4,23 +4,40 @@
 :page-cards-order: 2
 :page-card-title: Oscillating cylinder
 :page-card-label: Benchmark · Wall mesh check
-:page-illustration: oscillating_cylinder/motion.svg
-:description: Compare three moving wall meshes over two cycles. The interior deformation still needs the starting clearances.
+:page-illustration: oscillating_cylinder/wall-meshes.png
+:description: Follow the wall through two cycles. Compare triangle angles and the gap to a perfect circle on three meshes.
 :stem: latexmath
 :motion-source: https://github.com/feelpp/toolbox/blob/6cafe741c7dde1308fc23c6badc380a1523cbcd3/toolboxes/modules/cfd/pages/oscillating_cylinder/index.adoc
 
 xref:index.adoc[← CFD gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:case-catalog.adoc[All inputs]
 
 [.lead]
-When a cylinder returns to its starting position, does the mesh recover its original quality?
-The cylinder travels one diameter on either side of its initial position every 50 ms.
-This benchmark prescribes every wall position. It checks the mesh alone, without computing fluid forces or solving a rigid-body equation.
+How well does a triangular mesh follow a circular wall as it moves?
+The cylinder travels one diameter to either side of its starting position every 50 ms.
+Refining the wall from 160 to 2,560 triangles reduces the largest gap to the circle from *1.921 to 0.120 mm*. The minimum angle changes by less than 0.18°.
 
 [[_introduction]]
 The NAFEMS collection lists the oscillating cylinder as a benchmark cite:nafemsR0123[].
 The dimensions and motion below come from the {motion-source}[original Feel++ specification].
-The <<wall-check,wall check>> follows three triangulated surfaces through two cycles.
-The volume mesh and its angle history remain to be verified.
+The <<wall-check,wall measurements>> check the prescribed motion of the surface.
+The <<_output,interior mesh>> still needs a separate deformation test. No fluid forces or rigid-body equations enter this calculation.
+
+[#fields]
+== Follow the wall through two cycles
+
+Press *Play*, move the slider or select a time on the displacement curve. Each mesh has 81 samples.
+At 12.50 ms the wall is 200 mm from its starting axis in the positive stem:[y] direction. At 37.50 ms it reaches the opposite extreme.
+The grey outlines mark these two limits and the initial position.
+
+++++
+<div style="container-type:inline-size"><iframe src="../_attachments/oscillating_cylinder/index.html" title="Oscillating wall with a time slider and three surface meshes" loading="lazy" style="border:0;width:100%;height:690px;height:clamp(532px,calc(385px + 42cqw),690px)"></iframe></div>
+++++
+
+xref:attachment$oscillating_cylinder/index.html[Open the viewer] · xref:attachment$oscillating_cylinder/wall-quality.csv[Wall measurements (CSV)] · xref:attachment$oscillating_cylinder/wall-meshes.json[Reference triangles (JSON)]
+
+Choose *Top view* to see the vertices around the circumference. Change the number of sectors and layers at a fixed time.
+The slider moves the same triangles that the Python check measures. The height and horizontal distances share one scale in 3D.
+If WebGL is unavailable, the top view still follows the sampled displacement.
 
 [[_objectives]]
 == Measure the effect of repeated motion
@@ -84,7 +101,7 @@ There is no matching `fpp` entry for this cylinder.
 Check the exported coordinates before using the moving channel as a starting point.
 In a two-step test with the 0.112.0 Fluid package, the prescribed displacement reached the ALE boundary field on both walls.
 At 0.02 s its largest magnitude was 0.015666 in mesh units, yet the computed mesh displacement was zero.
-The surface test below applies the prescribed motion directly and does not exercise the ALE extension.
+The wall check applies the prescribed motion directly and does not exercise the ALE extension.
 ====
 
 [[wall-check]]
@@ -97,6 +114,9 @@ At every step it translates the original vertices by the prescribed displacement
 The xref:attachment$oscillating_cylinder/wall-quality.csv[wall measurements (CSV)] cover 81 instants from 0 to 0.10 s at 1.25 ms intervals for each mesh.
 Every face kept its orientation. At both complete cycles every vertex returned within 10⁻¹² m of its initial position.
 
+.The three meshes at rest. The gap is the distance from a chord midpoint to the circle.
+image::oscillating_cylinder/wall-meshes.png[alt="The three cylinder surfaces with 160, 640 and 2560 triangles. The maximum gap drops from 1.921 to 0.482 to 0.120 millimetres.",link=self]
+
 [cols="3,2,2,2",options="header",role="striped compact"]
 |===
 |Sectors × layers |Triangles |Min. angle |Gap (mm)
@@ -106,16 +126,39 @@ Every face kept its orientation. At both complete cycles every vertex returned w
 |64 × 20 |2,560 |44.461° |0.120
 |===
 
-The angle remains constant during each run. The gap measures how far a flat face falls inside the circular wall at the chord midpoint.
-For radius stem:[R] and stem:[N] sectors the exact gap is stem:[R(1-\cos(\pi/N))].
-Doubling the resolution roughly quarters this error, even though the angle changes very little.
+=== Compare the samples with the geometric reference
 
-Download xref:attachment$oscillating_cylinder/check-wall.py[the wall check] and run it with Python 3.10 or later using only the standard library.
+Let stem:[R=0.10] m be the radius and stem:[H=0.20] m the height.
+With stem:[N] sectors and stem:[L] layers, each triangle has perpendicular sides of length stem:[c=2R\sin(\pi/N)] and stem:[h=H/L].
+The smallest angle stem:[\alpha_{\min}] and the largest chord gap stem:[g] follow directly from the geometry.
+
+[stem]
+++++
+\alpha_{\min}=\arctan\!\left(\frac{\min(c,h)}{\max(c,h)}\right),
+\qquad g=R\left(1-\cos\frac{\pi}{N}\right).
+++++
+
+.Lines show the exact displacement and angles. Markers show the sampled displacement and measured minima. Labels give sectors × layers. The first cycle is shaded.
+image::oscillating_cylinder/wall-history.png[alt="Displacement oscillates between plus and minus 200 mm twice in 100 ms. The three angle traces stay flat at 44.288, 44.426 and 44.461 degrees.",link=self]
+
+Translation preserves edge lengths. Each angle trace is therefore horizontal, including at the four turning points.
+At 50 and 100 ms the change in minimum angle over the preceding cycle is zero to the precision of the CSV.
+Doubling both counts nearly preserves the triangle aspect ratio while cutting stem:[g] by a factor of about four.
+Use the gap to assess geometric resolution and the angle to detect distortion.
+
+=== Reproduce the wall check
+
+Download xref:attachment$oscillating_cylinder/check-wall.py[the Python check] and run it in an empty directory with Python 3.10 or later. These two commands use only the standard library.
 
 [source,bash,role=wrap]
 ----
 python3 check-wall.py > wall-quality.csv
+python3 check-wall.py --meshes > wall-meshes.json
 ----
+
+The JSON stores the vertices in metres and the triangle connectivity once per mesh.
+The viewer adds the CSV column `delta_y_m` to the initial stem:[y] coordinates at each instant. It never accumulates increments.
+To regenerate the two figures, save xref:attachment$oscillating_cylinder/plot-wall.py[the plotting script] in the same directory and run `python3 plot-wall.py` with NumPy and Matplotlib installed.
 
 [[_output]]
 == What remains to check in the volume
