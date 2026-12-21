@@ -11,6 +11,7 @@ import math
 import unittest
 from xml.etree import ElementTree
 
+from plot_physics import LOCK, RECIPES, fingerprints
 from sources import MODULES
 
 STUDIES = {
@@ -37,6 +38,25 @@ def rows(key, name=None):
 
 
 class PhysicsStudies(unittest.TestCase):
+    def test_verified_assets(self) -> None:
+        """A recipe or output change requires a fresh comparison with the archives."""
+        self.assertEqual(fingerprints(MODULES), json.loads(LOCK.read_bytes()))
+        plans = json.loads(RECIPES.read_bytes())
+        self.assertEqual(set(plans), set(STUDIES))
+        for key, (module, topic) in STUDIES.items():
+            spec = plans[key]
+            self.assertEqual((spec["module"], spec["topic"]), (module, topic))
+            run = json.loads((directory(key) / f"{key}.json").read_bytes())[key]
+            self.assertEqual(spec["title"], run["title"])
+            for name in ("scene", "archive"):
+                for attr in ("file_id", "sha256"):
+                    self.assertEqual(spec[name][attr], run[name][attr])
+            for name in ("components", "steady"):
+                self.assertEqual(spec.get(name), run.get(name))
+            if "samples" in run:
+                for attr in ("axis", "curves"):
+                    self.assertEqual(spec["samples"][attr], run["samples"][attr])
+
     def test_links_and_indexes(self):
         for key, (module, slug) in STUDIES.items():
             with self.subTest(key=key):

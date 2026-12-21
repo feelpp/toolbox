@@ -1,0 +1,750 @@
+{
+  "solid-le10": {
+    "module": "csm",
+    "topic": "NAFEMS-le10",
+    "title": "LE10 · equilibrium",
+    "archive": {
+      "file_id": "6b20f6df2db54981c18bba75",
+      "sha256": "5797084101ac719c8acb504e17ca425bc181cca581c3ffae9b07d8fcd3f9e004"
+    },
+    "scene": {
+      "file_id": "6b20f6df2db54981c18bba7b",
+      "sha256": "bbe0527bfbb6b61baae9496f22123196c9fdec8079adb635333036fec3588523"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "component": "norm",
+          "name": "Displacement",
+          "scale": 1000,
+          "source": "solid.displacement",
+          "unit": "mm"
+        },
+        {
+          "association": "cell",
+          "name": "von Mises criterion",
+          "scale": 1e-06,
+          "source": "solid.von_mises_criterion",
+          "unit": "MPa"
+        }
+      ],
+      "time": 0.0,
+      "title": "NAFEMS LE10  ·  Thick plate",
+      "warp": {
+        "factor": 500,
+        "source": "solid.displacement"
+      }
+    },
+    "steady": true,
+    "components": [
+      {
+        "name": "Vertical displacement",
+        "component": 1,
+        "scale": 1000,
+        "unit": "mm"
+      }
+    ]
+  },
+  "cantilever-2d": {
+    "module": "csm",
+    "topic": "cantilever",
+    "title": "Quickstart · distributed load",
+    "archive": {
+      "file_id": "6b20ea082db54981c18bba37",
+      "sha256": "6bd1038bd69880c56ec4dfb321549338aa0b63e03c4c6bf93a5cc8b09e01e7e4"
+    },
+    "scene": {
+      "file_id": "6b20ea082db54981c18bba3d",
+      "sha256": "72aea079edbdc6e2fc65478e4baa2db154ee817aecf57cc5060f526afb6928a8"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "component": 1,
+          "name": "Vertical displacement",
+          "scale": 1000,
+          "source": "u",
+          "unit": "mm"
+        },
+        {
+          "association": "point",
+          "component": 0,
+          "name": "Horizontal displacement",
+          "scale": 1000,
+          "source": "u",
+          "unit": "mm"
+        }
+      ],
+      "title": "Plane strain under a uniform body force",
+      "warp": {
+        "factor": 8,
+        "source": "u"
+      }
+    },
+    "components": [
+      {
+        "name": "Displacement magnitude",
+        "component": "norm",
+        "scale": 1000,
+        "unit": "mm"
+      }
+    ]
+  },
+  "solid-cantilever": {
+    "module": "csm",
+    "topic": "cantilever",
+    "title": "Solid · end traction",
+    "archive": {
+      "file_id": "6b1fff6c2db54981c18bb9b1",
+      "sha256": "38c20ac77cb2c35bbb5445263caa076d79b8b2dde8ed6ff7bb89176fdea266c7"
+    },
+    "scene": {
+      "file_id": "6b20c6952db54981c18bb9ba",
+      "sha256": "229c9e464eea4cecd1e64a48b2e34f95839887b38e93b147ec4832e0eed92538"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "component": 1,
+          "name": "Vertical displacement",
+          "scale": 1000,
+          "source": "solid.displacement",
+          "unit": "mm"
+        },
+        {
+          "association": "cell",
+          "name": "von Mises stress",
+          "scale": 1e-06,
+          "source": "solid.von_mises_criterion",
+          "unit": "MPa"
+        },
+        {
+          "association": "cell",
+          "name": "Tresca stress",
+          "scale": 1e-06,
+          "source": "solid.tresca_criterion",
+          "unit": "MPa"
+        }
+      ],
+      "title": "Cantilever bending",
+      "warp": {
+        "factor": 75,
+        "source": "solid.displacement"
+      }
+    },
+    "components": [
+      {
+        "name": "Displacement magnitude",
+        "component": "norm",
+        "scale": 1000,
+        "unit": "mm"
+      }
+    ]
+  },
+  "solid-pendulum-2d": {
+    "module": "csm",
+    "topic": "pendulum2D",
+    "title": "Plane pendulum · final field",
+    "archive": {
+      "file_id": "6b20f6df2db54981c18bba84",
+      "sha256": "ce32dd5f675d94cabff16a55256e0aa34753d3d4076b5ca59d71dcb8d5162a56"
+    },
+    "scene": {
+      "file_id": "6b20f6df2db54981c18bba8a",
+      "sha256": "f74eb899d45843c48932be6a1825e9757e267caba55064a4db900da3f4dab216"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "component": "norm",
+          "name": "Displacement",
+          "scale": 1000,
+          "source": "solid.displacement",
+          "unit": "mm"
+        },
+        {
+          "association": "cell",
+          "name": "von Mises criterion",
+          "scale": 1e-06,
+          "source": "solid.von_mises_criterion",
+          "unit": "MPa"
+        }
+      ],
+      "time": 10.0,
+      "title": "Elastic pendulum  ·  Two dimensions",
+      "warp": {
+        "factor": 1,
+        "source": "solid.displacement"
+      }
+    },
+    "components": [
+      {
+        "name": "Vertical displacement",
+        "component": 1,
+        "scale": 1000,
+        "unit": "mm"
+      }
+    ],
+    "samples": {
+      "axis": "time",
+      "curves": [
+        {
+          "column": "peak_mm",
+          "label": "Spatial maximum (mm)"
+        },
+        {
+          "column": "mean_mm",
+          "label": "Spatial mean (mm)"
+        },
+        {
+          "column": "volume_change",
+          "label": "Relative volume change"
+        }
+      ]
+    },
+    "tables": {
+      "solid-pendulum-2d": {
+        "kind": "recorded",
+        "axis": "time",
+        "specs": [
+          {
+            "member": "solid.measures/values.csv",
+            "coordinate": "time",
+            "columns": {
+              "peak_mm": "Statistics_displacement_max",
+              "mean_mm": "Statistics_displacement_mean",
+              "volume_change": "volume_variation"
+            },
+            "scale": {
+              "peak_mm": 1000,
+              "mean_mm": 1000
+            }
+          }
+        ]
+      }
+    }
+  },
+  "solid-pendulum-3d-start": {
+    "module": "csm",
+    "topic": "pendulum3D",
+    "title": "Prism · last startup field",
+    "archive": {
+      "file_id": "6b20f6e02db54981c18bba93",
+      "sha256": "8dfce55f1cb43e39be929f2e43e05b29232687d0b849cfd78dc65f44958d54c0"
+    },
+    "scene": {
+      "file_id": "6b20f6e02db54981c18bba99",
+      "sha256": "0bfdd9e10ca74ffde973e2a1cf29fe4cdc1c45a4c9a7f4091d30c076028abf03"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "component": "norm",
+          "name": "Displacement",
+          "scale": 1000,
+          "source": "solid.displacement",
+          "unit": "mm"
+        },
+        {
+          "association": "cell",
+          "name": "von Mises criterion",
+          "scale": 1e-06,
+          "source": "solid.von_mises_criterion",
+          "unit": "MPa"
+        }
+      ],
+      "time": 0.03,
+      "title": "Elastic pendulum  ·  3D startup",
+      "warp": {
+        "factor": 1,
+        "source": "solid.displacement"
+      }
+    },
+    "components": [
+      {
+        "name": "Vertical displacement",
+        "component": 1,
+        "scale": 1000,
+        "unit": "mm"
+      }
+    ],
+    "samples": {
+      "axis": "time",
+      "curves": [
+        {
+          "column": "peak_mm",
+          "label": "Spatial maximum (mm)"
+        },
+        {
+          "column": "mean_mm",
+          "label": "Spatial mean (mm)"
+        },
+        {
+          "column": "volume_change",
+          "label": "Relative volume change"
+        }
+      ]
+    },
+    "tables": {
+      "solid-pendulum-3d-start": {
+        "kind": "recorded",
+        "axis": "time",
+        "specs": [
+          {
+            "member": "solid.measures/values.csv",
+            "coordinate": "time",
+            "columns": {
+              "peak_mm": "Statistics_displacement_max",
+              "mean_mm": "Statistics_displacement_mean",
+              "volume_change": "volume_variation"
+            },
+            "scale": {
+              "peak_mm": 1000,
+              "mean_mm": 1000
+            }
+          }
+        ]
+      }
+    }
+  },
+  "electric-quarter-turn": {
+    "module": "electric",
+    "topic": "quarterturn",
+    "title": "Quarter-turn conductor",
+    "archive": {
+      "file_id": "6b20c6982db54981c18bba11",
+      "sha256": "11f6ced18bccf7817ecf15a551f3db2ab1292d0d5f444e9409083ffa9c608442"
+    },
+    "scene": {
+      "file_id": "6b20c6982db54981c18bba17",
+      "sha256": "737a5b4a68a47720e0ec879db6a69ba271b6bf4e81e8be4ad29ac0811b96f1eb"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "name": "Electric potential",
+          "source": "electric.electric_potential",
+          "unit": "V"
+        },
+        {
+          "association": "cell",
+          "component": "norm",
+          "name": "Electric field magnitude",
+          "source": "electric.electric_field",
+          "unit": "V/m"
+        }
+      ],
+      "title": "Electric quarter turn"
+    },
+    "samples": {
+      "axis": "position",
+      "curves": [
+        {
+          "column": "potential_V",
+          "label": "Potential at r = 1.5 m (V)",
+          "coordinate": "2θ/π",
+          "reference": "exact_V"
+        },
+        {
+          "column": "error_uV",
+          "label": "Potential error (µV)",
+          "coordinate": "2θ/π"
+        },
+        {
+          "column": "field_V_m",
+          "label": "Electric field at 45° (V/m)",
+          "coordinate": "(r − 1.01)/0.98",
+          "reference": "exact_V_m"
+        },
+        {
+          "column": "current_MA_m2",
+          "label": "Current density (MA/m²)",
+          "coordinate": "(r − 1.01)/0.98"
+        }
+      ]
+    },
+    "tables": {
+      "electric-quarter-turn": {
+        "kind": "sector",
+        "potential": "Electric potential",
+        "field": "Electric field magnitude",
+        "voltage_V": 0.25,
+        "conductivity_MS_m": 48,
+        "arc_radius_m": 1.5,
+        "radial_limits_m": [
+          1.01,
+          1.99
+        ],
+        "count": 101
+      }
+    },
+    "panels": [
+      {
+        "table": "electric-quarter-turn",
+        "title": "Potential error at r = 1.5 m  (µV)",
+        "xlabel": "Angle from the vertical (degrees)",
+        "x": "position",
+        "scale_x": 90,
+        "ticks": [
+          0,
+          15,
+          30,
+          45,
+          60,
+          75,
+          90
+        ],
+        "zero": true,
+        "lines": [
+          {
+            "y": "error_uV"
+          }
+        ]
+      },
+      {
+        "table": "electric-quarter-turn",
+        "title": "Field magnitude at 45° (V/m)",
+        "xlabel": "Radius (m)",
+        "x": "radius_m",
+        "lines": [
+          {
+            "y": "field_V_m",
+            "label": "Cell samples"
+          },
+          {
+            "y": "exact_V_m",
+            "label": "Exact",
+            "dashed": true,
+            "color": "orange"
+          }
+        ]
+      }
+    ]
+  },
+  "heat-thermo2d": {
+    "module": "heat",
+    "topic": "thermo2d",
+    "title": "Thermo2D · final field",
+    "archive": {
+      "file_id": "6b20c6972db54981c18bba03",
+      "sha256": "6f3268b3463f5c1452146d235cc719b4c5bff08ac2374e26e63be3202014bd06"
+    },
+    "scene": {
+      "file_id": "6b20c6972db54981c18bba09",
+      "sha256": "5e6c1e8a7a311148036d07e94a5484c1f9d0d350e46938a1379a94c7c68f6dcd"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "name": "Temperature",
+          "source": "heat.temperature",
+          "unit": "K"
+        }
+      ],
+      "time": 9.975,
+      "title": "Heat transfer"
+    },
+    "samples": {
+      "axis": "time",
+      "curves": [
+        {
+          "column": "probe_K",
+          "label": "Probe A (K)"
+        },
+        {
+          "column": "robin_W_m",
+          "label": "Robin wall (W/m)"
+        },
+        {
+          "column": "neumann_W_m",
+          "label": "Neumann wall (W/m)"
+        }
+      ]
+    },
+    "tables": {
+      "heat-thermo2d": {
+        "kind": "recorded",
+        "axis": "time",
+        "specs": [
+          {
+            "member": "heat.measures/values.csv",
+            "coordinate": "time",
+            "columns": {
+              "probe_K": "Points_ptA_field_temperature",
+              "robin_W_m": "Normal_Heat_Flux_onRobin",
+              "neumann_W_m": "Normal_Heat_Flux_onNeumann"
+            },
+            "scale": {}
+          }
+        ]
+      }
+    },
+    "panels": [
+      {
+        "table": "heat-thermo2d",
+        "title": "Probe A  (K)",
+        "xlabel": "Time (s)",
+        "x": "time",
+        "ticks": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          9.975
+        ],
+        "lines": [
+          {
+            "y": "probe_K",
+            "color": "blue",
+            "peak": "Peak at {x:g} s"
+          }
+        ]
+      },
+      {
+        "table": "heat-thermo2d",
+        "title": "Outward heat rate (W/m)",
+        "xlabel": "Time (s)",
+        "x": "time",
+        "ticks": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          9.975
+        ],
+        "lines": [
+          {
+            "y": "robin_W_m",
+            "color": "orange",
+            "peak": "Peak at {x:g} s"
+          }
+        ]
+      }
+    ]
+  },
+  "heatfluid-cavity": {
+    "module": "heatfluid",
+    "topic": "naturalconvection",
+    "title": "Square cavity · Ra = 100,000",
+    "archive": {
+      "file_id": "6b20c6982db54981c18bba2b",
+      "sha256": "055b6bd71aa6ba16abee1f21ed7620e8bd92e0ca41fd756b7e8190c3e9f26a99"
+    },
+    "scene": {
+      "file_id": "6b20c6982db54981c18bba31",
+      "sha256": "b427bc0c4a1a3edf798f0f04cfecede83ac1cc9dd3ee76ce60daebe3585ab9d7"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "name": "Dimensionless temperature",
+          "source": "heat_fluid.heat.temperature",
+          "unit": ""
+        },
+        {
+          "association": "point",
+          "component": "norm",
+          "name": "Dimensionless speed",
+          "source": "heat_fluid.fluid.velocity",
+          "unit": ""
+        }
+      ],
+      "title": "Natural convection"
+    },
+    "samples": {
+      "axis": "position",
+      "curves": [
+        {
+          "column": "ux",
+          "label": "Horizontal velocity at x = 0.5",
+          "coordinate": "y"
+        },
+        {
+          "column": "uy",
+          "label": "Vertical velocity at y = 0.5",
+          "coordinate": "x"
+        },
+        {
+          "column": "T_vertical",
+          "label": "Temperature at x = 0.5",
+          "coordinate": "y"
+        },
+        {
+          "column": "T_horizontal",
+          "label": "Temperature at y = 0.5",
+          "coordinate": "x"
+        }
+      ]
+    },
+    "tables": {
+      "heatfluid-cavity": {
+        "kind": "recorded",
+        "axis": "position",
+        "specs": [
+          {
+            "member": "heatfluid.measures/table.vertical_centerline.0.csv",
+            "coordinate": "Points_vertical_centerline_coordinates_1",
+            "fixed": {
+              "Points_vertical_centerline_coordinates_0": 0.5
+            },
+            "columns": {
+              "ux": "Points_vertical_centerline_field_fluid.velocity_0",
+              "T_vertical": "Points_vertical_centerline_field_heat.temperature"
+            }
+          },
+          {
+            "member": "heatfluid.measures/table.horizontal_centerline.0.csv",
+            "coordinate": "Points_horizontal_centerline_coordinates_0",
+            "fixed": {
+              "Points_horizontal_centerline_coordinates_1": 0.5
+            },
+            "columns": {
+              "uy": "Points_horizontal_centerline_field_fluid.velocity_1",
+              "T_horizontal": "Points_horizontal_centerline_field_heat.temperature"
+            }
+          }
+        ],
+        "order": [
+          "position",
+          "ux",
+          "uy",
+          "T_vertical",
+          "T_horizontal"
+        ]
+      },
+      "walls": {
+        "kind": "walls",
+        "field": "Dimensionless temperature",
+        "walls": [
+          "hot",
+          "cold"
+        ]
+      }
+    },
+    "panels": [
+      {
+        "table": "heatfluid-cavity",
+        "title": "Centreline velocities (dimensionless)",
+        "xlabel": "Height y or position x",
+        "zero": true,
+        "x": "position",
+        "lines": [
+          {
+            "y": "ux",
+            "label": "Horizontal vs y"
+          },
+          {
+            "y": "uy",
+            "dashed": true,
+            "color": "orange",
+            "label": "Vertical vs x"
+          }
+        ]
+      },
+      {
+        "table": "walls",
+        "title": "Wall heat transfer (left to right)",
+        "xlabel": "Height y",
+        "x": "y0",
+        "end": "y1",
+        "lines": [
+          {
+            "y": "normal_gradient",
+            "where": {
+              "wall": "hot"
+            },
+            "label": "Hot"
+          },
+          {
+            "y": "normal_gradient",
+            "where": {
+              "wall": "cold"
+            },
+            "scale": -1,
+            "color": "orange",
+            "label": "Cold"
+          }
+        ]
+      }
+    ]
+  },
+  "thermoelectric-test": {
+    "module": "thermoelectric",
+    "topic": "joule-heating",
+    "title": "Two conductors · steady state",
+    "archive": {
+      "file_id": "6b20c6982db54981c18bba1e",
+      "sha256": "01923bb78f217ca8df3b1a0d54b096557965499c66dfca6e128952a0af136724"
+    },
+    "scene": {
+      "file_id": "6b20c6982db54981c18bba24",
+      "sha256": "0680a13041fd2536c9395a563f688d94016947f14af561f0ea4c5e35b7e7f4c8"
+    },
+    "surface": {
+      "fields": [
+        {
+          "association": "point",
+          "name": "Temperature",
+          "source": "thermo_electric.heat.temperature",
+          "unit": "K"
+        },
+        {
+          "association": "cell",
+          "name": "Joule heating",
+          "source": "thermo_electric.electric.joules_losses",
+          "unit": "W/m³"
+        }
+      ],
+      "title": "Joule heating"
+    },
+    "tables": {
+      "materials": {
+        "kind": "materials",
+        "precision": "",
+        "temperature": "thermo_electric.heat.temperature",
+        "voltage": "thermo_electric.electric.electric_potential",
+        "heating": "thermo_electric.electric.joules_losses",
+        "conductors": [
+          "OmegaTE",
+          "OmegaTE2"
+        ]
+      }
+    },
+    "panels": [
+      {
+        "table": "materials",
+        "title": "Integrated Joule loss  (MW/m)",
+        "categories": "region",
+        "bar": "power_W_m",
+        "scale": 1e-06,
+        "limits": [
+          0,
+          3.9
+        ]
+      },
+      {
+        "table": "materials",
+        "title": "Nodal temperature range (K)",
+        "categories": "region",
+        "interval": [
+          "T_min_K",
+          "T_max_K"
+        ],
+        "limits": [
+          -50,
+          1510
+        ]
+      }
+    ]
+  }
+}

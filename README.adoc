@@ -52,14 +52,54 @@ and optional CSV in one record. Verify the units, field association and range wh
 fields. A measurement history can have many more rows than the number of saved scenes.
 In that case show the field time separately and move only the measurement cursor.
 
-The regression tests use the Python standard library. The second command redraws the four
-profiles and balance figures with Matplotlib 3.11.2. It reads only the checked-in CSV files.
+The public site builds from versioned files.
+The offline tests use only the Python standard library.
+They check the recipes and the digests of the nine indexes, seven tables and four figures.
 
 [source,sh]
 ----
-python3 -m unittest discover -s scripts/examples -p test_physics.py
-MPLBACKEND=Agg python3 -I scripts/examples/plot_physics.py
+python3 -S -m unittest discover -s scripts/examples -p test_physics.py
 ----
+
+=== Rebuild the studies locally
+
+The optional authoring tools use a local installation of `feelpp-results` with its `plot` extra.
+The site build never installs that package.
+Set `RESULTS_WHEEL` to the path of a wheel with the `feelpp.results.studies` module.
+The reference SVGs use Python 3.12 and Matplotlib 3.11.2.
+
+[source,sh]
+----
+uv venv --python 3.12 .venv-figures
+uv pip install --python .venv-figures/bin/python "$RESULTS_WHEEL" matplotlib==3.11.2
+PYTHON=.venv-figures/bin/python
+"$PYTHON" -I scripts/examples/plot_physics.py
+----
+
+This last command redraws the four SVGs from the CSVs in this checkout.
+For a complete check, save the reproduction ZIP and the published scene for each key in
+`scripts/examples/physics.json` as `data/KEY.zip` and `data/KEY.vtkjs`.
+Use the IDs in the recipe with `https://girder.math.unistra.fr/api/v1/file/ID/download`.
+The verification command runs in a temporary directory.
+It compares the regenerated data with the published fields, then checks every output byte.
+
+[source,sh]
+----
+"$PYTHON" -I scripts/examples/plot_physics.py --verify data
+----
+
+To preview rebuilt scenes with relative links, supply only the ZIPs and choose a new output directory.
+
+[source,sh]
+----
+"$PYTHON" -I -m feelpp.results.studies scripts/examples/physics.json data preview --figures
+----
+
+The output follows the Antora modules layout.
+Use `--published` with the module command to compare the archived scenes and restore their Girder links.
+Review the differences before copying the selected output files into `toolboxes/modules`.
+Use `--verify data --update-lock` on the plotting script only after a deliberate recipe or output change.
+It writes the lock only when all generated files agree with the checkout.
 
 Check the hot and cold wall integrals separately in the cavity. In the plate study,
 keep the reconstructed boundary exchange separate from the conductive heat rate.
