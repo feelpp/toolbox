@@ -44,7 +44,7 @@ class StokesStudyTests(unittest.TestCase):
         cls.page = (MODULE / "pages" / CASE / "index.adoc").read_text()
 
     def test_links(self):
-        """Keep old anchors, gallery links, screenshots and embedded viewer intact."""
+        """Keep anchors, gallery links and figures alongside the shared viewer."""
         for anchor in ANCHORS:
             self.assertIn("[[" + anchor + "]]", self.page)
         for link in (
@@ -67,13 +67,11 @@ class StokesStudyTests(unittest.TestCase):
         for path in re.findall(r"xref:attachment\$([^[]+)\[", self.page):
             self.assertTrue((MODULE / "attachments" / path).is_file())
         self.assertIn(
-            "../../../cfpdes/_attachments/populations/vtk-modules.js",
-            (self.view / "viewer.js").read_text(),
+            "xref:attachment$stokes_boundary_layer/datasets.json[", self.page
         )
-        self.assertIn(
-            'src="../_attachments/stokes_boundary_layer/index.html"', self.page
-        )
-        self.assertTrue((self.view / "index.html").is_file())
+        self.assertIn("role=study-view", self.page)
+        self.assertNotIn("<iframe", self.page)
+        self.assertEqual(next(iter(self.index)), "stokes-layer")
 
     def test_inputs(self):
         """Each selector must contain a checked transient Fluid configuration."""

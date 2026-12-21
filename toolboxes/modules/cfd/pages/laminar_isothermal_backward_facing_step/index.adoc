@@ -5,6 +5,7 @@
 :stem: latexmath
 :cases: fpp/v0.112.0/fluid
 :step-data: laminar_isothermal_backward_facing_step
+:step-files: https://girder.math.unistra.fr/api/v1/file
 :source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
 :armaly-paper: https://doi.org/10.1017/S0022112083002839
 :nafems-volume: https://www.nafems.org/publications/resource_center/r0123/
@@ -23,23 +24,23 @@ Follow the arrows inside the blue region. Compare them with those in the faster 
 .Axial velocity relative to the mean inlet speed on 35,200 triangles. The arrow at the floor marks the reattachment estimate.
 image::{step-data}/reattachment.png[alt="A clockwise recirculation zone extends from the step to about eight step heights downstream.",width=100%]
 
-xref:attachment${step-data}/index.html[Open the interactive viewer] · <<computations,Run with fpp>> · <<comparisons,Compare the measurements>> · <<mesh-study,Check mesh sensitivity>>
-
-++++
-<iframe data-step-viewer="true" src="../_attachments/laminar_isothermal_backward_facing_step/index.html" title="Isothermal step flow with velocity, pressure, mesh and streamline controls" loading="lazy" style="border:0;width:100%;height:800px"></iframe>
-++++
+<<computations,Run with fpp>> · <<comparisons,Compare the measurements>> · <<mesh-study,Check mesh sensitivity>> · <<step-downloads,Download the runs>>
 
 [[_objectives]]
 == Read the flow
 
-. Choose *Reattachment* to zoom in on the red dot. It marks the first change in sign of the floor shear stress. On the seven length tests, the open circle marks the experimental location.
-. For a profile run, choose a *Station* and move the *Probe height* slider. Follow the yellow marker along the dashed section. Read the measured and computed axial velocities at that point below the map.
-. Select *Pressure* and move the view along the channel. The pressure and speed legends adjust to the visible region. The stem:[u/U] scale stays fixed across runs.
-. Select stem:[Re_D=1095] and *Upper wall*. The return flow at stem:[x/S=19.04] is a second region of reversed velocity, close to the ceiling.
+Select *Explore fields* to see the region of reversed flow. The first run uses the base mesh at stem:[Re_D=389].
+Choose the fine mesh under *Run* to match the figure above.
 
-Each solution is stationary. The *Centre* slider changes the streamwise coordinate stem:[x/S].
-The streamlines follow the velocity interpolated between EnSight vertices.
-The quantitative comparisons use the separate solver probes, which evaluate the quadratic velocity including its edge degrees of freedom.
+xref:attachment${step-data}/datasets.json[Isothermal step data index (JSON),role=study-view]
+
+. In *Streamwise velocity / inlet mean*, look for negative values near the floor. Select *Mesh* to compare the triangles near the corner on the four meshes at stem:[Re_D=389].
+. Switch to *Pressure* or *Speed*. The field stays selected when you change runs. Check the legend each time because its range covers the full solution for that run.
+. Select *Full domain* to see both channel ends and *Reattachment* to return to the separated region. Compare the <<_velocity_profiles_at_re1095,upper-wall profiles>> at stem:[Re_D=1095] with the floor reversal downstream of the step.
+
+These are twelve stationary solutions.
+The viewer interpolates vertex samples on triangles. Use the <<comparisons,matched profiles>> to compare with the experiment.
+The solver evaluates those probes with the quadratic velocity, including its edge degrees of freedom.
 
 Use xref:manual.adoc#_points[signed axial probe values] to reconstruct the floor shear below.
 Here positive shear denotes fluid drag on the floor in the downstream direction.
@@ -152,7 +153,7 @@ fpp run fluid step-389-1-profile --runtime native --slurm sbatch \
 [[_output]]
 === Reproduce the measurements
 
-For the selected run, choose *Inputs and results* in the viewer.
+Choose the *Run ZIP* for the same Reynolds number and mesh in the <<step-downloads,download table>>.
 Unzip the archive and run the following commands in its root with Python 3.10 or later.
 They test the reduction and recompute the recorded values offline.
 
@@ -310,7 +311,7 @@ The run at 1095 is beyond the experimental range of this table.
 fpp run fluid step-349.97061224489795-1-profile
 ----
 
-The xref:ROOT:fpp-studies.adoc[full command list] and the viewer give the exact selector for each row.
+Use the selector in the <<step-downloads,download table>> with the xref:ROOT:fpp-studies.adoc[full command list].
 Each solve uses 8,800 triangles. Compute the signed difference as stem:[100(x_r^\mathrm{calc}/x_r^\mathrm{ref}-1)].
 
 .Circles show the transcribed Armaly measurements and squares show the computed lengths at the same step Reynolds numbers. Six of the seven predictions fall short of the reference length.
@@ -336,6 +337,55 @@ The xref:attachment${step-data}/comparison.csv[comparison CSV] reports the signe
 The xref:attachment${step-data}/reattachment.csv[reference table] keeps the five Denham–Patrick points cite:denham1974[] separate because the experiment used a different expansion ratio.
 The manual transcribes both series from the comparison in <<Armaly,Armaly et al.>> cite:armaly1983[Figure 18(a)].
 Digitization uncertainty and the complete NAFEMS acceptance criteria are unavailable. These comparisons quantify agreement with the transcribed data.
+
+[[step-downloads]]
+== Download the runs
+
+Match the *Run* label to the selector in `fpp run fluid <selector>`.
+*Run ZIP* includes the inputs, solver measurements, EnSight export and analysis scripts.
+*Fields* contains the smaller vertex data used by the viewer.
+Each recipe records the checksums.
+
+[cols="3,5,4",options="header"]
+|===
+|Run |Selector |Files
+|Reᴅ 389 · base mesh
+|`step-389-1-profile`
+|{step-files}/6b25e3b42db54981c18bbe78/download[Run ZIP] · {step-files}/6b25e3b42db54981c18bbe7b/download[Fields] · {step-files}/6b25e3b42db54981c18bbe7e/download[Plot] · {step-files}/6b25e3b42db54981c18bbe81/download[Recipe]
+|Reᴅ 389 · fine mesh
+|`step-389-2-profile`
+|{step-files}/6b25e3b42db54981c18bbe87/download[Run ZIP] · {step-files}/6b25e3b42db54981c18bbe8a/download[Fields] · {step-files}/6b25e3b42db54981c18bbe8d/download[Plot] · {step-files}/6b25e3b42db54981c18bbe90/download[Recipe]
+|Reᴅ 389 · adapted A
+|`step-389-adapt-a`
+|{step-files}/6b25e3b52db54981c18bbe96/download[Run ZIP] · {step-files}/6b25e3b52db54981c18bbe99/download[Fields] · {step-files}/6b25e3b52db54981c18bbe9c/download[Plot] · {step-files}/6b25e3b52db54981c18bbe9f/download[Recipe]
+|Reᴅ 389 · adapted B
+|`step-389-adapt-b`
+|{step-files}/6b25e3b52db54981c18bbea5/download[Run ZIP] · {step-files}/6b25e3b52db54981c18bbea8/download[Fields] · {step-files}/6b25e3b52db54981c18bbeab/download[Plot] · {step-files}/6b25e3b52db54981c18bbeb1/download[Recipe]
+|Reᴅ 1095 · upper wall
+|`step-1095-1-extended`
+|{step-files}/6b25e3b22db54981c18bbe0f/download[Run ZIP] · {step-files}/6b25e3b22db54981c18bbe16/download[Fields] · {step-files}/6b25e3b22db54981c18bbe1b/download[Plot] · {step-files}/6b25e3b22db54981c18bbe21/download[Recipe]
+|Reₛ 34.04 · length
+|`step-72.24816326530612-1-profile`
+|{step-files}/6b25e3b72db54981c18bbee7/download[Run ZIP] · {step-files}/6b25e3b72db54981c18bbeeb/download[Fields] · {step-files}/6b25e3b72db54981c18bbef1/download[Plot] · {step-files}/6b25e3b72db54981c18bbef8/download[Recipe]
+|Reₛ 47.87 · length
+|`step-101.60163265306122-1-profile`
+|{step-files}/6b25e3b22db54981c18bbdf0/download[Run ZIP] · {step-files}/6b25e3b22db54981c18bbdf7/download[Fields] · {step-files}/6b25e3b22db54981c18bbdfe/download[Plot] · {step-files}/6b25e3b22db54981c18bbe03/download[Recipe]
+|Reₛ 81.92 · length
+|`step-173.87102040816325-1-profile`
+|{step-files}/6b25e3b32db54981c18bbe2d/download[Run ZIP] · {step-files}/6b25e3b32db54981c18bbe34/download[Fields] · {step-files}/6b25e3b32db54981c18bbe39/download[Plot] · {step-files}/6b25e3b32db54981c18bbe3f/download[Recipe]
+|Reₛ 141.49 · length
+|`step-300.305306122449-1-profile`
+|{step-files}/6b25e3b32db54981c18bbe4a/download[Run ZIP] · {step-files}/6b25e3b32db54981c18bbe51/download[Fields] · {step-files}/6b25e3b32db54981c18bbe56/download[Plot] · {step-files}/6b25e3b32db54981c18bbe5c/download[Recipe]
+|Reₛ 164.89 · length
+|`step-349.97061224489795-1-profile`
+|{step-files}/6b25e3b42db54981c18bbe67/download[Run ZIP] · {step-files}/6b25e3b42db54981c18bbe6c/download[Fields] · {step-files}/6b25e3b42db54981c18bbe6f/download[Plot] · {step-files}/6b25e3b42db54981c18bbe72/download[Recipe]
+|Reₛ 234.04 · length
+|`step-496.7379591836734-1-profile`
+|{step-files}/6b25e3b62db54981c18bbebc/download[Run ZIP] · {step-files}/6b25e3b62db54981c18bbec1/download[Fields] · {step-files}/6b25e3b62db54981c18bbec7/download[Plot] · {step-files}/6b25e3b62db54981c18bbecd/download[Recipe]
+|Reₛ 297.87 · length
+|`step-632.2138775510205-1-longpicard`
+|{step-files}/6b25e3b62db54981c18bbed4/download[Run ZIP] · {step-files}/6b25e3b62db54981c18bbed7/download[Fields] · {step-files}/6b25e3b62db54981c18bbedc/download[Plot] · {step-files}/6b25e3b62db54981c18bbedf/download[Recipe]
+|===
 
 [[_references]]
 == References
