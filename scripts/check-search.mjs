@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
+import { checkNotebooks } from './check-notebooks.mjs'
 
 const site = process.argv[2] || 'public'
 const mount = new URL('https://feelpp.github.io/toolbox/')
@@ -109,4 +110,5 @@ const study = pages.get('/toolboxes/latest/cfpdes/skew-supg/index.html')
 assert.match(study.content, /skew-shock-fine/)
 assert(study.anchors.some(anchor => anchor.id === 'run'), 'Missing section for the run commands')
 assert.match(pages.get('/contribute/case-generator.html').content, /feelpp_case_generator/)
+checkNotebooks(site)
 console.log(`Verified ${pages.size} Pagefind results and their section links under ${mount.pathname}`)
