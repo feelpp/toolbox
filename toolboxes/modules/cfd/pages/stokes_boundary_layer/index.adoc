@@ -45,7 +45,13 @@ Select a point on the vertical cut at stem:[x=4] m to switch to the nearest of t
 The field and cut use mesh vertices. The probe history uses solver measurements.
 
 With the time slider selected, press *Home* for the initial state, *End* for 39.9875 s or an arrow key for a single step of 0.0125 s.
-The color scale stays fixed throughout the 3,200 states.
+Enable *Isolines* at 0 m/s and advance through a reversal of the plate.
+The line separates fluid moving in opposite directions. Compare its height with the zero crossing on the vertical cut at the same time.
+At the initial instant all velocities vanish, so there is no distinct interface.
+
+Keep *Range* on *Full run* to compare velocities across the 3,200 states.
+Choose *Each frame* to see small variations at one instant and check the new limits on the legend.
+Use *Sym log* to bring out weak motion away from the plate while preserving the sign of the velocity.
 The <<_output,comparison at 2 m>> also shows the periodic half-space solution during the first and last cycles.
 
 Only `stokes-layer` has an interactive field series (3.2 MiB).

@@ -29,14 +29,22 @@ image::{step-data}/reattachment.png[alt="A clockwise recirculation zone extends 
 [[_objectives]]
 == Read the flow
 
-Select *Explore fields* to see the region of reversed flow. The first run uses the base mesh at stem:[Re_D=389].
+Select *Explore fields* to see where the flow turns back toward the step.
+The first run shows pressure and white streamlines on the base mesh at stem:[Re_D=389].
 Choose the fine mesh under *Run* to match the figure above.
 
 xref:attachment${step-data}/datasets.json[Isothermal step data index (JSON),role=study-view]
 
-. In *Streamwise velocity / inlet mean*, look for negative values near the floor. Select *Mesh* to compare the triangles near the corner on the four meshes at stem:[Re_D=389].
-. Switch to *Pressure* or *Speed*. The field stays selected when you change runs. Check the legend each time because its range covers the full solution for that run.
-. Select *Full domain* to see both channel ends and *Reattachment* to return to the separated region. Compare the <<_velocity_profiles_at_re1095,upper-wall profiles>> at stem:[Re_D=1095] with the floor reversal downstream of the step.
+. Move *Seed x* to shift the line of starting points along the channel. Increase *Seeds* to trace more paths through the recirculation region. The arrows follow the velocity, even when the colors show pressure.
+. Choose *Streamwise velocity / inlet mean* and enable *Isolines* at zero. Look for negative values between the interior zero contour and the floor. Velocity also vanishes on the entire no-slip wall. Use the <<_output,change in sign of the wall shear>> to locate reattachment.
+. Select *Mesh* to compare the four meshes at stem:[Re_D=389]. Switch to *Full domain* to see both ends of the channel and *Reattachment* to return to the step. At stem:[Re_D=1095], compare the <<_velocity_profiles_at_re1095,upper-wall profiles>> with the flow reversal near the floor.
+
+On the base mesh the pressure spans 0.147 to 0.238 Pa near the step, while the inlet raises the maximum to 1.02 Pa.
+Under *Range*, *Near step* uses the nodes from one step height upstream to one step height past reattachment.
+Choose *Full field* to include the inlet. To compare meshes with the same colors, choose *Custom*, enter 0.14 and 0.25 Pa and select *Apply*.
+Values outside these limits take the end colors. The limits follow the selected field when you change runs.
+
+Use *Linear* to compare pressure differences, *Log* for ratios over a positive range and *Sym log* for signed quantities such as streamwise velocity.
 
 These are twelve stationary solutions.
 The viewer interpolates vertex samples on triangles. Use the <<comparisons,matched profiles>> to compare with the experiment.

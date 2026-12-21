@@ -106,6 +106,18 @@ The first entry opens by default. Give each field archive its Girder
 pages use their existing data indexes. Only `stokes-layer` has a field
 series. The other five plate entries offer a run archive.
 
+Declare optional tools in the run's [`view` object](https://feelpp.github.io/antora-ui/feelpp-antora-ui/simulation-fields.html#_choose_the_tools_for_each_run)
+alongside `scene`. Keep the archive metadata intact. For example, the step
+colors the mesh by pressure, traces the velocity vector and offers the zero
+contour of the normalized axial velocity. A positive inlet `mean` is required
+for this last field. Seed positions use step heights.
+
+The plate and the two square phase runs use isolines. The cube uses an
+isosurface of concentration colored by chemical potential. Choose levels in
+physical field units before applying a color scale. Check the first and last
+time, a frame where the level crosses the field and the behavior when it
+does not. Keep controls and geometry in the shared UI.
+
 ### Reproduce a phase separation study
 
 Each fields ZIP stores one fixed simplex mesh, the nodal arrays for c

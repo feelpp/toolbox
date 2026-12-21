@@ -124,7 +124,13 @@ class StokesStudyTests(unittest.TestCase):
             expected = {"archive", "recipe", "figure"}
             if run == "stokes-layer":
                 expected.add("scene")
-            self.assertEqual(set(items) - {"path", "folder_id"}, expected)
+            self.assertEqual(set(items) - {"path", "folder_id", "view"}, expected)
+            if run == "stokes-layer":
+                self.assertEqual(
+                    items["view"], {"isolines": {"field": "velocity-x", "value": 0}}
+                )
+            else:
+                self.assertNotIn("view", items)
             for key in expected:
                 item = items[key]
                 self.assertRegex(item["sha256"], r"^[0-9a-f]{64}$")
