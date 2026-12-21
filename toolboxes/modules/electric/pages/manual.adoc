@@ -13,6 +13,8 @@ Browse the xref:case-catalog.adoc[examples and input files] for this model.
 [[release-case]]
 == Quarter-turn conductor
 
+Compare potential with the exact solution and see how the current density varies through a bend in the xref:quarterturn/index.adoc[interactive study].
+
 [cols="1,2",options="header",role="striped compact"]
 |===
 |Model |Setting and source

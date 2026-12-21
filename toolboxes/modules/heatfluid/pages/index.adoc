@@ -1,7 +1,10 @@
-= Heat and Fluid
+= Heat & Fluid
 :page-layout: case-study
 :page-tags: toolbox
 :page-illustration: feelpp-aerothermal-2-600x300.png
 :description: A toolbox that solves the heat and fluid equations including convection, conduction effects. it is mostly used for aerothermal problems.
 
+[.lead]
+Connect the flow across a cavity to heat transfer at both walls.
 
+xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heatfluid.adoc[Command] · xref:case-catalog.adoc[All inputs]

@@ -1,12 +1,15 @@
 = Cantilever bending in 2D and 3D
 CHEBALLAH Kahina cheballah.kahina2017@gmail.com
 :stem: latexmath
-:page-tags: case
+:page-parent: index.adoc
+:tags: case
 :page-illustration: cantilever/cantilever.png
 :description: Run the 2D Quickstart and 3D Solid cantilever examples, check the displacement and explore the load and stress fields.
 :qs-src: https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/quickstart/elasticity
 :solid-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
 :case-src: {solid-src}/solid/cases/cantilever
+
+xref:index.adoc[Solid mechanics gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:solid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 [[_introduction]]
 *How far does the free end of a clamped beam move?*
@@ -109,7 +112,11 @@ image::cantilever/cantilever-2d.png[alt="Vertical displacement decreases from ze
 In the interactive view, switch to *Horizontal displacement*.
 The upper and lower edges move in opposite directions as the beam bends.
 
-https://girder.math.unistra.fr/api/v1/file/6b20ea082db54981c18bba3d/download[Download the 2D cantilever scene (VTK.js),role=vtk-scene]
+Select *Original* to check the clamp and *True scale* to see the physical sag. The preset magnifies the motion eight times. The vertical component retains its sign, while the magnitude includes both components.
+
+xref:attachment$cantilever/cantilever-2d.json[Plane beam data index (JSON),role=study-view]
+
+https://girder.math.unistra.fr/api/v1/file/6b20ea082db54981c18bba3d/download[Download the surface (VTK.js)]
 
 [[solid-3d]]
 == 3D beam under an end load
@@ -269,4 +276,11 @@ Set the deformation factor to zero to recover the original shape.
 This control changes the displayed geometry only.
 Use the volume export in the ZIP to inspect stresses inside the beam.
 
-https://girder.math.unistra.fr/api/v1/file/6b20c6952db54981c18bb9ba/download[Download the cantilever scene (VTK.js),role=vtk-scene]
+The 75× preset makes the small deflection visible. Compare *Original* and *True scale* without changing the colour scale. The surface minimum of −0.929385 mm is a single vertex. The reported tip deflection averages the loaded face. The peak Tresca stress is 32.107 MPa.
+
+To see stress concentrations, select *von Mises stress* and compare *Linear* with *Log*.
+The logarithmic midpoint is about 3.47 MPa for this surface. The colour scale stays in MPa even when the deformation is magnified.
+
+xref:attachment$cantilever/solid-cantilever.json[Solid beam data index (JSON),role=study-view]
+
+https://girder.math.unistra.fr/api/v1/file/6b20c6952db54981c18bb9ba/download[Download the surface (VTK.js)]

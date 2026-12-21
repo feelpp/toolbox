@@ -106,6 +106,36 @@ checkStudy('lid-driven-cavity/index', [
 ])
 
 // Check body text that a search limited to navigation titles would miss.
+// Check the deployed links as well as the source declarations.
+for (const path of [
+  'csm/cantilever',
+  'csm/NAFEMS-le10',
+  'csm/pendulum2D',
+  'csm/pendulum3D',
+  'electric/quarterturn',
+  'heat/thermo2d',
+  'thermoelectric/joule-heating',
+  'heatfluid/naturalconvection',
+]) {
+  const [module, slug] = path.split('/')
+  const gallery = readFileSync(join(site, 'toolboxes/latest', module, 'index.html'), 'utf8')
+  const cards = [...gallery.matchAll(/<a class="page-card [^"]*" href="([^"]+)"/g)]
+  assert.equal(cards.filter(m => m[1] === slug + '/index.html').length, 1, 'Missing or duplicate card: ' + path)
+  const url = '/toolboxes/latest/' + path + '/index.html'
+  assert(pages.has(url), 'Missing field study in Pagefind: ' + path)
+  const html = readFileSync(join(site, url), 'utf8')
+  const trail = html.match(/<nav class="breadcrumbs"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
+  assert.match(trail, /href="\.\.\/index\.html">[^<]+<\/a><\/li>\s*<li>Field studies<\/li>/, path)
+  const links = [...html.matchAll(/href="([^"]+)" class="xref attachment study-view"/g)]
+  assert.equal(links.length, path === 'csm/cantilever' ? 2 : 1, path)
+  for (const [, href] of links) {
+    const index = new URL(href, new URL(url.slice(1), mount))
+    const local = index.pathname.slice(mount.pathname.length)
+    const runs = JSON.parse(readFileSync(join(site, local), 'utf8'))
+    assert.equal(Object.values(runs)[0].scene.format, 'surface-1', href)
+  }
+}
+
 const study = pages.get('/toolboxes/latest/cfpdes/skew-supg/index.html')
 assert.match(study.content, /skew-shock-fine/)
 assert(study.anchors.some(anchor => anchor.id === 'run'), 'Missing section for the run commands')

@@ -1,0 +1,119 @@
+= Joule heating in two conductors
+:stem: latexmath
+:page-parent: index.adoc
+:tags: case
+:page-illustration: joule-heating-profiles.svg
+:description: Integrate electrical losses in each conductor and check the steady thermal response against the exported fields.
+:solver-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:case-src: {solver-src}/thermoelectric/cases/test/test-thermoelectric
+:model-src: {solver-src}/feel/feelmodels/thermoelectric
+:girder-files: https://girder.math.unistra.fr/api/v1/file
+
+xref:index.adoc[Thermo-Electric gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:thermoelectric.adoc[Command] · xref:case-catalog.adoc[All inputs]
+
+*Does the hottest point coincide with the strongest Joule heating?*
+The peak loss occurs near a hole in the first conductor.
+The hottest point lies on the second conductor, where it meets a layer of low thermal conductivity.
+The two conductors share a heat problem but have separate voltage supplies.
+
+== Run or inspect the case
+
+With https://docs.feelpp.org/user/latest/install/start.html[fpp installed], preview the command and run it from a fresh working directory.
+
+[source,bash]
+----
+fpp run thermoelectric test --dry-run
+fpp run thermoelectric test
+----
+
+Open `thermoelectric.exports/Export.case` under `./feelppdb/toolboxes/thermoelectric/test/np_1/` for a default one-rank run.
+The {girder-files}/6b20c6982db54981c18bba1e/download[archived inputs and EnSight results] contain one steady state at export time zero.
+The {girder-files}/6b20c6982db54981c18bba21/download[run record and checksums] identify the reference packages and one MPI rank.
+
+== How voltage drives temperature
+
+The {case-src}.cfg[CFG] selects `case.dimension=2` and `case.discretization=P1`.
+The {solver-src}/thermoelectric/main_thermoelectric.cpp[driver] uses continuous linear elements for both potential stem:[V] and temperature stem:[T].
+The {case-src}.json[JSON] imports the {case-src}.geo[Gmsh geometry] with `hsize=0.05`.
+In `Models.thermoelectric`, the submodel pairs identify where the {model-src}/thermoelectricassemblylinear.cpp[heat assembly] adds the electrical source.
+
+[cols="1,2,3,1",options="header"]
+|===
+|Material |Submodels |Prescribed potentials |stem:[\sigma] (MS/m)
+|`OmegaTE` |`heat1` and `elec1` |`leftTE` 0.1 V and `rightTE` 0.3 V |53
+|`OmegaTE2` |`heat4` and `elec2` |`bottomTE2` 0.5 V and `topTE2` 0.2 V |89
+|===
+
+The electrical conductivities are independent of temperature.
+The {model-src}/thermoelectric.cpp[automatic solver] computes the potential first, then uses its gradient to drive heat conduction.
+
+[stem]
+++++
+\boldsymbol E=-\nabla V,\qquad \boldsymbol J=\sigma\boldsymbol E,\qquad
+Q_J=\boldsymbol J\cdot\boldsymbol E,\qquad -\nabla\cdot(k\nabla T)=Q_J .
+++++
+
+The three remaining materials conduct heat with stem:[Q_J=0].
+Writing stem:[r^2=x^2+y^2], the thermal conductivities in W/(m K) are stem:[100+350r^2] in `OmegaTE`, stem:[10+350r^2] in `OmegaHT`, 50 in `OmegaHT2`, 8 in `OmegaHT3` and 370 in `OmegaTE2`.
+The heat boundary conditions set zero flux on `rightTE`, `leftTE`, `leftHT`, `rightHT` and `cylinder`.
+They impose stem:[T=0] on `outerHT` and `rightTE2`.
+This zero reference makes the example a numerical test. The temperatures do not represent a calibrated device.
+
+== Compare the fields and power
+
+xref:attachment$joule-heating/thermoelectric-test.json[Two conductors data index (JSON),role=study-view]
+
+{girder-files}/6b20c6982db54981c18bba24/download[Download the surface (VTK.js)]
+
+In the scene, switch from nodal *Temperature* to cell *Joule heating*.
+Try *Sym log* for the losses to distinguish weaker sources while keeping zero on the thermal regions.
+The legend gives power per volume in W/m³. The bars below integrate that field over area and give MW per metre of depth.
+In EnSight, `thermo_electric.electric.joules_losses` gives the volumetric loss on each triangle.
+With coordinates in metres, sum the area-weighted losses to obtain power per metre of out-of-plane depth,
+stem:[P'=\sum_K |K| Q_{J,K}].
+Multiply by a specified uniform depth in metres to obtain watts.
+
+.Temperatures across the 10,592 triangles in the archived export
+[cols="2,1,2",options="header",role="striped compact"]
+|===
+|Region |Triangles |Peak stem:[T] (K)
+|`OmegaTE` |3,758 |1,070.60
+|`OmegaHT` |1,524 |334.57
+|`OmegaHT2` |1,346 |865.45
+|`OmegaHT3` |1,350 |1,352.49
+|`OmegaTE2` |2,614 |1,352.49
+|===
+
+.Joule losses per conductor
+[cols="2,2,2",options="header",role="striped compact"]
+|===
+|Region |Peak stem:[Q_J] (W/m³) |stem:[P'] (W/m)
+|`OmegaTE` |1,987,015.5 |1,993,251.73
+|`OmegaTE2` |1,021,683.7 |2,860,714.28
+|===
+
+The three heat-only regions have zero Joule losses.
+
+The temperature peak at stem:[(x,y)\simeq(2,0)] m is shared by `OmegaHT3` and `OmegaTE2`.
+The second conductor dissipates more power in total despite its lower peak loss.
+Together the conductors produce *4.854 MW/m*.
+
+image::joule-heating-profiles.svg[alt="The two electrical regions dissipate 1.993 and 2.861 megawatts per metre. The three thermal regions span different temperature ranges.",link=self]
+
+The xref:attachment$joule-heating/materials.csv[material totals (CSV)] retain separate interface nodes.
+A blank potential means the region has no electric unknown. Its volumetric loss is zero.
+The shared view offers temperature and loss on their native supports. Restrict potential to `OmegaTE` and `OmegaTE2` when opening the volume in ParaView.
+
+== Check the result
+
+The rectangular second conductor is 1 m wide and 2.8 m long.
+Its insulated electrical sides and uniform end potentials give a linear potential with stem:[|\boldsymbol E|=0.3/2.8] V/m.
+Independently of the mesh, this predicts stem:[P'_2=89\times10^6(0.3/2.8)^2\times2.8=2\,860\,714.29] W/m.
+The integrated export agrees to within 0.01 W/m before rounding.
+
+A second check tests the steady heat equation with stem:[T] itself.
+The boundary terms vanish, giving stem:[\int_\Omega k|\nabla T|^2\,dA=\int_\Omega Q_JT\,dA].
+Reconstructing the P1 gradients and integrating the quadratic conductivities with three edge midpoints per triangle gives a relative difference of stem:[3.17\times10^{-9}] over the whole mesh.
+This tests the thermal response to the source. An independent measurement of heat removal at the prescribed-temperature boundaries would require boundary fluxes or reactions.
+
+See the xref:theory.adoc[governing equations], xref:manual.adoc#thermoelectric-test[reference run], xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options], xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models] and xref:case-catalog.adoc[other cases].

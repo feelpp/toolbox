@@ -1,10 +1,13 @@
 = Three-dimensional pendulum
 :stem: latexmath
-:page-tags: case
+:page-parent: index.adoc
+:tags: case
 :page-illustration: pendulum/mesh3D.png
 :description: Check a swinging triangular prism against its hinge line, out-of-plane symmetry and initial direction of motion.
 :study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
 :case-src: {study-src}/pendulum3D
+
+xref:index.adoc[Solid mechanics gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:solid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 *Does a flexible pendulum move uniformly through its thickness?*
 The prism in this study has the same initial inclination as the xref:pendulum2D/index.adoc[2D pendulum].
@@ -139,7 +142,11 @@ The time average uses trapezoidal integration over this interval.
 
 image::results/solid-pendulum-3d-start.png[alt="The maximum displacement grows from zero to 3.164 mm over the first three steps.",width=944]
 
-https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba99/download[Explore the fields at 0.03 s (VTK.js),role=vtk-scene]
+The cursor visits four measurements. The displayed surface remains at *0.03 s*. Its maximum nodal displacement is 3.16439 mm. The reported spatial maximum at that instant is 3.16443 mm. Use the vertical component to inspect the sign of the motion.
+
+xref:attachment$pendulum3D/solid-pendulum-3d-start.json[Prism startup data index (JSON),role=study-view]
+
+xref:attachment$pendulum3D/solid-pendulum-3d-start.csv[Measurements (CSV)] · https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba99/download[Download the surface at 0.03 s (VTK.js)]
 
 One Slurm task with one MPI rank and one CPU took 59 s. The memory request was 14 GiB. Peak process memory was 1,182 MiB.
 The archive contains all 4 measurement rows and the EnSight frame at 0.03 s. Rerun the case to inspect other field snapshots.

@@ -1,0 +1,131 @@
+= Heat loss and probe temperature in a two-material plate
+:stem: latexmath
+:page-parent: index.adoc
+:tags: case
+:page-illustration: thermo2d-profiles.svg
+:description: Compare the timing of heat loss and local warming in thermo2d and reconstruct the last measurements from its temperature field.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:inputs: {src}/heat/cases/thermo2d
+:impl: {src}/feel/feelmodels/heat
+:files: https://girder.math.unistra.fr/api/v1/file
+
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
+
+*When does the plate lose heat fastest through its right edge?*
+The largest sampled outward conductive heat rate occurs at 0.650 s.
+At that instant the probe in the left material has warmed by only 0.049 K.
+It continues warming through the end of the record.
+
+== Run the case or inspect the archive
+
+https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and start in a fresh directory.
+The first command previews the driver, inputs and destination. The second runs the case.
+
+[source,bash]
+----
+fpp run heat thermo2d --dry-run
+fpp run heat thermo2d
+----
+
+The launcher selects the {src}/heat/main_ht.cpp[Heat driver] and the packaged {inputs}/thermo2d.cfg[thermo2d.cfg].
+The xref:2Dbuilding/index.adoc[building study] uses another configuration with the same filename.
+Look under +./feelppdb/toolboxes/heat/thermo2d/P1G1/np_1/+ for the default single-rank output.
+
+The reference run used one MPI rank and the native runtime.
+The {files}/6b20c6972db54981c18bba03/download[reference ZIP] contains the inputs, +heat.measures/values.csv+ and a single EnSight frame.
+Open +heat.exports/Export.case+ to inspect it.
+The {files}/6b20c6972db54981c18bba06/download[run record] identifies the packages, command and SHA-256 digests.
+
+xref:attachment$thermo2d/heat-thermo2d.json[Two-material plate data index (JSON),role=study-view]
+
+xref:attachment$thermo2d/heat-thermo2d.csv[Measurements (CSV)] · {files}/6b20c6972db54981c18bba09/download[Download the surface (VTK.js)]
+
+Select *Probe A* or a wall rate. Moving the cursor changes the measurement alone.
+The only temperature field is the last one at *9.975 s*. The linear colour scale spans 293 to 303 K.
+Choose *Custom* and enter 293 and 299 K to inspect the plume around A. Hotter regions share the top colour.
+Return to *Full field* before comparing temperatures across the plate.
+
+== Follow the heat through the plate
+
+The {inputs}/thermo2d.geo[geometry] joins a square of side 2 m with a central hole of radius 0.2 m to a strip 0.4 m wide on its right.
+The interface lies at stem:[x=1] m.
+The {inputs}/thermo2d.json[JSON model] prescribes a horizontal velocity in +Models.heat.setup.convection+.
+Its x component is stem:[-30(y-0.7)(y-0.5)] for stem:[0.5 < y < 0.7] and zero elsewhere.
+The probe +ptA+ at stem:[(-0.6,0.6)] m lies inside this band.
+
+The xref:theory.adoc[heat equation] and the {impl}/heatassembly.hpp[assembled terms] give the source-free model
+
+[stem]
+++++
+\rho C_p(\partial_t T+\mathbf u\cdot\nabla T)-\nabla\cdot(K\nabla T)=0.
+++++
+
+[cols="2,2,2",options="header"]
+|===
+|Quantity |Square (+Omega1+) |Strip (+Omega2+)
+|Density (kg/m³) |1.205 |2
+|Specific heat capacity (J/kg/K) |1000.005 |3500
+|Initial temperature (K) |293 |305
+|===
+
+In the square, the conductivity in W/(m K) varies with temperature as stem:[10+100(1-T/293)].
+The strip uses the isotropic tensor stem:[100 I] in the same units.
+The model assigns 310 K to +Interface_1_2+ at startup.
+On the left edge +MarkerDirichlet+ the temperature is stem:[293+10(1-y^2)] K.
+The circular +wall+ warms as stem:[293+0.38t] K.
+Both horizontal Neumann markers prescribe zero normal heat flux.
+On the right edge +MarkerRobin+, heat exchange with the surroundings at 287 K uses stem:[h=16.667] W/(m² K).
+
+The JSON mesh import requests a size of 0.04 m.
+The CFG selects continuous P1 temperature on triangles, the Theta scheme and a step of 0.025 s.
+The {src}/feel/feelmodels/modelcore/options.cpp#L413-L414[default weight] is 0.5.
+The separate BDF order entry does not select BDF.
+See the xref:ROOT:modeling-analysis-using-json-files.adoc[JSON guide] and xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG guide].
+
+== Read the measured history
+
+Under +PostProcess.heat.Measures+, +Points.ptA+ samples temperature and +Normal-Heat-Flux.onRobin+ integrates the {impl}/heat.hpp#L375-L382[outward conductive flux].
+In two dimensions the resulting rate per unit depth is
+stem:[Q_R=\int_{\Gamma_R} -\mathbf n\cdot K\nabla T\,ds].
+A positive value means heat leaves the plate.
+
+.The right edge loses heat fastest early in the run. The two panels use all 400 samples from 0 to 9.975 s.
+image::thermo2d-profiles.svg[alt="The probe warms from 293 to 298.308 K. Heat loss peaks at 537.909 W/m and falls to 426.672 W/m.",link=self]
+
+[cols="2,2,2",options="header"]
+|===
+|Statistic |Temperature at A (K) |Outward conductive rate (W/m)
+|Minimum |292.99998 at 0.350 s |≈ 0 at 0 s
+|Maximum |298.308 at 9.975 s |537.909 at 0.650 s
+|Time mean |296.720 |457.107
+|Last sample |298.308 |426.672
+|===
+
+The time means use trapezoidal integration over 399 intervals divided by 9.975 s.
+The integrated conductive loss through this edge is *4559.640 J/m* over the recorded interval.
+The requested end time is 10 s. The CSV, EnSight frame and scene all end at 9.975 s.
+No value has been extrapolated to 10 s.
+
+== Check the last sample
+
+The columns +Statistics_fluxOnRobin_integrate+ and +Statistics_fluxOnRobinBIS_integrate+ evaluate the explicit tensor expression and +heat_nflux+ respectively.
+They agree with +Normal_Heat_Flux_onRobin+ to within stem:[1.71\times10^{-13}] W/m over the record.
+All three use the same temperature gradient.
+
+An independent calculation on the final scene uses 3,670 nodes and 6,986 triangles.
+Barycentric interpolation gives *298.307952 K* at A.
+On the 50 right-edge segments, integrating stem:[-100\,\partial_x T] from each adjacent triangle gives *426.674874 W/m*.
+The difference from the CSV is 0.002504 W/m. The scene stores single-precision coordinates and temperatures.
+The 32 circular wall nodes satisfy the prescribed 296.7905 K within stem:[3.2\times10^{-6}] K.
+
+Integrating the boundary law stem:[h(T-287)] by edge endpoint averages gives *486.184 W/m*.
+This exceeds the recorded gradient integral by *59.512 W/m*.
+The finite element formulation imposes this condition weakly.
+To assess the discrepancy, refine the mesh near the right edge and compare the two integrals at matching times.
+These checks alone cannot establish global energy conservation.
+
+== Reproduce the comparison
+
+Open `heat.measures/values.csv` in the archive. Plot `Points_ptA_field_temperature` against `time` and integrate `Normal_Heat_Flux_onRobin` by trapezoids over the recorded interval.
+For the field check, interpolate the vertex temperatures inside the triangle containing A. On the right edge, multiply each adjacent triangle's outward flux density by the edge length before summing.
+The xref:attachment$thermo2d/heat-thermo2d.csv[viewer table] retains both signed wall columns and the probe in their original units.

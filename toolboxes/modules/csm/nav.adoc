@@ -1,1 +1,6 @@
 * xref:index.adoc[Computational Solid Mechanics]
+** Field studies
+*** xref:cantilever/index.adoc[Cantilever bending]
+*** xref:NAFEMS-le10/index.adoc[NAFEMS LE10 plate]
+*** xref:pendulum2D/index.adoc[Plane pendulum]
+*** xref:pendulum3D/index.adoc[Three-dimensional pendulum]

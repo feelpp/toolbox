@@ -45,6 +45,26 @@ Search for `skew-shock-fine` and open the oblique advection result.
 It should take you to the commands in the CFPDE study.
 On GitHub Pages both the index and the results use the `/toolbox/` prefix.
 
+== Check the field studies
+
+Each `study-view` link points to a JSON attachment. Keep the surface, reproduction archive
+and optional CSV in one record. Verify the units, field association and range when switching
+fields. A measurement history can have many more rows than the number of saved scenes.
+In that case show the field time separately and move only the measurement cursor.
+
+The regression tests use the Python standard library. The second command redraws the four
+profiles and balance figures with Matplotlib 3.11.2. It reads only the checked-in CSV files.
+
+[source,sh]
+----
+python3 -m unittest discover -s scripts/examples -p test_physics.py
+MPLBACKEND=Agg python3 -I scripts/examples/plot_physics.py
+----
+
+Check the hot and cold wall integrals separately in the cavity. In the plate study,
+keep the reconstructed boundary exchange separate from the conductive heat rate.
+The two quantities differ on the archived mesh.
+
 == Cite a source in the manual
 
 The link:toolboxes/modules/cfpdes/pages/cahn-hilliard/index.adoc[Cahn–Hilliard example] cites the paper on interfacial energy twice.

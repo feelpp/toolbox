@@ -4,3 +4,7 @@
 :page-illustration: torsionbarNeoHookIncompT2-600x300.png
 :description: Explore linear elasticity and large deformations through boundary conditions, material models and measured Solid examples.
 
+[.lead]
+Use the beam and plate to compare nodal deflections with element stresses. Follow the pendulum measurements alongside the final deformed shape.
+
+xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:solid.adoc[Command] · xref:case-catalog.adoc[All inputs]

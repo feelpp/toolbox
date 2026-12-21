@@ -195,7 +195,9 @@ class SolidStudiesTests(unittest.TestCase):
                 self.assertEqual(page.count(marker), 1)
                 result = page.split(marker)[1].split("\n===")[0]
                 is_step = "as the last load increment" in result
-                self.assertEqual(result.count("role=vtk-scene"), 0 if is_step else 1)
+                shared = key in {"solid-le10", "solid-pendulum-2d", "solid-pendulum-3d-start"}
+                self.assertEqual(result.count("role=vtk-scene"), 0 if shared or is_step else 1)
+                self.assertEqual(result.count("role=study-view"), int(shared))
                 self.assertIn(f"/{TAG}/r", case["folder"])
                 image = (CSM / "images" / figure).read_bytes()
                 self.assertEqual(hashlib.sha256(image).hexdigest(), case["figure_sha256"])
@@ -209,6 +211,13 @@ class SolidStudiesTests(unittest.TestCase):
                 scene = f"{GIRDER}{case['scene_id']}/download"
                 if is_step:
                     self.assertIn(scene + "[Download the fields", result)
+                elif shared:
+                    index = f"{case['study']}/{key}.json"
+                    self.assertIn("xref:attachment$" + index + "[", result)
+                    run = json.loads((CSM / "attachments" / index).read_text())[key]
+                    for kind in ("archive", "scene"):
+                        self.assertEqual(run[kind]["file_id"], case[kind + "_id"])
+                        self.assertEqual(run[kind]["sha256"], case[kind + "_sha256"])
                 else:
                     self.assertRegex(result, re.escape(scene) + r"\[[^\n]*,role=vtk-scene\]")
 

@@ -7,6 +7,7 @@
 """Keep each cantilever command, load and view paired with its own reference run."""
 
 import hashlib
+import json
 import re
 import unittest
 
@@ -26,9 +27,12 @@ class CantileverStudies(unittest.TestCase):
         self.assertIn(f"image::cantilever/{image}[", section)
         data = (CSM / "images/cantilever" / image).read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
-        links = [line for line in section.splitlines() if "role=vtk-scene" in line]
+        links = [line for line in section.splitlines() if "role=study-view" in line]
         self.assertEqual(len(links), 1)
-        self.assertTrue(links[0].startswith(f"{GIRDER}{scene}/download["))
+        index = links[0].split("xref:attachment$")[1].split("[")[0]
+        (run,) = json.loads((CSM / "attachments" / index).read_text()).values()
+        self.assertEqual(run["scene"]["file_id"], scene)
+        self.assertIn(f"{GIRDER}{scene}/download[", section)
 
     def test_quickstart_body_force(self) -> None:
         """The distributed force belongs to the plane strain executable and its CFG."""

@@ -12,6 +12,8 @@ Browse the xref:case-catalog.adoc[examples and input files] for this model.
 [[release-case]]
 == Natural convection in a cavity
 
+Connect the flow across a cavity to heat transfer at both walls in the xref:naturalconvection/index.adoc[interactive study].
+
 [cols="1,2",options="header",role="striped compact"]
 |===
 |Model |Setting and source
