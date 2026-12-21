@@ -42,7 +42,7 @@ jobs:
     - name: Build
       run: |
         npm ci
-        npm run antora
+        npm run antora -- --extension ./scripts/check-blocks.js
     - name: Verify the Pagefind index and search links
       run: npm run check:search
     - name: Deploy

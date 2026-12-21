@@ -34,11 +34,11 @@ asciidoc:
     page-component-order: 'toolboxes, contribute, !cases-old'
   extensions:
     - ./lib/command-includes.js
-    - ./lib/plotly.js
+    - '@feelpp/asciidoctor-extensions/src/plotly-block-extension'
     - asciidoctor-kroki
     - asciidoctor-emoji
-    - ./lib/tabs-block-extension
+    - '@feelpp/asciidoctor-extensions/src/tabs-block-extension'
     - "@djencks/asciidoctor-template"
-    - ./lib/vtkjs.js
-    - ./lib/mpirun.js
+    - '@feelpp/asciidoctor-extensions/src/vtkjs-block-extension'
+    - '@feelpp/asciidoctor-extensions/src/mpirun-command-processor'
     - '@feelpp/asciidoctor-extensions/src/citations'
