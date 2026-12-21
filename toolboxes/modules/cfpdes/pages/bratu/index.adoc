@@ -1,7 +1,12 @@
 = Bratu on a square
 :description: Find the peak of a nonlinear solution with zero values on all four sides.
-:page-tags: case
+:page-tags: case, nonlinear
 :page-illustration: gallery/bratu.png
+:page-cards-order: 13
+:page-card-label: Archived run · Computed field
+:page-card-title: Bratu on a square
+:page-card-types: Computed fields
+:page-card-keywords: peak toolboxes/coefficientformpdes/cases/bratu/square/bratu.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

@@ -1,7 +1,12 @@
 = Regularized p-Laplacian
 :description: Study the influence of regularization on the nonlinear solution.
-:page-tags: case
+:page-tags: case, nonlinear
 :page-illustration: gallery/power.svg
+:page-cards-order: 12
+:page-card-label: Inputs · Model sketch
+:page-card-title: Regularized p-Laplacian
+:page-card-types: Model inputs
+:page-card-keywords: p-Laplacian p-laplacian toolboxes/coefficientformpdes/cases/p-laplacian/regularized.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

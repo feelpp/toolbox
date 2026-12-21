@@ -1,7 +1,12 @@
 = Harmonic mesh motion
 :description: Extend a prescribed boundary displacement into the mesh and check orientation.
-:page-tags: case
+:page-tags: case, mechanics
 :page-illustration: gallery/mesh.svg
+:page-cards-order: 24
+:page-card-label: Inputs · Model sketch
+:page-card-title: Harmonic mesh motion
+:page-card-types: Model inputs
+:page-card-keywords: Harmonic harmonic toolboxes/coefficientformpdes/cases/mesh-motion/harmonic-extension.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

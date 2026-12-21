@@ -1,7 +1,12 @@
 = Oblique advection with SUPG and shock capturing
 :description: Compare front widths and overshoots for three finite element methods on identical meshes.
-:page-tags: case
+:page-tags: case, transport
 :page-illustration: gallery/skew-comparison.png
+:page-cards-order: 5
+:page-card-label: Computed · 9 steady fields
+:page-card-title: Oblique advection with SUPG and shock capturing
+:page-card-types: Computed fields
+:page-card-keywords: SUPG skew-supg skew-shock skew-galerkin skew-supg-coarse skew-supg-fine skew-shock-coarse skew-shock-fine skew-galerkin-coarse skew-galerkin-fine toolboxes/coefficientformpdes/cases/adr/advection_skew_to_the_mesh/bench2d.cfg
 :stem: latexmath
 :page-jupyter: true
 :jupyter-language-name: python
@@ -18,15 +23,13 @@ How much sharpness do we give up to suppress oscillations?
 On the same 2,706 triangles, adding shock capturing to streamline upwind/Petrov–Galerkin (SUPG) reduces the maximum from *1.519 to 1.026*.
 The transition broadens from *0.085 to 0.148* of the side length.
 
-Move the probe along the white line to compare both solutions at the same point.
-Try Galerkin and turn on *Full color range* to see how far the field leaves the prescribed interval.
+Use *Explore fields* to compare two methods on the same mesh. Move the probe along the profile at stem:[x=0.5] to read both solutions at the same height.
+Try Galerkin with *Full field* to see how far the field leaves the prescribed interval.
 
-xref:attachment$skew/index.html[Open the viewer] · <<run,Run with fpp>> · <<results,Compare measurements>> · <<datasets,Download the data>> · xref:attachment$skew-supg/index.ipynb[Python notebook]
+<<run,Run with fpp>> · <<results,Compare measurements>> · <<datasets,Download the data>> · xref:attachment$skew-supg/index.ipynb[Python notebook]
 
-[pass]
-++++
-<iframe src="../_attachments/skew/index.html" title="Oblique transport on matched meshes with a movable profile probe" style="border:0;width:100%;height:1140px;display:block" loading="lazy"></iframe>
-++++
+[[fields]]
+xref:attachment$skew/datasets.json[Oblique advection data index (JSON),role=study-view]
 
 The maps show stationary solutions. The probe moves along the vertical cut.
 The graph uses the full range of the two cuts. The <<results,figure and tables>> also work offline.

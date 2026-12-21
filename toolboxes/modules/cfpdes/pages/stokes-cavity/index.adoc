@@ -1,7 +1,12 @@
 = Stokes flow in a cavity
 :description: Inspect velocity and pressure beneath a moving lid.
-:page-tags: case
+:page-tags: case, convection
 :page-illustration: gallery/lid.svg
+:page-cards-order: 16
+:page-card-label: Inputs · Model sketch
+:page-card-title: Stokes flow in a cavity
+:page-card-types: Model inputs
+:page-card-keywords: Stokes stokes-cavity toolboxes/coefficientformpdes/cases/fluid/stokes/stokes.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

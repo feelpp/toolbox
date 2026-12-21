@@ -18,19 +18,19 @@ Water enters sideways, turns around a central tube and leaves through the elbow.
 How much of that motion becomes rotation?
 Start at Re = 1, watch the flow develop at Re = 100, then inspect the first 8 ms at Re = 3,000 and 4,000.
 
-xref:attachment$cyclone/index.html[Open the 3D viewer] · xref:attachment$cyclone/compare.html[Compare two scenes] · <<_running_the_case,Run with fpp>> · <<_outputs,Read the measurements>>
+<<_running_the_case,Run with fpp>> · <<_outputs,Read the measurements>>
 
-++++
-<iframe src="../_attachments/cyclone/index.html" title="Cyclone velocity isosurface, instantaneous streamlines and transverse pressure slices" loading="lazy" style="border:0;width:100%;height:1040px"></iframe>
-++++
+[[fields]]
+xref:attachment$cyclone/datasets.json[Cyclone data index (JSON),role=study-view]
 
-Select a thumbnail, then choose the mesh or time step.
-Drag to rotate. Use *Top* and isolate the *128 mm* plane to look below the outlet tube.
+Select *Explore fields* and choose a mesh and Reynolds number under *Run*.
+Use *Compare with* to inspect steady runs side by side or compare two startups at the same Reynolds number. Only times recorded by both runs are available in a comparison.
+Drag to rotate. Select *z = 128 mm* under *Pressure plane* to look below the outlet tube.
 Lower the opacity of the orange isosurface to see the streamlines inside it.
 Its threshold is the speed divided by the target mean inlet speed stem:[U].
 
 The slider snaps to recorded times. Each step updates the pressure cuts, speed, streamlines and measurements together.
-The pressure scale spans the selected planes over the whole run. *Fit pressure to frame* reveals smaller changes at a single time.
+The pressure scale spans all planes and the outer surface. Set *Range* to *Each frame* to follow changes during startup.
 Read the legend again when changing runs.
 The dark curves follow the velocity frozen at that instant. A moving water particle can follow a different path.
 

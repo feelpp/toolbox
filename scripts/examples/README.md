@@ -168,7 +168,7 @@ squared error against the statistics before publishing the two ZIP files.
 Run `test_hill_series.py` with NumPy to check a discontinuous field on two
 triangles, an analytical Gaussian integral and the time join. In the gallery,
 switch between mesh sizes at the final time and check the signed error view.
-The viewer checks the field ZIP against `rotation/runs.js` before decoding it.
+The viewer checks the field ZIP against `rotation/datasets.json` before decoding it.
 
 ### Reproduce the Taylor–Green comparison
 
@@ -202,28 +202,22 @@ For the square, use `2 transport-2d.png` and the three square archives.
 The finer cube only covers the first five frames. Keep it separate from
 the full sweeps. Match the replay CSV with `attachments/transport/<name>.csv`
 in the CFPDE module. Check the fields ZIP against the corresponding
-digest in `transport/runs.js`. In the viewer, switch dimensions at a common
+digest in `transport/datasets.json`. In the viewer, switch dimensions at a common
 time, change the slice height, then select the mesh check and verify that
 the slider stops at 0.2. To check the measurements offline, run the
 downloadable notebook in the directory containing the seven CSV files.
 
-### Refresh the VTK.js bundle
+### Verify the shared viewer
 
-This module serves the remaining standalone viewers. The shared field
-viewer ships in the Antora UI release and needs no local bundle.
-Rebuild it only when the viewer dependencies change. From the repository root,
-use a separate dependency directory and retain the license notices.
+Each study links its local `datasets.json` with the study-view role.
+Keep the SHA-256 digest and byte size from the archived field file. Check
+the profile CSV digests after any change to the reference data. The six
+study pages use the same time and colour controls as the three pilots.
 
-```bash
-deps=$(mktemp -d)
-npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund \
-  @kitware/vtk.js@38.2.20 fflate@0.8.4 esbuild@0.28.2
-NODE_PATH="$deps/node_modules" "$deps/node_modules/.bin/esbuild" \
-  scripts/examples/population-vendor.js --bundle --minify --format=esm \
-  --outfile="$deps/vtk-modules.js"
-sed 's/[[:blank:]]*$//' "$deps/vtk-modules.js" \
-  > toolboxes/modules/cfpdes/attachments/populations/vtk-modules.js
-```
+The standalone pages for the oscillating cylinder, Turek–Hron and the
+Elman–Tuminaro step import VTK primitives from the site UI. Check their
+module URLs under the site prefix in both the manual and the book.
+No additional JavaScript bundle is needed in the attachments.
 
 ## Rebuild and check
 

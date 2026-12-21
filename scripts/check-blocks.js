@@ -1,6 +1,7 @@
 'use strict'
 
 const assert = require('node:assert/strict')
+const { createHash } = require('node:crypto')
 const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 
@@ -18,10 +19,16 @@ module.exports.register = function () {
     assert.ok(page, 'Missing the oscillating plate study used to resolve attachment links')
     // Exercise the real pages as well as the synthetic tabs below. An index
     // link inside a paragraph must resolve relative to the deployed page.
-    for (const [module, study, folder] of [
+    for (const [module, study, folder, format, count] of [
       ['cfd', 'stokes_boundary_layer', 'stokes_boundary_layer'],
       ['cfd', 'laminar_isothermal_backward_facing_step', 'laminar_isothermal_backward_facing_step'],
       ['cfpdes', 'cahn-hilliard', 'phase'],
+      ['cfd', 'lid-driven-cavity', 'lid-driven-cavity', 'section-flow-1', 16],
+      ['cfd', 'cyclone', 'cyclone', 'multi-plane-1', 14],
+      ['cfpdes', 'prey-predator', 'populations', 'paired-p1-1', 4],
+      ['cfpdes', 'taylor-green-vortex', 'transport', 'tracer-1', 7],
+      ['cfpdes', 'rotating-hill', 'rotation', 'gaussian-dg-1', 5],
+      ['cfpdes', 'skew-supg', 'skew', 'surface-1', 9],
     ]) {
       const current = contentCatalog.getById({
         component: 'toolboxes', version: 'latest', module,
@@ -37,7 +44,13 @@ module.exports.register = function () {
         family: 'attachment', relative: folder + '/' + relative,
       }).contents.toString()
       const runs = JSON.parse(attachment('datasets.json'))
+      if (format) assert.equal(Object.keys(runs).length, count, study)
       for (const [name, run] of Object.entries(runs)) {
+        if (format) {
+          assert.equal(run.scene?.format, format, name)
+          assert.match(run.scene.sha256, /^[0-9a-f]{64}$/, name)
+          assert.ok(Number.isInteger(run.scene.size) && run.scene.size > 0, name)
+        }
         // Check the declarations that the shared viewer receives after Antora
         // has collected the files. Download-only runs have no field controls.
         const view = run.view
@@ -54,6 +67,16 @@ module.exports.register = function () {
           assert.equal(name, 'stokes-layer')
           assert.equal(view.isolines.field, 'velocity-x')
           assert.equal(view.isolines.value, 0)
+        } else if (format) {
+          if (run.compare) {
+            assert.ok(run.group && name !== run.compare, name)
+            assert.equal(runs[run.compare]?.group, run.group, name)
+          }
+          for (const asset of run.profiles || []) {
+            const csv = Buffer.from(attachment(asset.href))
+            assert.equal(csv.length, asset.size)
+            assert.equal(createHash('sha256').update(csv).digest('hex'), asset.sha256)
+          }
         } else if (name === 'spinodal-3d') {
           assert.equal(view.isosurface.field, 'concentration')
           assert.equal(view.isosurface.colorBy, 'chemical-potential')

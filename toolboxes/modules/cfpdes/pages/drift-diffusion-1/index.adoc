@@ -1,7 +1,12 @@
 = Drift and diffusion
 :description: Study a time-dependent drift and the singularity at the origin.
-:page-tags: case
+:page-tags: case, transport
 :page-illustration: gallery/drift.svg
+:page-cards-order: 8
+:page-card-label: Specification · Model sketch
+:page-card-title: Drift and diffusion
+:page-card-types: Benchmarks
+:page-card-keywords: Drift time-dependent drift drift-diffusion-1
 :stem: latexmath
 :page-parent: index.adoc
 

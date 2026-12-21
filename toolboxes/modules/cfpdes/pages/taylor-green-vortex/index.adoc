@@ -1,7 +1,12 @@
 = Taylor–Green advection and diffusion in 2D and 3D
 Hassan Ballout, Luca Berti, Christophe Prud'homme
-:page-tags: case
+:page-tags: case, transport
 :page-illustration: taylor-green-vortex/transport-2d.png
+:page-cards-order: 7
+:page-card-label: Time series · 2D & 3D · 7 runs
+:page-card-title: Taylor–Green advection and diffusion
+:page-card-types: Computed fields
+:page-card-keywords: Taylor–Green Peclet taylor-green-vortex taylor-2d-pe10 taylor-2d-pe30 taylor-2d-pe50 taylor-3d-pe10 taylor-3d-pe30 taylor-3d-pe30-fine taylor-3d-pe50
 :description: Compare passive tracer transport at three Péclet numbers on a square and in a cube. Follow the mass lost to the absorbing wall and test the sensitivity to mesh size.
 :stem: latexmath
 :page-jupyter: true
@@ -19,18 +24,16 @@ Start with three identical pulses. At stem:[t=2.5] the square retains *67.58%* o
 The velocity stays the same. Reducing diffusion makes it harder for the tracer to reach the wall.
 
 Use *Play* or drag the time slider. Choose two Péclet numbers to compare them at the same instant.
-Select *3D · Cube* and move the cut from stem:[z=0] towards stem:[z=0.58] to find the upper pulse.
+For a *3D* run, select *Section* under *View*. Move the cut from stem:[z=0] towards stem:[z=0.58] to find the upper pulse.
 The graph and the percentages refer to the whole domain, including the part hidden by the cut.
 
-xref:attachment$transport/index.html[Open the viewer] · <<_solving_the_problem_and_exporting_the_results,Run with fpp>> · <<datasets,Download the data>>
+<<_solving_the_problem_and_exporting_the_results,Run with fpp>> · <<datasets,Download the data>>
 
-[pass]
-++++
-<iframe src="../_attachments/transport/index.html" title="Taylor–Green concentration, time controls and transport measurements" style="border:0;width:100%;height:1150px;display:block" loading="lazy"></iframe>
-++++
+[[fields]]
+xref:attachment$transport/datasets.json[Taylor–Green vortex data index (JSON),role=study-view]
 
-The two views share a fixed concentration scale from −0.005 to 1. *Rescale both fields at each time* reveals late features on a scale shared by the two views at that instant.
-Select *Minimum at vertices* to see small negative numerical values. They are retained in the data.
+The full-run scale covers both fields, including negative values. Set *Range* to *Each frame* for local contrast or enter the same custom limits in both panels. In the cube, the height control visits layers available on both meshes.
+Select *Minimum* to see small negative numerical values. They are retained in the data.
 
 [[_advection_diffusion_with_taylor_green_vortex]]
 == What transports the tracer?
@@ -220,7 +223,7 @@ image::taylor-green-vortex/transport-2d.png[alt="Three rows compare tracer diffu
 
 A horizontal slice can miss two of the three pulses. The vertical plane stem:[x=y] passes through all three initial centers.
 The horizontal coordinate in the figure is stem:[(x+y)/\sqrt{2}] and the vertical coordinate is stem:[z].
-The lower edge is the absorbing face. In the interactive viewer, use *XY section* to inspect other parts of the volume.
+The lower edge is the absorbing face. In the viewer, choose *Section* and change the height to inspect other parts of the volume.
 
 .Diagonal section through the cube at the same four times. Each column uses the scale shown below it.
 image::taylor-green-vortex/transport-3d.png[alt="The upper and lower pulses move towards opposite sides as concentration decreases in the middle of the cube",link=self]
@@ -268,8 +271,8 @@ In 3D, integrating the linear tetrahedral fields independently reproduces both m
 
 For nonnegative initial data the continuous concentration stays nonnegative.
 The discrete fields show small undershoots, most visibly in the cube. At Pe 50 the lowest saved vertex value is −0.00452 at stem:[t=0.25].
-Select *3D · Mesh check* for a shorter test at Pe 30 with the same time step.
-Compare *Minimum at vertices* with *Mass retained*. A good global balance can coexist with a local error.
+Compare *3D · Pe 30* with *3D · Pe 30 · fine* for a shorter test at Pe 30 with the same time step.
+Under *Plot*, compare *Minimum* with *Mass retained (%)*. A good global balance can coexist with a local error.
 
 [cols="2,2,2,2",options="header",role="study-runs"]
 |===

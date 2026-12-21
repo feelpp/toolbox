@@ -1,7 +1,12 @@
 = Franca–Valentin oblique advection
 :description: Check the boundary values and the extrema of a stabilized P1 solution on a structured square.
-:page-tags: case
+:page-tags: case, transport
 :page-illustration: gallery/skew.png
+:page-cards-order: 4
+:page-card-label: Archived run · Computed field
+:page-card-title: Franca–Valentin oblique advection
+:page-card-types: Computed fields
+:page-card-keywords: unusual-gls advection-skew toolboxes/coefficientformpdes/cases/adr/FrancaValentin/advection_skew.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

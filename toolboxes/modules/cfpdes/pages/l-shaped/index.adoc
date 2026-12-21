@@ -1,7 +1,12 @@
 = Reentrant corners
 :description: Compare a scalar field on an L-shaped domain and its 3D counterpart.
-:page-tags: case
+:page-tags: case, mechanics
 :page-illustration: gallery/shape.svg
+:page-cards-order: 23
+:page-card-label: Inputs · 2 CFG files
+:page-card-title: Reentrant corners
+:page-card-types: Model inputs
+:page-card-keywords: L-shaped l-shaped toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape.cfg toolboxes/coefficientformpdes/cases/laplace/l-shape/l-shape-3d.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

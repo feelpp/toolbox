@@ -81,7 +81,10 @@ class OscillatingWall(unittest.TestCase):
         viewer = (DATA / "index.html").read_text()
         self.assertIn('src="viewer.js"', viewer)
         self.assertTrue((DATA / "../TurekHron/viewer.css").is_file())
-        self.assertTrue((MODULES / "cfpdes/attachments/populations/vtk-modules.js").is_file())
+        for case in ("TurekHron", "oscillating_cylinder", "elman-step"):
+            reader = (DATA.parent / case / "viewer.js").read_text()
+            self.assertIn("../../../../../_/js/vtk-scene.js", reader)
+            self.assertNotIn("populations/vtk-modules", reader)
         for name in ("wall-history.png", "wall-meshes.png"):
             self.assertIn("image::oscillating_cylinder/" + name, page)
             self.assertTrue((CFD / "images/oscillating_cylinder" / name).is_file())

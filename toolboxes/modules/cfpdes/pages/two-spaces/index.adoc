@@ -1,7 +1,12 @@
 = Two equations on one mesh
 :description: Check the two different boundary traces for the linear and quadratic spaces.
-:page-tags: case
+:page-tags: case, mechanics
 :page-illustration: gallery/spaces.svg
+:page-cards-order: 22
+:page-card-label: Inputs · Model sketch
+:page-card-title: Two equations on one mesh
+:page-card-types: Model inputs
+:page-card-keywords: two-spaces toolboxes/coefficientformpdes/cases/square/square2d.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

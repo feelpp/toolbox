@@ -1,7 +1,12 @@
 = Two-region Joule heating
 :description: Follow electrical dissipation from the conductor into the surrounding material.
-:page-tags: case
+:page-tags: case, electromagnetism
 :page-illustration: gallery/joule.svg
+:page-cards-order: 27
+:page-card-label: Inputs · Model sketch
+:page-card-title: Two-region Joule heating
+:page-card-types: Model inputs
+:page-card-keywords: Two-region Joule joule toolboxes/coefficientformpdes/cases/thermoelectric/test/test-thermoelectric.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

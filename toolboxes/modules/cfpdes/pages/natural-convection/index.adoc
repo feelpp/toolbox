@@ -1,7 +1,12 @@
 = Buoyant flow in a tall cavity
 :description: Follow the coupling between temperature and velocity in the MIT benchmark.
-:page-tags: case
+:page-tags: case, convection
 :page-illustration: gallery/hot.svg
+:page-cards-order: 19
+:page-card-label: Inputs · Model sketch
+:page-card-title: Buoyant flow in a tall cavity
+:page-card-types: Model inputs
+:page-card-keywords: natural-convection toolboxes/coefficientformpdes/cases/heatfluid/NaturalConvection/MIT_benchmark_2001/cfd2d.cfg
 :stem: latexmath
 :page-parent: index.adoc
 
