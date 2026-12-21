@@ -1,7 +1,12 @@
 = Magnet cooling
 :description: Use the saved potential and temperature as initial data for the nonlinear model.
-:page-tags: case
+:page-tags: case, electromagnetism
 :page-illustration: gallery/magnet.svg
+:page-cards-order: 28
+:page-card-label: Prerequisite · 2 CFG files
+:page-card-title: Magnet cooling
+:page-card-types: Model inputs
+:page-card-keywords: toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1.cfg toolboxes/coefficientformpdes/cases/thermoelectric/ElectroMagnets_HL-31_H1/HL-31_H1_nonlinear.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

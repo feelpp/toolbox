@@ -1,7 +1,12 @@
 = Cylinder and bar
 :description: Recover drag and lift from wall integrals in the CFPDE formulation.
-:page-tags: case
+:page-tags: case, convection
 :page-illustration: gallery/bar.svg
+:page-cards-order: 17
+:page-card-label: Inputs · Model sketch
+:page-card-title: Cylinder and bar
+:page-card-types: Model inputs
+:page-card-keywords: toolboxes/coefficientformpdes/cases/fluid/TurekHron/cfd2.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

@@ -91,7 +91,9 @@ class CycloneTests(unittest.TestCase):
         self.assertEqual(len(rows), 14)
         self.assertEqual(sum(int(row["states"]) for row in rows.values()), 285)
         self.assertCountEqual(datasets, rows)
-        self.assertIn("xref:attachment$cyclone/compare.html", page)
+        self.assertIn("xref:attachment$cyclone/datasets.json[", page)
+        self.assertIn("role=study-view", page)
+        self.assertNotIn("<iframe", page)
         self.assertIn(":page-parent: index.adoc", page)
         files = set()
         for key, row in rows.items():
@@ -202,8 +204,24 @@ class CoefficientFormTests(unittest.TestCase):
         gallery = (self.pages / "index.adoc").read_text()
         nav = (self.module / "nav.adoc").read_text()
         catalog = (self.pages / "case-catalog.adoc").read_text()
-        targets = re.findall(r'<a class="tile" href="([^"]+)\.html"', gallery)
-        images = re.findall(r'<img src="_images/([^"]+)"', gallery)
+        self.assertIn(":page-cards-layout: topics", gallery)
+        self.assertIn(":page-cards-filter: true", gallery)
+        self.assertNotIn("<script", gallery)
+        tags = re.search(r"^:page-cards-tag: (.*)$", gallery, re.MULTILINE)[1].split(", ")
+        targets, images, categories = [], [], []
+        for path in self.pages.rglob("*.adoc"):
+            attrs = dict(re.findall(r"^:([\w-]+): (.+)$", path.read_text(), re.MULTILINE))
+            groups = set(tags).intersection(attrs.get("page-tags", "").split(", "))
+            if not groups:
+                continue
+            self.assertEqual(len(groups), 1)
+            targets.append(str(path.relative_to(self.pages).with_suffix("")))
+            images.append(attrs["page-illustration"])
+            categories.extend(attrs["page-card-types"].split(", "))
+            self.assertTrue(attrs["page-card-title"] and attrs["page-card-keywords"])
+        self.assertEqual(categories.count("Computed fields"), 9)
+        self.assertEqual(categories.count("Model inputs"), 13)
+        self.assertEqual(categories.count("Benchmarks"), 2)
         self.assertEqual(len(targets), 23)
         self.assertEqual(len(set(targets)), len(targets))
         self.assertEqual(len(images), len(targets))
@@ -239,14 +257,14 @@ class CoefficientFormTests(unittest.TestCase):
         manifest = json.loads(
             Path(__file__).with_name("cfpdes-results.json").read_text()
         )
-        population = (self.data / "populations/motion.js").read_text()
-        phase = json.loads((self.data / "phase/datasets.json").read_text())
-        transport = (self.data / "transport/runs.js").read_text()
         viewers = {
-            "rotating-hill": (self.data / "rotation/runs.js").read_text(),
-            "prey-predator": population,
-            "cahn-hilliard": phase,
-            "taylor-green-vortex": transport,
+            study: json.loads((self.data / folder / "datasets.json").read_text())
+            for study, folder in (
+                ("rotating-hill", "rotation"),
+                ("prey-predator", "populations"),
+                ("cahn-hilliard", "phase"),
+                ("taylor-green-vortex", "transport"),
+            )
         }
         studies = {
             **dict.fromkeys(self.hills, "rotating-hill"),
@@ -282,28 +300,27 @@ class CoefficientFormTests(unittest.TestCase):
             for role in roles:
                 resource = run["files"][role]
                 self.assertIn(f"/file/{resource['id']}/download", body)
-                if role == "fields" and folder == "cahn-hilliard":
-                    scene = phase[name]["scene"]
+                if role == "fields":
+                    scene = viewers[folder][name]["scene"]
                     self.assertEqual(scene["file_id"], resource["id"])
                     self.assertEqual(scene["sha256"], resource["sha256"])
-                    self.assertEqual(scene["format"], "phase-1")
                     self.assertGreater(scene["size"], 0)
-                elif role == "fields":
-                    viewer = viewers[folder]
-                    self.assertIn(resource["sha256"], viewer)
-                    self.assertIn(resource["id"], viewer)
+                    self.assertIn("role=study-view", body)
+                    self.assertNotIn("<iframe", body)
+                    if folder == "cahn-hilliard":
+                        self.assertEqual(scene["format"], "phase-1")
 
     def test_skew_comparison(self):
         """Check matched meshes, method switches, front measurements and scene pins."""
         folder = self.data / "skew"
         page = (self.pages / "skew-supg/index.adoc").read_text()
-        self.assertIn('src="../_attachments/skew/index.html"', page)
+        self.assertIn("xref:attachment$skew/datasets.json[", page)
+        self.assertIn("role=study-view", page)
+        self.assertNotIn("<iframe", page)
         with (folder / "comparison.csv").open(newline="") as stream:
             rows = {r["case"]: r for r in csv.DictReader(stream)}
         self.assertEqual(set(rows), set(self.skew))
-        scenes = json.loads(
-            (folder / "runs.js").read_text().split("export const runs = ")[1]
-        )
+        scenes = json.loads((folder / "datasets.json").read_text())
         manifest = json.loads(
             Path(__file__).with_name("cfpdes-results.json").read_text()
         )
@@ -365,8 +382,8 @@ class CoefficientFormTests(unittest.TestCase):
                     self.assertAlmostEqual(float(row["width"]), width)
                     self.assertIn(f"{width:.4f}", page)
                 scene = manifest[name]["files"]["scene"]
-                self.assertEqual(scenes[name]["file"], scene["id"])
-                self.assertEqual(scenes[name]["digest"], scene["sha256"])
+                self.assertEqual(scenes[name]["scene"]["file_id"], scene["id"])
+                self.assertEqual(scenes[name]["scene"]["sha256"], scene["sha256"])
                 figure = manifest[name]["files"]["figure"]["id"]
                 self.assertIn(f"/{figure}/download", page)
 
@@ -397,7 +414,9 @@ class CoefficientFormTests(unittest.TestCase):
     def test_hill_series(self):
         """Compare every peak with the clockwise orbit at its actual export time."""
         page = (self.pages / "rotating-hill/index.adoc").read_text()
-        self.assertIn('src="../_attachments/rotation/index.html"', page)
+        self.assertIn("xref:attachment$rotation/datasets.json[", page)
+        self.assertIn("role=study-view", page)
+        self.assertNotIn("<iframe", page)
         for name, (_, _, error, drift, distance) in self.hills.items():
             with self.subTest(case=name):
                 path = f"rotation/{name}.csv"
@@ -469,7 +488,9 @@ class CoefficientFormTests(unittest.TestCase):
     def test_transport_series(self):
         """Match every export, the reported retention and the early mesh comparison."""
         page = (self.pages / "taylor-green-vortex/index.adoc").read_text()
-        self.assertIn('src="../_attachments/transport/index.html"', page)
+        self.assertIn("xref:attachment$transport/datasets.json[", page)
+        self.assertIn("role=study-view", page)
+        self.assertNotIn("<iframe", page)
         histories = {}
         for name, (dim, _, retained) in self.transport.items():
             with self.subTest(case=name):

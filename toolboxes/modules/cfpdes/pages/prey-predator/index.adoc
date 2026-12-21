@@ -1,6 +1,11 @@
 = Spiral waves in a prey–predator system
-:page-tags: case
+:page-tags: case, nonlinear
 :page-illustration: prey-predator/densities.png
+:page-cards-order: 11
+:page-card-label: Time series · VTK.js · 251 frames
+:page-card-title: Prey and predator waves
+:page-card-types: Computed fields
+:page-card-keywords: prey-predator toolboxes/coefficientformpdes/cases/predator-prey/predator-prey.cfg VTK.js
 :description: Compare two interacting populations in a square and track their spatial mean densities through time.
 :stem: latexmath
 :repo: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
@@ -11,19 +16,17 @@ xref:index.adoc[← CFPDE gallery]
 
 The two populations start close to coexistence. A small spatial disturbance grows into a spiral.
 At stem:[t=210], compare the teal prey front on the left with the orange predator front on the right.
-Move back to the start, then follow the peaks in the two curves. Both maps use the same coordinates and the same model time.
+Move back to the start, then use *Plot* to track the peak of each spatial mean. Both maps use the same coordinates and the same model time.
 
-xref:attachment$populations/index.html[Open the synchronized viewer in a full window] · xref:case-catalog.adoc[All CFPDE configurations] · xref:unit-square.adoc[Bratu and advection]
+xref:case-catalog.adoc[All CFPDE configurations] · xref:unit-square.adoc[Bratu and advection]
 
-[pass]
-++++
-<iframe src="../_attachments/populations/index.html" title="Synchronized prey and predator densities with their spatial means" style="border:0;width:100%;height:clamp(760px, 106vw, 1050px);display:block;" loading="lazy"></iframe>
-++++
+[[fields]]
+xref:attachment$populations/datasets.json[Prey and predator waves data index (JSON),role=study-view]
 
 The viewer opens at frame 211 of 251. Each panel keeps its own density range for the whole run.
 Compare values using the two legends. The slider selects saved fields without interpolation between times.
-The curves show both spatial means. The colours use the same range for each species across all four discretizations.
-Choose any of the four discretizations in *Computation*. At a common time, switching runs keeps the two maps at that time. The comparison below uses integer times only.
+The readout gives both spatial means at the selected time. The colours use the same range for each species across all four discretizations.
+Choose *All runs* under *Compare with* to follow all four discretizations at the 51 common times through 50. Select *Single run* to continue the longest record to 250. The comparison below uses integer times only.
 
 == The two equations
 

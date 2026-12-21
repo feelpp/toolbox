@@ -1,7 +1,12 @@
 = Forced convection
 :description: Transport heat using a velocity field saved by a separate Fluid solve.
-:page-tags: case
+:page-tags: case, convection
 :page-illustration: gallery/convec.svg
+:page-cards-order: 18
+:page-card-label: Prerequisite · Model sketch
+:page-card-title: Forced convection
+:page-card-types: Model inputs
+:page-card-keywords: forced-convection toolboxes/coefficientformpdes/cases/heat/forced_convection/forced_convection.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

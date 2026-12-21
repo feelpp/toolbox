@@ -1,7 +1,12 @@
 = Magnetostatic potential
 :description: Compare the regularized and saddle-point problems on the same square.
-:page-tags: case
+:page-tags: case, electromagnetism
 :page-illustration: gallery/coil.svg
+:page-cards-order: 26
+:page-card-label: Inputs · 2 CFG files
+:page-card-title: Magnetostatic potential
+:page-card-types: Model inputs
+:page-card-keywords: saddle-point toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/case_regularized.cfg toolboxes/coefficientformpdes/cases/magnetostatic/h-convergence/square/case_saddle-point.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

@@ -1,7 +1,12 @@
 = Transient heat conduction
 :description: Compare three ways to set up a plate and measure its rate of warming.
-:page-tags: case
+:page-tags: case, convection
 :page-illustration: gallery/plate.svg
+:page-cards-order: 20
+:page-card-label: Inputs · 3 CFG files
+:page-card-title: Transient heat conduction
+:page-card-types: Model inputs
+:page-card-keywords: heat-plate toolboxes/coefficientformpdes/cases/heat/thermo2d/testsuite_thermo2d.cfg toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d.cfg toolboxes/coefficientformpdes/cases/heat/thermo2d/thermo2d_alternative.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

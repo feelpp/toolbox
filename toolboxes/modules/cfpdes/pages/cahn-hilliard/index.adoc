@@ -1,7 +1,12 @@
 = Cahn–Hilliard phase separation in 2D and 3D
 :description: Follow the order parameter and chemical potential from a small disturbance to separated phases. Check mass and free energy on the square and in the cube.
-:page-tags: case
+:page-tags: case, nonlinear
 :page-illustration: cahn-hilliard/cube.png
+:page-cards-order: 10
+:page-card-label: Time series · 2D & 3D · 3 runs
+:page-card-title: Cahn–Hilliard phase separation
+:page-card-types: Computed fields
+:page-card-keywords: Cahn–Hilliard spinodal-2d spinodal-3d phase-2d cahn-hilliard toolboxes/coefficientformpdes/cases/cahn-hilliard/ch.cfg
 :stem: latexmath
 :page-parent: index.adoc
 :shipped: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/coefficientformpdes/cases/cahn-hilliard

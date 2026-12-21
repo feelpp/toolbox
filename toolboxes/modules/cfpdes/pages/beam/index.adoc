@@ -1,7 +1,12 @@
 = Linear elasticity
 :description: Locate the largest deflection of a beam clamped at both ends.
-:page-tags: case
+:page-tags: case, mechanics
 :page-illustration: gallery/beam.svg
+:page-cards-order: 25
+:page-card-label: Inputs · Model sketch
+:page-card-title: Linear elasticity
+:page-card-types: Model inputs
+:page-card-keywords: toolboxes/coefficientformpdes/cases/linear-elasticity/linear-elasticity.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

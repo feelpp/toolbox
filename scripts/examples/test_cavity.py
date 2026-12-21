@@ -42,7 +42,9 @@ class CavityTests(unittest.TestCase):
         commands = set(re.findall(r"^fpp run fluid ([\w-]+)", self.page, re.MULTILINE))
         self.assertEqual(self.series.keys(), commands)
         self.assertIn(":page-parent: index.adoc", self.page)
-        self.assertIn('src="../_attachments/lid-driven-cavity/index.html"', self.page)
+        self.assertIn("xref:attachment$lid-driven-cavity/datasets.json[", self.page)
+        self.assertIn("role=study-view", self.page)
+        self.assertNotIn("<iframe", self.page)
         for image in re.findall(r"^image::([^\[]+)\[", self.page, re.MULTILINE):
             self.assertTrue((MODULE / "images" / image).is_file(), image)
         for key, run in self.series.items():

@@ -1,7 +1,12 @@
 = Reaction and diffusion
 :description: Inspect the boundary layers on the same square after switching off transport.
-:page-tags: case
+:page-tags: case, transport
 :page-illustration: gallery/reaction.png
+:page-cards-order: 9
+:page-card-label: Computed · Computed field
+:page-card-title: Reaction and diffusion
+:page-card-types: Computed fields
+:page-card-keywords: Reaction reaction-diffusion toolboxes/coefficientformpdes/cases/adr/FrancaValentin/reactive_diffusive.cfg
 :stem: latexmath
 :page-parent: index.adoc
 

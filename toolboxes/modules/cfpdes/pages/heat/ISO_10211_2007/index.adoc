@@ -1,7 +1,12 @@
 = Thermal bridge
 :description: Check nine temperatures and the heat entering a four-material wall against the model targets.
-:page-tags: benchmark
+:page-tags: benchmark, convection
 :page-illustration: gallery/bridge.png
+:page-cards-order: 21
+:page-card-label: Computed · ISO 10211
+:page-card-title: Thermal bridge
+:page-card-types: Computed fields, Benchmarks
+:page-card-keywords: four-material heat/ISO_10211_2007 toolboxes/coefficientformpdes/cases/heat/ThermalBridgesENISO10211/thermo2dCase2.cfg ISO
 :stem: latexmath
 :page-parent: index.adoc
 
