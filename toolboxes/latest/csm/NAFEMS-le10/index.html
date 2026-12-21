@@ -348,7 +348,28 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../index.html">Computational Solid Mechanics</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../cantilever/index.html">Cantilever bending</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="index.html">NAFEMS LE10 plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pendulum2D/index.html">Plane pendulum</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pendulum3D/index.html">Three-dimensional pendulum</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -452,14 +473,38 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../heat/index.html">Heat Transfer</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/thermo2d/index.html">Thermo2D plate</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../heatfluid/index.html">Heat &amp; Fluid</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/naturalconvection/index.html">Natural convection</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -473,14 +518,38 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../electric/index.html">Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/quarterturn/index.html">Quarter-turn conductor</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../thermoelectric/index.html">Thermo-Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/joule-heating/index.html">Joule heating</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -585,7 +654,9 @@ MathJax.Hub.Config({
   <nav class="breadcrumbs" aria-label="breadcrumbs">
   <ul>
     <li><a href="../../index.html">Toolboxes Manual</a></li>
-    <li><a href="index.html">NAFEMS LE10 thick plate</a></li>
+    <li><a href="../index.html">Computational Solid Mechanics</a></li>
+    <li>Field studies</li>
+    <li><a href="index.html">NAFEMS LE10 plate</a></li>
   </ul>
 </nav>
 
@@ -613,6 +684,9 @@ MathJax.Hub.Config({
 <h1 class="page">NAFEMS LE10 thick plate</h1>
 <div id="preamble">
 <div class="sectionbody">
+<div class="paragraph">
+<p><a href="../index.html" class="xref page">Solid mechanics gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../solid.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
+</div>
 <div class="paragraph">
 <p><strong>How much circumferential stress develops at the hole when the load acts through the thickness?</strong>
 The LE10 test measures \(\sigma_{yy}\) at D on the top surface.
@@ -825,7 +899,13 @@ Check the recorded point value at every resolution.</p>
 </div>
 </div>
 <div class="paragraph">
-<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba7b/download" class="vtk-scene">Explore the fields at equilibrium (VTK.js)</a></p>
+<p>Select <strong>True scale</strong> to remove the 500× magnification. The largest von Mises stress on an exterior face is <strong>20.130 MPa</strong>. The volume peak is <strong>21.688 MPa</strong> because the most stressed element is inside the plate. The signed normal stress at D is the quantity to compare with the checker.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/NAFEMS-le10/solid-le10.json" class="xref attachment study-view">Thick plate data index (JSON)</a></p>
+</div>
+<div class="paragraph">
+<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba7b/download">Download the surface (VTK.js)</a></p>
 </div>
 <div class="paragraph">
 <p>One Slurm task with one MPI rank and one CPU took 17 s. The memory request was 12 GiB. Peak process memory was 1,417 MiB.

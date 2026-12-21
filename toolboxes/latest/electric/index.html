@@ -349,7 +349,28 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../csm/index.html">Computational Solid Mechanics</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../csm/cantilever/index.html">Cantilever bending</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../csm/NAFEMS-le10/index.html">NAFEMS LE10 plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../csm/pendulum2D/index.html">Plane pendulum</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../csm/pendulum3D/index.html">Three-dimensional pendulum</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -453,14 +474,38 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../heat/index.html">Heat Transfer</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../heat/thermo2d/index.html">Thermo2D plate</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../heatfluid/index.html">Heat &amp; Fluid</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../heatfluid/naturalconvection/index.html">Natural convection</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -474,14 +519,38 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item is-current-page" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="index.html">Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="quarterturn/index.html">Quarter-turn conductor</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../thermoelectric/index.html">Thermo-Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../thermoelectric/joule-heating/index.html">Joule heating</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -595,33 +664,11 @@ MathJax.Hub.Config({
       <article class="doc">
           <h1 class="page">Electric</h1>
         
-        <div id="preamble">
-<div class="sectionbody">
+        <div class="paragraph lead">
+<p>Compare potential with the exact solution and see how the current density varies through a bend.</p>
+</div>
 <div class="paragraph">
-<p>The electric toolbox computes electric potential, electric field, current density, and Joule losses in conductive media under steady-state conditions.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_documentation"><a class="anchor" href="#_documentation"></a>1. Documentation</h2>
-<div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p><a href="theory.html" class="xref page">Theory</a></p>
-</li>
-<li>
-<p><a href="manual.html" class="xref page">Manual</a></p>
-</li>
-<li>
-<p><a href="examples.html" class="xref page">Examples and coverage</a></p>
-</li>
-<li>
-<p><a href="electric.html" class="xref page">Application man page</a></p>
-</li>
-</ul>
-</div>
-</div>
+<p><a href="theory.html" class="xref page">Theory</a> · <a href="manual.html" class="xref page">JSON and CFG</a> · <a href="electric.html" class="xref page">Command</a> · <a href="case-catalog.html" class="xref page">All inputs</a> · <a href="examples.html" class="xref page">Coverage</a></p>
 </div>
         
         <h2 id="manuals">Manuals</h2>
@@ -708,11 +755,11 @@ MathJax.Hub.Config({
           <div class="cases">
               <div class="case"><a class="page-card " href="quarterturn/index.html">
   <div class="page-card-illustration">
-        <img alt="" src="../_images/wip/wip-1.svg"/>
+        <img alt="" src="_images/quarterturn-profiles.svg"/>
   </div>
   <div class="page-card-body">
-    <h4>Quarter-Turn</h4>
-    <p class="page-card-description">We simulate the quarter turn of a stranded conductor and compute the current distribution in the conductor.</p>
+    <h4>Current crowding in a quarter-turn conductor</h4>
+    <p class="page-card-description">Check the potential and electric field in a curved conductor, then estimate Joule losses per metre of depth.</p>
   </div>
 </a>
 </div>

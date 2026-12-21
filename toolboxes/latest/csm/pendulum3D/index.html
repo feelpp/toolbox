@@ -348,7 +348,28 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../index.html">Computational Solid Mechanics</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../cantilever/index.html">Cantilever bending</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../NAFEMS-le10/index.html">NAFEMS LE10 plate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../pendulum2D/index.html">Plane pendulum</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="index.html">Three-dimensional pendulum</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -452,14 +473,38 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../heat/index.html">Heat Transfer</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heat/thermo2d/index.html">Thermo2D plate</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../heatfluid/index.html">Heat &amp; Fluid</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../heatfluid/naturalconvection/index.html">Natural convection</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -473,14 +518,38 @@ MathJax.Hub.Config({
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../electric/index.html">Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../electric/quarterturn/index.html">Quarter-turn conductor</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="0">
 <ul class="nav-list">
   <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../thermoelectric/index.html">Thermo-Electric</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Field studies</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../thermoelectric/joule-heating/index.html">Joule heating</a>
+  </li>
+</ul>
+  </li>
+</ul>
   </li>
 </ul>
   </li>
@@ -585,6 +654,8 @@ MathJax.Hub.Config({
   <nav class="breadcrumbs" aria-label="breadcrumbs">
   <ul>
     <li><a href="../../index.html">Toolboxes Manual</a></li>
+    <li><a href="../index.html">Computational Solid Mechanics</a></li>
+    <li>Field studies</li>
     <li><a href="index.html">Three-dimensional pendulum</a></li>
   </ul>
 </nav>
@@ -613,6 +684,9 @@ MathJax.Hub.Config({
 <h1 class="page">Three-dimensional pendulum</h1>
 <div id="preamble">
 <div class="sectionbody">
+<div class="paragraph">
+<p><a href="../index.html" class="xref page">Solid mechanics gallery</a> · <a href="../theory.html" class="xref page">Theory</a> · <a href="../manual.html" class="xref page">JSON and CFG</a> · <a href="../solid.html" class="xref page">Command</a> · <a href="../case-catalog.html" class="xref page">All inputs</a></p>
+</div>
 <div class="paragraph">
 <p><strong>Does a flexible pendulum move uniformly through its thickness?</strong>
 The prism in this study has the same initial inclination as the <a href="../pendulum2D/index.html" class="xref page">2D pendulum</a>.
@@ -827,7 +901,13 @@ The time average uses trapezoidal integration over this interval.</p>
 </div>
 </div>
 <div class="paragraph">
-<p><a href="https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba99/download" class="vtk-scene">Explore the fields at 0.03 s (VTK.js)</a></p>
+<p>The cursor visits four measurements. The displayed surface remains at <strong>0.03 s</strong>. Its maximum nodal displacement is 3.16439 mm. The reported spatial maximum at that instant is 3.16443 mm. Use the vertical component to inspect the sign of the motion.</p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/pendulum3D/solid-pendulum-3d-start.json" class="xref attachment study-view">Prism startup data index (JSON)</a></p>
+</div>
+<div class="paragraph">
+<p><a href="../_attachments/pendulum3D/solid-pendulum-3d-start.csv" class="xref attachment">Measurements (CSV)</a> · <a href="https://girder.math.unistra.fr/api/v1/file/6b20f6e02db54981c18bba99/download">Download the surface at 0.03 s (VTK.js)</a></p>
 </div>
 <div class="paragraph">
 <p>One Slurm task with one MPI rank and one CPU took 59 s. The memory request was 14 GiB. Peak process memory was 1,182 MiB.
