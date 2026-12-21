@@ -24,6 +24,9 @@ List of Toolboxes
 == Build and check the searchable manual
 
 Use Node.js 22.12 or later and keep npm's optional packages enabled for the Pagefind binary.
+Run the commands below from the checkout or linked worktree containing your edits.
+Antora 3.2.3 reads the local sources directly with `url: .` and `branches: HEAD`.
+Check a changed sentence in the generated page before sharing a preview.
 
 [source,sh]
 ----
@@ -85,20 +88,10 @@ Only one published page in the assembled site may carry the `page-cited-by` attr
 
 == Generate Jupyter notebooks
 
-.install asciidoctor-juptyer extension
- $ npm i
+Mark a page in the CSM or Heat examples with the document attribute `:page-jupyter: true`.
+The site build generates its notebook under `build/notebooks/<component>/<module>/`.
+Each collector clears only its own output and preserves the page path under the module's attachments.
+The CFPDE studies supply their own reviewed notebooks in `toolboxes/modules/cfpdes/attachments/`.
 
-.execute the jupyter conversion
- $ node_modules/.bin/asciidoctor -r asciidoctor-jupyter -b jupyter examples/modules/csm/pages/sensor/index.adoc 
-
-A file `examples/modules/csm/pages/sensor/index.ipynb` is generated and needs to be copied to `../attachments/sensor/`
-
-Then in the `sensor/index.adoc` file add 
-[source,.adoc]
-----
-:page-jupyter: ../_attachments/sensor/index.ipynb
-----
-
-Upon site generation the download button allows to download the jupyter notebook.
-
-WARNING: I am currently investigating in generating the `.ipynb` automatically at site generation, we do not want to store in github the `.ipynb` files.
+Run `npm run check:search` after the build to check each module's downloads against its marked pages.
+The check rejects empty notebooks, missing files and copies from another module.

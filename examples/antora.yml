@@ -17,14 +17,16 @@ nav:
 ext:
   collector:
     - run:
-        command: ./generate-jupyter.sh examples/modules/csm/
+        command: ./generate-jupyter.sh examples/modules/csm build/notebooks/examples/csm
       scan:
-        dir: jupyter/
+        dir: build/notebooks/examples/csm
+        clean: true
         files: '**/*.ipynb'
         base: modules/csm/attachments/
     - run:
-        command: ./generate-jupyter.sh examples/modules/heat/
+        command: ./generate-jupyter.sh examples/modules/heat build/notebooks/examples/heat
       scan:
-        dir: jupyter/
+        dir: build/notebooks/examples/heat
+        clean: true
         files: '**/*.ipynb'
         base: modules/heat/attachments/

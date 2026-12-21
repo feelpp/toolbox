@@ -48,14 +48,16 @@ asciidoc:
 ext:
   collector:
     - run:
-        command: ./generate-jupyter.sh examples/modules/csm/
+        command: ./generate-jupyter.sh examples/modules/csm build/notebooks/toolboxes/csm
       scan:
-        dir: jupyter/
+        dir: build/notebooks/toolboxes/csm
+        clean: true
         files: '**/*.ipynb'
         base: modules/csm/attachments/
     - run:
-        command: ./generate-jupyter.sh examples/modules/heat/
+        command: ./generate-jupyter.sh examples/modules/heat build/notebooks/toolboxes/heat
       scan:
-        dir: jupyter/
+        dir: build/notebooks/toolboxes/heat
+        clean: true
         files: '**/*.ipynb'
         base: modules/heat/attachments/
