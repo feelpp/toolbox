@@ -35,21 +35,21 @@ The <<_boundary_conditions,end conditions>> differ from a periodic pairing of th
 [[player]]
 == Follow the motion
 
-Select *y = 2.0 m*, press *Start* and then *Play*. The grey horizontal line marks the probe on the velocity profile.
-Compare the solid teal Feel++ trace with the dashed orange solution for a finite layer starting from rest.
-The dotted purple solution assumes that the plate has always been oscillating. Choose *Last cycle* to see how closely it now follows the other curves.
-Select a legend button to hide or restore a curve on both plots. The numbers give the three velocities at the selected height and time.
-Move the slider one step at a time with the arrow keys. Each step lasts 0.0125 s. The colour scale stays fixed from −1 to +1 m/s.
+Select *Explore fields* to open the baseline at 0.25 s.
+At 0.1 m the horizontal velocity is 0.84595 m/s. Change *Probe height* to *2 m* at the same instant. The computed velocity falls to 0.0012346 m/s.
 
-++++
-<div style="container-type:inline-size"><iframe src="../_attachments/stokes_boundary_layer/index.html" title="Oscillating plate, horizontal velocity and five probe histories" style="width:100%;height:clamp(700px,calc(580px + 39cqw),945px);display:block;border:0" loading="lazy"></iframe></div>
-++++
+xref:attachment$stokes_boundary_layer/datasets.json[Oscillating plate data index (JSON),role=study-view]
 
-xref:attachment$stokes_boundary_layer/index.html[Open the VTK.js player in a full window] · <<study-data,Download the probe histories and fields>>
+Press *Play* or select a time on the probe history. The solid line shows the computed velocity and the dashed line shows the <<finite-layer,finite layer starting from rest>>.
+Select a point on the vertical cut at stem:[x=4] m to switch to the nearest of the five probes.
+The field and cut use mesh vertices. The probe history uses solver measurements.
 
-The player loads the 3.2 MiB baseline series once and checks its SHA-256 digest before displaying the 3,200 states, including the initial state.
-The field and vertical profile use the exported mesh vertices. The probe traces use the solver measurements.
-The <<_output,two analytical solutions>> are evaluated at the same heights and times as the numerical samples.
+With the time slider selected, press *Home* for the initial state, *End* for 39.9875 s or an arrow key for a single step of 0.0125 s.
+The color scale stays fixed throughout the 3,200 states.
+The <<_output,comparison at 2 m>> also shows the periodic half-space solution during the first and last cycles.
+
+Only `stokes-layer` has an interactive field series (3.2 MiB).
+Use *Download run* for the five other runs or <<study-data,download the measurements and scripts>> for any run.
 
 [[_geometry]]
 == Set up the flow
@@ -235,7 +235,7 @@ Each mode vanishes at the plate, has zero derivative at the top and decays by vi
 ++++
 
 The `finite` function in the baseline archive’s `compare.py` uses the exact zero state at the initial instant and 120 modes at positive times.
-The player reads these values for the five probe histories and evaluates the same series along the vertical profile.
+The dashed probe history uses these archived values at the selected height. The vertical cut shows the computed velocity.
 ====
 
 === Amplitude and delay

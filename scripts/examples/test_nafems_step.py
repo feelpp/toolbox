@@ -38,7 +38,11 @@ class IsothermalStepTests(unittest.TestCase):
         self.assertIn("xref:backwardstep/elman.adoc[", hub)
         self.assertNotIn(":page-tags:", detail)
         self.assertIn(":page-parent: backwardstep/index.adoc", detail)
-        self.assertIn(f"../_attachments/{CASE}/index.html", detail)
+        self.assertIn(f":step-data: {CASE}", detail)
+        self.assertIn("xref:attachment${step-data}/datasets.json[", detail)
+        self.assertIn("role=study-view", detail)
+        self.assertNotIn("<iframe", detail)
+        self.assertEqual(next(iter(self.views)), "step-389-1-profile")
         for anchor in (
             "app-A",
             "data-reattach",
@@ -50,6 +54,19 @@ class IsothermalStepTests(unittest.TestCase):
             r"^fpp run fluid (step-\S+)", detail, flags=re.MULTILINE
         ):
             self.assertIn(selector, self.views)
+
+    def test_downloads_match_the_selected_run(self):
+        """Keep each field ZIP, archive, figure and recipe on the correct row."""
+        page = (CFD / "pages" / CASE / "index.adoc").read_text()
+        self.assertIn(":step-files: https://girder.math.unistra.fr/api/v1/file", page)
+        for key, run in self.views.items():
+            with self.subTest(key=key):
+                marker = f"|{run['title']}\n|`{key}`\n|"
+                self.assertEqual(page.count(marker), 1)
+                links = page.split(marker)[1].splitlines()[0]
+                ids = re.findall(r"\{step-files\}/([0-9a-f]{24})/download", links)
+                roles = ("archive", "scene", "figure", "recipe")
+                self.assertEqual(ids, [run[role]["file_id"] for role in roles])
 
     def test_download_replays_every_matched_station(self):
         """Check the downloadable script and its inputs against the page attachments."""

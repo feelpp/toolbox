@@ -240,7 +240,7 @@ class CoefficientFormTests(unittest.TestCase):
             Path(__file__).with_name("cfpdes-results.json").read_text()
         )
         population = (self.data / "populations/motion.js").read_text()
-        phase = (self.data / "phase/phase.js").read_text()
+        phase = json.loads((self.data / "phase/datasets.json").read_text())
         transport = (self.data / "transport/runs.js").read_text()
         viewers = {
             "rotating-hill": (self.data / "rotation/runs.js").read_text(),
@@ -282,7 +282,13 @@ class CoefficientFormTests(unittest.TestCase):
             for role in roles:
                 resource = run["files"][role]
                 self.assertIn(f"/file/{resource['id']}/download", body)
-                if role == "fields":
+                if role == "fields" and folder == "cahn-hilliard":
+                    scene = phase[name]["scene"]
+                    self.assertEqual(scene["file_id"], resource["id"])
+                    self.assertEqual(scene["sha256"], resource["sha256"])
+                    self.assertEqual(scene["format"], "phase-1")
+                    self.assertGreater(scene["size"], 0)
+                elif role == "fields":
                     viewer = viewers[folder]
                     self.assertIn(resource["sha256"], viewer)
                     self.assertIn(resource["id"], viewer)
@@ -497,7 +503,11 @@ class CoefficientFormTests(unittest.TestCase):
     def test_phase_series(self):
         """Check each export time, the energy split and the measured mass drift bounds."""
         page = (self.pages / "cahn-hilliard/index.adoc").read_text()
-        self.assertIn('src="../_attachments/phase/index.html"', page)
+        self.assertIn("xref:attachment$phase/datasets.json[", page)
+        self.assertIn("role=study-view", page)
+        self.assertNotIn("<iframe", page)
+        index = json.loads((self.data / "phase/datasets.json").read_text())
+        self.assertEqual(list(index), ["spinodal-2d", "spinodal-3d", "phase-2d"])
         cases = {
             "phase-2d": (100, 2.5e-6, 8.69e-9, 1.94669),
             "spinodal-2d": (100, 1.25e-6, 2.05e-9, 3.34283),

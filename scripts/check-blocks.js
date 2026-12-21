@@ -16,6 +16,41 @@ module.exports.register = function () {
       family: 'page', relative: 'stokes_boundary_layer/index.adoc',
     })
     assert.ok(page, 'Missing the oscillating plate study used to resolve attachment links')
+    // Exercise the real pages as well as the synthetic tabs below. An index
+    // link inside a paragraph must resolve relative to the deployed page.
+    for (const [module, study, folder] of [
+      ['cfd', 'stokes_boundary_layer', 'stokes_boundary_layer'],
+      ['cfd', 'laminar_isothermal_backward_facing_step', 'laminar_isothermal_backward_facing_step'],
+      ['cfpdes', 'cahn-hilliard', 'phase'],
+    ]) {
+      const current = contentCatalog.getById({
+        component: 'toolboxes', version: 'latest', module,
+        family: 'page', relative: study + '/index.adoc',
+      })
+      assert.ok(current, 'Missing study ' + study)
+      const body = current.contents.toString()
+      const targets = [...body.matchAll(/href="([^"]+)" class="xref attachment study-view"/g)]
+      assert.deepEqual(targets.map(m => m[1]), ['../_attachments/' + folder + '/datasets.json'], study)
+      assert.doesNotMatch(body, /<iframe\b/, study)
+      const attachment = relative => contentCatalog.getById({
+        component: 'toolboxes', version: 'latest', module,
+        family: 'attachment', relative: folder + '/' + relative,
+      }).contents.toString()
+      const runs = JSON.parse(attachment('datasets.json'))
+      for (const [name, run] of Object.entries(runs)) {
+        const files = module === 'cfd' ? [run.archive, run.figure, run.recipe] : []
+        if (run.scene) files.push(run.scene)
+        assert.ok(run.scene || run.archive, 'Missing fields or run archive for ' + name)
+        for (const file of files) {
+          const href = 'https://girder.math.unistra.fr/api/v1/file/' + file.file_id + '/download'
+          assert.ok(body.includes('href="' + href + '"'), 'Missing download for ' + name)
+        }
+      }
+      const target = attachment('index.html').match(/content="0; url=\.\.\/\.\.\/([^"]+)#([^"]+)"/)
+      assert.equal(target?.[1], study + '/index.html', study)
+      assert.ok(body.includes('id="' + target[2] + '"'), 'Missing redirect anchor for ' + study)
+    }
+
     const fixture = page.clone({ contents: false, deep: false })
     fixture.contents = readFileSync(join(__dirname, 'fixtures/study-blocks.adoc'))
     const { asciidoc } = contentCatalog.getComponentVersion(page.src.component, page.src.version)

@@ -90,12 +90,29 @@ Run `python -m unittest discover -s scripts/examples -p test_skew_profile.py`
 from the repository root with NumPy to test the cut and P1 integrals.
 The catalog tests use only the standard library.
 
+### Use the shared field viewer
+
+The isothermal step, oscillating plate and Cahn–Hilliard studies use the
+[Antora UI field viewer](https://feelpp.github.io/antora-ui/feelpp-antora-ui/simulation-fields.html).
+Link the study's `datasets.json` in its own paragraph. Keep the static plots,
+measurements and direct downloads available without WebGL.
+
+```asciidoc
+xref:attachment$phase/datasets.json[Cahn–Hilliard data index (JSON),role=study-view]
+```
+
+The first entry opens by default. Give each field archive its Girder
+`file_id`, size in bytes and SHA-256 digest under `scene`. The two CFD
+pages use their existing data indexes. Only `stokes-layer` has a field
+series. The other five plate entries offer a run archive.
+
 ### Reproduce a phase separation study
 
-The Cahn–Hilliard viewer reuses the VTK.js bundle below. Each fields ZIP
-stores one fixed simplex mesh, the nodal arrays for c and mu, and the time
-history. The 3D cutaway uses horizontal faces of the layered tetrahedral mesh.
-Keep the viewer digest and file ID in sync with `cfpdes-results.json`.
+Each fields ZIP stores one fixed simplex mesh, the nodal arrays for c
+and mu, and the time history. The 3D cutaway uses horizontal faces of
+the layered tetrahedral mesh. Match the `scene` entry for each run in
+`cfpdes/attachments/phase/datasets.json` to its `files.fields` record in
+`cfpdes-results.json`.
 
 Extract the run ZIP. From its root, set `scripts` to the absolute path of
 this directory. Use Python 3.11 with NumPy 2.1, VTK 9.3 and Matplotlib 3.9.
@@ -180,7 +197,8 @@ downloadable notebook in the directory containing the seven CSV files.
 
 ### Refresh the VTK.js bundle
 
-The two Antora builds consume the same static JavaScript module.
+This module serves the remaining standalone viewers. The shared field
+viewer ships in the Antora UI release and needs no local bundle.
 Rebuild it only when the viewer dependencies change. From the repository root,
 use a separate dependency directory and retain the license notices.
 

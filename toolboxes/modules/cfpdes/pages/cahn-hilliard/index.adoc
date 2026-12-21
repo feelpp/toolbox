@@ -10,20 +10,23 @@ xref:index.adoc[← CFPDE gallery] · xref:theory.adoc#scalar-balance[Theory] ·
 
 anchor:_explore_the_recorded_field[]How can an almost uniform mixture separate into distinct regions while its mean composition stays at 0.5?
 Watch the order parameter stem:[c] on the left. The chemical potential stem:[\mu] on the right drives the redistribution.
-The graph below the fields shows where the free energy goes.
 
-Select *2D · Phase separation* and go back to the first frame. Press *Play* to see small fluctuations grow and neighboring domains merge.
-For *3D · Phase separation*, move the height slider to stem:[z=0.5] and switch from *Cutaway* to *XY section*. The measurements always cover the whole domain.
+Select *Explore fields* to open the last saved state of *2D · Phase separation*.
+Press *Play* to start at the first state and watch small fluctuations grow into domains that merge.
 
-xref:attachment$phase/index.html[Open the time viewer in a full window] · <<_inputs_and_checks,Run with fpp>> · <<measurements,Download the data>>
+xref:attachment$phase/datasets.json[Cahn–Hilliard data index (JSON),role=study-view]
 
-[pass]
-++++
-<iframe src="../_attachments/phase/index.html" title="Cahn–Hilliard fields, time controls and free energy" style="border:0;width:100%;height:1120px;display:block" loading="lazy"></iframe>
-++++
+Select a time on the mass or free energy plot to update both fields together.
+Use *Previous* and *Next* to inspect adjacent states. The playback rate changes how quickly the frames advance. The time label always gives the saved model time.
 
-The colors stay on a fixed scale for each field throughout a run. *Rescale each frame* reveals weak fluctuations but changes the meaning of the colors over time.
-*Mesh* shows the triangles on the displayed surface. The two sliders for the cube change the view of a single 3D solution.
+For *3D · Phase separation*, switch from *Cutaway* to *Section* and move the height slider to stem:[z=0.5].
+Compare the middle plane with the <<_square_and_cube,snapshots at three times>>. The mass and energy cover the whole cube at every height.
+*History (CSV)* includes the bulk and gradient contributions to the total free energy.
+
+Each field has a fixed color scale for the run. *Rescale each frame* reveals weak fluctuations but changes the scale between frames.
+*Mesh* shows the triangles on both surfaces.
+
+<<_inputs_and_checks,Run with fpp>> · <<measurements,Download the data>>
 
 [[_mixed_formulation]]
 == Why use two equations?
