@@ -12,6 +12,8 @@ Browse the xref:case-catalog.adoc[examples and input files] for this model.
 [[release-case]]
 == Transient heat transport
 
+Use the xref:thermo2d/index.adoc[two-material plate] to compare the times of peak heat loss and peak temperature.
+
 [cols="1,2",options="header",role="striped compact"]
 |===
 |Model |Setting and source

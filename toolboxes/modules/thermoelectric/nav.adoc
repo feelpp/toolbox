@@ -1,1 +1,3 @@
 * xref:index.adoc[Thermo-Electric]
+** Field studies
+*** xref:joule-heating/index.adoc[Joule heating]

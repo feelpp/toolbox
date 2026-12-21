@@ -4,11 +4,7 @@
 :page-illustration: Magnet_3D_brochure_highresolution2-600x300.png
 :description: A toolbox that solves the steady electric conduction equation and computes electric potential, electric field, and current density.
 
-The electric toolbox computes electric potential, electric field, current density, and Joule losses in conductive media under steady-state conditions.
+[.lead]
+Compare potential with the exact solution and see how the current density varies through a bend.
 
-== Documentation
-
-- xref:theory.adoc[Theory]
-- xref:manual.adoc[Manual]
-- xref:examples.adoc[Examples and coverage]
-- xref:electric.adoc[Application man page]
+xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs] · xref:examples.adoc[Coverage]

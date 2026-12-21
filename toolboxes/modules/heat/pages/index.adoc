@@ -1,5 +1,10 @@
-= Heat Transfer 
+= Heat Transfer
 :page-layout: case-study
 :page-tags: toolbox
 :page-illustration: heat-transfer-building-600x300.png
 :description: A toolbox to solve heat transfer problems, including conduction, convection, and black body radiation, including non-linear problems and temperature-dependent properties.
+
+[.lead]
+Compare the timing of heat loss and local warming in a two-material plate.
+
+xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]

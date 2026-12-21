@@ -1,10 +1,13 @@
 = NAFEMS LE10 thick plate
 :stem: latexmath
-:page-tags: benchmark
+:page-parent: index.adoc
+:tags: benchmark
 :page-illustration: NAFEMS-le10/geo3d.png
 :description: Check the signed stress at the top of a thick elliptical plate and identify the constraint on the middle edge.
 :solid-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
 :case-src: {solid-src}/solid/cases/NAFEMS-LE10
+
+xref:index.adoc[Solid mechanics gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:solid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 *How much circumferential stress develops at the hole when the load acts through the thickness?*
 The LE10 test measures stem:[\sigma_{yy}] at D on the top surface.
@@ -136,7 +139,11 @@ The table uses the full export. The colour scales in surface views cover only th
 
 image::results/solid-le10.png[alt="The loaded thick plate bends and the stress field varies through the section.",width=944]
 
-https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba7b/download[Explore the fields at equilibrium (VTK.js),role=vtk-scene]
+Select *True scale* to remove the 500× magnification. The largest von Mises stress on an exterior face is *20.130 MPa*. The volume peak is *21.688 MPa* because the most stressed element is inside the plate. The signed normal stress at D is the quantity to compare with the checker.
+
+xref:attachment$NAFEMS-le10/solid-le10.json[Thick plate data index (JSON),role=study-view]
+
+https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba7b/download[Download the surface (VTK.js)]
 
 One Slurm task with one MPI rank and one CPU took 17 s. The memory request was 12 GiB. Peak process memory was 1,417 MiB.
 Run the command in the recipe from the extracted directory to use the archived inputs.

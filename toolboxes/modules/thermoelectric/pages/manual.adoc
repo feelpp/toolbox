@@ -14,6 +14,8 @@ Browse the xref:case-catalog.adoc[examples and input files] for this model.
 [[release-case]]
 == Joule heating
 
+Find which regions dissipate electric power and which reach the highest temperature in the xref:joule-heating/index.adoc[interactive study].
+
 [cols="1,2",options="header",role="striped compact"]
 |===
 |Model |Setting and source

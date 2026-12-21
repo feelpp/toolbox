@@ -1,10 +1,13 @@
 = Two-dimensional pendulum
 :stem: latexmath
-:page-tags: case
+:page-parent: index.adoc
+:tags: case
 :page-illustration: pendulum/mesh2D.png
 :description: Track the swing and deformation of a flexible triangular pendulum released from a 45-degree inclination.
 :study-src: https://github.com/feelpp/toolbox/blob/d63ee06fe24ce720903b77b01998411afc43d284/toolboxes/modules/csm/examples
 :case-src: {study-src}/pendulum2D
+
+xref:index.adoc[Solid mechanics gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:solid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 [[_description]]
 *How much of a pendulum’s motion comes from rotation and how much from stretching?*
@@ -152,7 +155,11 @@ The time average uses trapezoidal integration over this interval.
 
 image::results/solid-pendulum-2d.png[alt="The spatial displacement maximum has three broad peaks during the ten-second run.",width=944]
 
-https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba8a/download[Explore the fields at 10 s (VTK.js),role=vtk-scene]
+The slider follows the reported maximum, spatial mean and volume change. The field stays at *10 s*. The final reported maximum is 1,066.979 mm. Taking the largest norm of the exported nodal vectors gives 1,070.201 mm. These samplings differ by 3.222 mm. Use the same statistic throughout the history.
+
+xref:attachment$pendulum2D/solid-pendulum-2d.json[Plane pendulum data index (JSON),role=study-view]
+
+xref:attachment$pendulum2D/solid-pendulum-2d.csv[Measurements (CSV)] · https://girder.math.unistra.fr/api/v1/file/6b20f6df2db54981c18bba8a/download[Download the surface at 10 s (VTK.js)]
 
 One Slurm task with one MPI rank and one CPU took 147 s. The memory request was 8 GiB. Peak process memory was 621 MiB.
 The archive contains all 1,001 measurement rows and the EnSight frame at 10 s. Rerun the case to inspect other field snapshots.
