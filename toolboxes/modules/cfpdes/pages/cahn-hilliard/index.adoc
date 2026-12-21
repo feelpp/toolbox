@@ -19,12 +19,20 @@ xref:attachment$phase/datasets.json[Cahn–Hilliard data index (JSON),role=study
 Select a time on the mass or free energy plot to update both fields together.
 Use *Previous* and *Next* to inspect adjacent states. The playback rate changes how quickly the frames advance. The time label always gives the saved model time.
 
-For *3D · Phase separation*, switch from *Cutaway* to *Section* and move the height slider to stem:[z=0.5].
-Compare the middle plane with the <<_square_and_cube,snapshots at three times>>. The mass and energy cover the whole cube at every height.
-*History (CSV)* includes the bulk and gradient contributions to the total free energy.
+In 2D the dark line on both panels marks the same concentration level.
+Use *Isolines* to follow stem:[c=0.5] in the phase separation run or stem:[c=0] in the shipped sine wave.
+The line on the right shows where that concentration occurs in the chemical potential field.
 
-Each field has a fixed color scale for the run. *Rescale each frame* reveals weak fluctuations but changes the scale between frames.
-*Mesh* shows the triangles on both surfaces.
+To explore the cube, select *3D · Phase separation*.
+
+. The *Isosurface* view opens at stem:[c=0.5]. Its shape follows the concentration. Its color shows the chemical potential on that surface.
+. Set the time to stem:[0.0036] (state 37 of 61), then set *Concentration c* to 0.9 to isolate the regions rich in that phase. Lower *Opacity* to see structures behind the front surface.
+. Return to 0.5 before playing from the first state. Early on, a level of 0.9 lies outside the concentration range and produces no surface.
+. Switch *View* to *Section* and set the height to stem:[z=0.5]. Compare the middle plane with the <<_square_and_cube,snapshots at three times>>.
+
+The mass and energy plots always describe the whole domain. *History (CSV)* includes both contributions to the free energy.
+Keep *Full run* to compare colors over time. In the paired views, try *Linear* for concentration and *Sym log* for chemical potential.
+*Rescale each frame* reveals weak fluctuations by changing the limits at each time. It leaves the chosen concentration level unchanged.
 
 <<_inputs_and_checks,Run with fpp>> · <<measurements,Download the data>>
 

@@ -38,6 +38,32 @@ module.exports.register = function () {
       }).contents.toString()
       const runs = JSON.parse(attachment('datasets.json'))
       for (const [name, run] of Object.entries(runs)) {
+        // Check the declarations that the shared viewer receives after Antora
+        // has collected the files. Download-only runs have no field controls.
+        const view = run.view
+        if (!run.scene) {
+          assert.equal(view, undefined, name)
+        } else if (study === 'laminar_isothermal_backward_facing_step') {
+          assert.equal(view.field, 'pressure', name)
+          assert.equal(view.streamlines.field, 'velocity', name)
+          assert.ok(view.streamlines.visible && view.streamlines.x > 0 && view.streamlines.x < run.xr, name)
+          assert.ok(run.mean > 0, 'Axial velocity needs an inlet mean for ' + name)
+          assert.equal(view.isolines.field, 'axial', name)
+          assert.equal(view.isolines.value, 0, name)
+        } else if (study === 'stokes_boundary_layer') {
+          assert.equal(name, 'stokes-layer')
+          assert.equal(view.isolines.field, 'velocity-x')
+          assert.equal(view.isolines.value, 0)
+        } else if (name === 'spinodal-3d') {
+          assert.equal(view.isosurface.field, 'concentration')
+          assert.equal(view.isosurface.colorBy, 'chemical-potential')
+          assert.equal(view.isosurface.value, 0.5)
+          assert.equal(view.isosurface.visible, true)
+        } else {
+          assert.equal(view.isolines.field, 'concentration', name)
+          assert.equal(view.isolines.value, name === 'phase-2d' ? 0 : 0.5, name)
+          assert.equal(view.isolines.visible, true, name)
+        }
         const files = module === 'cfd' ? [run.archive, run.figure, run.recipe] : []
         if (run.scene) files.push(run.scene)
         assert.ok(run.scene || run.archive, 'Missing fields or run archive for ' + name)
