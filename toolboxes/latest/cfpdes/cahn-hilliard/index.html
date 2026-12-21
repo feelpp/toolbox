@@ -620,20 +620,30 @@ MathJax.Hub.Config({
 </div>
 <div class="paragraph">
 <p><a id="_explore_the_recorded_field"></a>How can an almost uniform mixture separate into distinct regions while its mean composition stays at 0.5?
-Watch the order parameter \(c\) on the left. The chemical potential \(\mu\) on the right drives the redistribution.
-The graph below the fields shows where the free energy goes.</p>
+Watch the order parameter \(c\) on the left. The chemical potential \(\mu\) on the right drives the redistribution.</p>
 </div>
 <div class="paragraph">
-<p>Select <strong>2D · Phase separation</strong> and go back to the first frame. Press <strong>Play</strong> to see small fluctuations grow and neighboring domains merge.
-For <strong>3D · Phase separation</strong>, move the height slider to \(z=0.5\) and switch from <strong>Cutaway</strong> to <strong>XY section</strong>. The measurements always cover the whole domain.</p>
+<p>Select <strong>Explore fields</strong> to open the last saved state of <strong>2D · Phase separation</strong>.
+Press <strong>Play</strong> to start at the first state and watch small fluctuations grow into domains that merge.</p>
 </div>
 <div class="paragraph">
-<p><a href="../_attachments/phase/index.html" class="xref attachment">Open the time viewer in a full window</a> · <a href="#_inputs_and_checks">Run with fpp</a> · <a href="#measurements">Download the data</a></p>
+<p><a href="../_attachments/phase/datasets.json" class="xref attachment study-view">Cahn–Hilliard data index (JSON)</a></p>
 </div>
-<iframe src="../_attachments/phase/index.html" title="Cahn–Hilliard fields, time controls and free energy" style="border:0;width:100%;height:1120px;display:block" loading="lazy"></iframe>
 <div class="paragraph">
-<p>The colors stay on a fixed scale for each field throughout a run. <strong>Rescale each frame</strong> reveals weak fluctuations but changes the meaning of the colors over time.
-<strong>Mesh</strong> shows the triangles on the displayed surface. The two sliders for the cube change the view of a single 3D solution.</p>
+<p>Select a time on the mass or free energy plot to update both fields together.
+Use <strong>Previous</strong> and <strong>Next</strong> to inspect adjacent states. The playback rate changes how quickly the frames advance. The time label always gives the saved model time.</p>
+</div>
+<div class="paragraph">
+<p>For <strong>3D · Phase separation</strong>, switch from <strong>Cutaway</strong> to <strong>Section</strong> and move the height slider to \(z=0.5\).
+Compare the middle plane with the <a href="#_square_and_cube">snapshots at three times</a>. The mass and energy cover the whole cube at every height.
+<strong>History (CSV)</strong> includes the bulk and gradient contributions to the total free energy.</p>
+</div>
+<div class="paragraph">
+<p>Each field has a fixed color scale for the run. <strong>Rescale each frame</strong> reveals weak fluctuations but changes the scale between frames.
+<strong>Mesh</strong> shows the triangles on both surfaces.</p>
+</div>
+<div class="paragraph">
+<p><a href="#_inputs_and_checks">Run with fpp</a> · <a href="#measurements">Download the data</a></p>
 </div>
 </div>
 </div>
