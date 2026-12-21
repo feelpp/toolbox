@@ -634,13 +634,33 @@ Press <strong>Play</strong> to start at the first state and watch small fluctuat
 Use <strong>Previous</strong> and <strong>Next</strong> to inspect adjacent states. The playback rate changes how quickly the frames advance. The time label always gives the saved model time.</p>
 </div>
 <div class="paragraph">
-<p>For <strong>3D · Phase separation</strong>, switch from <strong>Cutaway</strong> to <strong>Section</strong> and move the height slider to \(z=0.5\).
-Compare the middle plane with the <a href="#_square_and_cube">snapshots at three times</a>. The mass and energy cover the whole cube at every height.
-<strong>History (CSV)</strong> includes the bulk and gradient contributions to the total free energy.</p>
+<p>In 2D the dark line on both panels marks the same concentration level.
+Use <strong>Isolines</strong> to follow \(c=0.5\) in the phase separation run or \(c=0\) in the shipped sine wave.
+The line on the right shows where that concentration occurs in the chemical potential field.</p>
 </div>
 <div class="paragraph">
-<p>Each field has a fixed color scale for the run. <strong>Rescale each frame</strong> reveals weak fluctuations but changes the scale between frames.
-<strong>Mesh</strong> shows the triangles on both surfaces.</p>
+<p>To explore the cube, select <strong>3D · Phase separation</strong>.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>The <strong>Isosurface</strong> view opens at \(c=0.5\). Its shape follows the concentration. Its color shows the chemical potential on that surface.</p>
+</li>
+<li>
+<p>Set the time to \(0.0036\) (state 37 of 61), then set <strong>Concentration c</strong> to 0.9 to isolate the regions rich in that phase. Lower <strong>Opacity</strong> to see structures behind the front surface.</p>
+</li>
+<li>
+<p>Return to 0.5 before playing from the first state. Early on, a level of 0.9 lies outside the concentration range and produces no surface.</p>
+</li>
+<li>
+<p>Switch <strong>View</strong> to <strong>Section</strong> and set the height to \(z=0.5\). Compare the middle plane with the <a href="#_square_and_cube">snapshots at three times</a>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The mass and energy plots always describe the whole domain. <strong>History (CSV)</strong> includes both contributions to the free energy.
+Keep <strong>Full run</strong> to compare colors over time. In the paired views, try <strong>Linear</strong> for concentration and <strong>Sym log</strong> for chemical potential.
+<strong>Rescale each frame</strong> reveals weak fluctuations by changing the limits at each time. It leaves the chosen concentration level unchanged.</p>
 </div>
 <div class="paragraph">
 <p><a href="#_inputs_and_checks">Run with fpp</a> · <a href="#measurements">Download the data</a></p>
