@@ -172,8 +172,7 @@ class Cabin(unittest.TestCase):
         path = DATA / resource["href"]
         self.assertEqual(path.parent, DATA)
         self.assertEqual(path.stat().st_size, resource["size"])
-        with path.open("rb") as stream:
-            self.assertEqual(hashlib.file_digest(stream, "sha256").hexdigest(), resource["sha256"])
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), resource["sha256"])
 
     def test_views(self):
         index = json.loads((DATA / "history.json").read_text())
