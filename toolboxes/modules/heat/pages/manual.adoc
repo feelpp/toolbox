@@ -1,38 +1,24 @@
 = Heat Transfer
+:stem: latexmath
 :tags: manual, reference
 :page-cards-order: 2
 :page-card-title: JSON and CFG
 :page-card-label: Reference
-:description: Match materials, boundary conditions and outputs to the Heat Transfer model.
+:description: Set up a transient two-material plate and check its temperature, outward heat rate and wall law.
 :python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heat/__init__.py
-
-[.lead]
-Use a prescribed velocity for thermal advection or xref:heatfluid:manual.adoc[couple the velocity to the flow equations].
+:plate: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/heat/cases/thermo2d
 
 xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
+
+[.lead]
+Follow the energy leaving a composite plate. First run the packaged case. Then use the same markers to compare a probe, a boundary integral and the final temperature field.
 
 [[release-case]]
 == Transient heat transport
 
-Use the xref:thermo2d/index.adoc[two-material plate] to compare the times of peak heat loss and peak temperature.
-
-[cols="1,2",options="header",role="striped compact"]
-|===
-|Model |Setting and source
-
-|Transport and diffusion
-|In the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/cases/thermo2d/thermo2d.json[thermo2d JSON model], `convection` under `Models.heat.setup` supplies a velocity. `mymat1.k` depends on `heat_T` and `mymat2.k` is a tensor. Both materials define `rho` and `Cp`.
-
-|Data
-|`InitialConditions` → `heat.temperature` → `Expression` distinguishes the two materials and their interface. `BoundaryConditions.heat` combines `temperature`, `flux` and `convective_heat_flux`.
-
-|Time integration
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/cases/thermo2d/thermo2d.cfg[CFG file] selects 2D P1, `heat.time-stepping=Theta` and `ts.time-step=0.025` up to `ts.time-final=10`. The entry under `[heat.bdf]` only sets the BDF order.
-|===
-
-See xref:theory.adoc[the governing equations] and xref:heat.adoc[the command reference].
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heat/main_ht.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the {python-source}[`heat` factory].
+The {plate}/thermo2d.cfg[CFG] selects 2D linear triangles and the theta method.
+The {plate}/thermo2d.json[JSON] assigns materials, flow and wall data to the {plate}/thermo2d.geo[geometry].
+Use the xref:thermo2d/index.adoc[study] for the full input set and the reconstruction from individual triangles.
 
 include::ROOT:partial$fpp-run.adoc[]
 
@@ -44,31 +30,48 @@ include::ROOT:partial$fpp-run.adoc[]
 fpp run heat thermo2d
 ----
 
-The reference job took 205 s with a 4 GiB memory request. For an unattended run, add `--slurm sbatch` and allow a margin when choosing the time limit.
+The reference job took 205 s with a 4 GiB memory request. For batch execution, add `--slurm sbatch` and allow a margin.
+For builds with Python bindings, see the {python-source}[`heat` factory].
 
-The probe `ptA` is at (−0.6, 0.6) m. Positive heat flow leaves the domain through `MarkerRobin`, per unit depth.
-The heat flow peaks early, while the probe is still close to its initial temperature.
+xref:attachment$thermo2d/heat-thermo2d.json[Explore the final temperature and wall histories,role=study-view]
+
+xref:attachment$thermo2d/heat-thermo2d.csv[Measurements (CSV)] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba03/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba06/download[Run details and checksums (JSON)]
+
+The probe `ptA` lies at (−0.6, 0.6) m.
+
+NOTE: The archive reports *outward* heat loss at `MarkerRobin`. In the xref:theory.adoc#heat-boundaries[inward-positive convention] the last value is −426.672 W/m. For new measurements, set xref:manual.adoc#heat-direction[`"direction":"inward"`].
+
+Compare the two maxima. The edge loses heat fastest early in the run, while the probe is still close to its initial temperature.
 
 image::heat-thermo2d.svg[alt="Heat flow peaks at 0.65 s. The probe reaches its highest temperature at the last recorded time.",link=self]
 
 [cols="2,2,2",options="header",role="striped compact"]
 |===
-|Statistic |Temperature at A (K) |Robin heat flow (W/m)
-
+|Statistic |Temperature at A (K) |Outward rate (W/m)
 |Time mean |296.720 |457.107
 |Minimum |292.99998 at 0.35 s |≈ 0 at 0 s
 |Maximum |298.308 at 9.975 s |537.909 at 0.65 s
 |Last value |298.308 |426.672
 |===
 
-The means use trapezoidal integration of the 400 samples in `heat.measures/values.csv`, divided by the recorded duration.
-Although the CFG specifies 10 s, the final sample and the EnSight frame in the ZIP are at 9.975 s.
-Compare `Normal_Heat_Flux_onRobin` with the two integrated Robin expressions in the CSV to check the flux independently.
+The means use trapezoidal integration of the 400 samples in `heat.measures/values.csv` divided by the recorded duration.
+The requested end time is 10 s. The final sample and the only field in `heat.exports/Export.case` are at 9.975 s.
 
-https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba09/download[Download the heat thermo2d scene (.vtkjs),role=vtk-scene]
+=== Check the right edge
 
-https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba03/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6972db54981c18bba06/download[Run details and checksums (JSON)]
+. Compare `Normal_Heat_Flux_onRobin` with `Statistics_fluxOnRobin_integrate` and `Statistics_fluxOnRobinBIS_integrate`. All three evaluate the same gradient and agree within stem:[1.71\times10^{-13}] W/m.
+. In ParaView open the EnSight case. Inspect the temperature and extract the right edge. For a separate gradient check, use the adjacent triangle gradients before any smoothing. Integrating stem:[-100\,\partial_x T] along this edge gives 426.675 W/m from the single-precision scene.
+. Integrate the outward film loss stem:[16.667(T-287)] along the same edge using the mean endpoint temperature of each segment. The result is 486.184 W/m, *59.512 W/m above the recorded rate*.
 
-Open `heat.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/heat/thermo2d/P1G1/np_1/` after a default run.
+The xref:theory.adoc#heat-boundaries[Robin condition] enters the weak form. The discrete gradient need not reproduce the wall law pointwise.
+An equilibrated flux reconstruction over time cite:ernVohralik2010[] would require more than the final field.
+
+For a refinement study, save each run separately. First reduce `hsize` from 0.04 to 0.02 and 0.01 m at fixed time step.
+Then halve the time step twice on a fixed mesh. Compare both integrals at common times, including 0.65 and 9.975 s. Record the actual edge lengths and probe errors against the finest run.
+These are suggested checks. The table above describes one run.
 
 include::toolbox.adoc[leveloffset=+1]
+
+== References
+
+references::[]

@@ -1,16 +1,24 @@
-= Heat transfer Modeling and Theory
+= Heat transfer through a wall
+:stem: latexmath
 :tags: manual, reference
 :page-cards-order: 5
 :page-card-title: Model and glossary
 :page-card-label: Reference
-:description: Review heat transfer notation, equations and the glossary.
+:description: Balance conduction, convection and radiation on one wall and check heat transfer units.
 
-xref:index.adoc[Heat Transfer gallery]
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Equations and weak form] · xref:manual.adoc[JSON and CFG]
 
 include::introduction.adoc[leveloffset=+1]
 
 include::units.adoc[leveloffset=+1]
 
-include::theory.adoc[leveloffset=+1]
+== Heat transfer theory
+
+* anchor:_equations[]xref:theory.adoc#_equations[Conservation equation and units]
+* anchor:_convective_heat_transfer[]xref:theory.adoc#_convective_heat_transfer[Transport by a prescribed velocity]
+* anchor:_steady_case[]xref:theory.adoc#_steady_case[Steady conduction]
+* anchor:_multi_materials[]xref:theory.adoc#_multi_materials[Contact between two materials]
+* anchor:heat_eq_variational[]anchor:_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces[]anchor:_picards_iteration[]anchor:_newton_non_linear_iteration[]xref:theory.adoc#heat_eq_variational[Radiation and nonlinear surface exchange]
+* anchor:_bibliography[]anchor:Radiative_heat_transfer[]xref:theory.adoc#_bibliography[References]
 
 include::glossary.adoc[leveloffset=+1]

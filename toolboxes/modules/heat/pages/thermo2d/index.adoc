@@ -91,6 +91,7 @@ Under +PostProcess.heat.Measures+, +Points.ptA+ samples temperature and +Normal-
 In two dimensions the resulting rate per unit depth is
 stem:[Q_R=\int_{\Gamma_R} -\mathbf n\cdot K\nabla T\,ds].
 A positive value means heat leaves the plate.
+The archive uses the default output direction. For the xref:manual.adoc#heat-direction[inward-positive convention], negate both the gradient and film rates. The last sample then gives −426.672 and −486.184 W/m respectively.
 
 .The right edge loses heat fastest early in the run. The two panels use all 400 samples from 0 to 9.975 s.
 image::thermo2d-profiles.svg[alt="The probe warms from 293 to 298.308 K. Heat loss peaks at 537.909 W/m and falls to 426.672 W/m.",link=self]
@@ -127,8 +128,16 @@ The finite element formulation imposes this condition weakly.
 To assess the discrepancy, refine the mesh near the right edge and compare the two integrals at matching times.
 These checks alone cannot establish global energy conservation.
 
+Ern and Vohralík reconstruct a locally conservative flux to estimate errors in transient heat conduction cite:ernVohralik2010[].
+That would provide a third check here. The archived export contains one temperature field.
+Its element gradients can reproduce the last measurement, but a reconstruction over time would also need the temperature history on the mesh.
+
 == Reproduce the comparison
 
 Open `heat.measures/values.csv` in the archive. Plot `Points_ptA_field_temperature` against `time` and integrate `Normal_Heat_Flux_onRobin` by trapezoids over the recorded interval.
 For the field check, interpolate the vertex temperatures inside the triangle containing A. On the right edge, multiply each adjacent triangle's outward flux density by the edge length before summing.
 The xref:attachment$thermo2d/heat-thermo2d.csv[viewer table] retains both signed wall columns and the probe in their original units.
+
+== References
+
+references::[]

@@ -3,6 +3,25 @@
 The catalog is committed AsciiDoc. Antora can publish both editions of the book
 and the standalone manual without fetching a solver checkout or running a case.
 
+## Regenerate the conduction diagrams
+
+The Electric and Heat guides use analytical profiles and boundary maps.
+Keep the normal pointing out of the domain. Label heat inputs positive inward,
+electric current positive outward and archived measurements in their recorded
+direction. The wall curves compare positive magnitudes of supply and loss.
+
+Run the following command at the repository root to compare the SVG files
+with the reference rendering. Omit `--check` to regenerate the nine files.
+
+```bash
+uv run --no-project --python 3.12 --with matplotlib==3.11.2 --with numpy==2.5.5 \
+  python scripts/examples/plot_conduction.py --check
+python3 -m unittest discover -s scripts/examples -p test_conduction.py
+```
+
+Site builds use the committed SVG files. The offline tests check the physical
+signs, JSON examples, surface balance and links without installing Matplotlib.
+
 ## Maintain the fpp studies
 
 The manual publishes a separate release directory under

@@ -1,456 +1,276 @@
 = Heat Toolbox
+:stem: latexmath
+:heat-src: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels
 
-See the xref:manual.adoc#release-case[thermo2d input files] and the xref:heat.adoc[Heat command reference].
+The listings are excerpts. Edit the corresponding objects in the xref:manual.adoc#release-case[Thermo2D inputs]. Preserve the other keys.
 
 == Models
 
-The model used by default with the heat toolbox is represented by this equation
-
-[stem]
-++++
-\rho C_p \frac{\partial T}{\partial t} + \nabla \cdot \boldsymbol{q}= Q, \quad \text{ in } \Omega
-++++
-
-with the following properties :
-
-* stem:[q=-k \nabla T] is the conductive heat flux,
-* stem:[Q=0] is heat source by default equal to 0,
-* stem:[\Omega] the domain where the model is applied (.i.e. the materials).
-
-For a steady-state problem, the temperature does not change with time, and the first term disappears.
-
-=== Heat sources
-
-The source term stem:[Q] in the heat equation is used to model internal heat generation and absorption with positive and negative values respectively.
-
-For adding a heat source term in the model, a JSON key called `heat-sources` must be added and the JSON value associated can be
-
-* a string: explicit expression of stem:[Q],
-* a JSON object: setup one heat source,
-* an array of JSON object : stem:[Q] is composed of several heat sources.
-
-
-We also consider two ways for defined a heat source :
-
-* from an explicit expression of the heat source
-* from an expression of the heat rate stem:[P]. In this case, stem:[Q = P/V], where stem:[V] is the volume of the material belongs to this model.
-
-The setup of a heat source is defined from the properties listed in the next table.
-
-|===
-| Keyword | Description | Value Type | Default Value
-
-| `type`   | possible values : `heat-source`, `heat-rate`| string           | `heat-source`
-| `expr`   | expression with respect to the type used | string  |
-|===
-
-
-The term stem:[Q] can be also split into stem:[N] terms (for example due to the multiple physics). The term stem:[Q] can be written as stem:[Q=\sum_{i=1}^N Q_i].
-This setup can be done by using an array of JSON objects for the `heat-sources` entry. And each JSON object corresponds to the previous description of one heat source.
-
+The `heat` model solves one scalar temperature on each active material. Use `Meshes.heat.Import` for the mesh. Mesh size and time step control different approximations.
 
 [source,json]
 ----
 {
-  "Models": {
-    "heat": [
-      { <1>
-        "name": "heat1",
-        "materials": [
-          "mymatA",
-          "mymatB"
-        ],
-        "setup": {
-          "heat-sources": [ <2>
-            { <3>
-              "type": "heat-source",
-              "expr": "3"
-            },
-            { <4>
-              "type": "heat-rate",
-              "expr": "2*exp(t):t"
-            }
-          ]
-        }
-      },
-      { <5>
-        "name": "heat2",
-        "materials": [
-          "mymatC"
-        ],
-        "setup": {
-          "heat-sources": { <6>
-            "expr": "30"
-          }
-        }
-      }
-    ]
-  }
-}
-----
-<1> setup of first model called `heat1` on materials `mymatA` and `mymatB`
-<2> heat sources will be composed of 2 terms that we will call stem:[Q_1] and stem:[Q_2] (with stem:[Q=Q_1+Q_2])
-<3> we define stem:[Q_1=3]
-<4> we define stem:[Q_2=2*exp(t)/V] with stem:[V] the measure of materials `mymatA` and `mymatB`
-<5> setup of second model called `heat2` on materials `mymatC`
-<6> we define one heat source with stem:[Q=30]
-
-
-=== Convective heat transfer
-
-Modeling heat transfer in fluid requires taking into account the convective effect in the heat equation. The heat equation is written as :
-
-[stem]
-++++
-\rho C_p \frac{\partial T}{\partial t} + \underbrace{\rho C_p \boldsymbol{u} \cdot \nabla T}_{\text{new term}} + \nabla \cdot \mathbf{q}= Q, \quad \text{ in } \Omega
-++++
-
-with stem:[\boldsymbol{u}] the fluid velocity.
-
-For adding this feature to the model, a `convection` section should be added.
-The value can be a string corresponding to velocity expression.
-
-[source,json]
-----
-{
+  "Meshes": {
+    "heat": {
+      "Import": {"filename":"$cfgdir/thermo2d.geo", "hsize":0.04}
+    }
+  },
   "Models": {
     "heat": {
       "setup": {
-        "convection": "{-30*(y+-0.7)*(y-0.5)*(y>0.5)*(y<0.7),0}:y"
+        "convection":"{-30*(y+-0.7)*(y-0.5)*(y>0.5)*(y<0.7),0}:y"
       }
     }
   }
 }
 ----
 
+=== Heat sources
+
+Thermo2D has no volume source. To add uniform power, put the following object inside `Models.heat.setup` alongside `convection`.
+
+[source,json]
+----
+{"heat-sources":{"type":"heat-source", "expr":"2500"}}
+----
+
+`heat-source` specifies a density (here 2500 W/m³).
+For a total power, `{"type":"heat-rate","expr":"25"}` distributes 25 W over the active volume in 3D.
+In 2D use W/m of depth. The {heat-src}/modelcore/modelphysics.cpp#L359-L381[source conversion] divides by the measure of the active materials.
+Use an array of objects for multiple contributions.
+
+=== Convective heat transfer
+
+The vector `convection` prescribes the velocity in m/s.
+The two tests of `y` restrict the flow to the band between 0.5 and 0.7 m. The peak horizontal speed is 0.30 m/s at 0.6 m.
+Omit the key for a solid at rest. For feedback from buoyancy use xref:heatfluid:manual.adoc[Heat & Fluid].
+Use `convective_heat_flux` for a surface film.
+
 == Materials
 
-.Materials properties defined in the heat toolbox (symbols are given without components suffix)
+[source,json]
+----
+{
+  "Materials": {
+    "mymat1": {
+      "markers":"Omega1", "k":"10+100*(1-heat_T/293):heat_T",
+      "rho":"1.205", "Cp":"1000.005"
+    },
+    "mymat2": {
+      "markers":"Omega2", "k":"{100,0,0,100}",
+      "rho":"2", "Cp":"3500"
+    }
+  }
+}
+----
+
+[cols="1,2,3",options="header"]
 |===
-| Name | Symbol | Shape | Description
-
-
-| thermal-conductivity     | k       | scalar or matrix | thermal conductivity
-| density                  | rho     | scalar           | density
-| thermal-expansion        | beta    | scalar           | thermal expansion
-| specific-heat-capacity   | Cp      | scalar           | specific heat capacity
+|Key |SI unit |Interpretation
+|`k` |W/(m K) |The plate has temperature-dependent conductivity. The strip uses a diagonal tensor with both diagonal entries equal to 100.
+|`rho` |kg/m³ |Density of each material.
+|`Cp` |J/(kg K) |Specific heat at constant pressure. The product with density weights both storage and transport.
 |===
 
+Check the range of the first law before changing the heating. At 293 K the conductivity is 10 W/(m K). It falls to zero at 322.3 K.
 
 == Fields and symbols expressions
 
-.Fields available
+List each variable after the expression, separated by colons. Field and marker names are case-sensitive.
+
+[cols="2,3",options="header"]
 |===
-| Name | Description | Shape
-
-| temperature | the temperature field | scalar
-|===
-
-
-.Symbols expressions by considering `heat` as the keyword used with the toolbox
-|===
-| Symbol | Expression | Description
-
-
-| heat_T        | stem:[T]                             | evaluate the temperature
-| heat_grad_T_0 | stem:[\frac{\partial T}{\partial x}] | evaluate the first component of gradient of temperature
-| heat_grad_T_1 | stem:[\frac{\partial T}{\partial y}] | evaluate the second component of gradient of temperature
-| heat_grad_T_2 | stem:[\frac{\partial T}{\partial z}] | evaluate the third component of gradient of temperature
-| heat_dn_T     | stem:[\nabla T \cdot \boldsymbol{n}] | evaluate the normal derivative of temperature
-| heat_nflux    | stem:[-k \nabla T \cdot \boldsymbol{n}] | evaluate the normal flux
+|Symbol |Value in a Heat expression
+|`x`, `y`, `z`, `t` |Position and time. Use only coordinates present on the mesh.
+|`heat_T` |Temperature. Write `heat_T-287:heat_T` for the excess over the exterior in this case.
+|`heat_grad_T_0`, `heat_grad_T_1` |Components of the temperature gradient in 2D.
+|`heat_dn_T` |Normal derivative of temperature. Conductivity and the sign are still needed to form a flux.
+|`heat_nflux` |Outward conductive flux density, including the conductivity tensor.
 |===
 
 == Boundary Conditions
 
-=== Temperature imposed
-
-[stem]
-++++
-T = g \quad \text{ on } \Gamma
-++++
-
-JSON keywords : `temperature`, `temperature_imposed`
-
-.JSON properties of boundary condition temperature imposed
-|===
-| Property | Description | Value Type | Is Optional | Default Value
-
-| `markers` | mesh marker where the BC is applied | `string`, `array of string`, `JSON`  | yes  | name given to the BC
-| `expr`    | expression of `g` | `string`, `number`  | false |
-|===
-
+Use a boundary marker as the entry name or supply a `markers` list. Apply each condition to the intended part of the exterior boundary.
+The {heat-src}/heat/heatboundaryconditions.cpp#L97-L148[0.112 reader] accepts the spellings below.
 
 [source,json]
 ----
 {
   "BoundaryConditions": {
-    "heat": { <1>
-      "temperature": { <2>
-        "bc1": { <3>
-          "markers": "gamma1", <4>
-          "expr": "293-10*(y-1)*(y+1):y" <5>
-        },
-        "bc2": { <6>
-          "expr": "293+0.38*t:t"
+    "heat": {
+      "temperature": {
+        "MarkerDirichlet":{"expr":"293-10*(y-1)*(y+1):y"},
+        "wall":{"expr":"293+0.38*t:t"}
+      },
+      "flux": {
+        "MarkerNeumann": {
+          "markers":["MarkerNeumann_1","MarkerNeumann_2"],
+          "expr":"0"
         }
+      },
+      "convective_heat_flux": {
+        "MarkerRobin":{"h":"16.667","Text":"287"}
       }
     }
   }
 }
 ----
-<1> the toolbox identity
-<2> JSON keyword for defining this kind of boundary condition
-<3> name given to a boundary condition of type temperature imposed
-<4> marker names where the boundary condition is applied
-<5> the expression of the temperature imposed
-<6> another boundary condition of type temperature imposed where the marker used will be the name (i.e. `bc2`)
 
-NOTE: The temperature imposed can be applied on all kind of marked entities (elements,faces,edges,points)
+=== Temperature imposed
+
+`temperature` or `temperature_imposed` prescribes the trace.
+The left edge varies from 293 K at both ends to 303 K at its midpoint.
+The circular wall starts at 293 K and warms at 0.38 K/s.
 
 === Heat flux
 
-A positive `expr` supplies heat to the domain. See the xref:theory.adoc[sign convention].
-
-[stem]
-++++
-k \nabla T \cdot \boldsymbol{n} = g \quad \text{ on } \Gamma
-++++
-
-JSON keywords : `heat_flux`, `flux`
-
-.JSON properties of boundary condition heat flux
-|===
-| Property | Description | Value Type | Is Optional | Default Value
-
-| `markers` | mesh marker where the BC is applied | `string`, `array of string`, `JSON`  | yes  | name given to the BC
-| `expr`    | expression of `g` | `string`, `number`  | false |
-|===
-
-
-[source,json]
-----
-{
-  "BoundaryConditions": {
-    "heat": {
-      "flux": {
-        "bc1": {
-          "markers": [
-            "MarkerNeumann_1",
-            "MarkerNeumann_2"
-          ],
-          "expr": "34*t:t"
-        }
-      }
-    }
-  }
-}
-----
-
-NOTE: The expression given to the heat flux boundary condition can depend on the unknown (i.e. any symbols depending on the temperature).
+`flux` or `heat_flux` specifies the *inward* conductive heat flux density in W/m².
+The horizontal edges are insulated. To heat a face uniformly use a positive `expr`. To extract heat use a negative value.
+See the xref:theory.adoc#heat-boundaries[weak form and signs].
 
 === Convective heat flux
 
-[stem]
-++++
--k \nabla T \cdot \boldsymbol{n} = h \left( T - g \right) \quad \text{ on } \Gamma
-++++
-
-JSON keywords : `convective_heat_flux`
-
-.JSON properties of boundary condition convective heat flux
-|===
-| Property | Description | Value Type | Is Optional | Default Value
-
-| `markers` | mesh marker where the BC is applied | `string`, `array of string`, `JSON`  | yes  | name given to the BC
-| `h`       | expression of `h` | `string`, `number`  | false |
-| `Text`    | expression of `g` | `string`, `number`  | false |
-|===
-
-
-[source,json]
-----
-{
-  "BoundaryConditions": {
-    "heat": {
-      "convective_heat_flux": {
-        "bc1": {
-          "h": "16",
-          "Text": "287"
-        }
-      }
-    }
-  }
-}
-----
-
-
-NOTE: The expressions given to the convective heat flux boundary condition can depend on the unknown but the automatic differentiation is not implemented here, so the jacobian will be inexact if a Newton solver is used.
+`convective_heat_flux` requires `h` in W/(m² K) and `Text` in K.
+The right edge receives stem:[16.667(287-T)] W/m². A negative value means the plate is losing heat.
+Below 287 K the exterior supplies heat.
 
 === Radiative heat flux
-NOTE: The following radiative enclosure data describe a separate model. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp[0.112.0 Heat parser] does not register these keys.
 
-New sections in the JSON configuration file are necessary.
-Firstly, the "Coating" section, which contains information about the radiative properties of the emitting surfaces, especially the value of the emissivity constant stem:[\epsilon].
-
-.JSON properties of Coating section
-|===
-| Property | Description | Value Type | Is Optional
-| `markers` | list of mesh markers associated to a radiative surface | `string`, `array of string`  | no
-| `epsilon`       | value of the emissivity of the radiative surface | `string` | no
-|===
-
-[source,json]
-----
-{
-  "Coating":{
-    "materialName": {
-        "markers": [
-            "markerName"
-        ],
-        "epsilon": "0.5"
-    }
-}
-}
-----
-
-Secondly, the "radiative_enclosure_heat_flux" and "radiative_blackbody_heat_flux" sections, inside the "BoundaryConditions" section, which specify the decomposition of the radiating boundaries into cavities, independent of each other, open or closed, where the radiative boundary conditions are imposed.
-
-.JSON properties of the "radiative_enclosure_heat_flux/CavityName" section
-|===
-| Property | Description | Value Type | Values | Is Optional
-
-| `enclosure` | Specifies if the cavity is isolated (closed) or if it communicates with a black body (open) | `string`  | `open`, `closed` | no
-| `markers`       | list of mesh markers associated to a radiative surface | `string`, `array of string`  |  |no
-| `sigma`       | Stefan-Boltzmann constant | `string`, `array of string`  |  |no
-| `Tref`     | Reference temperature of the black body (only for open enclosures) | `string`  |  | yes
-| `viewfactors` | Information for the computation/loading of view factors of the cavity | JSON  |  | no
-|===
-
-.JSON properties of the "radiative_enclosure_heat_flux/CavityName/viewfactors" section
-|===
-| Property | Description | Value Type | Values | Is Optional
-
-| `status` | Specifies if view factors have to be computed or loaded from file | `string`  | `compute`, `load` | no
-| `filename`| File name for the computation of view factors (JSON format) or loading (CSV) | `string` |  |no
-|===
-
-.JSON properties of the "radiative_blackbody_heat_flux/CavityName" section
-|===
-| Property | Description | Value Type | Values | Is Optional
-
-| `markers`       | list of mesh markers associated to a radiative surface | `string`, `array of string`  |  |no
-| `sigma`       | Stefan-Boltzmann constant | `string`, `array of string`  |  |no
-| `Tref`     | Reference temperature of the black body (only for open enclosures) | `string`  |  | yes
-|===
-
-[source,json]
-----
-{
-  "BoundaryConditions": {
-    "heat": {
-      "radiative_enclosure_heat_flux": {
-              "Cavity": {
-                  "enclosure": "closed",
-                  "markers": ["InnerTop", "LowerTop","LeftTop","RightTop"],
-                  "sigma": "sigma:sigma",
-                  "Tref": "Tref_C+273.15:Tref_C",
-                  "viewfactors": {
-                      "status":"load",
-                      "filename":"$cfgdir/VF_Matrix_Cavity_1.csv"
-                      // "status":"compute",
-                      // "filename":"$cfgdir/rectangular_cavity_vf.json"
-                  }
-            }
-          },
-        "radiative_blackbody_heat_flux": {
-                "Gamma_BBC_1": {
-                    "markers": ["Gamma_B_11","Gamma_B_12"],
-                    "Tref": "Tref_C+273.15:Tref_C",
-                    "sigma": "sigma:sigma"
-                }
-        }
-      }
-   }
-}
-----
-
-Finally, an additional JSON file per cavity is necessary if the view factor matrix needs to be computed. This file will specify the algorithm to be use in order to compute the view factors, and the markers forming the cavity.
-
-.JSON properties for the computation of view factors
-|===
-| Property | Description | Value Type | Values | Is Optional
-
-| `type`       | Choose between raytracing (obstructed and non-obstructed cavities) and quadrature (only non-obstructed cavities)  | `string` |`Raytracing`, `UnobstructedPlanar`  |no
-| `algorithm`     | Choose the algorithm (only for UnobstructedPlanar) between DoubleAreaIntegration (2D) and SingleAreaIntegration (3D) | `string` |`DoubleAreaIntegration`, `SingleAreaIntegration` | yes
-| `quadrature_order`  | Quadrature order (only for UnobstructedPlanar) | `int`  |  | yes
-| `markers`       | list of mesh markers associated to the cavity | `string`, `array of string`  |  |no
-|===
-
-[source,json]
-----
-{
-     "viewfactor": {
-         "type": "UnobstructedPlanar",
-         "algorithm":"DoubleAreaIntegration",
-         "quadrature_order":2,
-         "markers":["RadiativeSurface1", "RadiativeSurface2","RadiativeSurface3"],
-         "description": "The viewfactor of a closed triangular cavity."
-     }
- }
-----
+The standard Heat reader has no dedicated radiation key.
+See the xref:theory.adoc#heat_eq_variational[surface exchange equations] before choosing a model for an enclosure.
 
 == Initial Conditions
 
-In `InitialConditions.heat.temperature.Expression` the thermo2d case specifies 293 K on `Omega1`, 305 K on `Omega2` and 310 K on `Interface_1_2`.
+[source,json]
+----
+{
+  "InitialConditions":{"heat":{"temperature":{"Expression":{
+    "myic1":{"markers":"Omega1","expr":"293"},
+    "myic2":{"markers":"Omega2","expr":"305"},
+    "myic3":{"markers":"Interface_1_2","expr":"310"}
+  }}}}
+}
+----
+
+The interface value initializes shared degrees of freedom. The subsequent solution has a continuous temperature across the contact.
+A fixed temperature there would change the problem.
+
+[[heat-time]]
+== Time and solver settings
+
+[source,ini]
+----
+case.dimension=2
+case.discretization=P1
+
+[heat]
+filename=$cfgdir/thermo2d.json
+pc-type=gamg
+time-stepping=Theta
+
+[heat.bdf]
+order=2
+
+[ts]
+time-initial=0
+time-step=0.025
+time-final=10
+restart.at-last-save=true
+----
+
+[cols="2,3",options="header"]
+|===
+|CFG setting |Effect
+|`heat.time-stepping` |Default `BDF`. This input selects `Theta` with `heat.time-stepping.theta.value` defaulting to 0.5. Use 1 for backward Euler.
+|`heat.bdf.order` |Controls BDF history. The value 2 in this file is inactive with Theta.
+|`ts.time-step` |Step size in seconds. Check actual sample times in the CSV before comparing two runs.
+|`ts.save` and `ts.save.freq` |Use `true` and `1` to save restart history at every step. These settings control the {heat-src}/modelcore/modelnumerical.hpp#L138-L160[time integrator] independently of the visualization.
+|`ts.restart.at-last-save` |Selects the latest saved step when restarting. A restart also requires `ts.restart=true` and compatible saved solver history. The final visualization alone cannot supply BDF history.
+|`heat.solver` |Default `automatic` selects Newton here because `k` depends on temperature.
+|`heat.pc-type` |`gamg` selects the algebraic multigrid preconditioner for the linear solves.
+|===
+
+The {heat-src}/heat/heat.cpp#L201-L230[automatic selection] looks for trial-field dependence in conductivity and prescribed heat flux. Otherwise it selects a linear solve.
+Check the residual and the conductivity range for a nonlinear run.
+See the {heat-src}/modelcore/options.cpp#L405-L421[time and stabilization defaults] and the xref:heat.adoc[command reference] for the compiled spaces.
 
 == Post Processing
 
 === Exports
 
-.Fields allowed to be exported in the `fields` section are:
-|===
-| Name | Description
+Set `PostProcess.heat.Exports.fields` to `["temperature"]` for the scalar field. The supplied case also asks for `all` and defines additional expressions.
+Use `Exports.expr` with `representation` set to `["element"]` to retain discontinuities in an element quantity. A nodal display can smooth a jump.
+Keep field times and measurement times separate. One final temperature field can accompany a complete series of scalar measurements.
 
-| temperature | the temperature field
-| velocity-convection | evaluate the gradient of temperature
-| pid | the mesh partitioning
-| all | all fields available
-|===
-
-NOTE: All materials properties given in the section <<Materials,Materials>> can be also exported by specifying the name in the `fields` entry.
+The https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/heat/main_ht.cpp#L17-L35[transient driver] calls the {heat-src}/heat/heat.hpp#L547-L555[field and measurement routines] at the initial time of a fresh run and after each solve.
+For a refinement study, select `exporter.freq=1` at the top level of the CFG to request every field. The https://github.com/feelpp/feelpp/blob/v0.112.1/feelpp/feel/feelfilters/exporterimpl.hpp#L263-L275[export frequency] controls visualization output. Check the actual time list in the EnSight case against the measure table before comparing frames.
 
 === Measures
 
-==== Normal-Heat-Flux
+This example uses *inward-positive* rates for a new run. It keeps the probe and gives the new measurements distinct names.
+The first two rates integrate the gradient. The third evaluates the film law on the temperature trace.
 
 [source,json]
-.Example of a `Parameters` section
 ----
 {
-  "Normal-Heat-Flux": { <1>
-    "bottom": { <2>
-      "markers": [ <3>
-        "bottom1",
-        "bottom2"
-      ],
-      "direction": "inward" <4>
-    },
-    "top": { <5>
-      "direction": "inward"
+  "PostProcess":{"heat":{
+    "Exports":{"fields":["temperature"]},
+    "Measures":{
+      "Points":{"ptA":{"coord":"{-0.6,0.6}","fields":"temperature"}},
+      "Normal-Heat-Flux":{"inRobin":{
+        "markers":"MarkerRobin","direction":"inward"
+      }},
+      "Statistics":{
+        "inGradient":{
+          "markers":"MarkerRobin","type":"integrate",
+          "expr":"-heat_nflux:heat_nflux"
+        },
+        "inFilm":{
+          "markers":"MarkerRobin","type":"integrate",
+          "expr":"16.667*(287-heat_T):heat_T"
+        }
+      }
     }
-  }
+  }}
 }
 ----
 
-<1> kind of measure
-<2> name of measure
-<3> surface markers where the measure is computed
-<4> direction : `inward` or `outward`
-<5> another measure applied on surface marker called top (because when markers is no present, the name is used as marker name)
+==== Normal-Heat-Flux
 
+[[heat-direction]]
+*Use `"direction":"inward"` to match the applied load.*
+The {heat-src}/modelcore/modelmeasures.cpp#L381-L392[measure reader] defaults to `outward`.
+The {heat-src}/heat/heat.hpp#L375-L383[flux expression] reverses the sign for `inward`.
+This changes only the requested integral. The symbol `heat_nflux` still uses the outward normal.
+
+[cols="2,2,2",options="header"]
+|===
+|Heating a 0.5 m² face |Value |Meaning
+|`flux` input |+200 W/m² |Heating applied per unit area
+|`"direction":"inward"` |+100 W |Heat enters the body
+|`"direction":"outward"` or omitted |−100 W |Same heat input in the driver's default output convention
+|===
+
+These are exact values for a uniform flux. A numerical gradient integral can differ from the imposed load.
+For a steady plate without sources or advection, use the same direction on every edge and check that all boundary rates sum to zero.
+For transient transport include xref:theory.adoc#_measure_the_energy_balance[storage and advection].
+The xref:ISO_10211_2007/index.adoc[thermal bridge cases] illustrate both choices of direction.
 
 == Stabilization methods
 
 === GLS family
 
-For the available stabilization settings, check the https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/modelcore/options.cpp[option definitions] and the help output for your build.
+Thermo2D uses the default `heat.stabilization-gls=false`. For a separate transport test, add the following settings inside `[heat]`.
+
+[source,ini]
+----
+stabilization-gls=true
+stabilization-gls.type=supg
+stabilization-gls.parameter.method=eigenvalue
+----
+
+The available types are `gls` (default), `supg` and `unusual-gls`.
+The parameter method can also be `doubly-asymptotic-approximation`.
+The {heat-src}/heat/heatupdatestabilizationgls.hpp#L56-L68[GLS implementation] rejects a spatially varying matrix conductivity in the derivative calculation.
+Compare extrema, a profile across the transport band and the integrated wall rate on at least two meshes.

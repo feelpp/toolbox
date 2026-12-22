@@ -1,34 +1,19 @@
-= Nomenclature and Units
+= Nomenclature and units
 :page-partial:
+:stem: latexmath
 
-.Notations and units
+[cols="1,3,2",options="header"]
 |===
-| Notation | Quantity | Unit
-
-
-| stem:[A] | Area | stem:[m^{2}=10^{6} \mathrm{mm}^{2}=10^{4} \mathrm{cm}^{2}]
-| stem:[\rho] |  Density| stem:[k g / m^{3}=10^{3} g / c m^{3}]
-| stem:[t] |  Time | stem:[S] (second)
-| stem:[T] |  Temperature| stem:[C] (degree Celsius), stem:[K] (degree Kelvin)
-| stem:[C_p] | Specific heat| stem:[J / k g C=J / k g K]
-| stem:[k] |  Conductivity| stem:[W / m C=W / m K]
-| stem:[h] |  Convection heat transfer coefficient| stem:[W / m^{2} C=W / m^{2} K]
-| stem:[q] |  Rate of heat transfer| stem:[W]
-| stem:[\sigma] |  Stefan Boltzmann constant| stem:[W / m^{2} K^{4}]
-| stem:[\mathcal{E}] |  Emmissivity |
-
+|Symbol |Quantity |SI unit
+|stem:[T] |Absolute temperature |K
+|stem:[\rho] |Mass density |kg/m³
+|stem:[C_p] |Specific heat at constant pressure |J/(kg K)
+|stem:[k] |Thermal conductivity |W/(m K)
+|stem:[h] |Surface heat transfer coefficient |W/(m² K)
+|stem:[Q] |Heat supplied per unit volume |W/m³
+|stem:[q_\mathrm{in}] |Inward conductive flux density |W/m²
+|stem:[\dot Q_\mathrm{in}] |Integrated inward heat rate |W in 3D, W/m of depth in 2D
 |===
 
-
-.Typical values of the convection heat transfer coefficient 
-|===
-| Process | stem:[h] stem:[\left(\mathrm{W} / \mathrm{m}^{2} \cdot \mathrm{K}\right)] 
-| *Free convection* |
-| Gases | stem:[2-25] 
-| Liquids | stem:[50-1000] 
-| *Forced convection* | 
-| Gases | stem:[25-250] 
-| Liquids | stem:[100-20,000] 
-| *Convection with phase change* | 
-| Boiling or condensation | stem:[2500-100,000] 
-|===
+A temperature difference of 1 °C equals 1 K. Convert absolute temperatures to kelvin for radiation.
+For geometry in metres use stem:[1~\mathrm{kg/m^3}=10^{-3}~\mathrm{g/cm^3}].

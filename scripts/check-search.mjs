@@ -74,9 +74,9 @@ for (const id of ['cahnHilliard1958-1', 'dolfinxCahnHilliard-1', 'cahn1961-1', '
 assert(!readdirSync(site, { recursive: true }).some(name => /(^|[/\\])references\.(csl|lock)\.json$/.test(name)),
   'The bibliography and key registry must stay out of public assets')
 
-// A work can occur several times on one page and on several CFD pages.
-function checkStudy (path, expectedKeys) {
-  const relative = 'cfd/' + path + '.html'
+// A work can occur several times on one page and in different modules.
+function checkStudy (path, expectedKeys, module = 'cfd') {
+  const relative = module + '/' + path + '.html'
   const url = '/toolboxes/latest/' + relative
   assert(pages.has(url), 'Missing study in Pagefind: ' + url)
   const studyHtml = readFileSync(join(site, url), 'utf8')
@@ -88,7 +88,20 @@ function checkStudy (path, expectedKeys) {
     assert(studyHtml.includes('href="#' + id + '"'), 'Missing return link for ' + id)
     assert(bibliography.includes(relative + '#' + id + '"'), 'Missing index link for ' + id)
   }
+  return studyHtml
 }
+
+for (const [module, study, key, index] of [
+  ['electric', 'quarterturn', 'yangSteadyCurrents', 'electric-quarter-turn'],
+  ['heat', 'thermo2d', 'ernVohralik2010', 'heat-thermo2d']
+]) {
+  checkStudy(study + '/index', [key], module)
+  checkStudy('theory', [key], module)
+  const manual = checkStudy('manual', [key], module)
+  assert(manual.includes('study-view') && manual.includes('_attachments/' + study + '/' + index + '.json'),
+    'Missing study viewer on ' + module + '/manual')
+}
+checkStudy('ISO_10211_2007/index', ['iso10211_2007', 'iso10211_2017'], 'heat')
 
 checkStudy('stokes_boundary_layer/index', ['nafemsR0123', 'yue2005', 'liu2008', 'riccardi2011'])
 checkStudy('oscillating_cylinder/index', ['nafemsR0123'])

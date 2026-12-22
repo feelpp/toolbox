@@ -212,6 +212,19 @@ def check_solid_commands(examples: dict[str, dict], paths: set[str]) -> None:
                 raise ValueError(f"Check {filename} for {name}")
 
 
+def has_field_view(command: str, section: str) -> bool:
+    indexes = {
+        "electric quarter-turn": "quarterturn/electric-quarter-turn.json",
+        "heat thermo2d": "thermo2d/heat-thermo2d.json",
+    }
+    if command not in indexes:
+        return "role=vtk-scene" in section
+    target = "xref:attachment$" + indexes[command] + "["
+    return any(
+        line.startswith(target) and line.endswith(",role=study-view]") for line in section.splitlines()
+    )
+
+
 def inventory(repo: Path) -> tuple[list[Case], set[str]]:
     """Join verified runs by exact packaged path and check their published manual anchors."""
     launch = json.loads(git(repo, "show", f"{LAUNCHER}:ops/cli/src/feelpp/simulate/release.json"))
@@ -242,7 +255,7 @@ def inventory(repo: Path) -> tuple[list[Case], set[str]]:
                 case.issues
                 or manual.count(anchor) != 1
                 or f"\nfpp run {case.command}\n" not in section
-                or "role=vtk-scene" not in section
+                or not has_field_view(case.command, section)
                 or "Inputs and results (ZIP)" not in section
             ):
                 raise ValueError(f"Review the published result for {case.command}")
