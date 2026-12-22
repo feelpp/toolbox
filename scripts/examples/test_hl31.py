@@ -39,7 +39,7 @@ class ElectricalMagnets(unittest.TestCase):
         for key, (name, mesh, terminals) in CASES_BY_KEY.items():
             entry = recipe(CASES / key)
             self.assertEqual(set(entry["files"]), {name + ".cfg", name + ".json"})
-            self.assertIn("fpp run electric " + key + "\n", page)
+            self.assertIn("fpp --release 0.112.1 run electric " + key + "\n", page)
             self.assertIn(mesh + "/download", page)
             cfg = (CASES / key / entry["config"]).read_text()
             self.assertRegex(cfg, r"(?m)^case\.discretization=P1(?:\s|$)")
