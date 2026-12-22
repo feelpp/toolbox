@@ -65,7 +65,7 @@ python3 -S -m unittest discover -s scripts/examples -p test_physics.py
 
 The optional authoring tools use a local installation of `feelpp-results` with its `plot` extra.
 The site build never installs that package.
-Set `RESULTS_WHEEL` to the path of a wheel with the `feelpp.results.studies` module.
+Set `RESULTS_WHEEL` to a wheel that includes `feelpp.results.studies` and `feelpp.results.coupled`.
 The reference SVGs use Python 3.12 and Matplotlib 3.11.2.
 
 [source,sh]
@@ -101,6 +101,10 @@ Review the differences before copying the selected output files into `toolboxes/
 Use `--verify data --update-lock` on the plotting script only after a deliberate recipe or output change.
 It writes the lock only when all generated files agree with the checkout.
 
+For Joule heating and natural convection the generator also creates `KEY-coupling.json`.
+Keep each file beside its study index. The digest binds the part offsets and any velocity components to the published surface.
+Check the source against current density dotted with electric field in each conductor.
+Compare the cavity wall flux with the domain integral using the exported vertex velocities.
 Check the hot and cold wall integrals separately in the cavity. In the plate study,
 keep the reconstructed boundary exchange separate from the conductive heat rate.
 The two quantities differ on the archived mesh.

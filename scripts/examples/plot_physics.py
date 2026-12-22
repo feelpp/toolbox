@@ -18,13 +18,15 @@ MODULES = RECIPES.resolve().parents[2] / "toolboxes/modules"
 
 
 def fingerprints(root: Path) -> dict[str, str]:
-    """Describe the recipe and its twenty public outputs using only the standard library."""
+    """Fingerprint every generated asset using only the standard library."""
     files = {"physics.json": hashlib.sha256(RECIPES.read_bytes()).hexdigest()}
     for key, spec in json.loads(RECIPES.read_bytes()).items():
         module = Path(spec["module"])
         topic = spec["topic"]
         folder = module / "attachments" / topic
         paths = [folder / f"{key}.json"]
+        if "coupling" in spec:
+            paths.append(folder / f"{key}-coupling.json")
         paths.extend(folder / f"{stem}.csv" for stem in spec.get("tables", {}))
         if "panels" in spec:
             paths.append(module / "images" / f"{topic}-profiles.svg")

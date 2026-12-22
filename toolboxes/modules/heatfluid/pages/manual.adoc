@@ -34,9 +34,13 @@ fpp run heatfluid cavity
 
 The one-rank reference job took 14 s with 4 GiB requested.
 Use `./feelppdb/toolboxes/heatfluid/NaturalConvection/cavity/2d_laminar/np_1/` for the default output.
-Open `heatfluid.exports/Export.case` to inspect pressure and the velocity vector in addition to the surface fields.
+Open `heatfluid.exports/Export.case` to inspect the pressure and the exported vectors in ParaView.
 
 xref:attachment$naturalconvection/heatfluid-cavity.json[Explore temperature, speed and centreline profiles,role=study-view]
+
+Keep *Streamlines* on to see the circulation over the temperature map.
+Choose a signed velocity under *Plot* and move the cursor along the corresponding centreline.
+The field probe interpolates the exported vertex values. Use the recorded profiles and marked-line measures to check the quadratic velocity solution.
 
 xref:attachment$naturalconvection/heatfluid-cavity.csv[Centreline samples (CSV)] · xref:attachment$naturalconvection/walls.csv[Wall gradients (CSV)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba31/download[Surface (VTK.js)]
 

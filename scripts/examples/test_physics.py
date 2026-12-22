@@ -51,7 +51,7 @@ class PhysicsStudies(unittest.TestCase):
             for name in ("scene", "archive"):
                 for attr in ("file_id", "sha256"):
                     self.assertEqual(spec[name][attr], run[name][attr])
-            for name in ("components", "steady"):
+            for name in ("components", "steady", "view"):
                 self.assertEqual(spec.get(name), run.get(name))
             if "samples" in run:
                 for attr in ("axis", "curves"):
@@ -130,6 +130,61 @@ class PhysicsStudies(unittest.TestCase):
             self.assertEqual(bool(row["V_max_V"]), active)
             self.assertEqual(float(row["power_W_m"]) > 0, active)
         self.assertAlmostEqual(sum(float(r["power_W_m"]) for r in data), 4853966.01, places=2)
+
+    def companion(self, key):
+        run = json.loads((directory(key) / f"{key}.json").read_bytes())[key]
+        asset = run["coupling"]
+        self.assertEqual(asset["href"], f"{key}-coupling.json")
+        raw = (directory(key) / asset["href"]).read_bytes()
+        self.assertEqual(asset["size"], len(raw))
+        self.assertEqual(asset["sha256"], hashlib.sha256(raw).hexdigest())
+        data = json.loads(raw)
+        self.assertEqual(data["format"], "coupled-1")
+        self.assertEqual(data["sceneSha256"], run["scene"]["sha256"])
+        self.assertIsNone(data["time"])
+        self.assertTrue(run["view"]["probe"])
+        return data, run
+
+    def test_interface_probe(self):
+        data, run = self.companion("thermoelectric-test")
+        self.assertEqual(run["view"]["pair"], ["Joule heating", "Temperature"])
+        self.assertEqual(data["coordinateUnit"], "m")
+        self.assertEqual(
+            {f["name"]: (f["association"], f["unit"]) for f in data["fields"]},
+            {"Joule heating": ("cell", "W/m³"), "Temperature": ("point", "K")},
+        )
+        table = rows("thermoelectric-test", "materials.csv")
+        for region, row in zip(data["regions"], table, strict=True):
+            self.assertEqual(region["name"], row["region"])
+            self.assertEqual(region["nodes"], int(row["part_nodes"]))
+            self.assertEqual(region["cells"], int(row["cells"]))
+            q, work = region["measurements"]
+            self.assertEqual([q["unit"], work["unit"]], ["W/m", "W/m"])
+            self.assertAlmostEqual(q["value"], float(row["power_W_m"]), places=5)
+            self.assertTrue(math.isclose(work["value"], q["value"], rel_tol=1e-6))
+
+    def test_linked_cavity_profile(self):
+        data, run = self.companion("heatfluid-cavity")
+        region, = data["regions"]
+        self.assertEqual((region["nodes"], region["cells"]), (1448, 2758))
+        self.assertEqual(data["coordinateUnit"], "")
+        wall, domain = region["measurements"]
+        self.assertAlmostEqual(wall["value"], 4.51574434, places=7)
+        self.assertAlmostEqual(domain["value"], 4.51229221, places=7)
+        velocity = data["vector"]
+        self.assertEqual(velocity["regions"], [region["name"]])
+        self.assertEqual(velocity["association"], "point")
+        self.assertEqual(velocity["components"], 2)
+        self.assertEqual(velocity["unit"], "")
+        self.assertEqual(len(velocity["values"]), 2 * region["nodes"])
+        self.assertTrue(all(map(math.isfinite, velocity["values"])))
+        view = run["view"]
+        self.assertEqual(view["streamlines"]["field"], velocity["id"])
+        self.assertEqual(view["isolines"]["field"], "Dimensionless temperature")
+        self.assertEqual(
+            [(c["coordinate"], c["at"]) for c in run["samples"]["curves"]],
+            [("y", 0.5), ("x", 0.5), ("y", 0.5), ("x", 0.5)],
+        )
 
     def test_wall_integrals(self):
         edges = rows("heatfluid-cavity", "walls.csv")
