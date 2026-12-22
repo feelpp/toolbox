@@ -36,7 +36,7 @@ LABELS = {
     "csm/NAFEMS-le1/index": "NAFEMS LE1 plate",
     "csm/NAFEMS-le10/index": "NAFEMS LE10 plate",
     "heat/building-monozone/index": "Single-zone building (outline)",
-    "heat/motor/index": "Motor heat transfer (incomplete inputs)",
+    "heat/motor/index": "Motor heating and cooling",
     "heat/opus/index": "Electronic component cooling",
     "maxwell/mqs/AV": "A–V formulation",
 }
@@ -248,6 +248,17 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
     if module in GALLERIES:
         back = f"xref:index.adoc[{GALLERIES[module]} gallery] · " + back
     lines.extend([back, ""])
+    if module == "heat":
+        lines.extend(
+            [
+                (
+                    "Run the xref:motor/index.adoc[BMW motor] with `fpp run heat motor` "
+                    "from the xref:ROOT:fpp-studies.adoc#_heat_transfer[external catalog]. "
+                    "The Heat driver partitions the public mesh at launch."
+                ),
+                "",
+            ]
+        )
     if module == "cfd":
         lines.extend(
             [

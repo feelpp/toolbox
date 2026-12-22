@@ -37,6 +37,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(render(root), actual)
         entries = json.loads(actual)["examples"]
         for key in (
+            "heat motor",
             "fluid stokes-layer",
             "cfpdes predator-waves",
             "fluid step-389-1-profile",
@@ -71,6 +72,152 @@ class CatalogTests(unittest.TestCase):
         (self.case / "redirect.geo").symlink_to(self.cfg)
         with self.assertRaisesRegex(ValueError, "symbolic link"):
             render(self.root)
+
+
+class MotorTests(unittest.TestCase):
+    """Relate the launch inputs to the full 3D balance and both section histories."""
+
+    heat = ROOT.parents[2] / "heat"
+    data = heat / "attachments/motor"
+    case = ROOT / RELEASE / "heat/motor"
+
+    def rows(self, name):
+        with (self.data / name).open(newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    def test_motor_inputs(self):
+        model = json.loads((self.case / "motor.json").read_text())
+        cfg = (self.case / "motor.cfg").read_text().splitlines()
+        for line in (
+            "case.dimension=3",
+            "case.discretization=P1",
+            "time-stepping=BDF",
+            "order=2",
+            "time-initial=285",
+            "time-step=32",
+            "time-final=4000",
+        ):
+            self.assertIn(line, cfg)
+        grid = model["Meshes"]["heat"]["Import"]
+        self.assertEqual(grid["filename"], "girder:{file:5b2a3040b0e9570499f6717f}")
+        self.assertIs(grid["partition"], True)
+        rows = self.rows("mesh.csv")
+        bulk = {r["material_or_wall"]: r for r in rows if r["volume_mm3"]}
+        film = [r for r in rows if r["area_mm2"]]
+        self.assertEqual(sum(int(r["elements"]) for r in bulk.values()), 3635346)
+        self.assertEqual(sum(int(r["elements"]) for r in film), 21996)
+        wall = model["BoundaryConditions"]["heat"]["convective_heat_flux"]["ambient"]
+        self.assertCountEqual(wall["markers"], [r["material_or_wall"] for r in film])
+        self.assertEqual((float(wall["h"]), float(wall["Text"])), (0.00435, 293))
+        self.assertCountEqual(model["Materials"], bulk)
+        for name, material in model["Materials"].items():
+            capacity = float(material["rho"]) * float(material["Cp"])
+            self.assertAlmostEqual(
+                float(bulk[name]["capacity_J_per_K"]),
+                0.001 * capacity * float(bulk[name]["volume_mm3"]),
+            )
+        hot, passive = model["Models"]["heat"]
+        self.assertEqual(hot["materials"], ["tekercs"])
+        self.assertCountEqual(hot["materials"] + passive["materials"], bulk)
+        self.assertEqual(
+            hot["setup"]["heat-sources"]["expr"], "1000*(195+0.05379*t)*(t<1854)/111440.013:t"
+        )
+        sensors = model["PostProcess"]["heat"]["Measures"]["Points"]
+        points = self.rows("sensors.csv")
+        self.assertEqual(len(points), 29)
+        self.assertEqual(sum(" " in p["touching_materials"] for p in points), 18)
+        self.assertCountEqual(sensors, [p["sensor"] for p in points])
+        for p in points:
+            self.assertTrue(p["touching_materials"])
+            self.assertTrue(set(p["touching_materials"].split()) <= bulk.keys())
+            expected = sensors[p["sensor"]]["coord"].strip("{}").split(",")
+            self.assertEqual([float(p[a + "_mm"]) for a in "xyz"], list(map(float, expected)))
+
+    def test_motor_balance(self):
+        rows = self.rows("balance.csv")
+        self.assertEqual([float(r["time_s"]) for r in rows], list(range(285, 4000, 32)))
+        volume = next(
+            float(r["volume_mm3"])
+            for r in self.rows("mesh.csv")
+            if r["material_or_wall"] == "tekercs"
+        )
+        self.assertAlmostEqual(volume, 111440.013, delta=0.00012)
+        energy = [0.0, 0.0]
+        for i, r in enumerate(rows):
+            t = float(r["time_s"])
+            power = (195 + 0.05379 * t) * (t < 1854) * volume / 111440.013
+            self.assertAlmostEqual(float(r["input_W"]), power, delta=1e-7)
+            self.assertLess(float(r["max_probe_error_K"]), 1.53e-5)
+            self.assertLess(abs(float(r["field_dE_J"])), 0.0027)
+            self.assertLess(abs(float(r["field_dQ_W"])), 5.4e-7)
+            energy.append(float(r["stored_J"]))
+            if i:
+                dt = (3 * energy[-1] - 4 * energy[-2] + energy[-3]) / 64
+                defect = dt + float(r["outward_W"]) - float(r["input_W"])
+                self.assertAlmostEqual(float(r["bdf2_defect_W"]), defect, delta=1e-11)
+                self.assertLess(abs(defect), 1.95e-8)
+        for key, peak, time in (
+            ("winding_K", 425.75, 1853),
+            ("magnets_K", 333.28, 2909),
+            ("outward_W", 22.76, 3229),
+        ):
+            row = max(rows, key=lambda x: float(x[key]))
+            self.assertAlmostEqual(float(row[key]), peak, places=2)
+            self.assertEqual(float(row["time_s"]), time)
+        sampled = sum(
+            16 * (float(a["input_W"]) + float(b["input_W"])) for a, b in pairwise(rows)
+        )
+        exact = (1854 - 285) * (195 + 0.05379 * (285 + 1854) / 2)
+        self.assertAlmostEqual(100 * (sampled / exact - 1), 1.12, places=2)
+        released = sum(
+            16 * (float(a["outward_W"]) + float(b["outward_W"])) for a, b in pairwise(rows)
+        )
+        self.assertAlmostEqual(100 * ((energy[-1] + released) / exact - 1), 0.266, places=3)
+
+    def test_motor_views(self):
+        page = (self.heat / "pages/motor/index.adoc").read_text()
+        self.assertIn("fpp run heat motor\n", page)
+        self.assertIn("xref:attachment$motor/heat-motor.json[", page)
+        self.assertIn("role=study-view", page)
+        self.assertIn("{files}/6b2a0f5c2db54981c18bc06a/download[", page)
+        self.assertIn("{files}/6b2a0f602db54981c18bc076/download[", page)
+        runs = json.loads((self.data / "heat-motor.json").read_text())
+        self.assertEqual(set(runs), {"transverse", "axial"})
+        self.assertEqual(len({run["scene"]["file_id"] for run in runs.values()}), 2)
+        for name, run in runs.items():
+            rows = self.rows(name + ".csv")
+            self.assertEqual(run["scene"]["format"], "paired-p1-1")
+            self.assertRegex(run["scene"]["file_id"], r"^[0-9a-f]{24}$")
+            self.assertNotIn("href", run["scene"])
+            self.assertLessEqual(run["scene"]["size"], 32 * 1024**2)
+            self.assertRegex(run["scene"]["sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual(run["states"], len(rows))
+            self.assertEqual([float(r["time_s"]) for r in rows], list(range(317, 4000, 32)))
+            self.assertEqual(float(rows[run["initial"]]["time_s"]), 1853)
+            previous = 293.0
+            for row in rows:
+                current = float(row["area_mean_K"])
+                rate = float(row["area_mean_rate_K_per_s"])
+                self.assertAlmostEqual((current - previous) / 32, rate, delta=1e-10)
+                previous = current
+
+    def test_motor_scaling(self):
+        samples = self.rows("scaling.csv")
+        self.assertEqual([int(row["ranks"]) for row in samples], [8, 16, 32, 64, 128])
+        baseline = float(samples[0]["mean_s"])
+        for row in samples:
+            p = int(row["ranks"])
+            elapsed = [float(row[f"step{i}_s"]) for i in range(1, 6)]
+            self.assertGreater(min(elapsed), 0)
+            self.assertGreater(float(row["init_s"]), 0)
+            mean = sum(elapsed) / len(elapsed)
+            self.assertAlmostEqual(float(row["mean_s"]), mean)
+            self.assertAlmostEqual(float(row["speedup"]), baseline / mean)
+            self.assertAlmostEqual(float(row["efficiency_pct"]), 800 * baseline / mean / p)
+            self.assertLess(float(row["max_delta_T_K"]), 2.04e-6)
+            self.assertLess(float(row["max_delta_E_J"]), 5.3e-7)
+            self.assertLess(float(row["max_delta_loss_W"]), 1.4e-8)
+            self.assertLess(float(row["max_defect_W"]), 2e-8)
 
 
 class CycloneTests(unittest.TestCase):

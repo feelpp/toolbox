@@ -400,6 +400,33 @@
     "volume": "37"
   },
   {
+    "DOI": "10.1007/s00202-025-02993-0",
+    "author": [
+      {
+        "family": "Fiala",
+        "given": "Vaclav"
+      },
+      {
+        "family": "Pechanek",
+        "given": "Roman"
+      }
+    ],
+    "container-title": "Electrical Engineering",
+    "id": "fiala2025",
+    "issue": "7",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "page": "9649-9662",
+    "title": "Surrogate-based heat transfer modeling for important parts in a fully enclosed traction motor",
+    "type": "article-journal",
+    "volume": "107"
+  },
+  {
     "DOI": "10.1016/0021-9991(82)90058-4",
     "author": [
       {
@@ -554,6 +581,66 @@
     "title": "Complete Solutions to Extended Stokes′ Problems",
     "type": "article-journal",
     "volume": "2008"
+  },
+  {
+    "DOI": "10.1007/978-3-030-55874-1_68",
+    "ISBN": "978-3-030-55874-1",
+    "author": [
+      {
+        "family": "Lotfi",
+        "given": "A."
+      },
+      {
+        "family": "Marcsa",
+        "given": "D."
+      },
+      {
+        "family": "Horváth",
+        "given": "Z."
+      },
+      {
+        "family": "Prudhomme",
+        "given": "C."
+      },
+      {
+        "family": "Chabannes",
+        "given": "V."
+      }
+    ],
+    "container-title": "Numerical Mathematics and Advanced Applications ENUMATH 2019",
+    "id": "lotfiCoupling2021",
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "page": "693-701",
+    "publisher": "Springer International Publishing",
+    "title": "Numerical Simulation of Coupled Electromagnetic and Thermal Problems in Permanent Magnet Synchronous Machines",
+    "type": "chapter"
+  },
+  {
+    "DOI": "10.1063/1.5114557",
+    "author": [
+      {
+        "family": "Abdelhakim",
+        "given": "Lotfi"
+      }
+    ],
+    "container-title": "AIP Conference Proceedings",
+    "id": "lotfiMotor2019",
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "publisher": "AIP Publishing",
+    "title": "Numerical solver for analyzing the thermal behaviour of permanent magnet synchronous machines",
+    "type": "paper-conference"
   },
   {
     "DOI": "10.3390/chemengineering10080098",

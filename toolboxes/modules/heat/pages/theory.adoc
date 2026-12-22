@@ -175,6 +175,12 @@ The xref:manual.adoc#heat-thermo2d[final field] gives two different estimates be
 Ern and Vohralík construct equilibrated fluxes for heat-equation error estimation cite:ernVohralik2010[].
 A raw element gradient is a different quantity. Reconstructing the transient flux would require field histories beyond this archive.
 
+In the xref:motor/index.adoc#balance[motor], air gaps conduct heat and every exterior face exchanges heat with the surroundings.
+With zero advection and no prescribed temperature, the constant test function is admissible.
+It cancels interior conduction in the weak form, even when adjacent materials have different tensors.
+The resulting check is stem:[D_t E=P_\mathrm{winding}-P_\mathrm{out}], with the same time difference stem:[D_t] as the solver.
+Use the Robin term to compute stem:[P_\mathrm{out}]. A positive value removes energy from the machine.
+
 [[heat_eq_variational]]
 == Radiation as a separate model
 

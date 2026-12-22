@@ -17,4 +17,5 @@ Follow heat loss in a two-material plate and compare thermal bridges, diffusion 
 
 [[manuals]]xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-[[benchmarks]]Start with the xref:thermo2d/index.adoc[verified study] for a runnable example, interactive fields and measurements.
+[[benchmarks]]Start with the xref:thermo2d/index.adoc[two-material plate] in 2D.
+Follow the xref:motor/index.adoc[BMW motor] in 3D to see how quickly the windings cool after power is cut.

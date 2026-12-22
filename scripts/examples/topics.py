@@ -337,7 +337,8 @@ TOPICS = {
         ),
         Topic(
             "Cooling electronics and motors",
-            "Compare cooling configurations in OPUS. The motor configuration is missing two inputs.",
+            "Compare cooling configurations in OPUS. Use the external catalog for the motor. "
+            "The original partitioned inputs below are incomplete.",
             docs="opus motor",
             studies="opus/index motor/index",
         ),

@@ -1,6 +1,7 @@
 * xref:index.adoc[Heat Transfer]
 ** Field studies
 *** xref:thermo2d/index.adoc[Thermo2D plate]
+*** xref:motor/index.adoc[BMW motor]
 ** Heat loss and insulation
 *** xref:ISO_10211_2007/index.adoc[Thermal bridges]
 *** xref:2Dbuilding/index.adoc[Two-room building]
@@ -10,7 +11,6 @@
 *** xref:stent/index.adoc[Drug delivery from a stent]
 ** Cooling and radiation
 *** xref:opus/index.adoc[Electronic components]
-*** xref:motor/index.adoc[BMW motor]
 *** xref:radiative_cavity/index.adoc[Radiative cavities]
 ** Reference
 *** xref:theory.adoc[Theory]

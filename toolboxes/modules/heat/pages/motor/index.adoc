@@ -1,54 +1,296 @@
-= Heat transfer in a BMW motor
-:tags: case, cooling
+= Heating and cooling a BMW motor
+:stem: latexmath
+:page-parent: index.adoc
+:tags: case, fields
 :page-cards-order: 2
 :page-card-title: BMW motor
-:page-card-label: Missing inputs
-:page-illustration: motor/internal-airgap-section.png
-:description: Inspect the motor geometry and mesh. Two files required to run the thermal model are missing.
-:inputs: https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules/heat/examples/motor
+:page-card-label: Verified study
+:page-illustration: motor/heat-motor.png
+:description: Follow a heat pulse from the winding to the magnets, check energy conservation and compare MPI timings on a 3D motor.
+:files: https://girder.math.unistra.fr/api/v1/file
+:source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:original: https://github.com/feelpp/toolbox/blob/9d31707637dab91949cfb8b078cec587e496cb24/toolboxes/modules/heat/examples/motor
 
-xref:index.adoc[Heat Transfer gallery] · xref:case-catalog.adoc#study-motor-thermo-motor[Motor inputs]
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-[[command-line]]
-WARNING: The link:{inputs}/thermo-motor.cfg[motor CFG] requires `thermo-motor1.json` and `TT/motor-2018-2_p30.json`.
-Both files are missing. The available link:{inputs}/thermo-motor.json[model description] has a different name and cannot supply the missing mesh.
-
-The study examines heat transfer through the motor components and heat loss by natural convection at the housing.
-It was contributed by SZE University in Győr, Hungary, with thanks to Zoltan Horvath and Lotfi Abdelhakim.
-
-== Geometry
-
-.Temperature test setup for the prototype
-image::motor/setup.png[Motor test setup,width=313]
-
-The model uses a section of the motor. See the <<fig-2,assembled geometry>> and the <<fig-3,individual parts>>.
-The windings are represented by a solid region and the end windings by a torus.
+*What keeps heating up after the winding power is cut?*
+At 1,853 s the winding reaches *425.75 K* and the hottest magnet is at *322.61 K*.
+By the next sample the peak in the winding has fallen by 9.39 K, while the peak in the magnets has risen by 0.87 K.
+The power is off. Heat still travels between parts of the motor.
+The hottest recorded magnet temperature is *333.28 K at 2,909 s*, over 17 minutes after the switch.
 
 [[fig-2]]
-.Motor geometry
-image::motor/cad-view.png[Front cover and motor housing]
+.The same colour represents the same temperature in both cuts. The transverse view looks along the shaft. In the axial view, the shaft extends to the right.
+image::motor/heat-motor.png[The winding slots and end turns are hot while the outer housing remains cool.,link=self]
+
+== Follow the pulse through the motor
+
+xref:attachment$motor/heat-motor.json[Motor sections and histories (JSON),role=study-view]
+
+Select *Transverse* to inspect the winding slots in the stem:[x,z] plane or *Axial* for the shaft and bearings in the stem:[x,y] plane.
+The first view opens at the last powered sample. Changing cuts preserves the selected time.
+Advance to *1,885 s* and compare the temperature with its rate of change.
+A negative rate means local cooling. A hot region can be cooling while a colder region warms up.
+
+Each section cuts the actual tetrahedra. Linear interpolation along their edges gives the temperature on the cut.
+The second field is the mean heating rate over the preceding 32 s.
+The 116 pairs start at 317 s because the initial field at 285 s has no preceding interval.
+Use *Plot* to switch between the two area means over the selected section.
+The default colour limits stay fixed at 290–430 K and −0.4 to 0.4 K/s for comparison.
+On the transverse cut at 1,853 s, heating rates occupy only 4% of the full scale.
+Choose *Each frame* on the rate legend to distinguish values between 0.021 and 0.053 K/s.
+Return to *Full run* before comparing frames. At 1,885 s, rates on the same cut range from −0.293 to 0.034 K/s.
+For slow cooling near the end, choose *Custom* and apply limits of −0.01 and 0.01 K/s.
+
+xref:attachment$motor/transverse.csv[Transverse means (CSV)] · xref:attachment$motor/axial.csv[Axial means (CSV)] · xref:attachment$motor/balance.csv[Volume and wall measurements (CSV)]
+
+== Inspect the full 3D results
+
+The {files}/6b2a0f5c2db54981c18bc06a/download[reproduction archive (ZIP, 320 MiB)] includes the initial state, all 116 subsequent temperature fields, the measurements and the inputs.
+Open `fields/Export.case` in ParaView. Select the last powered field at 1,853 s and slice at stem:[y=76.1] mm to compare with the transverse view above.
+For time histories at individual locations, use `fields/values.csv` and the xref:attachment$motor/sensors.csv[probe coordinates].
+
+The {files}/6b2a0f602db54981c18bc076/download[run record (JSON)] gives the versions, the MPI settings and SHA-256 checksums.
+The https://girder.math.unistra.fr/#collection/5a293e32b0e9571d65b9ec50/folder/6b2a0f572db54981c18bc067[study folder] also holds both section archives and the static figure.
+To check the fields without running the solver, unpack the ZIP and use Python with NumPy and Matplotlib as described in `README.md`.
+From the extracted directory, run
+
+[source,bash]
+----
+curl -fL https://girder.math.unistra.fr/api/v1/file/5b2a3040b0e9570499f6717f/download -o motor-2018-2.msh
+python3 run_checks.py --mesh motor-2018-2.msh
+----
+
+The script checks the mesh checksum, recovers all probes, integrates the heat budget and writes both sections and their figures to `regenerated/`.
+
+[[command-line]]
+== Run with Feel++ 0.112.0
+
+Follow the xref:ROOT:fpp-studies.adoc#_heat_transfer[external catalog instructions] in a fresh directory.
+Preview the command before running this 3D case. The Heat driver downloads the {files}/5b2a3040b0e9570499f6717f/download[Gmsh mesh] (190 MiB) and partitions it at startup.
+
+[source,bash]
+----
+fpp run heat motor --dry-run
+fpp run heat motor
+----
+
+The default output is under `feelppdb/toolboxes/heat/motor/np_1/`.
+For an MPI run, place xref:ROOT:attachment$fpp/v0.112.0/heat/motor/motor.cfg[motor.cfg] and xref:ROOT:attachment$fpp/v0.112.0/heat/motor/motor.json[motor.json] together in a fresh directory.
+The equivalent native command inside a 16-task Slurm allocation with PMIx is
+
+[source,bash]
+----
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+srun --mpi=pmix --cpu-bind=cores --kill-on-bad-exit=1 -n 16 \
+  feelpp_toolbox_heat --config-file "$PWD/motor.cfg" \
+  --directory "$PWD/run"
+----
+
+The recorded run used `fpp` to resolve and verify the external inputs and prepare the native command.
+Slurm launched a single MPI solve with `srun`. Launching `fpp` on every rank would stage the case repeatedly.
+Look for `run/np_16/heat.measures/values.csv` and open `run/np_16/heat.exports/Export.case` in ParaView.
+
+The {original}/thermo-motor.cfg[original CFG] pointed to a separate model and a fixed partition into 30 parts.
+The new inputs adapt the {original}/thermo-motor.json[available model] to the 0.112 heat source and boundary keys and use the unpartitioned mesh.
 
 [[fig-3]]
-.Exploded view
-image::motor/cad-exploded-view.png[Housing and covers surrounding the stator and rotor]
+== Where heat enters and leaves
 
-== Mesh
+The motor starts at 293 K at solver time stem:[t=285] s.
+The air gaps conduct heat. The rotor stays fixed and the model prescribes winding losses directly.
+In each region the xref:theory.adoc[heat equation] reduces to
 
-The tetrahedral mesh resolves the air gap between the stator and the rotor.
+[stem]
+++++
+\rho C_p\,\partial_t T - \nabla\cdot(K\nabla T)=Q.
+++++
+
+Here stem:[T] is temperature, stem:[\rho] density, stem:[C_p] specific heat, stem:[K] conductivity and stem:[Q] volumetric heat input.
+Only `tekercs` receives power. Until 1,854 s the winding input in watts increases with time in seconds according to
+
+[stem]
+++++
+P(t)=195+0.05379\,t.
+++++
+
+At 1,854 s the power drops to zero and remains off.
+Use absolute solver time in the expression. At 285 s the input is already 210.33 W.
+The winding volume is 111,440.012885 mm³. Its source is stem:[1000 P(t)/111440.013] in mW/mm³.
+All interfaces share a continuous temperature and conserve normal heat flux in the weak form.
+There is no contact resistance.
+
+The five exterior markers `disq-moyen`, `disq-chaud`, `disq-froid`, `cyl-chaud` and `cyl-froid` all use the same `convective_heat_flux` condition.
+With stem:[\mathbf n] pointing out of the motor,
+
+[stem]
+++++
+\begin{aligned}
+q_{\rm out}&=-\mathbf n\cdot K\nabla T\\
+            &=h(T-293).
+\end{aligned}
+++++
+
+The film coefficient is 4.35 W/(m² K) and the ambient temperature is 293 K.
+Thus stem:[q_{\rm in}=-q_{\rm out}] in the xref:manual.adoc[manual's sign convention].
+The marker names do not prescribe hot and cold temperatures.
+
+=== Read the material data
+
+The following values are in SI units. The input numbers are consistent with millimetres, tonnes, seconds and milliwatts.
+To recover this table, multiply JSON `rho` by stem:[10^{12}] and `Cp` by stem:[10^{-6}].
+Conductivity in mW/(mm K) has the same numerical value as in W/(m K).
+The film coefficient in the JSON is 0.00435 mW/(mm² K).
+
+[cols="3,1,1,2",options="header"]
+|===
+|Volume markers |Density (kg/m³) |Specific heat (J/(kg K)) |Conductivity (W/(m K))
+|`tekercs` |8,940 |386 |393
+|`airgap1`, `airgap2` |1.225 |1,005 |0.0257
+|`magnete` |7,500 |502 |8.95
+|`couvert1`, `couvert2` |2,750 |890 |160
+|`rotor`, `axis`, `magnet-sup`, `bearing1`, `bearing2`, `bearing3` |7,850 |529.7 |35
+|`stator` |7,700 |625 |57.015, 3.54, 57.015
+|`isolant`, `entre-couvert` |1,176 |1,415 |0.0961, 0.9522, 0.0961
+|===
+
+Triples give the diagonal of stem:[K] in stem:[x,y,z] order. The shaft runs along stem:[y].
+The laminated stator conducts heat more readily across the shaft than along it.
 
 [[fig-4]]
-.Motor mesh
-image::motor/mesh1.png[Overview of the tetrahedral mesh]
+== Inspect the mesh and probes
+
+The {files}/5b2a3040b0e9570499f6717f/download[mesh] has 614,628 vertices and 3,635,346 tetrahedra in 15 regions.
+All cell volumes are positive. Counting tetrahedron faces gives 21,996 exterior triangles, exactly the five marked surfaces.
+Use the xref:attachment$motor/mesh.csv[region volumes, heat capacities and wall areas (CSV)] to check these counts.
 
 [[fig-5]]
-.Section through the air gap
-image::motor/mesh2.png[Cut through the motor mesh]
+The xref:attachment$motor/sensors.csv[29 probe positions (CSV)] use the same millimetre coordinates as the mesh.
+Eleven probes touch one material. The other eighteen lie on interfaces.
+For example, `Sensor13` lies on the interface between `airgap1` and `magnete`.
+It samples a shared temperature. The two one-sided gradients can differ.
+A point on the magnet boundary and the hottest point anywhere in the magnet answer different questions.
 
 [[fig-6]]
-.Internal air gap
-image::motor/internal-airgap-section.png[Detail of the mesh in the air gap]
+== Read the recorded temperatures
 
-== Temperature probes
+The {source}/heat/main_ht.cpp[Heat driver] uses continuous P1 temperature on linear tetrahedra.
+The CFG selects BDF2 with a 32 s step, conjugate gradients, algebraic multigrid (GAMG) and a relative solver tolerance of stem:[10^{-10}].
+The 117 fields cover 285 through 3,997 s. A further step would exceed the 4,000 s bound.
+All 116 linear solves on 16 MPI ranks reached the requested relative tolerance in 64 to 69 iterations.
 
-The available JSON lists temperature probes under `PostProcess.Measures.Points`, starting with `Sensor01`.
-Once the mesh and model are available, check that each sensor lies inside the intended component before comparing temperatures.
+.Nodal maxima in three dimensions, applied power, exterior heat loss and stored energy. The shaded interval begins at the prescribed switch.
+image::motor/thermal-history.png[Winding temperature falls sharply after switch-off. The magnets and outer wall respond later.,link=self]
+
+The table covers the full heating and cooling record.
+For each temperature, take the largest nodal value in the indicated material at each time.
+The time mean integrates adjacent samples by trapezoids over the 3,712 s window. Peak times have a resolution of one saved step.
+
+[cols="3,2,2,2",options="header"]
+|===
+|Quantity |Peak at time |Time mean |Final value
+|Winding (K) |425.75 at 1,853 s |360.25 |328.98
+|Insulation (K) |425.75 at 1,853 s |360.66 |329.42
+|Magnets (K) |333.28 at 2,909 s |320.00 |331.16
+|Heat lost to ambient (W) |22.76 at 3,229 s |15.61 |22.34
+|Stored energy (kJ) |384.60 at 1,917 s |286.10 |339.32
+|===
+
+At the last sample, the housing is still losing 22.34 W and the motor stores 339.32 kJ above its starting state.
+The total heat released to the surroundings over the recorded interval is 57.95 kJ by trapezoidal integration.
+
+The peaks use mesh nodes because a linear tetrahedral field takes its extrema at vertices.
+The {source}/feel/feelmodels/modelcore/modelmeasuresstatisticsevaluation.hpp#L26-L27[Statistics evaluator] instead samples quadrature points.
+For example, at 1,853 s it reports 322.48 K for the magnet, against 322.61 K at the hottest node.
+
+[[balance]]
+== Check the energy balance
+
+Sum the fifteen `Joules_…` integrals to obtain the energy stem:[E] relative to 293 K.
+The `OutwardWatts` integral uses the exterior film law. For step stem:[n] check
+
+[stem]
+++++
+\begin{aligned}
+D_t E_n&=\frac{3E_n-4E_{n-1}+E_{n-2}}{2\Delta t}\\
+       &=P_n-P_{\rm out,n}.
+\end{aligned}
+++++
+
+For stem:[P_n], use the `WindingWatts` integral in the `input_W` column of the balance CSV.
+Rounding the winding volume in the source term makes this integral differ from stem:[P(t_n)] by up to 0.31 µW.
+Use two copies of the initial state for the first step.
+The independent check integrates P1 temperature using the vertex average on each tetrahedron and each boundary triangle.
+It also locates the 29 probes by barycentric coordinates, after matching duplicate partition nodes.
+The largest absolute balance defect is below stem:[1.95\times10^{-8}] W across all steps.
+Rereading all single-precision EnSight fields gives differences below 0.0027 J in energy, stem:[5.4\times10^{-7}] W in heat loss and stem:[1.53\times10^{-5}] K in probe temperatures.
+These checks use the measured film loss and source. They test consistency on this grid.
+
+=== What the residual misses
+
+Integrating the prescribed ramp analytically from 285 to 1,854 s gives *396.217 kJ*.
+Applying the trapezoidal rule to the 32 s samples gives *400.637 kJ*, 1.12% too high.
+The last nonzero sample is at 1,853 s. Linear interpolation to zero at 1,885 s spreads the drop over 32 s even though the power switches off after one second.
+
+The BDF2 history also matters. At 1,885 s the energy derivative in the discrete equation is −17.91 W, yet stored energy rises by 2.57 kJ over that step.
+The highest sampled energy occurs at 1,917 s. The two-step formula still carries the preceding heating trend.
+This timing is a numerical effect. It cannot establish a physical delay in the loss of total energy.
+
+For a separate check, add the final 339.322 kJ of stored energy to the 57.950 kJ of exterior loss integrated by trapezoids.
+The sum is 397.272 kJ, *1.055 kJ above the prescribed input* (0.266%).
+This comparison includes errors from time integration and sampling the losses. The 1.12% above concerns only the sampling of the prescribed source.
+
+To estimate time-step sensitivity, split the run at 1,854 s and restart the time history there. Resolve the last powered interval and halve the step in each segment.
+Check the winding peak and its time, then refine the insulation and air-gap mesh at fixed time step.
+The present comparison uses one mesh and one time step.
+
+== Compare MPI costs on one node
+
+The strong scaling test keeps all 3,635,346 tetrahedra and the same solver settings.
+Each run uses one 128-core node on Gaya, one thread per MPI rank and core binding.
+The 16-rank sample comes from the full trajectory. The four short runs stop at 445 s.
+
+Initialization runs from staging the CFG to writing the initial temperature field. It includes downloading and partitioning the mesh.
+The five time intervals between the first six temperature exports include the solve, measurement and output costs.
+Their mean is stem:[\tau_p] on stem:[p] ranks. Speedup is stem:[S_p=\tau_8/\tau_p] and efficiency is stem:[8S_p/p].
+
+.The bars show startup separately. The vertical lines span the shortest and longest observed step. The dashed curve assumes perfect speedup relative to eight ranks.
+image::motor/motor-scaling.png[Startup time and mean step time both reach their lowest value at 32 ranks.,link=self]
+
+[cols="1,2,2,2,2",options="header"]
+|===
+|Ranks |Initialization (s) |Mean per step (s) |Speedup |Efficiency
+|8 |122.47 |8.976 |1.00 |100%
+|16 |103.94 |5.367 |1.67 |83.6%
+|32 |95.60 |4.214 |2.13 |53.3%
+|64 |96.86 |6.067 |1.48 |18.5%
+|128 |111.58 |9.230 |0.97 |6.1%
+|===
+
+*32 ranks gave the fastest steps* in this test. Using all 128 cores took slightly longer per step than using eight.
+Each point comes from a single run. The 128-rank job ran on a different node, and shared storage and network traffic can affect both timings.
+These measurements include file I/O, so they cannot isolate the cost of MPI communication.
+
+The xref:attachment$motor/scaling.csv[per-step timings and solution differences (CSV)] compare the same 29 probes and nine material statistics with the eight-rank baseline.
+The largest absolute temperature difference is below stem:[2.04\times10^{-6}] K across those six states.
+The archive includes the five sets of timing samples in `timings/`.
+Use `benchmark.py` with `feelpp-results` to recompute the table, or run `python3 plot_scaling.py` with NumPy and Matplotlib to redraw the figure from the supplied CSV.
+
+The jobs requested 32 GiB through 32 ranks, 64 GiB at 64 ranks and 128 GiB at 128 ranks.
+The largest sampled sums of proportional set size (PSS) were 31.51 and 41.91 GiB in the last two runs. Usage may peak between samples.
+Slurm allocated the requested cores without an exclusive node reservation. Multiplying allocated cores by elapsed time gives *12.81 core-hours* across the five jobs, including the full trajectory.
+
+== Compare with motor studies
+
+Széchenyi István University in Győr contributed this case, with thanks to Zoltán Horváth and Abdelhakim Lotfi.
+The related Feel++ study compares a three-dimensional thermal model of a permanent-magnet machine with measurements cite:lotfiMotor2019[].
+The present geometry includes equivalent winding and insulation regions. The archive has no experimental sensor series for a matched error estimate.
+
+A coupled model can transfer losses from an electromagnetic calculation on another mesh cite:lotfiCoupling2021[].
+For a different traction motor, Fiala and colleagues describe how air motion near the end windings and liquid cooling affect heat exchange cite:fiala2025[].
+Here the prescribed pulse and uniform film coefficient isolate thermal storage and conduction.
+Comparing absolute peaks between machines would require matched losses, operating conditions, cooling and probe locations.
+
+== References
+
+references::[]
