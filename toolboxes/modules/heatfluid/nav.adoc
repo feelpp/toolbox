@@ -1,3 +1,14 @@
 * xref:index.adoc[Heat & Fluid]
 ** Field studies
 *** xref:naturalconvection/index.adoc[Natural convection]
+** Heat transfer in channels
+*** xref:TurekHron/index.adoc[Heated flow past a cylinder]
+*** xref:channel_flow_with_viscous_heating/index.adoc[Viscous heating in a channel]
+** Indoor flows
+*** xref:2Dbuilding_NS/index.adoc[Two-room building]
+*** xref:cabin/index.adoc[Aircraft cabin]
+** Reference
+*** xref:theory.adoc[Theory]
+*** xref:manual.adoc[JSON and CFG]
+*** xref:heatfluid.adoc[Command]
+*** xref:case-catalog.adoc[All inputs]

@@ -1,14 +1,16 @@
 = Electrostatics toolbox
-:page-tags: manual
-:description: Electrostatics toolbox user manual
-:page-illustration: pass:[toolboxes::manual.svg]
+:tags: manual, reference
+:page-cards-order: 2
+:page-card-title: JSON and CFG
+:page-card-label: Reference
+:description: Match materials, boundary conditions and outputs to the Electric model.
 :python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/__init__.py
 
 [.lead]
 The Electrostatics toolbox solves a steady charge-conservation conduction model for the electric potential.
 It is often coupled in our applications with the xref:thermoelectric:manual.adoc[Thermoelectric toolbox] to model Joule heating.
 
-Browse the xref:case-catalog.adoc[examples and input files] for this model.
+xref:index.adoc[Electric gallery] · xref:theory.adoc[Theory] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 [[release-case]]
 == Quarter-turn conductor

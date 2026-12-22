@@ -1,6 +1,12 @@
 = Electric Conduction Command Reference
-:page-tags: manual
+:tags: manual, reference
+:page-cards-order: 3
+:page-card-title: Command
+:page-card-label: Reference
 :description: Run feelpp_toolbox_electric and look up its options and examples.
-:page-illustration: pass:[toolboxes::manual.svg]
+
+xref:index.adoc[Electric gallery]
+
+NOTE: Use `--case.dimension` for the dimension. The https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/electric/main_electric.cpp#L30-L47[0.112 driver] supports steady conduction with `P1` or `P2`. The P3 option in the imported table is unavailable.
 
 include::ROOT:partial$command-reference.adoc[]

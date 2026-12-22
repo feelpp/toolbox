@@ -1,10 +1,13 @@
 = Thermal bridges in building construction 
 :stem: latexmath
-:page-tags: case
-:description: We simulate the heat transfer in a BMW motor.
-:page-tags: benchmark
+:tags: benchmark, conduction
+:page-cards-order: 1
+:page-card-title: Thermal bridges
+:page-card-label: Benchmark
 :page-illustration: ISO_10211_2007/iso10211-2007-thermal-bridge-3d.png
-:description: We simulate a 3D and 2D thermal bridge in a building following the ISO 10211:2007 standard.
+:description: Compare the geometries and boundary data for tests 2, 3 and 4 of ISO 10211:2007.
+
+xref:index.adoc[Heat Transfer gallery]
 
 == Context
 

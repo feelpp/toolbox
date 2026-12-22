@@ -1,7 +1,10 @@
 = Heat loss and probe temperature in a two-material plate
 :stem: latexmath
 :page-parent: index.adoc
-:tags: case
+:tags: case, fields
+:page-cards-order: 1
+:page-card-title: Thermo2D plate
+:page-card-label: Verified study
 :page-illustration: thermo2d-profiles.svg
 :description: Compare the timing of heat loss and local warming in thermo2d and reconstruct the last measurements from its temperature field.
 :src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes

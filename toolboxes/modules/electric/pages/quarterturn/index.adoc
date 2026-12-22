@@ -1,7 +1,10 @@
 = Current crowding in a quarter-turn conductor
 :stem: latexmath
 :page-parent: index.adoc
-:tags: case
+:tags: case, fields
+:page-cards-order: 1
+:page-card-title: Quarter-turn conductor
+:page-card-label: Verified study
 :page-illustration: quarterturn-profiles.svg
 :description: Check the potential and electric field in a curved conductor, then estimate Joule losses per metre of depth.
 :solver-src: https://github.com/feelpp/feelpp/blob/v0.112.0

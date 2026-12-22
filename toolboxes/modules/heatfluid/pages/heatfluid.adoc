@@ -1,6 +1,12 @@
 = Coupled Heat and Fluid Flow Command Reference
-:page-tags: manual
+:tags: manual, reference
+:page-cards-order: 3
+:page-card-title: Command
+:page-card-label: Reference
 :description: Run feelpp_toolbox_heatfluid and look up its options and examples.
-:page-illustration: pass:[toolboxes::manual.svg]
+
+xref:index.adoc[Heat & Fluid gallery]
+
+NOTE: Use `--case.dimension` for the dimension. The https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/heatfluid/main_heatfluid.cpp#L55-L79[Heat & Fluid driver] defaults to `P1-P2P1` for temperature, velocity and pressure.
 
 include::ROOT:partial$command-reference.adoc[]

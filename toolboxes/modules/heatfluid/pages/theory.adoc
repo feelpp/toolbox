@@ -1,7 +1,13 @@
 = Theory of Heat Transfer and Fluid
-:page-tags: manual
+:tags: manual, reference
+:page-cards-order: 1
+:page-card-title: Theory
+:page-card-label: Reference
 :description: Heat advection and buoyancy in incompressible flow
-:page-illustration: pass:[toolboxes::manual.svg]
+
+ifeval::["{docname}" == "theory"]
+xref:index.adoc[Heat & Fluid gallery] · xref:manual.adoc[JSON and CFG] · xref:heatfluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
+endif::[]
 
 == Notations and Units
 

@@ -1,10 +1,20 @@
 = Heat Transfer
-:page-layout: case-study
+:page-layout: manuals
+:page-cards-layout: topics
+:page-cards-tag: fields, conduction, diffusion, cooling, reference
+:page-cards-fields-title: Field studies
+:page-cards-conduction-title: Heat loss and insulation
+:page-cards-diffusion-title: Diffusion
+:page-cards-cooling-title: Cooling and radiation
+:page-cards-reference-title: Reference
 :page-tags: toolbox
 :page-illustration: heat-transfer-building-600x300.png
-:description: A toolbox to solve heat transfer problems, including conduction, convection, and black body radiation, including non-linear problems and temperature-dependent properties.
+:description: Explore conduction, diffusion and cooling. Check which models have complete inputs.
 
+[[cases]]
 [.lead]
-Compare the timing of heat loss and local warming in a two-material plate.
+Follow heat loss in a two-material plate and compare thermal bridges, diffusion and cooling.
 
-xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
+[[manuals]]xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
+
+[[benchmarks]]Start with the xref:thermo2d/index.adoc[verified study] for a runnable example, interactive fields and measurements.

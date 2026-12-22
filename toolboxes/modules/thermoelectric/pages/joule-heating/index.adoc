@@ -1,7 +1,10 @@
 = Joule heating in two conductors
 :stem: latexmath
 :page-parent: index.adoc
-:tags: case
+:tags: case, fields
+:page-cards-order: 1
+:page-card-title: Joule heating
+:page-card-label: Verified study
 :page-illustration: joule-heating-profiles.svg
 :description: Integrate electrical losses in each conductor and check the steady thermal response against the exported fields.
 :solver-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes

@@ -1,8 +1,11 @@
 = Heat transfer Modeling and Theory
-:page-tags: manual
-:description: Electrostatics toolbox application manual
-:page-illustration: pass:[toolboxes::manual.svg]
+:tags: manual, reference
+:page-cards-order: 5
+:page-card-title: Model and glossary
+:page-card-label: Reference
+:description: Review heat transfer notation, equations and the glossary.
 
+xref:index.adoc[Heat Transfer gallery]
 
 include::introduction.adoc[leveloffset=+1]
 

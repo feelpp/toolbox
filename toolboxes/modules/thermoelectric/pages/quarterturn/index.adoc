@@ -1,7 +1,12 @@
 = QuarterTurn
-:page-tags: benchmark
+:tags: benchmark, conductors
+:page-cards-order: 1
+:page-card-title: Water-cooled quarter turn
+:page-card-label: Benchmark
 :page-illustration: quarterturn/quarterturn2d.png
-:description: This case is a 2D example of a quarter turn conductor with forced water cooling. The electrical potential is applied on the entry/exit of the conductor. The conductor is cooled by a force flow along its cylindrical faces.
+:description: Inspect how forced water cooling changes heat transfer in a conductor bend.
+
+xref:index.adoc[Thermo-Electric gallery]
 
 In this example, we will estimate the rise in temperature due to Joules losses in a stranded conductor. An electrical potential stem:[V_0] is applied to the entry/exit of the conductor which is also cooled by a force flow. +
 The geometry of the conductor is choosen as to have an analytical expression for the temperature.

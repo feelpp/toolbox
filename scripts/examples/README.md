@@ -236,6 +236,18 @@ runs a solver, executes a generator or downloads a scene. The unit tests work
 without a solver clone. Review the generated diff and build both the standalone
 manual and the book before publishing.
 
+For Electric, Heat Transfer, Thermo-Electric and Heat & Fluid, list each study
+once in `topics.py` and regenerate its input catalog. Give the card a local
+`:tags: case, <topic>` attribute. The book uses `:page-tags:` to generate
+additional navigation entries, which would duplicate the authored menu.
+Keep the topic and card order in `nav.adoc` aligned with the gallery. Use the
+card label to distinguish specifications and incomplete inputs from verified
+field studies. Link back to the gallery in the page introduction.
+
+The `topic_catalogs` unit test checks study coverage without a solver clone.
+After building the site, `npm run check:search` checks each card against the
+menu, Pagefind, the breadcrumb and the link in the article.
+
 ## Solid studies
 
 The tagged cases live under `toolboxes/solid/cases/` in Feel++. The other

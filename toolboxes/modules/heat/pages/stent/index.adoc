@@ -3,9 +3,14 @@
 :page-vtkjs: true
 :uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
 :uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
-:page-tags: case
+:tags: case, diffusion
+:page-cards-order: 2
+:page-card-title: Drug delivery from a stent
+:page-card-label: Case
 :page-illustration: stent/result_5em10.png
-:description: We simulate a drug delivery in a coronary stent model.
+:description: Follow drug diffusion from a stent into the arterial wall.
+
+xref:index.adoc[Heat Transfer gallery]
 
 We took this example from : [Socrates_Dokos_(auth.)]_Modelling_Organs,_Tissues(z-lib.org) .
 

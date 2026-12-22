@@ -1,8 +1,14 @@
 = Theory of Joule Heating
-:page-tags: manual
+:tags: manual, reference
+:page-cards-order: 1
+:page-card-title: Theory
+:page-card-label: Reference
 :description: Current conservation and heat production in conducting subdomains
-:page-illustration: pass:[toolboxes::manual.svg]
 :stem: latexmath
+
+ifeval::["{docname}" == "theory"]
+xref:index.adoc[Thermo-Electric gallery] · xref:manual.adoc[JSON and CFG] · xref:thermoelectric.adoc[Command] · xref:case-catalog.adoc[All inputs]
+endif::[]
 
 The xref:manual.adoc#release-case[2D example] solves for electric potential on conducting regions and temperature on the full thermal domain.
 

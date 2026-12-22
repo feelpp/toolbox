@@ -3,9 +3,14 @@
 :uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
 :page-plotly:
 :url-plotly-data: https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download
-:page-tags: case
+:tags: case, cooling
+:page-cards-order: 1
+:page-card-title: Electronic components
+:page-card-label: Case
 :page-illustration: opus/eads_geometry.png
-:description: We simulate a 2D model representative of the neighboring of an electronic component submitted to a cooling air flow.
+:description: Compare cooling configurations for electronic components.
+
+xref:index.adoc[Heat Transfer gallery]
 
 This test case has been proposed by mailto:Anabelle.Le-Hyaric@eads.net[Annabelle Le-Hyaric] and
 mailto:michel.fouquembergh@eads.net[Michel Fouquembergh] formerly at AIRBUS.

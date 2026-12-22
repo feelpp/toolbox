@@ -11,9 +11,18 @@ import unittest
 from pathlib import PurePosixPath
 from unittest.mock import patch
 
-from catalog import anchor, describe, location, pending_rigid_body, render, select
+from catalog import (
+    TOPIC_GALLERIES,
+    anchor,
+    describe,
+    location,
+    pending_rigid_body,
+    render,
+    select,
+    study_title,
+)
 from sources import MODULES, ROOT, STUDIES, Case, cases, parse, tree
-from topics import NAMES, RUNS, Topic
+from topics import NAMES, RUNS, TOPICS, Topic
 
 
 class ConfigurationTests(unittest.TestCase):
@@ -80,6 +89,23 @@ class ConfigurationTests(unittest.TestCase):
 
 class PublishedSourcesTests(unittest.TestCase):
     """Check the committed reader paths even without the separate solver checkout."""
+
+    def test_topic_catalogs_cover_the_published_studies(self):
+        for module in TOPIC_GALLERIES:
+            with self.subTest(module=module):
+                pages = MODULES / module / "pages"
+                body = (pages / "case-catalog.adoc").read_text()
+                studies = [s for topic in TOPICS[module] for s in topic.studies.split()]
+                self.assertCountEqual(
+                    [s for s in studies if s.endswith("/index")],
+                    [
+                        p.relative_to(pages).with_suffix("").as_posix()
+                        for p in pages.glob("*/**/index.adoc")
+                    ],
+                )
+                for study in studies:
+                    link = f"xref:{study}.adoc[{study_title(module, study)}]"
+                    self.assertEqual(body.count(link), 1, link)
 
     def test_study_inputs_covered_once(self):
         expected = {
