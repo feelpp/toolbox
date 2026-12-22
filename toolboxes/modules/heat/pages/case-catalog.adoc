@@ -10,7 +10,13 @@
 
 xref:index.adoc[Heat Transfer gallery] · xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
 
-Run the xref:motor/index.adoc[BMW motor] with `fpp run heat motor` from the xref:ROOT:fpp-studies.adoc#_heat_transfer[external catalog]. The Heat driver partitions the public mesh at launch.
+Use the xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] for the current studies. Each page links the exact inputs used for its results. Keep these together when comparing variants.
+
+* xref:3Dbuilding/index.adoc[Five heaters] · compare heat losses on two meshes.
+* xref:cell/index.adoc[Spherical membrane] · test the rate of uptake against a radial solution.
+* xref:stent/index.adoc[Stent] · compare injection, storage and outflow.
+* xref:opus/index.adoc[OPUS] · compare component temperatures and cooling.
+* xref:motor/index.adoc[BMW motor] · `fpp run heat motor` partitions the public mesh at launch.
 
 == Run and inspect
 
@@ -44,9 +50,9 @@ xref:ISO_10211_2007/index.adoc[Thermal bridges in building construction]
 
 == Buildings
 
-Compare the boundary conditions and temperature distributions in two and three dimensions.
+Compare transient heating in two rooms with steady heat loss in 3D. For the five heaters, use the geometry with separate wall and door markers.
 
-xref:2Dbuilding/index.adoc[Heating two rooms through a plaster partition] · xref:3Dbuilding/index.adoc[3D Building] · xref:building-monozone/index.adoc[Single-zone building (outline)]
+xref:2Dbuilding/index.adoc[Heating two rooms through a plaster partition] · xref:3Dbuilding/index.adoc[Heat loss from a building with five heaters] · xref:building-monozone/index.adoc[Single-zone building (outline)]
 
 .Study inputs
 * anchor:study-2dbuilding-thermo2d[]link:{study-src}/toolboxes/modules/heat/examples/2Dbuilding/thermo2d.cfg[thermo2d.cfg] · 2D · link:{study-src}/toolboxes/modules/heat/examples/2Dbuilding/thermo2d.geo[GEO] · link:{study-src}/toolboxes/modules/heat/examples/2Dbuilding/thermo2d.json[thermo2d.json]
@@ -65,9 +71,9 @@ xref:radiative_cavity/index.adoc[Radiative cavity examples]
 
 == Diffusion in a cell, sphere or stent
 
-Identify the transported quantity and the outer boundary condition before comparing radial profiles.
+The spherical shell absorbs solute at the inner surface. The stent releases solute into a prescribed flow. Check the units and flux direction.
 
-xref:cell/index.adoc[Diffusion and Uptake into a Spherical Cell] · xref:stent/index.adoc[Drug Delivery in a Coronary Stent]
+xref:cell/index.adoc[Diffusion and uptake at a spherical membrane] · xref:stent/index.adoc[Drug release into a flowing lumen]
 
 .Solver inputs
 * anchor:solver-hollow-sphere-case[]link:{solver-src}/toolboxes/heat/cases/hollow_sphere/case.cfg[case.cfg] · 3D · P1 · link:{solver-src}/toolboxes/heat/cases/hollow_sphere/case.json[case.json]
@@ -78,7 +84,7 @@ xref:cell/index.adoc[Diffusion and Uptake into a Spherical Cell] · xref:stent/i
 
 == Cooling electronics and motors
 
-Compare cooling configurations in OPUS. Use the external catalog for the motor. The original partitioned inputs below are incomplete.
+Use the external catalog for OPUS and the motor. The list below preserves the original inputs, including incomplete partitioned cases.
 
 xref:opus/index.adoc[Electronic component cooling] · xref:motor/index.adoc[Motor heating and cooling]
 

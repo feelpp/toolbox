@@ -1,5 +1,33 @@
 [
   {
+    "DOI": "10.1590/s1678-58782011000300003",
+    "author": [
+      {
+        "family": "Alves",
+        "given": "Thiago Antonini"
+      },
+      {
+        "family": "Altemani",
+        "given": "Carlos A.C."
+      }
+    ],
+    "container-title": "Journal of the Brazilian Society of Mechanical Sciences and Engineering",
+    "id": "alves2011",
+    "issue": "3",
+    "issued": {
+      "date-parts": [
+        [
+          2011,
+          9
+        ]
+      ]
+    },
+    "page": "278-286",
+    "title": "Conjugate Cooling of a Discrete Heater in Laminar Channel Flow",
+    "type": "article-journal",
+    "volume": "33"
+  },
+  {
     "DOI": "10.1017/s0022112083002839",
     "author": [
       {
@@ -419,6 +447,29 @@
     "type": "webpage"
   },
   {
+    "DOI": "10.1007/978-3-642-54801-7_7",
+    "ISBN": "978-3-642-54801-7",
+    "author": [
+      {
+        "family": "Dokos",
+        "given": "Socrates"
+      }
+    ],
+    "container-title": "Modelling Organs, Tissues, Cells and Devices",
+    "id": "dokos2017Diffusion",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "page": "237-261",
+    "publisher": "Springer Berlin Heidelberg",
+    "title": "Models of Diffusion and Heat Transfer",
+    "type": "chapter"
+  },
+  {
     "URL": "https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/demos/demo_cahn-hilliard.html",
     "container-title": "DOLFINx 0.10.0.post5 documentation",
     "id": "dolfinxCahnHilliard",
@@ -622,6 +673,39 @@
     "volume": "48"
   },
   {
+    "DOI": "10.1038/s42004-018-0096-x",
+    "author": [
+      {
+        "family": "Grebenkov",
+        "given": "Denis S."
+      },
+      {
+        "family": "Metzler",
+        "given": "Ralf"
+      },
+      {
+        "family": "Oshanin",
+        "given": "Gleb"
+      }
+    ],
+    "container-title": "Communications Chemistry",
+    "id": "grebenkov2018Reaction",
+    "issue": "1",
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          12,
+          13
+        ]
+      ]
+    },
+    "page": "96",
+    "title": "Strong defocusing of molecular reaction times results from an interplay of geometry and reaction control",
+    "type": "article-journal",
+    "volume": "1"
+  },
+  {
     "DOI": "10.1016/j.cma.2018.01.026",
     "author": [
       {
@@ -675,6 +759,38 @@
     "type": "thesis"
   },
   {
+    "DOI": "10.1016/0045-7825(89)90111-4",
+    "author": [
+      {
+        "family": "Hughes",
+        "given": "Thomas J.R."
+      },
+      {
+        "family": "Franca",
+        "given": "Leopoldo P."
+      },
+      {
+        "family": "Hulbert",
+        "given": "Gregory M."
+      }
+    ],
+    "container-title": "Computer Methods in Applied Mechanics and Engineering",
+    "id": "hughes1989",
+    "issue": "2",
+    "issued": {
+      "date-parts": [
+        [
+          1989,
+          5
+        ]
+      ]
+    },
+    "page": "173-189",
+    "title": "A new finite element formulation for computational fluid dynamics: VIII. The galerkin/least-squares method for advective-diffusive equations",
+    "type": "article-journal",
+    "volume": "73"
+  },
+  {
     "URL": "https://www.iso.org/standard/40967.html",
     "author": [
       {
@@ -710,6 +826,25 @@
     },
     "publisher": "ISO",
     "title": "ISO 10211:2017 — Thermal bridges in building construction — Heat flows and surface temperatures — Detailed calculations",
+    "type": "report"
+  },
+  {
+    "URL": "https://www.iso.org/standard/65708.html",
+    "author": [
+      {
+        "family": "International Organization for Standardization"
+      }
+    ],
+    "id": "iso6946_2017",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "publisher": "ISO",
+    "title": "ISO 6946:2017 — Building components and building elements — Thermal resistance and thermal transmittance — Calculation methods",
     "type": "report"
   },
   {
@@ -903,6 +1038,27 @@
     "type": "report"
   },
   {
+    "URL": "https://uq.math.cnrs.fr/media/lecture-rbobm-beamer.pdf",
+    "author": [
+      {
+        "family": "Prud’homme",
+        "given": "Christophe"
+      }
+    ],
+    "id": "prudhommeOpus2014",
+    "issued": {
+      "date-parts": [
+        [
+          2014,
+          4,
+          8
+        ]
+      ]
+    },
+    "title": "Reduced Basis methods: an introduction",
+    "type": "speech"
+  },
+  {
     "DOI": "10.1016/j.ijnonlinmec.2011.04.010",
     "author": [
       {
@@ -962,6 +1118,46 @@
     "volume": "302"
   },
   {
+    "DOI": "10.1016/j.jbiomech.2010.01.033",
+    "author": [
+      {
+        "family": "Vairo",
+        "given": "Giuseppe"
+      },
+      {
+        "family": "Cioffi",
+        "given": "Margherita"
+      },
+      {
+        "family": "Cottone",
+        "given": "Riccardo"
+      },
+      {
+        "family": "Dubini",
+        "given": "Gabriele"
+      },
+      {
+        "family": "Migliavacca",
+        "given": "Francesco"
+      }
+    ],
+    "container-title": "Journal of Biomechanics",
+    "id": "stent2010Transport",
+    "issue": "8",
+    "issued": {
+      "date-parts": [
+        [
+          2010,
+          5
+        ]
+      ]
+    },
+    "page": "1580-1589",
+    "title": "Drug release from coronary eluting stents: A multidomain approach",
+    "type": "article-journal",
+    "volume": "43"
+  },
+  {
     "DOI": "10.1007/3-540-34596-5_15",
     "author": [
       {
@@ -1006,6 +1202,38 @@
     },
     "title": "BES with FEM: Building Energy Simulation using Finite Element Methods",
     "type": "paper-conference"
+  },
+  {
+    "DOI": "10.1002/htj.23243",
+    "author": [
+      {
+        "family": "Varma",
+        "given": "Y. Aditya"
+      },
+      {
+        "family": "Nelson",
+        "given": "N. Rino"
+      },
+      {
+        "family": "Venkateshan",
+        "given": "S. P."
+      }
+    ],
+    "container-title": "Heat Transfer",
+    "id": "varma2025",
+    "issue": "2",
+    "issued": {
+      "date-parts": [
+        [
+          2025,
+          3
+        ]
+      ]
+    },
+    "page": "1574-1588",
+    "title": "Effect of Interface Bonding on Optimizing the Heat Transfer in Substrate Board With an Array of Heat Sources",
+    "type": "article-journal",
+    "volume": "54"
   },
   {
     "URL": "https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf",

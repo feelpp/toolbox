@@ -318,7 +318,8 @@ TOPICS = {
         ),
         Topic(
             "Buildings",
-            "Compare the boundary conditions and temperature distributions in two and three dimensions.",
+            "Compare transient heating in two rooms with steady heat loss in 3D. "
+            "For the five heaters, use the geometry with separate wall and door markers.",
             docs="2Dbuilding 3Dbuilding",
             studies="2Dbuilding/index 3Dbuilding/index building-monozone/index",
         ),
@@ -330,15 +331,16 @@ TOPICS = {
         ),
         Topic(
             "Diffusion in a cell, sphere or stent",
-            "Identify the transported quantity and the outer boundary condition before comparing radial profiles.",
+            "The spherical shell absorbs solute at the inner surface. "
+            "The stent releases solute into a prescribed flow. Check the units and flux direction.",
             "hollow_sphere",
             "cell stent",
             "cell/index stent/index",
         ),
         Topic(
             "Cooling electronics and motors",
-            "Compare cooling configurations in OPUS. Use the external catalog for the motor. "
-            "The original partitioned inputs below are incomplete.",
+            "Use the external catalog for OPUS and the motor. "
+            "The list below preserves the original inputs, including incomplete partitioned cases.",
             docs="opus motor",
             studies="opus/index motor/index",
         ),
