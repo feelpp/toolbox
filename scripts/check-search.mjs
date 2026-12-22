@@ -115,6 +115,16 @@ checkStudy('electromagnets/index', ['daversin2016'], 'electric')
 checkStudy('channel_flow_with_viscous_heating/index', ['nafemsR0123'], 'heatfluid')
 checkStudy('ISO_10211_2007/index', ['iso10211_2007', 'iso10211_2017'], 'heat')
 checkStudy('2Dbuilding/index', ['vanSchijndel2012'], 'heat')
+// Check the published loader relative to a nested page under the Pages prefix.
+const building = checkStudy('3Dbuilding/index', ['iso6946_2017', 'iso10211_2017'], 'heat')
+const mathLoaders = [...building.matchAll(/<script [^>]*src=["']([^"']*\/MathJax\.js[^"']*)["']/g)]
+assert.equal(mathLoaders.length, 1, 'Expected one math loader on the building study')
+const mathUrl = new URL(mathLoaders[0][1], new URL('toolboxes/latest/heat/3Dbuilding/index.html', mount))
+assert(mathUrl.href.startsWith(mount.href), 'Math must load from the published site')
+assert(statSync(join(site, mathUrl.pathname.slice(mount.pathname.length))).size > 0)
+checkStudy('cell/index', ['dokos2017Diffusion', 'grebenkov2018Reaction'], 'heat')
+checkStudy('stent/index', ['dokos2017Diffusion', 'stent2010Transport'], 'heat')
+checkStudy('opus/index', ['prudhommeOpus2014', 'alves2011', 'varma2025', 'hughes1989'], 'heat')
 checkStudy('busbar/index', ['yangSteadyCurrents'], 'electric')
 checkStudy('convergence-square/index', ['dokkenConvergence'], 'electric')
 
@@ -176,8 +186,13 @@ const studyTopics = {
   'thermoelectric/quarterturn': 'Water-cooled conductors',
   'thermoelectric/electromagnet': 'Water-cooled conductors',
   'heat/2Dbuilding': 'Heat loss and insulation',
+  'heat/3Dbuilding': 'Heat loss and insulation',
+  'heat/cell': 'Diffusion',
+  'heat/stent': 'Diffusion',
+  'heat/opus': 'Cooling and radiation',
   'heat/ISO_10211_2007': 'Heat loss and insulation',
 }
+const histories = new Set(['heat/motor', 'heat/thermo2d', 'heat/2Dbuilding', 'heat/cell', 'heat/stent', 'heat/opus'])
 for (const path of [
   ...Object.keys(studyTopics),
   'csm/cantilever',
@@ -208,8 +223,12 @@ for (const path of [
     const local = index.pathname.slice(mount.pathname.length)
     const runs = JSON.parse(readFileSync(join(site, local), 'utf8'))
     assert(Object.keys(runs).length > 0, 'Empty study index: ' + href)
-    const expectedFormat = ['heat/motor', 'heat/thermo2d', 'heat/2Dbuilding'].includes(path) ? 'paired-p1-1' : 'surface-1'
-    for (const run of Object.values(runs)) assert.equal(run.scene.format, expectedFormat, href)
+    for (const [key, run] of Object.entries(runs)) {
+      // Only the steady OPUS control has a single surface in this time-series index.
+      const steady = path === 'heat/opus' && key === 'opus-test1g'
+      const format = histories.has(path) && !steady ? 'paired-p1-1' : 'surface-1'
+      assert.equal(run.scene.format, format, href + ' / ' + key)
+    }
   }
 }
 

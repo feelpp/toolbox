@@ -9,11 +9,13 @@
 :page-cards-reference-title: Reference
 :page-tags: toolbox
 :page-illustration: heat-transfer-building-600x300.png
-:description: Explore conduction, diffusion and cooling. Check which models have complete inputs.
+:description: Compare predicted heat losses, solute uptake and component cooling with fields from the Heat toolbox.
 
 [[cases]]
 [.lead]
-Follow heat loss in a two-material plate and compare thermal bridges, diffusion and cooling.
+Check a power balance in a xref:3Dbuilding/index.adoc[building with five heaters] or follow a dissolved substance from a xref:stent/index.adoc[stent] into a flowing fluid.
+The same diffusion equation describes xref:cell/index.adoc[uptake at a membrane] when the unknown is concentration.
+In xref:opus/index.adoc[OPUS], see how the air flow affects the hottest point on a chip and its average temperature.
 
 [[manuals]]xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 

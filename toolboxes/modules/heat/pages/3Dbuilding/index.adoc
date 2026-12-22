@@ -1,90 +1,199 @@
-= 3D Building
-:icons: font
+= Heat loss from a building with five heaters
 :stem: latexmath
-:feelpp: Feel++
-:nofooter:
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
+:files: https://girder.math.unistra.fr/api/v1/file
+:page-parent: index.adoc
 :tags: case, conduction
 :page-cards-order: 3
 :page-card-title: Building with five heaters
-:page-card-label: Case
-:page-illustration: 3Dbuilding/heat_3d.png
-:description: Inspect the temperature distribution in a building with five heaters.
+:page-card-label: Verified study
+:page-illustration: 3Dbuilding/temperature.png
+:description: Balance the power of five fixed-temperature heaters against losses through four walls and a door on two 3D meshes.
 
-xref:index.adoc[Heat Transfer gallery]
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-In this example, we estimate an apartment with 5 rooms using the stationary heat equation.
+*How much power keeps the heater surfaces at their prescribed temperatures?*
+With an outdoor temperature of 275 K, the five heaters supply *256.67 W* on the finer mesh.
+The south wall alone loses 78.46 W. Its front door accounts for another 10.90 W.
+The warmest heater, in the living room, supplies 81.77 W.
 
-== Running the case
+xref:attachment$3Dbuilding/five-heaters.json[Explore temperature and heat flux on both meshes,role=study-view]
 
-The command line to run this case is
+The cutaway removes the part above stem:[z=0.45] m so you can see inside.
+Select *Temperature* to follow the continuous field across partitions.
+Then switch to *Heat flux magnitude* and turn on *Mesh*.
+The viewer keeps one flux value per parent tetrahedron, in W/m².
+To compare the two meshes, use the same bounds on both legends.
+A range of 290 to 325 K shows the heated zones. A range of 0 to 10 W/m² shows transport across the rooms and clips the highest peaks.
+The full three-dimensional domain is in each run archive.
+
+[[_output]]
+== Compare the two meshes
+
+.Temperature through the middle of the heaters and integrated losses through the envelope. The white rectangles mark heater interiors. Thin lines show partitions and isotherms spaced by 5 K. South is at the bottom.
+image::3Dbuilding/temperature.png[Floor plan with five heater temperatures and a bar chart of heat losses by facade and door]
+
+[cols="2,1,1",options="header"]
+|===
+|Quantity |Coarse |Fine
+|Target size (m) |0.20 |0.10
+|Tetrahedra |140 798 |891 653
+|Active temperature nodes |27 307 |157 824
+|Air volume mean (K) |296.4385 |295.8592
+|Input from reactions (W) |264.002795 |256.669614
+|Loss from boundary law (W) |264.002805 |256.669610
+|Heater gradient integral (W) |108.63 |133.55
+|Exterior gradient integral (W) |254.66 |256.82
+|===
+
+Halving the target size decreases the total loss by 7.33 W, or 2.78% of the coarse value.
+The mean air temperature drops by 0.58 K.
+The power balance closes to within 0.000011 W on both meshes.
+This checks conservation on each discrete mesh. Two levels leave the remaining spatial error open.
+
+[IMPORTANT]
+====
+*Which flux should I add up?*
+Use the Robin law on the envelope and the discrete reactions on the heaters.
+The optional `Normal-Heat-Flux` measure differentiates the P1 temperature in the elements touching a surface.
+These gradients are discontinuous and the small heaters have sharp edges.
+Their direct integral recovers only 52% of the supplied power on the fine mesh.
+Even the largest flux magnitude visible on the cutaway changes from about 60 to 100 W/m² after refinement.
+====
+
+[[_running_the_case]]
+== Run the study
+
+Use the xref:ROOT:fpp-studies.adoc#heat-transfer[Heat catalog] with the release selector in `fpp`.
+The runs below use Feel++ 0.112.0, the Noble profile and one rank.
+Start with a dry run to see which files will be staged.
 
 [[command-line]]
-[source,mpirun]
+[source,bash]
 ----
-mpirun -np 4 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/3Dbuilding}"
+fpp --release 0.112.0 run heat five-heaters --dry-run
+fpp --release 0.112.0 run heat five-heaters-coarse
+fpp --release 0.112.0 run heat five-heaters
 ----
 
-== Data files
+[[_data_files]]
+=== Inputs and downloads
 
-The case data files are available in Github link:{uri-data}/3Dbuilding/[here]
-
-* link:{uri-data}/3Dbuilding/building.cfg[CFG file] - [link:{uri-data-edit}/3Dbuilding/building.cfg[Edit the file]]
-* link:{uri-data}/3Dbuilding/building.json[JSON file] - [link:{uri-data-edit}/3Dbuilding/building.json[Edit the file]]
-
-== Geometry
-
-image::3Dbuilding/heat_3d.png[]
-
-The mesh can be found on link:https://girder.math.unistra.fr/#item/5afe7e66b0e9574027048034[Girder]
-
-== Input parameters
-
-[options="header"]
+[cols="1,2,2",options="header"]
 |===
-| Name | Description | Unit
-| stem:[k] | thermal conductivity | stem:[W \cdot m^{-1} \cdot K^{-1}]
-| stem:[T] | temperature | stem:[K]
-| stem:[T_{ext}] | external temperature | stem:[K]
-| stem:[h] | transfer coefficient | stem:[W\cdot m^{-2}\cdot K^{-1}]
+|Mesh |Inputs |Measured results
+|Coarse
+|xref:ROOT:attachment$fpp/v0.112.0/heat/five-heaters-coarse/building.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heat/five-heaters-coarse/building.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heat/five-heaters-coarse/building.geo[GEO]
+|xref:attachment$3Dbuilding/five-heaters-coarse.csv[Powers (CSV)] · xref:attachment$3Dbuilding/five-heaters-coarse-balance.json[Balance (JSON)]
+|Fine
+|xref:ROOT:attachment$fpp/v0.112.0/heat/five-heaters/building.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heat/five-heaters/building.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heat/five-heaters/building.geo[GEO]
+|xref:attachment$3Dbuilding/five-heaters.csv[Powers (CSV)] · xref:attachment$3Dbuilding/five-heaters-balance.json[Balance (JSON)]
 |===
 
-== Materials
+Download the selected run in the viewer or inspect the xref:attachment$3Dbuilding/five-heaters.json[data index].
+Each run includes its mesh, raw measures, EnSight fields and scripts.
+Open `heat.exports/Export.case` in ParaView for another section.
+Follow `README.md` in the archive to reproduce the integration and cutaway.
 
-[source,json]
-----
-include::example$3Dbuilding/building.json[tags=materials]
-----
+[cols="1,3",options="header"]
+|===
+|Run |Feel++ 0.112.0 downloads
+|Coarse, 0.20 m |{files}/6b2a838bd7da8d8e283a13bd/download[EnSight ZIP (3.6 MiB)] · {files}/6b2a8387d7da8d8e283a13b4/download[Recipe] · {files}/6b2a8389d7da8d8e283a13ba/download[VTK.js] · {files}/6b2a8388d7da8d8e283a13b7/download[PNG]
+|Fine, 0.10 m |{files}/6b2a8381d7da8d8e283a13ae/download[EnSight ZIP (25.2 MiB)] · {files}/6b2a8378d7da8d8e283a13a5/download[Recipe] · {files}/6b2a837bd7da8d8e283a13ab/download[VTK.js] · {files}/6b2a8379d7da8d8e283a13a8/download[PNG]
+|===
 
-== Boundary Conditions
-The boundary conditions for this thermal probleme are introduced Dirichlet boundary conditions and Robin boundary conditions.
+[[_geometry]]
+== Set up the model
 
-[source,json]
-----
-include::example$3Dbuilding/building.json[tags=bc]
-----
+The https://girder.math.unistra.fr/api/v1/file/5afe7e66b0e9574027048035/download[original geometry] describes a 10 m × 8 m floor plan and a height of 2.4 m.
+Each heater occupies a hole in the conducting region.
+The front door covers 2.4 m². Its surface 170 must appear only in `front-door`.
+The https://girder.math.unistra.fr/api/v1/file/5afe7e66b0e957402704802f/download[original mesh] labels 578 triangles twice.
+The supplied GEO files remove that surface from `exterior-walls` before meshing.
+The remaining exterior wall area is 84 m².
 
-== Output
+On the fine grid Gmsh flagged one poorly shaped tetrahedron.
+Both meshes have nonzero cell volumes totalling 191.82 m³.
+Five extra vertices in the fine mesh lie outside the active connectivity. The field check uses the vertices of the tetrahedra and verifies every marked face.
 
-The field of interest for this example is the temperature.
-[source,json]
-----
-include::example$3Dbuilding/building.json[tags=postprocess]
-----
+[[_materials]]
+=== Materials and assumptions
 
-From the result of ParaView, we can see that the temperature is dissipated along the 5 heaters.
+The steady equation in each region is stem:[-\nabla\cdot(k\nabla T)=0].
+The air uses an effective conductivity of 1 W/(m K), the internal walls 0.25 and the internal doors 0.13.
+The continuous temperature and weak continuity of the normal flux couple the three regions.
+The model omits air motion, radiation and heat storage.
+The values on the heaters prescribe surface temperatures. Room temperatures follow from the solution.
 
-.3D Model
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5afee6d1b0e9574027048050/download]
-----
-{
-  "fields": [
-    {
-      "scene": "Export.case",
-      "name": "temperature"
-    }
-  ]
-}
-----
+[[_boundary_conditions]]
+=== Boundary conditions
+
+[cols="2,1,1,1",options="header"]
+|===
+|Marker |Set point (K) |Coarse (W) |Fine (W)
+|`heater-kitchen` |320 |66.70 |64.71
+|`heater-livingroom` |325 |84.03 |81.77
+|`heater-bedroom1` |315 |54.15 |52.14
+|`heater-bedroom2` |312 |49.27 |47.82
+|`heater-bathroom` |298 |9.85 |10.23
+|===
+
+`BoundaryConditions.heat.temperature` sets these five values.
+The 160 m² of floor and ceiling have zero normal heat flux.
+On the four facades and the front door, `convective_heat_flux` applies a Robin condition.
+With the outward normal stem:[n], a positive loss is
+
+[stem]
+++++
+q_{\rm out}=-k\nabla T\cdot n=h(T-275).
+++++
+
+[[_input_parameters]]
+=== From layers to conductance
+
+The JSON parameters `hwall` and `hdoor` include both surface and layer resistances.
+Each layer of thickness stem:[d] contributes stem:[d/k] to the resistance per unit area.
+This series calculation follows the thermal resistance approach in ISO 6946 cite:iso6946_2017[].
+All resistances in the following table are in m² K/W. The first and last terms are the surface resistances used in this example.
+
+[cols="1,3,1",options="header"]
+|===
+|Boundary |Sum of resistances |stem:[h] (W/(m² K))
+|Wall |0.06 + 0.01/0.5 + 0.30/0.8 + 0.20/0.032 + 0.016/0.313 + 0.14 |0.145009
+|Door |0.06 + 0.06/0.15 + 0.10/0.029 + 0.14 |0.247019
+|===
+
+ISO 10211 cite:iso10211_2017[] provides a separate framework for detailed heat flow and surface temperature calculations.
+See the xref:ISO_10211_2007/index.adoc[thermal bridge cases] for comparisons with specified test values.
+This apartment is an illustrative conduction model. The two meshes establish no ISO conformity.
+
+== Reconstruct the balance
+
+The CFG selects steady P1 elements, conjugate gradients and GAMG with relative tolerance stem:[10^{-11}].
+The measured true relative residuals were stem:[3.26\times10^{-12}] after 20 iterations and stem:[6.96\times10^{-12}] after 42 iterations.
+They measure how closely the algebraic system was solved.
+
+For each heater stem:[j], let stem:[\phi_j] equal one on its prescribed nodes and zero on every other node.
+The heaters and exterior boundaries are disjoint.
+Testing the unmodified stiffness matrix on those nodes gives the power supplied to the domain,
+
+[stem]
+++++
+P_j=\int_\Omega k\nabla T_h\cdot\nabla\phi_j\,\mathrm dV.
+++++
+
+In `heat.measures/values.csv`, add `Statistics_wall_integrate` and `Statistics_door_integrate` for the total positive loss.
+The gradient columns use the *inward* direction. Change the sign on the exterior to compare losses.
+The script `replay.py` integrates the P1 field on the marked faces and checks
+
+[stem]
+++++
+\sum_j P_j=\int_{\Gamma_{\rm ext}} h(T_h-275)\,\mathrm dS.
+++++
+
+A second check weights each input by its heater temperature above ambient.
+It compares the sum with the volume integral of stem:[k|\nabla T_h|^2] plus the boundary integral of stem:[h(T_h-275)^2].
+The mismatch is below 0.00032 W K on both meshes when reading the single-precision EnSight field.
+
+== References
+
+references::[]

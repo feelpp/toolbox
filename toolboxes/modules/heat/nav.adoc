@@ -7,7 +7,7 @@
 *** xref:2Dbuilding/index.adoc[Two-room building]
 *** xref:3Dbuilding/index.adoc[Building with five heaters]
 ** Diffusion
-*** xref:cell/index.adoc[Uptake in a cell]
+*** xref:cell/index.adoc[Uptake at a spherical membrane]
 *** xref:stent/index.adoc[Drug delivery from a stent]
 ** Cooling and radiation
 *** xref:opus/index.adoc[Electronic components]

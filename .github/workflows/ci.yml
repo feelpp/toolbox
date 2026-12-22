@@ -32,6 +32,10 @@ jobs:
         python3 -m unittest discover -s scripts/examples -p test_electric_studies.py
         python3 -m unittest discover -s scripts/examples -p test_heat_fields.py
         python3 -m unittest discover -s scripts/examples -p test_heat_history.py
+        python3 -m unittest discover -s scripts/examples -p test_heat_cell.py
+        python3 -m unittest discover -s scripts/examples -p test_heat_transport.py
+        python3 -m unittest discover -s scripts/examples -p test_stent.py
+        python3 -m unittest discover -s scripts/examples -p test_opus_history.py
         python3 -m unittest discover -s scripts/examples -p test_catalog.py -k only_fluid_rigid_body -k topic_catalogs
     - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:

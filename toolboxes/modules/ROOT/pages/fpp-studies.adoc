@@ -16,12 +16,12 @@ Look for the time series under `np_1/fluid.measures/`.
 
 == Check the installation
 
-Run `fpp list --help` and look for `--online`.
-If the command is missing, install the revision with support for the external catalog.
+Run `fpp --help` and look for `--release`.
+The following revision supports both releases and their external catalogs. It requires Python 3.11 or later.
 
 [source,bash]
 ----
-uv tool install --reinstall 'https://github.com/feelpp/feelpp/archive/7d76534fcdcc2b65064869c40a7a37f8875cbc92.zip#subdirectory=ops/cli'
+uv tool install --python 3.12 --reinstall 'https://github.com/feelpp/feelpp/archive/af4946ab6cace2c9ace6b8c04b9d6ec2159aaa72.zip#subdirectory=ops/cli'
 fpp info
 fpp list --online
 ----
@@ -132,6 +132,8 @@ Use separate output directories and compare Joule power with the heat removed th
 == Heat transfer
 
 anchor:_heat_transfer[]
+These runs use Feel++ 0.112.0. If you have more than one release, select it explicitly with `fpp --release 0.112.0 run heat` followed by the study name.
+
 The xref:heat:motor/index.adoc[motor cooling study] uses a 3D mesh with 3.64 million tetrahedra.
 The external catalog provides the CFG and JSON. Heat downloads the 190 MiB mesh from Girder and partitions it at startup.
 
@@ -178,6 +180,51 @@ fpp run heat plate-film --dry-run
 fpp run heat plate-film
 fpp run heat plate-film-fine
 fpp run heat plate-film-half-step
+----
+
+The xref:heat:3Dbuilding/index.adoc[building with five heaters] uses steady conduction in 3D.
+Compare the discrete input powers with the integrated loss on each mesh.
+
+[source,bash]
+----
+fpp run heat five-heaters-coarse
+fpp run heat five-heaters
+----
+
+The xref:heat:cell/index.adoc[spherical membrane] uses Heat to solve a concentration equation.
+First refine the mesh at 50 µs, then halve the step on the same fine mesh.
+
+[source,bash]
+----
+fpp run heat cell-coarse
+fpp run heat cell-fine
+fpp run heat cell-fine-half-step
+----
+
+The xref:heat:stent/index.adoc[stent] releases a solute into a prescribed flow.
+Compare two near-wall meshes at identical times.
+
+[source,bash]
+----
+fpp run heat stent-layer
+fpp run heat stent-layer-fine
+----
+
+The xref:heat:opus/index.adoc[OPUS electronics study] uses the same Heat driver.
+Start with 1A, then compare the mesh refinements, polynomial order, time integration and steady solution.
+Cases 3 and 4 compare stabilization at the lower flow rate.
+
+[source,bash]
+----
+fpp run heat opus-test1a
+fpp run heat opus-test1b
+fpp run heat opus-test1c
+fpp run heat opus-test1d
+fpp run heat opus-test1e
+fpp run heat opus-test1f
+fpp run heat opus-test1g
+fpp run heat opus-test3
+fpp run heat opus-test4
 ----
 
 == CFD

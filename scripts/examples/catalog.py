@@ -254,10 +254,16 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
         lines.extend(
             [
                 (
-                    "Run the xref:motor/index.adoc[BMW motor] with `fpp run heat motor` "
-                    "from the xref:ROOT:fpp-studies.adoc#_heat_transfer[external catalog]. "
-                    "The Heat driver partitions the public mesh at launch."
+                    "Use the xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] "
+                    "for the current studies. Each page links the exact inputs used for its results. "
+                    "Keep these together when comparing variants."
                 ),
+                "",
+                "* xref:3Dbuilding/index.adoc[Five heaters] · compare heat losses on two meshes.",
+                "* xref:cell/index.adoc[Spherical membrane] · test the rate of uptake against a radial solution.",
+                "* xref:stent/index.adoc[Stent] · compare injection, storage and outflow.",
+                "* xref:opus/index.adoc[OPUS] · compare component temperatures and cooling.",
+                "* xref:motor/index.adoc[BMW motor] · `fpp run heat motor` partitions the public mesh at launch.",
                 "",
             ]
         )

@@ -1,336 +1,439 @@
-=  Drug Delivery in a Coronary Stent
+= Drug release into a flowing lumen
 :stem: latexmath
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
+:files: https://girder.math.unistra.fr/api/v1/file
+:page-parent: index.adoc
 :tags: case, diffusion
 :page-cards-order: 2
 :page-card-title: Drug delivery from a stent
-:page-card-label: Case
-:page-illustration: stent/result_5em10.png
-:description: Follow drug diffusion from a stent into the arterial wall.
+:page-card-label: Transport study
+:page-illustration: stent-lumen.svg
+:description: Compare tracer concentration and advective flux near a stent. Test mass conservation and locate negative concentrations on two radial meshes.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels
+:legacy: https://github.com/feelpp/toolbox/blob/d785ab1e7f8dadc8777b9d4c3064a27d5bebd69d/toolboxes/modules/heat/examples/stent
 
-xref:index.adoc[Heat Transfer gallery]
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-We took this example from : [Socrates_Dokos_(auth.)]_Modelling_Organs,_Tissues(z-lib.org) .
+*Where is the concentration highest, and where does the flow carry the most tracer?*
+A band on the wall releases a dissolved tracer into a pipe.
+The axial speed falls to zero at the ideal wall. Tracer must diffuse away from it before the flow can carry it downstream.
+This example uses the Heat toolbox to solve for *molar concentration*.
 
-== Description
-stem:[\quad] In this example, we will build a drug delivery in a coronary stent model. 
+anchor:_description[]
 
-stem:[\quad] A drug-eluting stent is used to re-open the vessel in a occuled artery for blood flow. This stent slowly release drugs to prevent scar tissue formation and keep the artery open. Typcally, we use pactitaxel or sirolimus and its analogues including everolimus.  We wish to implement a simplified model of such a system to determine the blood drug distribution as a function of time along the artery. We have this PDE:
-[stem]
-++++
-\begin{equation}
-  \label{eq:1}
-  \frac{\partial c}{\partial t} + u \cdot \nabla c = \nabla \cdot (D \nabla c)
-\end{equation}
-++++
+.The green strip shows the region sampled by the viewer. The band extends all around the pipe.
+image::stent-lumen.svg[alt="A 9 mm long pipe of diameter 2 mm with an inward flux between 1.5 and 7.5 mm. The parabolic flow points right.",link=self]
 
-For the velocity, we have this profile:
+The geometry follows the teaching example in Dokos cite:dokos2017Diffusion[].
+Only the fluid inside the pipe is meshed.
+The band supplies a prescribed flux. The model omits individual struts, the coating and the surrounding tissue.
+Vairo et al. cite:stent2010Transport[] examine how tissue properties, local flow and device geometry affect transport in a multidomain model.
+The two studies ask different questions. Concentration in this lumen cannot establish a dose in tissue.
 
-[stem]
-++++
-\begin{equation}
-  \label{eq:2}
-  u = \frac{u_{max}}{R^2} (R^2 - r^2 )
-\end{equation}
-++++
-where stem:[u] is the velocity in the axial direction, stem:[u_{max}] is the maximum velocity (=50 stem:[cm^{-1}]), stem:[R] is the arterial radius (=1mm), and r is the radial distance from the central axis.
+== Read the near-wall section
 
-We use a mono-exponential decay of stent drug-content:
-[stem]
-++++
-\begin{equation}
-  \label{eq:3}
-  M = M_0 exp(-kt)
-\end{equation}
-++++
+xref:attachment$stent/history.json[Inspect the near-wall section,role=study-view]
 
+The viewer opens at the final time, 250 ms.
+Use *Compare with* to inspect both meshes at all 251 common times.
+The full-run ranges are −24 to 2,000 µmol/m³ and −0.089 to 7.4 µmol/(m² s).
+Keep these ranges fixed to compare the two meshes.
+For a closer look at early times, choose *Sym log* for a symmetric logarithmic scale that retains both signs.
+Choose *First* for the initial condition, then advance five steps to the profile at 5 ms.
 
+The slice follows the positive stem:[x] side of the pipe at stem:[y=0].
+The wall is at the top. The horizontal axis follows the 9 mm pipe from left to right.
+The viewer stretches depth by *40×* to make the thin layer visible. The top and bottom edges are only 200 µm apart in the fluid.
+The field values and averages use the original physical dimensions.
 
+Choose a time to compare the concentration stem:[c] in µmol/m³ with the axial advective flux stem:[u_z c] in µmol/(m² s).
+The second field measures transport per unit area along the pipe.
+The normal flux that releases tracer from the wall is a different quantity.
+At a wall vertex concentration can be high while the axial advective flux is zero.
+Follow the peak of the latter away from the wall.
 
-stem:[\quad] The duration in the example is stem:[10^5s]. But, we will only compute 1s duration and use a time step of stem:[1e^{-4}s].
+On the 18-layer section at 250 ms, the highest nodal concentration is about *1,993 µmol/m³*, on the wall at stem:[z=7.239] mm.
+The largest axial flux on that section reaches *7.34 µmol/(m² s)* just beyond the end of the band, at stem:[z=7.533] mm and 9.73 µm into the fluid.
+At 22 layers the peak is 7.36 µmol/(m² s), at the same axial position but a depth of 7.99 µm.
+Refining the mesh has a greater effect on the depth of the peak than on its magnitude.
 
+The time traces show *area means on the strip*.
+The viewer interpolates the nodal values for colour, while the mean of the flux integrates the quadratic speed times the linear concentration.
+Use the mass table below for a balance over the whole pipe.
 
+anchor:_running_the_model[]
 
-=== Running the model
-The command line to run this case are:
+== Run the two meshes
 
-//for the part one
+anchor:_data_files[]
 
-
+Use the xref:ROOT:fpp-studies.adoc#heat-transfer[Heat catalog] with the release selector in `fpp`.
+The runs use Feel++ 0.112.0 with one rank. Use a fresh output directory for each run.
 
 [[command-line]]
-[source,mpirun]
+[source,bash]
 ----
-mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/stent}"
-----
-
-== Input
-
-We will use those inputs:
-[width="100%"]
-|=======================================================================
-| Name     | Description | Values            | Units
-| stem:[u_{max}] |  Maximum blood velocity  | stem:[5 0]   | stem:[cm/s]
-| stem:[D] |  Drug diffusion coefficient  |  stem:[2.56 \times 10^{-4}] | stem:[cm^{2}/ min]
-| stem:[k] | Drug release rate | stem:[0.2] | stem:[1 / hour]
-| stem:[R] | Artery radius  | stem:[1]  | stem:[mm]
-| stem:[L_{artery}] | Arterysegment lenght | stem:[9] | stem:[mm]
-| stem:[L_{stent}]  | Stent lenght  |stem:[6] | stem:[mm]
-| stem:[Mo] | Initial stent drug content | stem:[49.2] |  stem:[nmol]
-|=======================================================================
-
-After converting units, we obtain these values:
-
-[width="100%"]
-|=======================================================================
-| Name     | Description | Values            | Units
-| stem:[u_{max}] |  Maximum blood velocity  | stem:[0.5]   | stem:[m\ s^{-1}]
-| stem:[D] |  Drug diffusion coefficient  |  stem:[4.266 \times 10^{-10}] | stem:[m^{2}/ s]
-| stem:[k] | Drug release rate | stem:[5.555] | stem:[1 / s]
-| stem:[R] | Artery radius  | stem:[1 \times 10^{-3}]  | stem:[m]
-| stem:[L_{artery}] | Arterysegment lenght | stem:[9 \times 10^{-3}] | stem:[m]
-| stem:[L_{stent}]  | Stent lenght  |stem:[6 \times 10^{-3}] | stem:[m]
-| stem:[Mo] | Initial stent drug content | stem:[49.2\times 10^{-9}] |  stem:[mol]
-|=======================================================================
-
-
-== Data files
-
-The case data files are available in Github link:{uri-data}/stent/[here]
-
-
-
-* link:{uri-data}/stent/arterial2d.cfg[CFG file] - [link:{uri-data-edit}/stent/arterial2d.cfg[Edit the file]]
-* link:{uri-data}/stent/arterial2d.json[JSON file] - [link:{uri-data-edit}/stent/arterial2d.json[Edit the file]]
-
-
-=== Json file
-==== Names
-
-A model JSON file starts by giving names (long and short).
+fpp --release 0.112.0 run heat stent-layer --dry-run
+fpp --release 0.112.0 run heat stent-layer
+fpp --release 0.112.0 run heat stent-layer-fine
 ----
 
-"Name": "Drug Delivery in a Coronary Stent", <1>
-"ShortName":"Stent",<2>
+[cols="1,3",options="header"]
+|===
+|Radial layers |Inputs
+|18 |xref:ROOT:attachment$fpp/v0.112.0/heat/stent-layer/case.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heat/stent-layer/arterial_3d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heat/stent-layer/arterial_3d.geo[GEO]
+|22 |xref:ROOT:attachment$fpp/v0.112.0/heat/stent-layer-fine/case.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heat/stent-layer-fine/arterial_3d.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heat/stent-layer-fine/arterial_3d.geo[GEO]
+|===
+
+Open +heat.exports/Export.case+ in ParaView and select +heat.temperature+.
+Its unit here is mol/m³. Multiply by a million for µmol/m³.
+Keep the negative end of the range visible.
+The table +heat.measures/values.csv+ contains rates, the amount in the fluid and three point histories.
+
+[cols="1,2,2",options="header"]
+|===
+|Probe |Position (mm) |What to check
+|`onBand` |(1, 0, 4) |Concentration on the wall under the band
+|`nearWall` |(0.995, 0, 9) |Outlet, 5 µm from the wall
+|`pointA` |(0, 0.5, 9) |Outlet, halfway from the axis to the wall
+|===
+
+anchor:_input[]
+
+== Read the transport model
+
+anchor:_names[]
+
+anchor:_materials[]
+
+In `Fluid`, set `rho` and `Cp` to one and `k` to the diffusivity stem:[D].
+The unknown `heat_T` then represents concentration stem:[c].
+The equation, with time in seconds and lengths in metres, is
+
+[stem]
+++++
+\partial_t c + u_z\,\partial_z c = D\,\Delta c.
+++++
+
+The {src}/heat/heatassembly.hpp#L103-L116[advection term] uses the prescribed velocity.
+It has only an axial component, with stem:[r^2=x^2+y^2].
+
+[stem]
+++++
+u_z(r)=U\left(1-\frac{r^2}{R^2}\right).
+++++
+
+anchor:_parameters[]
+
+[cols="1,2,2",options="header"]
+|===
+|JSON |Quantity |Value
+|`R` |Pipe radius |1 mm
+|`lStent` |Band length |6 mm
+|`umax` |Centreline speed |0.5 m/s
+|`D` |Diffusivity |4.266 × 10⁻¹⁰ m²/s
+|`Mo` |Initial amount on the stent |49.2 nmol
+|`kr` |Release constant |5.555 × 10⁻⁵ s⁻¹
+|===
+
+These are the rounded SI values from the {legacy}/arterial_3d.json[original parameters].
+The release constant corresponds to about 0.2 per hour.
+Increasing the diffusivity to suppress oscillations would change the physical model.
+
+anchor:_boundary_conditions[]
+
+=== Which way does the flux point?
+
+The stent reservoir holds stem:[M(t)=M_0\exp(-k_r t)].
+Spread its loss uniformly over the smooth cylindrical area stem:[A=2\pi R\ell].
+With stem:[\mathbf n] pointing *out of the fluid*, the {src}/heat/heatassembly.hpp#L182-L193[weak boundary term] adds positive `flux` to the right-hand side.
+
+[stem]
+++++
+D\,\partial_n c = g(t)
+= \frac{k_r M(t)}{A}.
+++++
+
+This is an inward molar flux in mol/(m² s). The outward diffusive flux on the same boundary is stem:[-g(t)].
+
+anchor:_ininitial_conditions[]
+
+Initially the fluid contains no tracer.
+
+[cols="1,3",options="header"]
+|===
+|Marker |Boundary condition
+|`inflow` |Fixed concentration zero at stem:[z=0]. The diffusive flux is free.
+|`stent` |Prescribed inward flux from 1.5 to 7.5 mm.
+|`artery` |Zero normal diffusive flux outside the band.
+|`outflow` |Zero normal diffusive flux at 9 mm. The flow can still carry tracer out.
+|===
+
+anchor:_json_file[]
+
+The current {src}/modelcore/modelphysics.cpp#L208-L215[model reader] takes the velocity from `Models.heat.setup.convection`.
+The {src}/heat/heatboundaryconditions.cpp#L101-L128[boundary reader] uses `temperature` and `flux` under `BoundaryConditions.heat`.
+The {legacy}/arterial_3d.cfg[older CFG] stores the velocity in a different place.
+Use the paired JSON and CFG from the catalog to keep the flow and injection active together.
+
+anchor:_cfg_file[]
+
+== Resolve the layer and the ends of the band
+
+The characteristic diffusion distance stem:[\sqrt{2D\,\Delta t}] is only 0.924 µm in one millisecond.
+Both meshes have 64 sides around the pipe and 36 intervals along it.
+The axial intervals touching either end of the band are *3 µm* wide.
+The radial cells become progressively thinner towards the wall in the outer 200 µm.
+
+[cols="1,2,2,2",options="header"]
+|===
+|Layers |First interval |Nodes |Tetrahedra
+|18 |0.352 µm |58,275 |333,072
+|22 |0.187 µm |67,747 |388,368
+|===
+
+The calculation uses continuous linear elements and a 1 ms step.
+The {src}/heat/heatupdatestabilizationgls.hpp#L538-L555[SUPG term] acts along streamlines.
+It does not enforce a nonnegative concentration.
+
+At 5 µm from the wall the axial speed is 4.9875 mm/s.
+In one time step, fluid travels about 5 µm, more than the 3 µm interval at each end of the band.
+There the axial Péclet number stem:[u_z\,\Delta z/(2D)] is about 17.5.
+This estimate uses the spacing along the pipe. It explains why advection matters even within the thin layer.
+Use this ratio to assess spatial resolution. Stability of the implicit solver is a separate question.
+
+The time integrator starts with backward Euler and then uses BDF2.
+GMRES with ILU uses a relative tolerance of stem:[10^{-10}].
+The release law varies on a much longer scale than the simulated startup.
+The CFG sets the stop bound to 0.2505 s.
+The 251 saved times run from 0 to 0.250 s at 1 ms intervals.
+Both runs used one MPI rank with the Heat 0.112.0 package.
+The true relative residual stayed below stem:[7.25\times10^{-11}] for all 500 linear solves.
+
+== Compare the radial profile with a plane wall
+
+At 5 ms, the diffusion distance is about 2.07 µm, much smaller than the radius of 1 mm.
+Take a radial cut at stem:[z=4.5] mm, halfway along the band.
+For a first check, neglect curvature and axial transport and keep the applied inward flux at stem:[g_0=g(0)].
+The release rate changes by less than three parts in ten million over this interval.
+
+Let stem:[d=R-r] increase *into* the fluid.
+The half-line problem has zero initial concentration and stem:[-D\,\partial_d c(0,t)=g_0].
+Its solution is
+
+[stem]
+++++
+\begin{aligned}
+\eta &= d/(2\sqrt{Dt}),\\
+a &= 2g_0\sqrt{t/D},\\
+\frac{c_{\rm flat}}{a}
+ &= \frac{e^{-\eta^2}}{\sqrt{\pi}}
+ - \eta\,\mathrm{erfc}(\eta).
+\end{aligned}
+++++
+
+Differentiating in depth gives stem:[-D\,\partial_d c_{\rm flat}=g_0\,\mathrm{erfc}(\eta)].
+This recovers the flux at the wall and approaches zero in the interior.
+Use this reference near the centre of the band at startup only.
+The pipe calculation includes a faceted cylinder, a source of finite length and advection.
+
+.The upper panel compares the radial profiles. The lower panel subtracts the plane-wall solution.
+image::stent-radial.svg[alt="Concentration and signed difference from the plane-wall limit over the first eight micrometres at the centre of the band.",link=self]
+
+Download the xref:attachment$stent/radial.csv[5 ms radial profiles] in µmol/m³.
+Depth is in µm and increases away from the wall.
+
+.Concentration at 5 ms in µmol/m³
+[cols="1,1,1,1",options="header"]
+|===
+|Depth (µm) |Plane |18 layers |22 layers
+|0 |280.06 |278.19 |278.79
+|2 |62.10 |63.24 |62.91
+|4 |7.05 |8.32 |8.39
+|8 |0.009 |−0.040 |−0.015
+|===
+
+At the wall the difference from the plane reference falls from 0.67% to 0.45%.
+At 8 µm both discretizations give a negative value.
+Use the wall agreement to check the release scale. It does not establish accuracy throughout the layer.
+
+The two numerical profiles use linear interpolation on the radial edges at 4.5 mm. The probe `onBand` is 0.5 mm upstream of this cut.
+
+anchor:_post_process[]
+
+== Check the amount in the fluid
+
+For a polygon with straight edges, the band area stem:[A_h] differs slightly from the area used in the input law.
+
+[stem]
+++++
+\frac{A_h}{A}
+= \frac{64\sin(\pi/64)}{\pi}.
+++++
+
+Both meshes therefore receive 99.9598% of the smooth-cylinder release.
+The exact amount injected into the faceted lumen since the start is
+
+[stem]
+++++
+I_h(t) = \frac{A_h}{A}\, M_0
+\left(1-e^{-k_r t}\right).
+++++
+
+Let stem:[S] denote the integral of concentration over the fluid.
+Let stem:[F] be the advective outflow and stem:[J] the outward diffusive flux integrated over the inlet.
+
+[stem]
+++++
+\begin{aligned}
+F &= \int_{\rm out} u_z c\,dA,\\
+J &= -\int_{\rm in} D\,\partial_n c\,dA,\\
+\dot S + F + J &= A_h g(t).
+\end{aligned}
+++++
+
+Use the prescribed rate on the band.
+Replacing that rate by the gradient of the computed field would test gradient recovery instead.
+At the fixed inlet, a gradient estimate of stem:[J] is available, so the resulting balance remains a diagnostic.
+
+* `Statistics_input_integrate` measures the prescribed input in mol/s.
+* `Statistics_inventory_integrate` measures the amount in the lumen in mol.
+* `Statistics_advection_integrate` measures the outgoing advective rate in mol/s.
+* `Normal_Heat_Flux_inflow` integrates the outward diffusive rate at the inlet in mol/s.
+* `Normal_Heat_Flux_stent` is the outward rate obtained from the gradient at the band. Its expected sign is negative.
+
+The independent check integrates the stored linear field over every tetrahedron and its product with the quadratic velocity on every outlet triangle.
+For each step it differentiates storage with the solver's time formula.
+For the cumulative check it adds the trapezoidal integral of the two outward rates to storage and subtracts stem:[I_h].
+This check asks whether the amount still in the lumen plus the integrated outward transport accounts for the prescribed release.
+It combines a reconstructed inlet gradient with time quadrature and the finite precision of the saved fields.
+A small defect in this global sum can conceal local oscillations of opposite signs.
+
+.Release and stock refer to the 22-layer mesh. The lower panel compares the two outlet rates using the same sign convention.
+image::stent-balance.svg[alt="Cumulative release and storage in picomoles, and advective outflow on both meshes in picomoles per second.",link=self]
+
+Download the full balances for xref:attachment$stent/stent-layer.csv[18 layers] or xref:attachment$stent/stent-layer-fine.csv[22 layers].
+In these tables the independent integral is in pmol, rates are in pmol/s and concentration is in mol/m³.
+For each nonzero field, the two position columns `min_z_mm` and `min_depth_um` locate a vertex at the minimum over the whole mesh.
+Depth is measured from the nominal radius. A minimum outside the section will be absent from the viewer.
+The storage derivative starts at the first positive time.
+
+.Lumen balance at 250 ms
+[cols="2,1,1",options="header"]
+|===
+|Quantity |18 layers |22 layers
+|Released on mesh (pmol) |0.682986 |0.682986
+|Stored (pmol) |0.667768 |0.667661
+|Integrated outward transport (pmol) |0.015217 |0.015324
+|Cumulative defect (pmol) |−9.85 × 10⁻⁷ |−9.25 × 10⁻⁷
+|Advective outflow (pmol/s) |0.332872 |0.333682
+|===
+
+Compute the defect before rounding the table entries.
+Relative to the 18-layer case, refinement lowers the final stock by 0.016% and increases the final outflow by 0.243%.
+The maximum absolute cumulative defect relative to the release at each positive time stays below 0.000145% on both meshes.
+
+The wall gradient responds more slowly than the imposed source.
+At 5 ms, the imposed rate is 2.732 pmol/s.
+Reversing the sign of the outward gradient estimate gives 2.551 and 2.635 pmol/s for 18 and 22 layers.
+By 250 ms those estimates recover 99.17% and 99.55% of the prescribed rate.
+
+anchor:_results[]
+
+== Check the sign of the concentration
+
+The {src}/modelcore/modelmeasuresstatisticsevaluation.hpp#L20-L42[statistics routine] evaluates extrema at quadrature points.
+The extrema of a continuous linear field on each tetrahedron occur at its vertices.
+Read both measures before interpreting a small negative value.
+
+To quantify the undershoot, cut each tetrahedron crossed by stem:[c=0] and integrate stem:[-c] over the part with stem:[c<0].
+Divide this amount by the net positive stock stem:[S] at the same instant.
+This fraction is undefined at startup, when the stock is zero.
+
+.The first panel divides the magnitude of the most negative nodal value by the peak. The second divides integrated negative concentration by net stock.
+image::stent-layers.svg[alt="Percent undershoot and integrated negative fraction at every positive time on both meshes.",link=self]
+
+Download the xref:attachment$stent/sensitivity.csv[mesh comparison at matching times].
+The columns `band` and `near_wall` contain the two corresponding probe readings in µmol/m³.
+The columns `negative`, `undershoot`, `recovery` and `defect` are percentages.
+Recovery compares the inward gradient estimate with the prescribed rate.
+The cumulative defect uses the release on the mesh as denominator.
+
+=== What limits the comparison?
+
+Only the radial spacing changes between the two runs.
+Both meshes approximate the circular wall with the same 64 chords.
+At the midpoint of each chord the boundary is about 1.20 µm inside the ideal radius.
+The prescribed axial speed is tangent to the faceted wall but vanishes exactly only at its vertices.
+Neither the angular resolution nor the time step is varied in this comparison.
+
+The P1 field can change sign near the ends of the band and at the outlet.
+
+.The top panel expands the first 125 ms of the outlet history. The lower panel follows one point 5 µm below the wall over all 250 steps. A horizontal rule marks zero on each plot.
+image::stent-outlet.svg[alt="Signed early advective outflow and the near-wall outlet probe on both radial meshes.",link=self]
+
+.Extremes over the 250 positive times
+[cols="2,1,1",options="header"]
+|===
+|Quantity |18 layers |22 layers
+|Minimum outflow (pmol/s) |−0.003460 at 103 ms |−0.003181 at 102 ms
+|Steps with negative outflow |80 |78
+|Largest nodal undershoot (% of peak) |2.606 at 1 ms |2.308 at 1 ms
+|Largest negative fraction (% of stock) |0.0849 at 78 ms |0.0607 at 94 ms
+|Minimum nodal value (µmol/m³) |−23.29 at 180 ms |−23.76 at 180 ms
+|===
+
+The largest negative fraction of the inventory decreases with refinement.
+The most negative nodal value occurs at the outlet rim at 180 ms on both meshes and grows slightly in magnitude.
+A negative outward advective rate here reflects numerical undershoot. The velocity profile points downstream throughout the interior.
+Both meshes give small outflows of alternating sign during startup.
+Neither the first nonzero outlet sample nor the first crossing of zero gives a reliable arrival time.
+An arrival criterion would require a stated detection threshold and a separate check of the probe under spatial and temporal refinement.
+
+The `nearWall` reading is negative at 130 and 129 of the 250 positive times, respectively.
+The two meshes support a comparison of total storage during startup.
+They leave a substantial uncertainty in local concentrations where the tracer signal is weak.
+
+== Replay the measurements
+
+xref:attachment$stent/history.json[Study index and SHA-256 checksums]
+
+Keep the two run archives and extract them into separate directories named `stent-layer` and `stent-layer-fine`.
+Each archive includes the mesh with its original precision, the EnSight fields and the unmodified solver table.
+The file `run.json` records the software versions. The scripts use `feelpp-results` and the Python packages listed there.
+The tables and the viewer work without the Python environment.
+
+With the matching environment, run these checks inside the first directory.
+Replace the archive name in the second directory.
+
+[source,bash]
 ----
-<1> Name of the example, usually printed on-screen and in log files during simulations
-<2> Short name of the example, it is used to create directories to store the results of the simulation of the model
-
-==== Parameters
-As shown above, we have those parameters. Note that we use stem:[kr] instead of stem:[k] because we use the `heat toolbox` and k is used in heat PDE.
-[source,json]
-----
-  "Parameters":
-  {
-    "umax": "0.5", 
-      "D":"4.266e-10", 
-     "R": "1e-3",
-     "Mo":"49e-9", 
-     "kr":"5.555e-5", 
-     "lStent":"6e-3", 
-  }
+python3 -B checks/test_stent_balance.py
+python3 -B checks/replay_stent.py ../heat-stent-layer.zip replay
+python3 -B checks/plot_strip.py replay/fields.zip replay/strip.png
 ----
 
+Then run the comparison from either directory to regenerate the two profiles and the sensitivity table.
 
-
-
-
-==== Materials
-
-This section of the Model JSON file defines material properties linking the Physical Entities in the mesh data structures to these properties.
-
-//.Example of Materials section
-[source,json]
-
+[source,bash]
 ----
-  "Materials":
-  {
-    "Fluid":
-      {
-         "markers":"Fluid",
-          "rho":"1.0",
-          "mu":"0",
-          "k":"D:D",
-          "Cp":"1.0"
-      }
-  },
+python3 -B checks/compare_stent.py ../stent-layer/replay ../stent-layer-fine/replay comparison
 ----
 
+Inspect `replay/differences.csv` for the difference between independent integration and the solver measurements.
+The replay maps each EnSight vertex back to the original mesh because rounding the coordinates of the thinnest cells can affect their gradients.
 
-==== Boundary Conditions
+== Download the runs
 
-This section of the Model JSON file defines the boundary conditions.
+Each EnSight ZIP includes the original inputs, measurements and scripts for replay.
+The recipe records the solver, command and file checksums.
 
-[source,json]
-//.Example of a `BoundaryConditions` section
-----
-  "BoundaryConditions":
-  {
-      "temperature": <1>
-      {
-           "Dirichlet": <2>
-          {
-            "inflow": <3>
-            {
-              "expr":"0" <4>
-            }
-          },
-          "Neumann": <2>
-          {
-            "stent": <3>
-            {
-              "expr":"kr*M/(2*pi*R*lStent):kr:M:lStent:R" <4>
-            },
-            "artery":<3>
-            {
-              "expr":"0" <4>
-            },
-            "outflow":<3>
-            {
-              "expr":"0"<4>
-            }
-          }
-      }
-  },
+[cols="1,3",options="header"]
+|===
+|Run |Feel++ 0.112.0 downloads
+|18 layers |{files}/6b2ab450d7da8d8e283a1408/download[EnSight ZIP (32.7 MiB)] · {files}/6b2ab447d7da8d8e283a13f5/download[Recipe] · {files}/6b2ab446d7da8d8e283a13f2/download[Viewer ZIP] · {files}/6b2ab448d7da8d8e283a13f9/download[PNG]
+|22 layers |{files}/6b2ab466d7da8d8e283a1428/download[EnSight ZIP (34.3 MiB)] · {files}/6b2ab45dd7da8d8e283a1416/download[Recipe] · {files}/6b2ab45bd7da8d8e283a1410/download[Viewer ZIP] · {files}/6b2ab45ed7da8d8e283a141c/download[PNG]
+|===
 
-----
-<1> the field name of the toolbox to which the boundary condition is associated
-<2> the type of boundary condition to apply
-<3> the physical entity (associated to the mesh) to which the condition is applied
-<4> the mathematical expression associated to the condition
+== References
 
-==== InInitial Conditions
-[source,json]
-----
-  "InitialConditions" : {
-        "temperature" : {
-            "" : {
-                "" : { "expr" : "0" }
-            }
-        }
-    },
-
-----
-
-
-==== Post Process
-[source,json]
-----
-"PostProcess": <1>
-    {
-	     "Exports":  <2>
-	      {
-          "fields":["temperature","pid"] <3>
-        },
-         "Measures": <4>
-        {
-            "Points": <5>
-            {
-                "pointA": <6>
-                {
-                    "coord":"{0,R/2.0, 9e-3}", <7>
-                    "fields":"temperature" <8>
-                }
-            }
-        }
-    }
-----
-<1> the name of the section
-<2> the `Exports` identifies the toolbox fields that have to be exported for visualisation
-<3> the list of fields to be exported
-<4> the `Mesures` identifies the toolbox
-<5> the type of area to be measured, here `Point`
-<6> the name of the Point, here "pointA"
-<7> the coordinates of the point "pointA"
-<8> the type of measure to do, here `temperature`
-
-=== CFG file
-
-The Model CFG (`.cfg`) files allow to pass command line options to {feelpp} applications. In particular, it allows to
-
-* setup the mesh
-* define the solution strategy and configure the linear/non-linear algebraic solvers.
-
-.cfg file configuration
-[source,ini]
-----
-directory=Stent2DExport/1 <1>
-case.dimension=3 <2>
-case.discretization=P1 <3>
-
-[heat] <4>
-mesh.filename=$cfgdir/arterial3d_v3.msh <5>
-#gmsh.hsize=2e-4#0.01#0.05
-
-filename=$cfgdir/arterial2d.json <6>
-
-velocity-convection={0,0,umax*((R^2)-(x^2)_(y^2))/(R^2)}:umax:R:x:y:D <7>
-initial-solution.temperature=0 <8>
-
-pc-type=lu #gasm <9>
-do_export_all=1 <10>
-
-ksp-maxit=1000 <11>
-stabilization-gls=1 <12>
-
-ksp-rtol=1e-20 <13>
-snes-rtol=1e-20 <13>
-snes-ksp-rtol=1e-20 <13>
-
-[heat.bdf]
-order=2 <14>
-
-[ts]
-time-step=1e-4 <15>
-time-final=1 <16>
-#restart.at-last-save=true <17>
-
-----
-<1> the directory where the results are exported: 1 for part1 and 2 for part2
-<2>	the dimension of the application, by default 3D
-<3> we use stem:[\mathbb{P1}]
-<4> toolbox prefix
-<5> the mesh file
-<6> the associated Json file
-<7> the velocity expression
-<8> the initial solution: here the temperature take the role of the concentration
-<9> the chosen method for decomposition
-<10> to export all result
-<11> to change the maximum iteration for each step
-<12> as we compute convection, we need to apply stabilisation
-<13> to change the tolerance into stem:[1e-20]
-<14> heat.bdf
-<15> time step : 1e-4s
-//<15> time step : 1e-4s for part1 and 1s for part2
-<16> time final : 1s
-//<16> time final : 1s for part1 and 1e5 for part2
-<17> restart at last save
-
-
-
-
-== Results
-
-We obtain those curves:
-
-.Illustration
-|====
-a|image:stent/result_5em10.png[400,400]
-|====
-But as we see, the result is not good, so we try another value of D =  stem:[4.266 \times 10^{-8}]
-
-.Illustration
-|====
-a|image:stent/result_5em8.png[400,400]
-|====
-
-and also D = stem:[4.266 \times 10^{-6}]
-
-.Illustration
-|====
-a|image:stent/result_5em6.png[400,400]
-|====
-
-We see that we get positive values when D increases.
+references::[]

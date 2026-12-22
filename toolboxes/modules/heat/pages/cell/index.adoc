@@ -1,260 +1,270 @@
-= Diffusion and Uptake into a Spherical Cell
+= Diffusion and uptake at a spherical membrane
 :stem: latexmath
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
+:files: https://girder.math.unistra.fr/api/v1/file
+:page-parent: index.adoc
 :tags: case, diffusion
 :page-cards-order: 1
-:page-card-title: Uptake in a cell
-:page-card-label: Case
-:page-illustration: cell/result3D.png
-:description: Model diffusion and uptake inside a spherical cell.
+:page-card-title: Uptake at a spherical membrane
+:page-card-label: Verified study
+:page-illustration: cell/uptake.png
+:description: Compare a 3D diffusion calculation with a radial series at the membrane, at a nearby probe and over the full shell.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0
+:impl: {src}/toolboxes/feel/feelmodels/heat
 
-xref:index.adoc[Heat Transfer gallery]
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-We took this example from <<dokos,Dokos>>.
+anchor:_description[]*How far does a change at the membrane travel in one millisecond?*
+From an initial 100 mM, the radial solution falls to 23.346 mM at the membrane but only to 93.319 mM half a micrometre away.
+The fine 3D calculation with 25 µs steps gives 23.355 mM on average at the membrane and 93.240 mM at that probe.
+The total absorbed amount agrees to within 0.000002 pmol, even though the pointwise errors remain visible.
 
-== Description
+xref:attachment$cell/history.json[Compare concentrations and nodal errors,role=study-view]
 
-stem:[\quad]In this example, we will build a diffusion and uptake into a spherical cell model. We will use Fick's laws of diffusion.
+The view opens at 1 ms. Choose *Each frame* under the error field's *Range* control to reveal small differences at this time.
+Switch back to *Full run* for a fixed scale from −6 to +6 mM and move to the first step to see the larger errors near the absorbing surface.
+Select *Compare with* to inspect two runs at their 21 common times.
+The fine run with the shorter step has 41 states when viewed alone.
 
-stem:[\quad] Fick’s second law describes the transient changes of concentration with time, and is written mathematically as a PDE in the concentration variable c:
+* The viewer unwraps a section through stem:[z=0]. Left to right spans the first 1.019 µm outside the membrane. Bottom to top spans angles from −45° to +45°. The axes have different scales.
+* The first field is concentration. The second is the signed difference from the radial reference *at the mesh nodes*. The viewer interpolates those differences over each triangle.
+* The charts report means weighted by the original section areas. For the full 3D field, open `heat.exports/Export.case` from a run archive in ParaView.
 
-[stem]
-++++
-\begin{equation}
-  \label{eq:1}
-  \frac{\partial c}{\partial t} = \nabla \cdot (D \nabla c)
-\end{equation}
-++++
-with stem:[D]  the diffusion coefficient of the substance in a given medium in SI units of stem:[m^{2}s^{-1}]. The typical values for stem:[D] are stem:[[ 0.6 \times 10^{-9}, 2 \times 10^{-9}]]  stem:[m^{2}s^{-1}] for individual ions and stem:[[ 10^{-11}, 10^{-10}]]  stem:[m^{2}s^{-1}] for biological molecules.
+== Compare the measurements
 
-We obtain an equation similar to heat transfert. Thus we will use the toolbox `heat`.
+anchor:_result[]At 1 ms the probe approaches the radial reference as the mesh is refined.
+Halving the time step on the same fine mesh improves the integrated uptake but moves the probe slightly farther from the reference.
 
-For the  Boundary Conditions, we have the typical value for cell surface: stem:[-0,0005c \ mol\ s^{-1}m^{-2}] where stem:[c] is the nutriment concentration in stem:[mM]
+[cols="30,22,23,25",options="header"]
+|===
+|Run |Probe (mM) |Surface mean (mM) |Absorbed (pmol)
+|Radial series |93.3187 |23.3460 |0.552784
+|Coarse, 50 µs |92.8766 |23.3811 |0.552790
+|Fine, 50 µs |93.2511 |23.3543 |0.552695
+|Fine, 25 µs |93.2399 |23.3549 |0.552786
+|===
 
-stem:[\quad] We consider a spherical cell of radius stem:[50 \mu m] taking a nutrient from the interstitial space and metabolising it. The initial concentration in the interstitial space is stem:[100 mM], we try to find the concentration of nutrient stem:[0.5 \mu m] from the cell surface as a function of the time.
+.The line along the positive x-axis at 1 ms, the probe error over time and the full uptake rate. Symbols mark saved values. The dark line gives the radial reference.
+image::cell/uptake.png[Radial concentration and probe errors with the total uptake rate over one millisecond]
 
+*Why can the probe error be negative when the nearby nodal errors are positive?*
+The probe is between two vertices. On the fine mesh, linearly interpolating the exact nodal values at 1 ms already introduces an error of −0.1611 mM.
+Interpolating the numerical nodal errors adds +0.0823 mM at the shorter step.
+Together they give the observed −0.0788 mM.
+This also explains why the sign of the error at the probe can differ from the colour at that location.
 
-=== Running the model
-The command line to run this case is
+[NOTE]
+====
+The P1 solutions overshoot the initial concentration.
+Across all saved 3D fields the maxima are 100.825, 100.174 and 100.185 mM in table order.
+These values are numerical overshoots. The section samples only part of the domain.
+Neither the section nor the small mass defect guarantees pointwise accuracy.
+====
 
+== Run the three variants
+
+anchor:_running_the_model[]Use https://docs.feelpp.org/user/latest/install/start.html[fpp] with the xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] in a fresh directory.
+These mesh and solver inputs target Feel++ 0.112.0.
+The selected runs use one CPU each.
 
 [[command-line]]
-[source,mpirun]
+[source,bash]
 ----
-mpirun -np 16 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/cell}"
+fpp --release 0.112.0 run heat cell-coarse --dry-run
+fpp --release 0.112.0 run heat cell-coarse
+fpp --release 0.112.0 run heat cell-fine
+fpp --release 0.112.0 run heat cell-fine-half-step
 ----
 
-=== Geometry
-We have the  interstitial space and the cell-membrane as shown below
+anchor:_data_files[]Each selector supplies a complete configuration.
+Compare the mesh counts in the GEO files and the step sizes in the CFG files.
+The three JSON files are identical.
 
-|====
-|image:cell/cell_cut_view.png[200,200]
-|====
+[cols="2,3",options="header"]
+|===
+|Run |Inputs
+|Coarse, 50 µs
+|xref:ROOT:attachment$fpp/v0.112.0/heat/cell-coarse/cell.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heat/cell-coarse/cell.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heat/cell-coarse/cell.geo[GEO]
+|Fine, 50 µs
+|xref:ROOT:attachment$fpp/v0.112.0/heat/cell-fine/cell.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heat/cell-fine/cell.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heat/cell-fine/cell.geo[GEO]
+|Fine, 25 µs
+|xref:ROOT:attachment$fpp/v0.112.0/heat/cell-fine-half-step/cell.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heat/cell-fine-half-step/cell.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heat/cell-fine-half-step/cell.geo[GEO]
+|===
 
-== Input
-As we have this value stem:[-0,0005c \ mol\ s^{-1}m^{-2}] for the boundary condition, we use Robin condition for the bondary condition:
+== Define the shell and the uptake law
+
+anchor:dokos[]The spherical uptake example follows Dokos cite:dokos2017Diffusion[].
+The unknown is the concentration stem:[c] in the fluid *outside* the cell.
+The model represents uptake by a partially absorbing inner surface. It does not solve an intracellular equation.
+
+anchor:_geometry[]The fluid fills a spherical shell with inner radius stem:[a=50] µm and outer radius stem:[b=70] µm.
+The geometry retains the sector around the positive x-axis where stem:[x\ge |y|] and stem:[x\ge |z|].
+The four symmetry planes carry zero normal flux.
+Six such sectors tile the shell. Multiply extensive quantities by six and leave the concentrations unchanged.
+
+anchor:_input[]The xref:theory.adoc[heat equation] represents diffusion with no volumetric source.
+
 [stem]
 ++++
-\begin{equation}
-    \label{eq:2}
-    - k \nabla c \cdot n = H(c - G)
-\end{equation}
+\begin{aligned}
+\partial_t c &= D\,\Delta c,\\
+\mathbf{j} &= -D\,\nabla c,\\
+c(r,0) &= 100\ \mathrm{mM}.
+\end{aligned}
 ++++
-and for thr PDE:
+
+anchor:_json_file[]Read `temperature` and `heat_T` as the concentration in mM, numerically equal to mol/m³.
+anchor:_names[]Use µm for length and seconds for time throughout the inputs.
+
+[cols="2,3",options="header"]
+|===
+|JSON or mesh key |Meaning in this model
+|`Materials.medium`
+|anchor:_materials[]On `fluid`, set `rho` and `Cp` to 1 so the time coefficient is one. Set `k` to 50 for stem:[D=50] µm²/s, or stem:[5\times10^{-11}] m²/s.
+|`InitialConditions`
+|Set `heat.temperature` uniformly to 100 mM.
+|`cell-membrane`
+|anchor:_boundary_conditions[]Under `BoundaryConditions.heat`, set `convective_heat_flux.uptake` to `h=500` µm/s and `Text=0` mM.
+|`exterior-walls` and `symmetry`
+|Set `flux.closed.expr` to zero on all five reflecting faces.
+|===
+
+The {impl}/heatassembly.hpp#L195-L211[Robin term] uses a speed stem:[H=500] µm/s, or stem:[5\times10^{-4}] m/s.
+Multiplying by the concentration difference gives the flux density.
+The outward unit normal of the fluid points *toward the centre* on the inner sphere, so
+
 [stem]
 ++++
-\begin{equation}
-  \label{eq:3}
-  \frac{\partial c}{\partial t} = \nabla \cdot (D \nabla c)
-\end{equation}
+\begin{aligned}
+\mathbf{j}\cdot\mathbf{n}
+  &= D\,\partial_r c(a,t)\\
+  &= H\,c(a,t).
+\end{aligned}
 ++++
-We will use those inputs:
-[width="100%"]
-|=======================================================================
-| Name     | Description | Values            | Units
-| stem:[D] | diffusion coefficient  | stem:[5 \times 10^{-11}]   | stem:[m^{2}s^{-1}]
-| stem:[r_{cell}] | cell radius  | stem:[50 \times 10^{-6}]   | stem:[m]
-| stem:[r_{exterior}] | exterior radius  | stem:[70 \times 10^{-6}]   | stem:[m]
-| stem:[H] | uptake through the cell surface  |  stem:[5 \times 10^{-4}] | stem:[mol\ s^{-1}\ m^{-2}]
-| stem:[G] | in cell concentration | stem:[0] |  stem:[mM]
-|=======================================================================
 
-Here we suppose that the concentration inside the cell is equal to 0, but we can change it.
+Positive uptake removes material from the fluid.
+It corresponds to a negative flux in the xref:manual.adoc#heat-direction[inward-positive Heat convention].
+The uniform initial state has zero gradient. Its trace does not satisfy the Robin law at startup, which makes the first step sensitive to the time discretisation.
 
-== Data files
+=== Resolve the layer next to the membrane
 
-The case data files are available in Github link:{uri-data}/cell/[here]
+At 1 ms the diffusion length stem:[\sqrt{Dt}] is only 0.224 µm.
+The GEO files grade the radial spacing away from the absorbing surface.
+Each fine layer is 1.14 times thicker than the previous one. The coarse ratio is stem:[1.14^2].
 
+[cols="2,1,1",options="header"]
+|===
+|Mesh property |Coarse |Fine
+|Angular divisions per edge |16 |32
+|Radial intervals |20 |40
+|First interval (nm) |31.89 |14.90
+|Tetrahedra |30 720 |245 760
+|Membrane triangles |512 |2 048
+|Volume error |−0.436% |−0.109%
+|===
 
-* link:{uri-data}/cell/cellule3d.cfg[CFG file] - [link:{uri-data-edit}/cell/cellule3d.cfg[Edit the file]]
-* link:{uri-data}/cell/cellule3d.json[JSON file] - [link:{uri-data-edit}/cell/cellule3d.json[Edit the file]]
+The volume error comes from replacing the spherical surfaces by planar facets.
+The initial amount in the full spherical shell is 91.31563 pmol. The two meshes give 90.91747 and 91.21586 pmol after scaling by six.
+Compute the absorbed amount from *each mesh's own initial amount* before comparing with the radial reference.
 
-=== Json file
-==== Names
+anchor:_cfg_file[]All three runs use continuous P1 elements, conjugate gradients and GAMG with `ksp-rtol=1e-12`.
+The {src}/feelpp/feel/feelts/bdf.hpp#L604-L618[BDF start strategy] takes one backward Euler step followed by BDF2.
+The {src}/toolboxes/heat/main_ht.cpp#L21-L35[Heat driver] saves the initial state and each subsequent step.
+The {src}/feelpp/feel/feelts/tsbase.hpp#L230-L244[time loop] stops after passing `ts.time-final`.
+The value `0.001000001` includes a 1 ns roundoff margin so that the last saved state is at 1 ms on both grids.
 
-A model JSON file starts by giving names (long and short).
-----
+== Check the mass balance
 
-"Name": " Diffusion and Uptake into a Spherical Cell", <1>
-"ShortName":"Cell",<2>
-----
-<1> Name of the example, usually printed on-screen and in log files during simulations
-<2> Short name of the example, it is used to create directories to store the results of the simulation of the model
+anchor:_post_process[]In `heat.measures/values.csv`, `pointA` samples the radius 50.5 µm at stem:[y=z=0].
+The `surface` statistic averages over the inner face.
+One mM µm³ equals stem:[10^{-6}] pmol. The factor stem:[s=6\times10^{-6}] converts the sector integrals to full-shell amounts and rates.
 
+[stem]
+++++
+\begin{aligned}
+M &= s\int_{\Omega_h} c_h\,dV,\\
+U &= s\int_{\Gamma_h} H c_h\,dS.
+\end{aligned}
+++++
 
+Here stem:[\Omega_h] is the meshed sector and stem:[\Gamma_h] is its membrane.
+The statistics `stockPmol` and `uptakePmolPerS` already include stem:[s].
+For `Normal_Heat_Flux_gradient` multiply the raw result by stem:[s] once.
+This last rate comes from the gradient on the adjoining tetrahedra.
 
-==== Materials
+For each step check stem:[\delta_t M+U=0] using the new time level for the rate.
+Take a first difference at the first step. For all later steps use
 
-This section of the Model JSON file defines material properties linking the Physical Entities in the mesh data structures to these properties.
+[stem]
+++++
+\delta_t M_n =
+\frac{3 M_n-4 M_{n-1}+M_{n-2}}{2\Delta t}.
+++++
 
-//.Example of Materials section
-[source,json]
+The largest balance defect divided by stem:[U] is below stem:[4.3\times10^{-10}] across all 80 steps.
+At 1 ms the gradient rate is 360.683 pmol/s on the coarse mesh and 364.078 pmol/s on the fine mesh at 50 µs.
+The corresponding Robin rates are 366.493 and 366.654 pmol/s.
+The gradient is an independent diagnostic. Use the Robin rate for the discrete balance.
 
-----
-"Materials":
-    {
-        "fluid":<1>
-        {
-	    "markers":"fluid", <1>
-            "rho":"1", <2>
-            "mu":"0", <2>
-            "k":"5e-11", <3>
-            "Cp":"1" <2>
-        }
-    }
-----
-<1> gives the name of the physical entity (here `Physical Surface`) associated to the Material.
-<2> stem:[\rho]  and stem:[C_p] equal to 1 and stem:[\mu] equals to 0  to have the similarity between the heat transfert equation and Fick's law of diffusion.
-<3> here stem:[k] take the role of stem:[D].
+== Construct the radial reference
 
+The shell has a reflecting exterior and a partially absorbing interior as in the spherical target problem of Grebenkov, Metzler and Oshanin cite:grebenkov2018Reaction[].
+For uniform initial concentration, normalising by the initial value gives the same diffusion problem as the survival probability in that geometry.
 
-==== Boundary Conditions
+Set stem:[L=b-a] and stem:[y=(r-a)/L].
+The substitution stem:[u=rc] reduces radial diffusion to a one-dimensional heat equation.
+For a mode stem:[f(y)] the endpoint conditions are
 
-This section of the Model JSON file defines the boundary conditions.
+[stem]
+++++
+\begin{aligned}
+f'(0)&=\alpha f(0),\\
+f'(1)&=\beta f(1),\\
+\alpha&=L/a+HL/D,\\
+\beta&=L/b.
+\end{aligned}
+++++
 
-[source,json]
-//.Example of a `BoundaryConditions` section
-----
-"BoundaryConditions":
-    {
-        "temperature": <1>
-        {
-             "Robin": <2>
-            {
-                "cell-membrane": <3>
-                {
-                  "expr1":"5e-4", <4>
-                  "expr2":"0" <5>
-                }
-            }
-        }
-    },
+The xref:attachment$cell/radial.py[NumPy script] brackets the positive roots stem:[z] of
 
-----
-<1> the field name of the toolbox to which the boundary condition is associated
-<2> the type of boundary condition to apply, here `Robin`
-<3> the physical entity (associated to the mesh) to which the condition is applied
-<4> expr1 is for the stem:[H] expression
-<5> expr2 is for the stem:[G] expression
+[stem]
+++++
+\tan z = \frac{(\alpha-\beta)z}{z^2+\alpha\beta}.
+++++
 
+It projects the uniform initial concentration after the same change of variables.
+Each mode decays at rate stem:[D(z/L)^2].
+At the saved times from 25 µs onward, using 1 024 or 2 048 modes changes the checked concentrations by less than stem:[10^{-9}] mM.
+The xref:attachment$cell/check_radial.py[early-time check] also compares with an unbounded exterior.
+The two solutions agree here because the outer wall lies about 89 diffusion lengths away at 1 ms.
+That approximation need not hold for longer times.
 
-==== Post Process
-[source,json]
-----
+== Inspect the data
 
-"PostProcess": <1>
-    {
-      	"Exports": <2>
-      	{
-              "fields":["temperature","pid"] <3>
-      	},
-         "Measures": <4>
-        {
-            "Points": <5>
-            {
-                "pointA": <6>
-                {
-                    "coord":"{5.05e-5, 0,0}", <7>
-                    "fields":"temperature" <8>
-                }
-            }
-        }
-    }
-----
-<1> the name of the section
-<2> the `Exports` identifies the toolbox fields that have to be exported for visualisation
-<3> the list of fields to be exported
-<4> the `Mesures` identifies the toolbox
-<5> the type of area to be measured, here `Point`
-<6> the name of the Point, here "pointA"
-<7> the coordinates of the point "pointA"
-<8> the type of measure to do, here `temperature`
+Use the xref:attachment$cell/reference.csv[radial history] and the xref:attachment$cell/reference-1ms.csv[radial line at 1 ms] as references.
+Each run table retains the measured probe, surface mean, two rates, BDF defect and extrema of the 3D nodal field.
+The profiles follow the mesh edges on the positive x-axis at all saved times.
 
-=== CFG file
+[cols="2,2,2",options="header"]
+|===
+|Run |History |Profiles
+|Coarse, 50 µs |xref:attachment$cell/cell-coarse.csv[21 states] |xref:attachment$cell/cell-coarse-profiles.csv[441 values]
+|Fine, 50 µs |xref:attachment$cell/cell-fine.csv[21 states] |xref:attachment$cell/cell-fine-profiles.csv[861 values]
+|Fine, 25 µs |xref:attachment$cell/cell-fine-half-step.csv[41 states] |xref:attachment$cell/cell-fine-half-step-profiles.csv[1 681 values]
+|===
 
-The Model CFG (`.cfg`) files allow to pass command line options to {feelpp} applications. In particular, it allows to
+The xref:attachment$cell/history.json[viewer index] identifies each archive and its paired fields.
+Unpack one archive and follow its `README.md` to rebuild the section, the table and the figure.
+The scripts read the saved EnSight fields with `feelpp-results` and integrate the P1 values on the original mesh.
+The largest discrepancy with the solver probe is below 0.000004 mM.
 
-* setup the mesh
-* define the solution strategy and configure the linear/non-linear algebraic solvers.
+[cols="1,3",options="header"]
+|===
+|Run |Feel++ 0.112.0 downloads
+|Coarse, 50 µs |{files}/6b2a8392d7da8d8e283a13cd/download[EnSight ZIP (712 KiB)] · {files}/6b2a8390d7da8d8e283a13c7/download[Recipe] · {files}/6b2a838fd7da8d8e283a13c4/download[Viewer ZIP] · {files}/6b2a8391d7da8d8e283a13ca/download[PNG]
+|Fine, 50 µs |{files}/6b2a8398d7da8d8e283a13dc/download[EnSight ZIP (4.9 MiB)] · {files}/6b2a8396d7da8d8e283a13d6/download[Recipe] · {files}/6b2a8395d7da8d8e283a13d3/download[Viewer ZIP] · {files}/6b2a8397d7da8d8e283a13d9/download[PNG]
+|Fine, 25 µs |{files}/6b2a83a1d7da8d8e283a13eb/download[EnSight ZIP (6.0 MiB)] · {files}/6b2a839dd7da8d8e283a13e5/download[Recipe] · {files}/6b2a839cd7da8d8e283a13e2/download[Viewer ZIP] · {files}/6b2a839ed7da8d8e283a13e8/download[PNG]
+|===
 
-The Cfg file used is
-----
-directory=Cell3DExport <1>
-case.dimension=3 <2>
-[heat] <3>
-mesh.filename=$cfgdir/cellule3d.geo <4>
-gmsh.hsize=5e-7#0.01#0.05 <5>
-filename=$cfgdir/cellule3d.json <6>
-initial-solution.temperature=100 <7>
-reuse-prec=1 <8>
-pc-type=gamg <9>
-
-[heat.bdf] <10>
-order=2 <11>
-
-[ts] <12>
-time-step=1e-5 <13>
-time-final=1e-3 <14>
-restart.at-last-save=true <15>
-----
-<1> the directory where the results are exported
-<2>	the dimension of the application, by default 3D
-<3> toolbox prefix
-<4> the geometric file
-<5> the mesh step
-<6> the associated Json file
-<7> the initial solution: here the temperature take the role of the concentration
-<8> to reuse the precedent solution
-<9> the chosen method for pre-conditionnement
-<10> heat.bdf
-<11> heat.bdf order
-<12> time setup
-<13> time step
-<14> time final
-<15> restart at last save
-
-
-
-
-We didn't configure the solver, cause in this case, the system is linear, and by default the solver chosen is the linear one.
-
-== Result
-We obtain this distribution of concentration at stem:[t = 0.001s] and the concentration as a function of time at a point located stem:[0.5\ \mu m] from the spherical cell boundary:
-
-.Illustration
-|====
-//a|image:result_2d.png[400,400]  | image:result_curve_1.png[400,400]
-//a|image:cell/result3D.png[400,400]  | image:cell/result_curve.png[400,400]
-a|image:cell/result3D.png[100%]  | image:cell/result_curve.png[100%]
-|====
-
-
-[.reference]
 == References
 
-- [[dokos]] _Modelling organs, tissues, cells and devices : using MATLAB and COMSOL multiphysics_, Socrates Dokos, 2017, Berlin, Germany, Springer
-
-
-
+references::[]

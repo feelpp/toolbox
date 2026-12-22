@@ -1,673 +1,342 @@
-= Example : Electronic component cooling
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
-:page-plotly:
-:url-plotly-data: https://girder.math.unistra.fr/api/v1/file/5afea86fb0e957402704804a/download
+= Electronic component cooling
+:stem: latexmath
+:page-parent: index.adoc
 :tags: case, cooling
 :page-cards-order: 1
 :page-card-title: Electronic components
-:page-card-label: Case
-:page-illustration: opus/eads_geometry.png
-:description: Compare cooling configurations for electronic components.
+:page-card-label: Verified study
+:page-illustration: opus/overview.png
+:description: Compare chip temperatures at two air flow rates, distinguish the outlet averages and check the energy balance of the OPUS board.
+:original: https://github.com/feelpp/toolbox/blob/d785ab1e7f8dadc8777b9d4c3064a27d5bebd69d/toolboxes/modules/heat
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:impl: {src}/feel/feelmodels
+:files: https://girder.math.unistra.fr/api/v1/file
 
-xref:index.adoc[Heat Transfer gallery]
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-This test case has been proposed by mailto:Anabelle.Le-Hyaric@eads.net[Annabelle Le-Hyaric] and
-mailto:michel.fouquembergh@eads.net[Michel Fouquembergh] formerly at AIRBUS.
+*Can the upper chip exceed 340 K while its mean stays below that value?*
+In test 1a the first mesh vertex on the upper chip reaches more than 340 K at *736 s*.
+At 1,500 s the chip mean is still *337.18 K* and its hottest vertex is at *340.91 K*.
+Reducing the air flow by a factor of seven raises the mean to *394.10 K* at the same time.
+The 340 K value comes from the OPUS exercise. Apply it separately to the mean and to the peak.
 
-////
-\label{sec:geometry-description}
-////
+.At 1,500 s the same colour denotes the same temperature in both runs. Test 1a supplies seven times the flow of test 3. The maps stretch the width by a factor of nine. The dashed lines cross the two chip centres.
+image::opus/overview.png[alt="The upper chip is warmer in both cases. At the lower air flow in test 3 a warmer region extends above it.",link=self]
 
-We consider a 2D model representative of the neighboring of an electronic component submitted to a
-cooling air flow.  It is described by four geometrical domains in stem:[\mathbb{R}^2] named
-stem:[\Omega_i,i=1,2,3,4], see figure. We suppose the velocity stem:[\vec{v}] is known
-in each domain --- for instance in stem:[\Omega_4] it is the solution of previous Navier-Stokes
-computations.  --- The temperature stem:[T] of the domain stem:[\Omega = \cup_{i=1}^4 \Omega_i] is
-then solution of heat transfer equation :
+== Inspect the cooling channel
 
-[stem]
-++++
-\begin{equation}
-  \label{eq:1}
-  \rho C_i \Big( \frac{\partial T}{\partial t} + \vec{v} \cdot \nabla T \Big)
-      - \nabla \cdot \left( k_i \nabla T \right) = Q_i,\quad i=1,2,3,4
-\end{equation}
-++++
+xref:attachment$opus/history.json[Compare chip cooling over time,role=study-view]
 
-where stem:[t] is the time and in each sub-domain stem:[\Omega_i], stem:[\rho C_i] is
-the volumic thermal capacity, stem:[k_i] is thermal conductivity and stem:[Q_i]
-is a volumic heat dissipated.
+The reader opens on tests 1a and 3. Each pair shows *temperature* on the left and *prescribed air speed* on the right.
+The window extends across the board, the upper chip and the duct, from 78 to 90 mm above the inlet.
+Look near the board contact at stem:[x=2] mm and stem:[y=87] mm for the hottest vertex in test 1a at 1,500 s.
+The two histories give area means over this window. The chip averages below use the whole component.
+Use *First* and *Next* to follow the two ramps. At 3 s the heat source has reached 95% of its final value while the air flow has reached 63%.
+Use *Last* to compare the late temperature gradients. Keep the 290–410 K and 0–5.25 m/s scales for comparisons.
+To resolve smaller variations in test 1a alone, set a custom temperature range of 300–345 K.
 
-image::opus/eads_geometry.png[]
+Select *1G* for the steady temperature, prescribed air speed or magnitude of the conductive flux.
+Each field archive preserves the physical aspect ratio.
+The full-domain EnSight archive contains the entire board and both chips, including every saved temperature.
+The display interpolates temperature along the cuts through the exported triangles and samples the prescribed speed at the displayed vertices.
+The transient views keep 160 states, every second from 0 to 10 s and every ten seconds thereafter.
+The archives keep all 1,501 states per full transient run. For an intermediate time, open the relevant full archive.
 
-One should notice that the convection term in heat transfer equation
-may lead to spatial oscillations which can be overcome by
-Petrov-Galerkin type or continuous interior penalty stabilization
-techniques.
+xref:attachment$opus/history.json[Field and archive index (JSON)] · xref:attachment$opus/cooling.csv[Temperature histories (CSV)] · xref:attachment$opus/cuts.csv[Cross-sections (CSV)] · xref:attachment$opus/balance.csv[Final measurements and heat budgets (CSV)]
 
-Integrated circuits (ICs) (domains stem:[\Omega_1] and stem:[\Omega_2] ) are respectively soldered
-on PCB at stem:[\mathbf{x1}=(e_{Pcb}, h_1)] and stem:[\mathbf{x_2}=(e_{Pcb}, h_2)]. They are
-considered as rectangles with width stem:[e_{IC}] and height stem:[h_{IC}]. The printed circuit
-board (PCB) is a rectangle stem:[\Omega_3] of width stem:[e_{PCB}] and height stem:[h_{PCB}]. The
-air(Air) is flowing along the PCB in domain stem:[\Omega_4]. Speed in the air channel
-stem:[\Omega_4] is supposed to have a parabolic profile function of stem:[x] coordinate. Its
-expression is simplified as follows (notice that stem:[\vec{v}] is normally solution of
-Navier-Stokes equations; the resulting temperature and velocity fields should be quite different
-from that simplified model), we have for all stem:[0 \leq y \leq h_{PCB}]
+=== Why the two peak temperatures cross at different steps
 
-[stem]
-++++
-\begin{equation}
-  \label{eq:2}
-  \begin{array}[c]{rl}
-    e_{Pcb} + e_{Ic} \leq x \leq e_{Pcb} + e_a, & \displaystyle \vec{v} = \frac{3}{2 (e_a-e_{Ic})}\ D\ \Big( 1 - \Big( \frac{x - ( \frac{e_a+e_{Ic}}{2} + e_{Pcb})}{\frac{(e_a-e_{Ic})}{2}} \Big)^2 \Big)\ f(t)\ \vec{y}\\
-    e_{Pcb}  \leq x \leq e_{Pcb} + e_{Ic}, & \vec{v} = 0
-  \end{array}
-\end{equation}
-++++
+The {impl}/modelcore/modelmeasuresstatisticsevaluation.hpp#L20-L42[Heat statistics routine] samples temperature at quadrature points for +Statistics_IC2_max+.
+A linear temperature on a triangle attains its maximum at a vertex. The interior samples can miss it.
+At 736 s in test 1a the hottest exported IC2 vertex is at 340.00085 K while the highest quadrature sample is at 339.99884 K.
+The sampled peak first exceeds 340 K at 737 s.
+Compare the columns +1a_IC2_nodal_max_K+ and +1a_IC2_quadrature_max_K+ in the temperature histories.
+Both times are first crossings among saved samples. The browser skips from 730 to 740 s.
 
-where stem:[f] is a function of time modelling the starting of the PCB ventilation, _i. e._
+== Run test 1a
 
-[stem]
-++++
-\begin{equation}
-  \label{eq:13}
-  f(t) = 1-\exp(-\frac{t}{3}),
-\end{equation}
-++++
-
-stem:[D] is the air flow rate, see table~\vref{tab:1} and stem:[\vec{y}=(0, 1)^T] is the unit
-vector along the stem:[y] axis. A quick verification shows that
-
-[stem]
-++++
-\begin{equation}
-  \label{eq:18}
-  \int_{\Gamma_4 \cap \Omega_4} \vec{v} \cdot \vec{n} = \int_{\Gamma_4 \cap \Omega_4} v_y = D
-\end{equation}
-++++
-
-The medium velocity stem:[\vec{v}_i = \vec{0}, i=1,2,3] in the solid domains
-stem:[\Omega_i, i=1,2,3].
-
-ICs dissipate heat, we have respectively
-
-[stem]
-++++
-\begin{equation}
-  \label{eq:12}
-  \begin{array}[c]{rl}
-    Q_1 &= Q \big( 1 - \exp(-t) \big)\quad \text{ in } \Omega_1\\
-    Q_2 &= Q \big( 1 - \exp(-t) \big)\quad \text{ in } \Omega_2\\
-  \end{array}
-\end{equation}
-++++
-
-where stem:[Q] is defined in table~\vref{tab:1}.
-
-We shall denote stem:[\vec{n}_{|{\Omega_i}} = \vec{n}_i] denotes the unit outward normal to
-stem:[\Omega_i] and stem:[\vec{n}_{|{\Omega_j}} = \vec{n}_j] denotes the unit outward normal to
-stem:[\Omega_j].
-
-== Boundary conditions
-////
-\label{sec:boundary-conditions}
-////
-
-We set
-
- - on stem:[\Gamma_3 \cap \Omega_3], a zero flux (Neumann-like) condition
-
-[stem]
-++++
-\begin{equation}
-  \label{eq:10}
-  -k_3\ \nabla T \cdot \vec{n}_3\ =\ 0;
-\end{equation}
-++++
-
-  - on stem:[\Gamma_3 \cap \Omega_4], a zero flux (Robin-like) condition
-
-[stem]
-++++
-  \begin{equation}
-    \label{eq:7}
-    (-k_4\ \nabla T + \rho C_4 T  \mathbf{v} ) \cdot \vec{n}_4\ =\ 0;
-  \end{equation}
-++++
-
-  - on stem:[\Gamma_4, (0 \leq x \leq e_{Pcb}+e_a, y=0)] the temperature is set (Dirichlet condition)
-
-[stem]
-++++
-\begin{equation}
-  \label{eq:11}
-  T\ = T_0;
-\end{equation}
-++++
-
-  - between stem:[\Gamma_1] and stem:[\Gamma_2], periodic conditions
-
-[stem]
-++++
-\begin{equation}
-  \label{eq:9}
-  \begin{array}{rl}
-  T_{\big|\mathbf{x} = 0} &= T_{\big|\mathbf{x} = e_{Pcb} + e_{a}} \\
-  -k_3\ \nabla T \cdot \vec{n}_{3_{\big|\mathbf{x} = 0}} &= k_4\ \nabla T \cdot \vec{n}_4{_{\big|\mathbf{x} = e_{Pcb} + e_{a}}};
-\end{array}
-\end{equation}
-++++
-
-  - at interfaces between the ICs and PCB, there is a thermal contact conductance:
-
-[stem]
-++++
-\begin{equation}
-\label{eq:5}
-\begin{array}{rl}
-  -k_1\ \nabla T \cdot \vec{n}_1 - k_3\ \nabla T \cdot \vec{n}_3 = r_{13}\big( T_{\partial \Omega_1} - T_{\partial \Omega_3} \big)\\
-  -k_2\ \nabla T \cdot \vec{n}_2 - k_3\ \nabla T \cdot \vec{n}_3 = r_{23}\big( T_{\partial \Omega_2} - T_{\partial \Omega_3} \big);\\
-\end{array}
-\end{equation}
-++++
-
-  - on other internal boundaries, the coontinuity of the heat flux and temperature, on
-    stem:[\Gamma_{ij} = \Omega_i \cap \Omega_j \neq \emptyset]
-
-[stem]
-++++
-\begin{equation}
-\label{eq:6}
-\begin{array}{rl}
-  T_i &= T_j \\
-  k_i\ \nabla T \cdot \vec{n}_i &= -k_j\ \nabla T \cdot \vec{n}_j.
-\end{array}
-\end{equation}
-++++
-
-
-== Initial condition
-////
-\label{sec:initial-condition}
-////
-
-At stem:[t=0s], we set stem:[T = T_0].
-
-=== Inputs
-////
-\label{sec:9999s}
-////
-
-The table displays the various fixed and variables parameters of this test-case.
-
-.Table of fixed and variable parameters
-[width="100%"]
-|=======================================================================
-| Name     | Description | Nominal Value | Range              | Units
-2+^| Parameters        3+|
-| stem:[t] | time        |               | stem:[[0, 1500]]   | stem:[s]
-| stem:[Q] | heat source | stem:[10^{6}] | stem:[[0, 10^{6}]] | stem:[W \cdot m^{-3}]
-5+|
-2+^| IC Parameters     3+|
-| stem:[k_1 = k_2 =  k_{IC}] | thermal conductivity | stem:[2] | stem:[[0. 2,150 ]] | stem:[W \cdot m^{-1} \cdot K^{-1}]
-| stem:[r_{13} = r_{23} = r] | thermal conductance | stem:[100] | stem:[[10^{-1},10^{2} ]] | stem:[W \cdot m^{-2} \cdot K^{-1}]
-| stem:[\rho C_{IC}] | heat capacity | stem:[1. 4 \cdot 10^{6}]| |stem:[J \cdot m^{-3} \cdot K^{-1}]
-| stem:[e_{IC}] | thickness |  stem:[2\cdot 10^{-3}] | |stem:[m]
-| stem:[h_{IC} = L_{IC}] | height | stem:[2\cdot 10^{-2}] | |stem:[m]
-| stem:[h_{1}] | height | stem:[2\cdot 10^{-2}] | |stem:[m]
-| stem:[h_{2}] | height | stem:[7\cdot 10^{-2}] | |stem:[m]
-5+|
-2+^| PCB Parameters 3+|
-| stem:[k_3 =  k_{Pcb}] | thermal conductivity | stem:[0. 2] | | stem:[W \cdot m^{-1} \cdot K^{-1}]
-| stem:[\rho C_{3}] | heat capacity | stem:[2 \cdot 10^{6}]| |stem:[J \cdot m^{-3} \cdot K^{-1}]
-| stem:[e_{Pcb}] | thickness |  stem:[2\cdot 10^{-3}] | |stem:[m]
-| stem:[h_{Pcb}] | height | stem:[13\cdot 10^{-2}] | |stem:[m]
-5+|
-2+^| Air Parameters 3+|
-| stem:[T_0]        | Inflow temperature   | stem:[300]             | | stem:[K]
-| stem:[D]          | Inflow rate          | stem:[7\cdot 10^{-3}]  | stem:[[5 \cdot 10^{-4} ,10^{-2}]] | stem:[m^2 \cdot s^{-1}]
-| stem:[k_4 ]       | thermal conductivity | stem:[3 \cdot 10^{-2}] | | stem:[W \cdot m^{-1} \cdot K^{-1}]
-| stem:[\rho C_{4}] | heat capacity        | stem:[1100]|           | stem:[J \cdot m^{-3} \cdot K^{-1}]
-| stem:[e_{a}]      | thickness            |  stem:[4\cdot 10^{-3}] | stem:[[2. 5 \cdot 10^{-3} , 5 \cdot 10^{-2}]] | stem:[m]
-|=======================================================================
-
-=== Outputs
-////
-\label{sec:outputs}
-////
-
-The outputs are _(i)_ the mean temperature stem:[s_1(\mu)] of the hottest IC
-
-[stem]
-++++
-\begin{equation}
-  \label{eq:3}
-  s_1(\mu) = \frac{1}{e_{IC} h_{IC}} \int_{\Omega_2} T
-\end{equation}
-++++
-
-and _(ii)_ mean temperature stem:[s_2(\mu)] of the air at the outlet
-
-[stem]
-++++
-  \begin{equation}
-    \label{eq:4}
-    s_2(\mu) = \frac{1}{e_{a}} \int_{\Omega_4 \cap \Gamma_3 } T
-  \end{equation}
-++++
-
-both depends on the solution of \eqref{eq:1} and are dependent on the parameter set stem:[\mu].
-
-We need to monitor stem:[s_1(\mu)] and stem:[s_2(\mu)] because stem:[s_1(\mu)] is the hottest part
-of the model and the IC can't have a temperature above stem:[340K]. stem:[s_2(\mu)] is the outlet
-of the air and in an industrial system we can have others components behind this outlet. So the
-temperature of the air doesn't have to be high to not interfere the proper functioning of these.
-
-=== Testcases
-
-We have some results from another simulation software for this problem with methods, but we use
-them for an exemple purpose because Feel++ toolboxes do not handle yet the periodic conditions and
-the discontinuities in the toolboxes.
-
-==== Test 1-a
-
-This test is the base of all the other tests, we bold the changes in the next tests. Only these
-parameters varies in these tests :
-
-- The flow rate of the system.
-- The characteristic length of the mesh.
-- The triangle family used.
-- The temporal scheme (Backward Differentiation Formula or none).
-- The stabilisation method (Galerkine Least Square or none).
-
-The test 2 is not implemented because it is the only one that require the discontinuities on the
-ICs.
-
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| Flow rate               | stem:[7 \cdot 10^{-3}]
-| Characteristic length   | stem:[5 \cdot 10^{-4}]
-| Triangle family         | P1
-| Temporal scheme         | BDF 1, stem:[\Delta t = 1s]
-| Stabilisation           | GLS
-|==================================================================================
-
-As the periodicity helps to dissipate the heat in both directions of the PCB, the reference results
-are attended to be lower than the results obtained with Feel++ on these testcases.
-
-:test-name: test 1a
-:test-key: test1a
-[plotly,{url-plotly-data},subs=+attributes]
-....
-include::example$opus/plotly-test-definition.js[]
-....
-
-The Feel++ toolboxes are configured with two complementary files, the _.json_ file configure the
-specific materials related to the toolbox for the geometry. The _.cfg_ file configure the generic
-options, for instance the mesh file, the output directory or the solver. The _.json_ file is common
-to all examples, except the stationary problem.
-
-// highlight javascript better
-.eads_normal.json
-[source,json]
-----
-include::example$opus/eads_normal.json[]
-----
-
-// highlight ini better
-.test1a.cfg
-[source,cfg]
-----
-include::example$opus/test1a.cfg[]
-----
-
-This is the basis of the other configurations files. You can download files from
-link:{uri-data}/opus/[Github] here :
-link:{uri-data}/opus/test1a.cfg[test1a.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_normal.cfg], from Github .
-Moreover, as the toolboxes can use testcases directly from Github, you can execute this test by
-typing the following command :
+anchor:_testcases[]
+anchor:_test_1_a[]
+The xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] supplies the
+xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1a/case.cfg[CFG],
+xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1a/model.json[JSON] and
+xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1a/eads.geo[GEO].
+https://docs.feelpp.org/user/latest/install/start.html[Install fpp], choose a fresh directory and check the command before running.
 
 [[command-line-test1a]]
-[source,mpirun]
+[source,bash]
 ----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1a.cfg
-----
-
-
-All the tests follow the same command, and don't forget to define the _FEELPP_GITHUB_TOKEN_,
-else GitHub can refuse the access.
-
-
-==== Test 1-b
-
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| Flow rate               | stem:[7 \cdot 10^{-3}]
-| *Characteristic length* | stem:[1 \cdot 10^{-3}]
-| Triangle family         | P1
-| Temporal scheme         | BDF 1, stem:[\Delta t = 1s]
-| Stabilisation           | GLS
-|==================================================================================
-
-:test-name: test 1b
-:test-key: test1b
-[plotly,{url-plotly-data},subs=+attributes]
-....
-include::example$opus/plotly-test-definition.js[]
-....
-
-Changes :
-
-// highlight ini better
-.test1b.cfg
-[source,cfg]
-----
-[heat]
-gmsh.hsize=1e-3
+fpp --release 0.112.0 run heat opus-test1a --dry-run
+fpp --release 0.112.0 run heat opus-test1a
+fpp --release 0.112.0 run heat opus-test3
 ----
 
-You can download files from here :
-link:{uri-data}/opus/test1b.cfg[test1b.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_normal.cfg].
+With the three input files in one directory and the Heat executable installed, the corresponding native command is
 
-[[command-line-test1b]]
-[source,mpirun]
+[source,bash]
 ----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1b.cfg
+feelpp_toolbox_heat --config-file "$PWD/case.cfg"
 ----
 
+The recorded simulations ran on one MPI rank under Slurm with the Noble Apptainer image, Heat 0.112.0 and Gmsh 4.12.1.
+The launcher used +--runtime apptainer --profile noble --slurm srun+ in a single-task allocation.
+Each archive includes a local catalog, the command, software versions and checksums in +run.json+.
+Open +heat.exports/Export.case+ in ParaView and inspect +heat.measures/values.csv+ for the unrounded measurements.
+The {original}/examples/opus/opus.cfg[earlier default CFG] duplicates test 1a. Its velocity option is inactive in the {impl}/modelcore/options.cpp#L398-L408[0.112 options].
+The new JSON uses {impl}/modelcore/modelphysics.cpp#L204-L241[per-material Heat models] for the air velocity and chip sources.
 
-==== Test 1-c
+== Specify the board, sources and air flow
 
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| Flow rate               | stem:[7 \cdot 10^{-3}]
-| *Characteristic length* | stem:[2 \cdot 10^{-4}]
-| Triangle family         | P1
-| Temporal scheme         | BDF 1, stem:[\Delta t = 1s]
-| Stabilisation           | GLS
-|==================================================================================
+anchor:_inputs[]
+Annabelle Le-Hyaric and Michel Fouquembergh proposed this OPUS benchmark.
+It places two heat sources along a printed circuit board cite:prudhommeOpus2014[].
+The lower chip warms air that then passes the upper one.
+The domain is 130 mm tall. Its 2D model reports powers per metre of out-of-plane depth.
+The table gives conductivity stem:[k] in W/(m K) and volumetric heat capacity stem:[C=\rho C_p] in J/(m³ K).
+In the JSON a unit density encodes the specified product in +Cp+.
 
-:test-name: test 1c
-:test-key: test1c
-[plotly,{url-plotly-data},subs=+attributes]
-....
-include::example$opus/plotly-test-definition.js[]
-....
+[cols="2,4,1,2",options="header"]
+|===
+|Material |Coordinates in mm |stem:[k] |stem:[C]
+|+Pcb+ |Board, stem:[0<x<2] |0.2 |2,000,000
+|+IC1+ |stem:[2<x<4], stem:[20<y<40] |2 |1,400,000
+|+IC2+ |stem:[2<x<4], stem:[70<y<90] |2 |1,400,000
+|+Air+ |Remainder up to stem:[x=6] |0.03 |1,100
+|===
 
-Changes :
+The {impl}/heat/heatassembly.hpp#L90-L140[assembled heat equation] has the form
 
-// highlight ini better
-.test1c.cfg
-[source,cfg]
-----
-[heat]
-gmsh.hsize=2e-4
-----
+[stem]
+++++
+C(\partial_t T+\mathbf u\cdot\nabla T)
+-\nabla\cdot(k\nabla T)=q.
+++++
 
-You can download files from here :
-link:{uri-data}/opus/test1c.cfg[test1c.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_normal.cfg].
+Each chip has area 40 mm² and supplies stem:[q=10^6(1-e^{-t})] W/m³, with time in seconds.
+The combined power rises towards 80 W/m. Set stem:[q=0] in the board and air.
+In +Models.heat+, assign +setup.heat-sources+ to the two chips and +setup.convection+ to the air.
+The strip from 4 to 6 mm carries the entire imposed flow. Its width is stem:[w=0.002] m.
+With stem:[\xi=(x-0.005)/0.001] for stem:[x] in metres, prescribe
 
-[[command-line-test1c]]
-[source,mpirun]
-----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1c.cfg
-----
+[stem]
+++++
+u_y=\frac{3D}{2w}(1-\xi^2)(1-e^{-t/3}).
+++++
 
+Set the velocity to zero outside this strip and stem:[u_x=0] everywhere.
+The integral of stem:[u_y] over the outlet approaches stem:[D] in m²/s.
+The limiting speeds on the centreline are 5.25 m/s at stem:[D=0.007] and 0.75 m/s at stem:[D=0.001].
+The Heat toolbox prescribes this velocity. Resolving recirculation behind the chips would require a velocity solve.
 
-==== Test 1-d
+anchor:_initial_condition[]
+anchor:_boundary_conditions[]
+=== Initial temperature and boundary conditions
 
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| Flow rate               | stem:[7 \cdot 10^{-3}]
-| *Characteristic length* | stem:[1 \cdot 10^{-4}]
-| Triangle family         | P1
-| Temporal scheme         | BDF 1, stem:[\Delta t = 1s]
-| Stabilisation           | GLS
-|==================================================================================
+[cols="3,5",options="header"]
+|===
+|Region or marker |Condition
+|All four regions |Start transient runs at 300 K.
+|+Pcb/Input+, +Air/Input+ |Prescribe 300 K at the bottom.
+|+Pcb/Left+, +Air/Right+ |Insulate the two outer sides.
+|+Pcb/Output+, +Air/Output+ |Set zero conductive flux. Air still carries heat out through the top.
+|+IC1/Pcb+, +IC2/Pcb+, +Air/Walls+ |Use the common temperature trace on the conforming interfaces. Conductive fluxes balance weakly.
+|===
 
-:test-name: test 1d
-:test-key: test1d
-[plotly,{url-plotly-data},subs=+attributes]
-....
-include::example$opus/plotly-test-definition.js[]
-....
+The specified temperature appears in +BoundaryConditions.heat.temperature+.
+Omitted exterior fluxes take the natural zero value.
+An interface with finite contact conductance would need two temperature traces and a flux law for their jump.
+Here the continuous space gives perfect contact. Test 2 of the original specification requires that jump and is outside this set.
 
-Changes :
+== Distinguish the three temperature measurements
 
-// highlight ini better
-.test1d.cfg
-[source,cfg]
-----
-[heat]
-gmsh.hsize=1e-4
-----
+anchor:_outputs[]
+The OPUS output stem:[s_1] averages temperature over +IC2+. The second output stem:[s_2] averages temperature along the entire 4 mm +Air/Output+ line.
+Each length element contributes equally to stem:[s_2]. For heat removal, weight each by its velocity instead.
 
-You can download files from here :
-link:{uri-data}/opus/test1d.cfg[test1d.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_normal.cfg].
+[stem]
+++++
+T_b=\frac{\int_{\rm out}u_yT\,dx}
+              {\int_{\rm out}u_y\,dx}.
+++++
 
-[[command-line-test1d]]
-[source,mpirun]
-----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1d.cfg
-----
+The flow mean stem:[T_b] is undefined at zero flow. The CSV leaves it blank at startup.
+At 1,500 s test 1a has stem:[s_2=312.501] K and stem:[T_b=310.338] K.
+The warmer, stagnant half of the outlet raises the line mean.
+In test 3 the order reverses, with *366.680 K* along the line and *368.635 K* weighted by flow.
 
+.The first cut crosses the upper chip from 2 to 4 mm. The second crosses only air. The two outflow profiles slope in opposite directions.
+image::opus/cuts.svg[alt="Test 1a is cooler across the upper chip and at the outlet. At the top its temperature decreases from left to right while the temperature in test 3 increases.",link=self]
 
-==== Test 1-e
+In ParaView, use *Plot Over Line* at stem:[y=0.08] m from 0 to 0.006 m, or at stem:[y=0.13] m from 0.002 to 0.006 m.
+The xref:attachment$opus/cuts.csv[profiles] sample every 0.02 mm, also at stem:[y=0.03] m through the lower chip.
+Refining the sampling interval adds no spatial resolution to the finite element solution.
 
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| Flow rate               | stem:[7 \cdot 10^{-3}]
-| Characteristic length   | stem:[5 \cdot 10^{-4}]
-| *Triangle family*       | P2
-| Temporal scheme         | BDF 1, stem:[\Delta t = 1s]
-| Stabilisation           | GLS
-|==================================================================================
+== Compare with the OPUS data
 
-:test-name: test 1e
-:test-key: test1e
-[plotly,{url-plotly-data},subs=+attributes]
-....
-include::example$opus/plotly-test-definition.js[]
-....
+.The solid curves use the same flow rates as the corresponding reference columns. Both traces in each panel use the same 1,501 times.
+image::opus/comparison.svg[alt="The upper chip mean rises more slowly at low flow and both new time traces finish above their respective reference curves.",link=self]
 
-Changes :
+The {files}/5afea86fb0e957402704804a/download[OPUS comparison table] provides numerical curves from another code.
+Use +Ref-test1a-s1+ and +Ref-test3-s1+ for the chip and the +s2+ columns for the line mean.
+At 1,500 s the new chip means exceed their comparison values by 14.43 K in test 1a and 18.21 K in test 3.
 
-// highlight ini better
-.test1e.cfg
-[source,cfg]
-----
-case.discretization=P2
-----
+.The outlet comparison uses the unweighted line mean on the full 4 mm outlet. At 1,500 s the difference from the reference changes sign with the flow rate.
+image::opus/outlet.svg[alt="The outlet line mean finishes 2.08 K above its reference in test 1a and 5.90 K below in test 3.",link=self]
 
-You can download files from here :
-link:{uri-data}/opus/test1e.cfg[test1e.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_normal.cfg].
+In test 1a the outlet line mean exceeds the comparison value by 2.08 K. In test 3 it falls short by 5.90 K.
+Substituting the flow mean in test 1a would appear to improve the agreement, but would compare different outputs.
+The {original}/pages/opus/index.adoc[original specification] describes periodic sides, which can transfer heat between opposite edges.
+The present runs insulate those edges. The table alone cannot isolate the effect of this change or establish an error bound.
+The xref:attachment$opus/cooling.csv[download] retains startup, every ten seconds and the samples around the 340 K crossings.
 
-[[command-line-test1e]]
-[source,mpirun]
-----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1e.cfg
-----
+Related channel studies distinguish conduction along the substrate from transport in the air cite:alves2011[] and examine how interface bonding affects heating in arrays of sources cite:varma2025[].
+Their configurations differ from this two-chip section.
+The https://docs.feelpp.org/mor/latest/opusheat/index.html[reduced-order OPUS model] also has its own https://github.com/feelpp/feelpp/blob/v0.112.0/mor/apps/opusheat/opusheat-heat.json[inputs].
 
+== Separate mesh, time and stabilization effects
 
-==== Test 1-f
+Each transient case uses 1 s steps. The {src}/heat/main_ht.cpp#L14-L35[Heat driver] saves the initial state before advancing.
+The nominal element size appears in both +eads.geo+ and +Meshes.heat.Import.hsize+ so that the geometry cannot silently retain the finest setting.
+The linear solver uses GMRES with LU preconditioning. A small algebraic residual alone gives no estimate of the discretization error.
 
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| Flow rate               | stem:[7 \cdot 10^{-3}]
-| Characteristic length   | stem:[5 \cdot 10^{-4}]
-| Triangle family         | P1
-| *Temporal scheme*       | BDF 2, stem:[\Delta t = 1s]
-| Stabilisation           | GLS
-|==================================================================================
+Use the case names below after +fpp --release 0.112.0 run heat+.
+The links open the corresponding configuration files.
 
-:test-name: test 1f
-:test-key: test1f
-[plotly,{url-plotly-data},subs=+attributes]
-....
-include::example$opus/plotly-test-definition.js[]
-....
+.Measurements in K at 1,500 s, except for steady test 1g. The peak column reports the highest temperature at an exported IC2 vertex at that instant.
+[cols="3,3,2,2,2",options="header"]
+|===
+|Case |Change |IC2 mean |IC2 peak |Outlet line
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1b/case.cfg[opus-test1b] |1 mm |332.215 |337.212 |312.729
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1a/case.cfg[opus-test1a] |0.5 mm |337.178 |340.906 |312.501
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1c/case.cfg[opus-test1c] |0.2 mm |338.471 |341.922 |312.495
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1d/case.cfg[opus-test1d] |0.1 mm |338.606 |342.059 |312.491
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1e/case.cfg[opus-test1e] |1a with P2 |338.556 |341.999 |312.488
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1f/case.cfg[opus-test1f] |1a with BDF2 |337.179 |340.907 |312.502
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1g/case.cfg[opus-test1g] |1a at steady state |337.232 |340.969 |312.704
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test3/case.cfg[opus-test3] |1a at lower flow |394.096 |399.486 |366.680
+|xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test4/case.cfg[opus-test4] |3 without GLS |394.143 |399.579 |366.686
+|===
 
-Changes :
+anchor:_test_1_b[]
+anchor:command-line-test1b[]
+anchor:_test_1_c[]
+anchor:command-line-test1c[]
+anchor:_test_1_d[]
+anchor:command-line-test1d[]
+Use +opus-test1a+, +opus-test1b+, +opus-test1c+ and +opus-test1d+ for the mesh comparison.
+All use continuous P1 temperature, first-order backward differentiation (BDF1) and Galerkin least-squares stabilization (GLS) cite:hughes1989[].
+Run 1d also enables +ts.save+ with +ts.save.freq=50+ for recovery. This setting leaves the 1 s export interval unchanged. The downloadable archive omits restart checkpoints.
+With 1,602 triangles in test 1b, no vertex on IC2 exceeds 340 K.
+With 7,994 triangles in 1a the peak does exceed the threshold.
+Using just the coarser of these two meshes would change the conclusion.
 
-// highlight ini better
-.test1f.cfg
-[source,cfg]
-----
-[heat.bdf]
-order=2
-----
+Test 1c uses 46,836 triangles at 0.2 mm. Test 1d uses 180,652 at 0.1 mm.
+Halving the nominal spacing between these runs increases the final mean by 0.135 K and the vertex peak by 0.138 K.
+The first crossing moves from 578 to 565 s. That is a 13 s shift even on these two finer meshes.
+The crossing is more sensitive to mesh size than the final mean. Use these differences as a sensitivity check.
 
-[[command-line-test1f]]
-[source,mpirun]
-----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1f.cfg
-----
+anchor:_test_1_e[]
+anchor:command-line-test1e[]
+anchor:_test_1_f[]
+anchor:command-line-test1f[]
+Test 1e changes only the temperature space to P2.
+Its mean at 1,500 s is 338.556 K, 1.378 K higher than in 1a.
+For that run, use the native quadrature in +Statistics_IC2_mean+ and the native flux integrals.
+The EnSight export retains vertex temperatures on linear triangles. Reintegrating this display field discards the quadratic variation along the edges.
+In test 1e this changes the final chip average by −0.00769 K and the reconstructed peak power defect reaches 1.15 W/m.
+The native defect stays below 0.000068 W/m. A vertex peak may miss the P2 maximum.
+Test 1f changes only the time scheme to BDF2. The initial temperature fills the BDF history at startup.
+At 3 s its chip mean differs from 1a by 0.190 K. At 1,500 s the difference is 0.00041 K.
+A common 1 s step tests scheme sensitivity. A temporal convergence study would need several step sizes.
 
-You can download files from here :
-link:{uri-data}/opus/test1f.cfg[test1f.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_normal.cfg].
+anchor:_test_3[]
+anchor:command-line-test3[]
+anchor:_test_4[]
+anchor:command-line-test4[]
+Test 3 reduces the nominal flow from 0.007 to 0.001 m²/s.
+The IC2 vertex peak first exceeds 340 K at 180 s. Its mean crosses that threshold 13 s later.
+Test 4 turns GLS off at that lower flow.
+The final IC2 mean changes from 394.096 to 394.143 K, a difference of 0.047 K.
+This comparison holds at one spacing.
+At the nominal spacing stem:[h=0.5] mm, the air cell Péclet number stem:[C_{\rm air} u_{\max} h/(2k_{\rm air})] falls from 48.1 to 6.88 when the flow drops.
+These estimates use the limiting centreline velocity. The local velocity and the actual element diameters vary across the mesh.
+At high flow test 1a reaches a minimum of 298.98 K beside the lower chip at 296 s even though the inlet and initial state are at 300 K.
+This undershoot is a numerical artefact. The lowest saved temperatures are 299.986 K in 1c and 300 K in 1d.
 
+anchor:_test_1_g[]
+anchor:command-line-test1g[]
+Test 1g sets +ts.steady=true+ and replaces both ramps by one.
+Its upper chip mean is 337.232 K, 0.054 K above test 1a at 1,500 s.
+The steady heat input and the final transient input agree, but heat still accumulates in the transient solution.
+The {original}/pages/opus/index.adoc[earlier comparison] quotes 322.483 K on IC2 and 310.436 K at the outlet for the other code.
+The transient CSV has no steady-state column.
 
-==== Test 1-g
+== Account for the 80 W/m
 
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| Flow rate               | stem:[7 \cdot 10^{-3}]
-| Characteristic length   | stem:[5 \cdot 10^{-4}]
-| Triangle family         | P1
-| *Temporal scheme*       | Stationary problem
-| Stabilisation           | GLS
-|==================================================================================
+Measure stored energy per metre relative to 300 K and take the normal pointing out of the domain.
 
-[width="70%",cols="<3,>1"]
-|=======
-|IC2    reference results of test 1g | 322.483 °K
-|Output reference results of test 1g | 310.436 °K
-|IC2    example   results of test 1g | 338.382 °K
-|Output example   results of test 1g | 312.522 °K
-|=======
+[stem]
+++++
+\begin{aligned}
+E &= \int_\Omega C(T-300)\,dA,\\
+P_a &= C_{\rm air}\int_{\rm out} u_y(T-300)\,dx,\\
+P_i &= \int_{\rm in} -k\nabla T\cdot\mathbf n\,dx.
+\end{aligned}
+++++
 
-The _.json_ file also differs in this case :
+The defect is stem:[\delta_t E+P_a+P_i-P_q], with stem:[P_q] the integrated chip source.
+Positive thermal loss points outward. At the bottom the outward conductive flux is stem:[k\,\partial_y T].
+If you use the xref:manual.adoc#heat-direction[inward-positive convention] instead, change its sign.
+Use the same BDF difference as the solver, or zero storage for test 1g.
 
-// highlight javascript better
-.eads_stationary.json
-[source,json5]
-----
-{
-    "BoundaryConditions" : {
-        "temperature" : {
-            "VolumicForces" : {
-                "IC1"                 : { "expr" : "1e6" },
-                "IC2"                 : { "expr" : "1e6" } // "1e6*(1-exp(-t)):t"
-            }
-        }
-    }
-}
-----
+[cols="1,2,2,2,2",options="header"]
+|===
+|Run |Storage |Air out |Inlet loss |Defect
+|1a |0.29662 |79.60392 |0.09919 |−0.00027
+|3 |4.24481 |75.49820 |0.25732 |+0.00033
+|1g |0 |79.89999 |0.09973 |−0.00028
+|===
 
-// highlight ini better
-.test1g.cfg
-[source,cfg]
-----
-# [ts]
-# time-step=1
-# time-final=1500
-----
+All rates are in W/m at 1,500 s or at steady state.
+The xref:attachment$opus/balance.csv[heat budgets] give more digits and the first recorded IC2 crossings of 340 K for the vertex peak, quadrature maximum and mean. A blank time denotes either a steady run or a threshold that was never exceeded.
+In test 3 storage still takes up 5.3% of the input.
+Using the unweighted line mean in the enthalpy term of test 1a would give about 96 W/m, more than the entire heat input.
 
-You can download files from here :
-link:{uri-data}/opus/test1g.cfg[test1g.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_stationary.cfg].
+For an independent check, run +checks/replay_opus.py+ as described in each archive.
+It integrates each material separately, checks shared temperatures on both sides of each contact and reconstructs the inlet flux from the adjacent gradients.
+On an outlet edge the parabola times a linear trace is cubic, so two Gauss points integrate it exactly.
+For test 1a the exported single-precision temperatures recover the native IC2 means within 0.000003 K at all 1,501 times.
+The peak absolute power defect from these fields is below 0.00082 W/m.
 
-[[command-line-test1g]]
-[source,mpirun]
-----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test1g.cfg
-----
+=== How much energy enters during startup?
 
-==== Test 3
+Integrating the two heat sources analytically gives stem:[80(t-1+e^{-t})] J/m.
+At 1,500 s this is 119,920 J/m to the nearest joule.
+Trapezoidal integration of the source samples one second apart falls short by 6.56 J/m.
+For test 1a the final stored energy plus the trapezoidal integral of the two losses falls short by 6.65 J/m.
+This second calculation uses continuous time quadrature on discrete samples. The stepwise defect above uses the solver's BDF difference. Their small values do not settle the mesh sensitivity of the peak temperature.
 
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| *Flow rate*             | stem:[1 \cdot 10^{-3}]
-| Characteristic length   | stem:[5 \cdot 10^{-4}]
-| Triangle family         | P1
-| Temporal scheme         | BDF 1, stem:[\Delta t = 1s]
-| Stabilisation           | GLS
-|==================================================================================
+== Download the runs
 
-:test-name: test 3
-:test-key: test3
-[plotly,{url-plotly-data},subs=+attributes]
-....
-include::example$opus/plotly-test-definition.js[]
-....
+Each EnSight ZIP includes the original inputs, measurements and scripts for replay.
+The recipe records the solver, command and file checksums.
 
-Changes :
+[cols="1,3",options="header"]
+|===
+|Run |Feel++ 0.112.0 downloads
+|Test 1a |{files}/6b2ab456d7da8d8e283a140a/download[EnSight ZIP (21.4 MiB)] · {files}/6b2ab44dd7da8d8e283a1402/download[Recipe] · {files}/6b2ab44bd7da8d8e283a13ff/download[Viewer ZIP] · {files}/6b2ab44ed7da8d8e283a1405/download[PNG]
+|Test 1b |{files}/6b2ab464d7da8d8e283a1426/download[EnSight ZIP (5.9 MiB)] · {files}/6b2ab45fd7da8d8e283a141f/download[Recipe] · {files}/6b2ab45dd7da8d8e283a141a/download[Viewer ZIP] · {files}/6b2ab460d7da8d8e283a1423/download[PNG]
+|Test 1c |{files}/6b2ab488d7da8d8e283a1437/download[EnSight ZIP (108.1 MiB)] · {files}/6b2ab46dd7da8d8e283a1431/download[Recipe] · {files}/6b2ab46bd7da8d8e283a142e/download[Viewer ZIP] · {files}/6b2ab46ed7da8d8e283a1434/download[PNG]
+|Test 1d |{files}/6b2ab4ecd7da8d8e283a1446/download[EnSight ZIP (397.1 MiB)] · {files}/6b2ab49bd7da8d8e283a1440/download[Recipe] · {files}/6b2ab499d7da8d8e283a143d/download[Viewer ZIP] · {files}/6b2ab49cd7da8d8e283a1443/download[PNG]
+|Test 1e |{files}/6b2ab528d7da8d8e283a1455/download[EnSight ZIP (21.1 MiB)] · {files}/6b2ab521d7da8d8e283a144f/download[Recipe] · {files}/6b2ab520d7da8d8e283a144c/download[Viewer ZIP] · {files}/6b2ab522d7da8d8e283a1452/download[PNG]
+|Test 1f |{files}/6b2ab536d7da8d8e283a1464/download[EnSight ZIP (21.4 MiB)] · {files}/6b2ab52fd7da8d8e283a145e/download[Recipe] · {files}/6b2ab52ed7da8d8e283a145b/download[Viewer ZIP] · {files}/6b2ab531d7da8d8e283a1461/download[PNG]
+|Test 1g |{files}/6b2ab53fd7da8d8e283a1473/download[EnSight ZIP (126 KiB)] · {files}/6b2ab53cd7da8d8e283a146a/download[Recipe] · {files}/6b2ab53ed7da8d8e283a1470/download[VTK.js] · {files}/6b2ab53dd7da8d8e283a146d/download[PNG]
+|Test 3 |{files}/6b2ab54ad7da8d8e283a1482/download[EnSight ZIP (22.0 MiB)] · {files}/6b2ab543d7da8d8e283a147c/download[Recipe] · {files}/6b2ab542d7da8d8e283a1479/download[Viewer ZIP] · {files}/6b2ab544d7da8d8e283a147f/download[PNG]
+|Test 4 |{files}/6b2ab558d7da8d8e283a1491/download[EnSight ZIP (22.0 MiB)] · {files}/6b2ab552d7da8d8e283a148b/download[Recipe] · {files}/6b2ab551d7da8d8e283a1488/download[Viewer ZIP] · {files}/6b2ab553d7da8d8e283a148e/download[PNG]
+|===
 
-// highlight ini better
-.test3.cfg
-[source,cfg]
-----
-[heat]
-velocity-convection={0,(2e-3+2e-3<x)*(x<2e-3+4e-3)*1e-3*(3/2/(4e-3-2e-3))*(1-((x-(4e-3+2e-3)/2-2e-3)/((4e-3-2e-3)/2))^2)*(1-exp(-t/3))}:x:t
-----
+xref:index.adoc[Return to the Heat Transfer gallery]
 
-You can download files from here :
-link:{uri-data}/opus/test3.cfg[test3.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_normal.cfg].
+== References
 
-[[command-line-test3]]
-[source,mpirun]
-----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test3.cfg
-----
-
-
-
-==== Test 4
-
-[width="50%",cols="<2,>3"]
-|==================================================================================
-| *Flow rate*             | stem:[1 \cdot 10^{-3}]
-| Characteristic length   | stem:[5 \cdot 10^{-4}]
-| Triangle family         | P1
-| Temporal scheme         | BDF 1, stem:[\Delta t = 1s]
-| *Stabilisation*         | None
-|==================================================================================
-
-:test-name: test 4
-:test-key: test4
-[plotly,{url-plotly-data},subs=+attributes]
-....
-include::example$opus/plotly-test-definition.js[]
-....
-
-Changes :
-
-// highlight ini better
-.test4.cfg
-[source,cfg]
-----
-[heat]
-velocity-convection={0,(2e-3+2e-3<x)*(x<2e-3+4e-3)*1e-3*(3/2/(4e-3-2e-3))*(1-((x-(4e-3+2e-3)/2-2e-3)/((4e-3-2e-3)/2))^2)*(1-exp(-t/3))}:x:t
-stabilization-gls=0
-----
-
-You can download files from here :
-link:{uri-data}/opus/test4.cfg[test4.cfg] and
-link:{uri-data}/opus/eads_normal.cfg[eads_normal.cfg].
-
-[[command-line-test4]]
-[source,mpirun]
-----
-feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/opus}" --case.config-file test4.cfg
-----
-
-
+references::[]
