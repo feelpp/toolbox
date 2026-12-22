@@ -1,345 +1,205 @@
-= Heat Transfer Theory
+= Heat transport and wall fluxes
 :stem: latexmath
-:page-pseudocode: ["radiative"]
 :tags: manual, reference
 :page-cards-order: 1
 :page-card-title: Theory
 :page-card-label: Reference
-:description: Heat transport, boundary fluxes and variational formulations
+:description: Balance thermal storage, advection, conduction and wall exchange. Compare the gradient and Robin heat rates.
+:impl: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/heat
 
-ifeval::["{docname}" == "theory"]
 xref:index.adoc[Heat Transfer gallery] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
-endif::[]
 
-The xref:manual.adoc#release-case[thermo2d example] uses the transient convection–diffusion equation below.
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatassembly.hpp[weak form] adds a prescribed `flux` value stem:[g] to the right-hand side.
-With the outward normal stem:[\boldsymbol n], this gives stem:[k\nabla T\cdot\boldsymbol n=g].
-Positive stem:[g] supplies heat to the domain. The outward conductive flux is stem:[-g].
-For convective exchange, the outward flux is stem:[h(T-T_{\rm ext})].
+[.lead]
+Can a wall lose heat while a nearby probe is still warming?
+Temperature measures the local state. The rate of heat loss depends on the temperature gradient at the wall.
+In xref:thermo2d/index.adoc[Thermo2D], the loss peaks at 0.65 s. The temperature at A keeps rising until the final sample at 9.975 s.
 
-.Prerequisites
-
-* [x] you are familiar with heat transfer and have read the xref:introduction.adoc[introduction].
-* [x] you have read the xref:units.adoc[notations, units] and xref:glossary.adoc[glossary].
+.The square and the strip share a material interface. Green arrows locate the prescribed flow.
+image::theory-plate.svg[The probe lies in a horizontal band above the circular hole. The right edge of the strip exchanges heat with the surroundings.,link=self]
 
 == Equations
 
-[stem]
-.heat equation
-++++
-\rho C_p \frac{\partial T}{\partial t} - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega
-++++
-
-which is completed with boundary conditions and initial value
+Let stem:[T(\mathbf x,t)] be temperature in kelvin at position stem:[\mathbf x] in metres and time stem:[t] in seconds.
+In each material of the domain stem:[\Omega], let stem:[\rho] be density (kg/m³), stem:[C_p] specific heat (J/(kg K)) and stem:[\mathbf K] thermal conductivity (W/(m K)).
+The source stem:[Q] supplies power per volume (W/m³). The conductive heat flux stem:[\mathbf q] has units W/m².
 
 [stem]
 ++++
-\text{at } t=0, \quad T(x,0) = T_0(x)
+\begin{aligned}
+\mathbf q &= -\mathbf K\nabla T,\\
+\rho C_p(\partial_t T+\mathbf u\cdot\nabla T)
+     +\nabla\cdot\mathbf q &= Q.
+\end{aligned}
 ++++
+
+Isotropic conduction uses stem:[\mathbf K=k\mathbf I]. A positive definite tensor can turn the flux away from the direction of steepest descent.
+For positive heat capacity and uniformly positive conductivity, the transient diffusion problem is parabolic. Supply an initial field stem:[T(\mathbf x,0)=T_0(\mathbf x)].
 
 === Convective heat transfer
 
-[stem]
-.convective heat equation
-++++
-\rho C_p \left( \frac{\partial T}{\partial t} + \boldsymbol{u} \cdot \nabla T \right) - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega
-++++
+The velocity stem:[\mathbf u] (m/s) carries heat through the volume.
+The xref:manual.adoc#_convective_heat_transfer[Heat input] can prescribe it. Use xref:heatfluid:theory.adoc[Heat & Fluid] to solve for it.
+A wall film coefficient describes a different process. It relates the wall flux to a temperature difference without resolving the exterior fluid.
 
 === Steady case
 
-[stem]
-.steady heat equation
-++++
- - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega
-++++
+Omit the time derivative in steady operation. In a stationary, source-free wall of thickness stem:[L] with constant stem:[k], the profile is linear.
+With stem:[T_L] on the left and stem:[T_s] on the right, the flux in the positive stem:[x] direction is stem:[k(T_L-T_s)/L].
 
-[stem]
-.steady convective heat equation
-++++
-\rho C_p  \boldsymbol{u} \cdot \nabla T - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega
-++++
+.Analytical check for a plane wall with fixed end temperatures
+image::theory-conduction.svg[Temperature falls from 360 to 340 K over 0.2 m and heat flows towards the cooler face.,link=self]
+
+At stem:[k=2] W/(m K) this gives 200 W/m². A uniform wall area of 0.5 m² would carry 100 W.
+The xref:modeling.adoc#heat[wall balance] uses this slab to show how convection and radiation change the outer temperature.
 
 === Multi-materials
 
-Given a domain stem:[\Omega \subset \mathbb{R}^d, d=1,2,3], stem:[\Omega] is partitioned into stem:[N_r] regions stem:[\Omega_i,i=1,\ldots,N_r] corresponding to different materials (solid or fluid). We consider stem:[\rho_i], stem:[C_{p,i}] and stem:[k_i] the material properties defined in each regions stem:[\Omega_i]. We define also  stem:[\boldsymbol{n}_i] the outward unit normal vector associated to the boundary stem:[\partial \Omega_i].
+Let stem:[\Gamma_{ij}=\partial\Omega_i\cap\partial\Omega_j] be a perfect thermal contact, with outward material normals stem:[\mathbf n_i=-\mathbf n_j].
+In the absence of an interface source or contact resistance,
 
 [stem]
 ++++
-\begin{eqnarray}
-\rho_i C_{p,i} \frac{\partial T}{\partial t} - \nabla \cdot \left( k_i \nabla T \right) &=& Q, \quad &\text{ in }& \Omega_i,i=1,\ldots,N_r \\
-T_{|_{\Omega_i}} &=& T_{|_{\Omega_j}}, \quad &\text{ on }& \partial \Omega_i \cap \Omega_j = \Gamma_{ ij}, \forall i \neq j \\
--k_i \nabla T  \cdot \boldsymbol{n}_i &=& k_j \nabla T \cdot \boldsymbol{n}_j, \quad &\text{ on }& \partial \Omega_i \cap \Omega_j = \Gamma_{ ij}, \forall i \neq j \\
-\end{eqnarray}
+T_i=T_j,\qquad
+\mathbf q_i\cdot\mathbf n_i+\mathbf q_j\cdot\mathbf n_j=0.
 ++++
 
-We assume the operator stem:[\mathcal{L}] tel que stem:[\mathcal{L} T = \rho_i C_{p,i} \frac{\partial T}{\partial t} - \nabla \cdot \left( k_i \nabla T \right)] is elliptical.
+In steady one-dimensional conduction this gives stem:[k_i\partial_x T_i=k_j\partial_x T_j]. A lower conductivity produces a steeper slope at the same flux.
+In Thermo2D the initial value on the interface does not constrain its temperature at later times.
 
-We multiply stem:[\mathcal{L} u = Q] by a function test stem:[v \in \mathbf{V}] and integrates by part on stem:[\Omega_i]. Which give:
+[[heat-boundaries]]
+== Which way does heat flow?
+
+[IMPORTANT]
+====
+*Positive heat flux heats the body.* This guide takes inward flux as positive.
+Keep the geometric unit normal stem:[\mathbf n] pointing out of the domain. Fourier's law gives
 
 [stem]
 ++++
-\rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v - \int_{\Omega_i} \nabla \cdot \left[ k_i \nabla T \right] v = \int_{\Omega_i} Qv, \quad \forall v \in H^1_0(\Omega) \quad for i = 1, \cdots , N_r
+\begin{aligned}
+q_\mathrm{in} &=-\mathbf n\cdot\mathbf q
+ =\mathbf n\cdot\mathbf K\nabla T,\\
+q_\mathrm{out} &=-q_\mathrm{in}.
+\end{aligned}
 ++++
 
-By the formula of Green, we get
+The Heat input `flux` follows this convention, as does the https://doc.comsol.com/6.3/doc/com.comsol.help.comsol/comsol_ref_heattransfer.30.30.html[general inward heat flux in COMSOL].
+Select xref:manual.adoc#heat-direction[`direction="inward"`] for matching measurements. Without this setting Feel++ 0.112 reports the outward rate.
+====
+
+In the plane wall, stem:[\mathbf q] points to the right everywhere. The outward normals point in opposite directions.
+Heat enters on the hot face (+200 W/m²) and leaves on the cool face (−200 W/m²).
+To prescribe the hot-side input, set `flux` to +200 W/m² and keep the cold-side temperature fixed.
+
+.Inward flux on the two faces of a wall. The arrows marked “Normal” point out of the wall.
+image::theory-normals.svg[Heat flows to the right. Inward flux is positive on the left and negative on the right.,link=self]
+
+[cols="2,2,3",options="header"]
+|===
+|Boundary |Law |Physical meaning
+|Prescribed temperature stem:[\Gamma_D] |stem:[T=T_D] |Compute the heat rate required to maintain that value.
+|Prescribed flux stem:[\Gamma_N] |stem:[q_\mathrm{in}=g] |Positive JSON `flux` supplies heat. Use a negative value to remove it.
+|Insulation |stem:[q_\mathrm{in}=0] |Natural condition on an unassigned face. It stops conduction. A prescribed velocity can still carry energy through that face.
+|Robin wall stem:[\Gamma_R] |stem:[q_\mathrm{in}=h(T_\mathrm{ext}-T)] |The film coefficient stem:[h] is in W/(m² K). A wall hotter than the exterior loses heat.
+|===
+
+For a steady, motionless body with only prescribed flux, the required balance is stem:[\int_\Omega Q+\int_{\partial\Omega}g=0].
+A temperature reference fixes the remaining constant for linear conduction.
+In the transient problem a nonzero net input can increase stored energy.
+
+== Weak form and discretization
+
+Use a continuous temperature with the prescribed trace. For a test function stem:[w\in H^1(\Omega)] vanishing on stem:[\Gamma_D], integrate on each material.
+The boundary term is stem:[\int_{\partial\Omega_i}(\mathbf q_i\cdot\mathbf n_i)w=-\int_{\partial\Omega_i}q_{\mathrm{in},i}w].
+Interior contributions cancel in pairs.
 
 [stem]
 ++++
-\rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i(y) \nabla T \cdot \nabla v- \int_{\partial \Omega} k_i \nabla T \cdot \boldsymbol{n}_i v = \int_{\Omega_i} Qv \quad \forall v \in \mathbf{V}
+\begin{aligned}
+ &\int_\Omega \rho C_p(\partial_t T+\mathbf u\cdot\nabla T)w\\
+ &+\int_\Omega (\mathbf K\nabla T)\cdot\nabla w
+   +\int_{\Gamma_R}hTw\\
+ &=\int_\Omega Qw+\int_{\Gamma_N}gw
+   +\int_{\Gamma_R}hT_\mathrm{ext}w .
+\end{aligned}
 ++++
 
-Additivity of the integral, we have
+The {impl}/heatassembly.hpp#L179-L215[linear load] contains stem:[+g]. The {impl}/heatassembly.hpp#L598-L633[residual] moves it to the left with the opposite sign.
+Compare the xref:electric:theory.adoc#_boundary_conditions[outward electric current convention] before reusing a signed input.
+
+The spatial approximation uses continuous scalar Lagrange elements. Thermo2D uses P1 triangles. Their element gradients can jump across a face.
+When conductivity depends on temperature, the Newton linearization also differentiates the conductivity. For an increment stem:[z], the isotropic diffusion flux term uses
 
 [stem]
 ++++
-\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i \nabla T \cdot \nabla v- \int_{\partial \Omega_i} k_i \nabla T \cdot \boldsymbol{n}_i v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} Qv \right) \forall v \in \mathbf{V}
+\delta(k\nabla T)=k\nabla z+k'(T)z\nabla T .
 ++++
 
-Note that
+=== Time integration and transport
+
+For a fixed heat capacity matrix stem:[M] and spatial residual stem:[R] including loads, the theta method solves
 
 [stem]
 ++++
-\bigcup_{ i=1}^{ N } \partial \Omega_i = \bigcup_{ i,j} \Gamma_{ ij} \cup \partial \Omega
+M\frac{T^{n+1}-T^n}{\Delta t}
++\theta R^{n+1}+(1-\theta)R^n=0 .
 ++++
 
-Use the conditions in the interfaces, we get
+Here stem:[T^n] denotes the coefficient vector at time stem:[t_n].
+Thermo2D uses stem:[\theta=1/2]. Setting stem:[\theta=1] gives backward Euler.
+BDF2 replaces the derivative at constant time step by stem:[(3T^{n+1}-4T^n+T^{n-1})/(2\Delta t)] after startup and evaluates the spatial residual at the new time.
+Choose the scheme and history in the xref:manual.adoc#heat-time[time settings].
+
+For a scalar conductivity, an element Péclet number stem:[\mathrm{Pe}_K=\rho C_p\lVert\mathbf u\rVert h_K/(2k)] compares transport with conduction over a mesh length stem:[h_K].
+At large values, inspect overshoots near steep gradients.
+SUPG weights the strong residual along streamlines. GLS also uses the diffusion part of the test operator.
+Compare with a refined grid and a smaller time step. A smoother solution alone does not establish accuracy.
+
+== Measure the energy balance
+
+For time-independent stem:[\rho C_p], define stored energy relative to a fixed reference temperature stem:[T_*] by stem:[E=\int_\Omega\rho C_p(T-T_*)].
+Integrating the equation gives
 
 [stem]
 ++++
-\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{\partial T}{\partial t} v + \int_{\Omega_i} k_i \nabla T \cdot \nabla v- \int_{\partial \Omega} k_i \nabla T \cdot \boldsymbol{n} v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} Qv \right) \forall v \in \mathbf{V}
+\frac{dE}{dt} + \int_\Omega \rho C_p\mathbf u\cdot\nabla T
+= \int_\Omega Q + \int_{\partial\Omega} q_\mathrm{in} .
 ++++
 
-Using the implicit Euler method for the time term:
+Keep the advective term in this form when the volumetric heat capacity jumps. Converting it to an exterior boundary integral alone requires a divergence-free heat-capacity flux with matching normal traces at interfaces.
+Include the reactions on temperature-controlled faces. Integrals in the 2D plate are rates per metre of depth.
 
-[stem]
-++++
-\frac{\partial T}{\partial t} (t^{ k+1}) \approx \frac{ T (t^{ k+1}) - T(t^k)}{ dt} \quad \forall t^k \in \mathbb{ R^+} \text{ et } k \in \mathbb{N}
-++++
-
-Denoting stem:[T^k = T(t^k)], we write the formula in  stem:[t^{ k+1}], we obtain:
-
-[stem]
-++++
-\sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{ T^{k+1}}{dt} v + \int_{\Omega_i} k_i \nabla T^{k+1} \cdot \nabla v - \int_{\partial \Omega} k_i \nabla T^{k+1} \cdot \boldsymbol{n} v \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \frac{T^{k}}{dt} v + \int_{\Omega_i} Qv \right) \quad \forall v \in \mathbf{V}
-++++
-
-So, the weak wording becomes:
-
-[stem]
-.The weak formulation
-++++
-\text{ On cherche } T \in \mathbf{H} \text{ telle que:}
-
-\\
-a(T^{k+1}, v) = l(v) \quad \forall v \in \mathbf{V}
-
-\\
-\text{ and} \quad
-
-a(T^{k+1}, v) = \sum_{ i=1}^{N_r} \left( \rho C_{p,i} \displaystyle \int_{\Omega_i} \frac{ T^{k+1}}{dt} v + \int_{\Omega_i} k_i \nabla T^{k+1} \cdot \nabla v - \int_{\partial \Omega} k_i \nabla T^{k+1} \cdot \boldsymbol{n} v \right)
-
-\\
-
-l(v) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \frac{T^{k}}{dt} v + \int_{\Omega_i} Qv \right)
-
-++++
-
-So we have stem:[a(u_{k+1},v)] a continuous bilinear form coercive in  stem:[v \in \mathbf{V}] and stem:[l(\phi)] a continuous linear form . We are in a Hilbert space, so we have all the conditions for the application of the Lax-Milgram theorem. So this problem is well posed.
-
-Correct approximation:
-
-We use the Galerkin approximation method:
-
-Let stem:[\{ \mathcal{T}_h \}] a family of meshes of stem:[:\Omega].
-
-Let stem:[\{ \mathcal{K}, P, \sum \}] a finite element of Lagrange of reference of the degree stem:[k \geq 1].
-
-Let stem:[P^k_{c,h}] the conforming approximation space defined by
-
-[stem]
-++++
-P^k_{ c,h} = \{ v \in C^0(\Omega), \forall \mathcal{K} \in \mathcal{T}_h, v|_{\mathcal{K}} \in \mathbb{P}_k(\mathcal{K}) \}
-
-++++
-
-To obtain a conformal approximation in V, we add the boundary conditions
-
-[stem]
-++++
-V_h = P^k_{c,h} \cap V
-
-++++
-
-Discrete problem is written:
-
-[stem]
-.Problème discrète
-++++
-\text{ Find } T_h \in V_h \text{ such that}
-
-\\
-
-a(T_h, v_h) = l(v_h) \quad \forall v_h \in V_h
-
-++++
-
-Let stem:[\{ \varphi_1, \varphi_2, ..., \varphi_N \}] the base of stem:[V_h]. An element stem:[T_h \in V_h] is written as
-
-[stem]
-++++
-T_h = \sum^{N}_{l=1} T_l \varphi_l
-++++
-
-Using stem:[v] as a basic function of stem:[V_h], our problem becomes
-
-[stem]
-++++
-\sum_{ i=1}^{N_r}  \left( \rho C_{p,i} \displaystyle \int_{\Omega_{i}} \sum_{ l=1}^N T^{k+1}_l \frac{ \varphi_l }{dt} \varphi_j + \int_{\Omega_i} k_i \sum_{ l=1}^N T^{k+1}_l \nabla \varphi_l \cdot \nabla \varphi_j - \int_{\partial \Omega} k_i \sum_{ l=1}^N T^{k+1}_l \nabla \varphi_l \cdot \boldsymbol{n} \varphi_j \right) = \sum_{ i=1}^{N_r} \left( \int_{\Omega_i} \sum_{ l=1}^N T^{k}_l \frac{ \varphi_l }{dt} \varphi_j + \int_{\Omega_i} Q \varphi_j \right)
-
-++++
-
-The variational problem of approximation is then equivalent to a linear system
-
-[stem]
-.Algebraic problem
-++++
-\text{Determine } T_l \text{ satisfying}
-\\
-\sum_{ l=1}^N a(\varphi_l, \varphi_j) T^{k+1}_l = l(\varphi_j) \forall j = 1, \cdots , N
-++++
-
-Introduce
-
-[stem]
-++++
-A = (a(\varphi_i , \varphi_j)), \quad 1 \leq i,j \leq N ,
-
-\\
-
-U^{k+1} = (T_1^{k+1}, T_2^{k+1}, ..., T_N^{k+1}) \in \mathbb{R}^{N},
-
-\\
-
-F = (l(\varphi_1), l(\varphi_2), ..., l(\varphi_N)) \in \mathbb{R}^{N}
-
-++++
-
-We write the system in matrix form
-
-[stem]
-++++
-AU = F
-++++
-
-
-
-=== Variational formulation and discretization of the heat equation with radiative boundary conditions on several surfaces
-
-
-
-Let stem:[\partial\Omega_D] and stem:[\partial \Omega_N] be the portions of the boundary where Dirichlet and Neumann boundary conditions are applied, respectively. Let us write the variational formulation of the heat equation: find stem:[T \in H^1((0,T);H^1(\Omega))] such that, for all stem:[\phi \in H^1_{0,\partial \Omega_D}(\Omega)]
-
-NOTE: The following enclosure formulation is mathematical background. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp[standard Heat boundary parser] registers temperature, flux and convective flux conditions.
+On the Robin edge compare the inward gradient integral with stem:[\int_{\Gamma_R}h(T_\mathrm{ext}-T_h)], where stem:[T_h] denotes the finite element trace.
+For a comparison with the archived losses, reverse the sign of both integrals.
+The xref:manual.adoc#heat-thermo2d[final field] gives two different estimates because the boundary condition is imposed weakly.
+Ern and Vohralík construct equilibrated fluxes for heat-equation error estimation cite:ernVohralik2010[].
+A raw element gradient is a different quantity. Reconstructing the transient flux would require field histories beyond this archive.
 
 [[heat_eq_variational]]
-====
+== Radiation as a separate model
+
+anchor:_variational_formulation_and_discretization_of_the_heat_equation_with_radiative_boundary_conditions_on_several_surfaces[]
+For a grey, diffuse surface facing large isothermal surroundings at stem:[T_r], the additional inward flux is stem:[q_{r,\mathrm{in}}=\varepsilon\sigma_\mathrm{SB}(T_r^4-T^4)].
+Temperatures must be absolute. Emissivity stem:[\varepsilon] is dimensionless and stem:[\sigma_\mathrm{SB}] is the Stefan–Boltzmann constant.
+A radiative boundary contributes stem:[+\int_{\Gamma_r}q_{r,\mathrm{in}} w] on the right.
+
+For mutually visible enclosure surfaces, let stem:[J_i] be radiosity (W/m²), stem:[F_{ij}] the view factor from surface stem:[i] to stem:[j] and stem:[G_i=\sum_j F_{ij}J_j] the irradiation for diffuse, uniform patches in a nonparticipating medium.
+The coupled boundary model is
+
 [stem]
 ++++
-\int_\Omega \rho c_p \partial_t T \phi + \int_\Omega k \nabla T \cdot \nabla \phi + \int_{\partial \Omega_R} k \nabla T \cdot \vec{n} \phi = \int_\Omega S \phi - \int_{\partial \Omega_N} k \nabla T \cdot \vec{n} \phi.
+J_i=\varepsilon_i\sigma_\mathrm{SB} T_i^4+(1-\varepsilon_i)G_i,
+\qquad q_{r,\mathrm{in},i}=G_i-J_i .
 ++++
-====
 
-When the radiative boundary stem:[\partial \Omega_R] is composed of several subsurfaces that can exchange heat through radiation, the associated radiative boundary condition is complex. In fact, each surface receives heat contributions from the other ones, proportionally to the values of the corresponding view factors. From Modest's book <<Radiative_heat_transfer>>, equation (5.28), the radiative heat flux at point stem:[x] of stem:[\partial \Omega_R] is
+anchor:_picards_iteration[]anchor:_newton_non_linear_iteration[]
+A fixed-point iteration can lag the exchange flux. For fixed surroundings and constant emissivity, the derivative of the inward flux is stem:[-4\varepsilon\sigma_\mathrm{SB} T^3]. Moving it to the left of the Newton system changes its sign. An enclosure additionally couples the radiosities.
+The {impl}/heatboundaryconditions.cpp#L97-L148[standard Heat parser] has no dedicated radiation condition. The xref:radiative_cavity/index.adoc[cavity specification] describes a separate model.
 
-====
-[stem]
-++++
-\frac{q(x)}{\epsilon(x)} - \int_{\partial \Omega_R} (\frac{1}{\epsilon(x')}-1)q(x')dF_{x-x'} = E_b(x) -  \int_{\partial \Omega_R} E_b(x') dF_{x-x'}.
-++++
-====
+[[_bibliography]]
+== References
 
-In this equation, stem:[q=\nabla T \cdot \vec{n}, E_b(x)=\sigma T^4], stem:[\epsilon(x)] is the emittance and stem:[dF_{x-x'}] is the view factor between the infinitesimal areas surrounding points stem:[x,x'].
+anchor:Radiative_heat_transfer[]
+For diffuse surface exchange see M. F. Modest, https://doi.org/10.1016/C2010-0-65874-3[_Radiative Heat Transfer_, third edition, 2013].
 
-==== Picard's iteration
-
-Let us now propose a variational formulation for this equation. Let stem:[\psi \in \mathbb{P}^0_{d}(\partial \Omega_R)] be discontinuous, piecewise constant basis functions. Functions stem:[\psi] are elementwise discontinuous; however, one could choose to work, as a first approximation, with stem:[\Psi \in P], where stem:[P] a space of discontinuous, piecewise constant basis functions, where discontinuities are not elementwise, but for example discontinuous in correspondence of different radiating surfaces. In the following, we will use stem:[\psi] to denote test functions and stem:[N_h] to denote the cardinality of the test space. We have
-
-====
-[stem]
-++++
-\begin{multline}
-\int_{\partial \Omega_R} \frac{q(x)}{\epsilon(x)} \psi_j - \int_{\partial \Omega_R}\int_{\partial \Omega_R} (\frac{1}{\epsilon(x')}-1)q(x')dF_{x-x'} \psi_j \\
-= \int_{\partial \Omega_R}  E_b(x) \psi_j-   \int_{\partial \Omega_R} \int_{\partial \Omega_R} E_b(x') dF_{x-x'} \psi_j.
-\end{multline}
-++++
-====
-
-By decomposing stem:[q(x)=\sum_{i=0}^{N_h} q_i \psi_i(x)], the first term of the left-hand side gives rise to a mass matrix stem:[M_{ij} = \int_{\partial \Omega_R} \epsilon_i^{-1} \psi_i\psi_j].
-The non-linearity in stem:[q] is handled iteratively: the second term on the left-hand side is treated explicitly and moved to the right-hand side. It can be decomposed as a function of coefficients stem:[q_i] as stem:[N_{j}(q) = \int_{\partial \Omega_R} \Big( \sum_{A_k} \frac{1}{A_k} \int_{A_k} (\frac{1}{\epsilon_k}-1) q_k F_{ik} \, dA \Big)\psi_j].
-The right-hand side is of the form stem:[D_j(T) = \int_{\partial \Omega_R} ( \sigma T^4 + \sum_{A_k} \frac{1}{A_k} \int_{A_k} T^4_k F_{jk} \, dA) \psi_j].
-
-Due to the presence of the fourth power of the temperature and the non-linearity of the equation with respect to temperature and heat flux, two nested iterative loops are proposed. In the following algorithm, stem:[n] denotes time indices, stem:[k] denotes the indices of the temperature loop and stem:[l] denotes the indices of the flux loop.
-
-.Double iterative loop
-[.pseudocode]
-....
-\begin{algorithm}
-    \caption{Solution of the heat equation with radiative BC on the timestep $\Delta t$.}
-    \begin{algorithmic}
-    \STATE $T^{n}=T^{n,0}$, $q^{n}=q^{n,0,0}$
-    \STATE $T^{n+1,0} = Heat_{\Delta t}(T^n,q^{n})$;
-    \STATE $q^{n+1,0,0} = q^{n}$
-    \WHILE{$||T^{n+1,k+1} -T^{n+1,k}||/||T^{n+1,0}|| > \tau_T$}
-        \STATE $T^{n+1,k} \leftarrow T^{n+1,k+1}$
-        \STATE $q^{n+1,k,0} = M_{ij}^{-1} (D_j(T^{n+1,k})-N_{ij}(q^{n+1,k+1,0}))$
-        \WHILE{$||q^{n+1,k,l} -q^{n+1,k,l-1}||/||q^{n+1,k,0}|| > \tau_q$}
-            \STATE $q^{n+1,k,l-1} \leftarrow q^{n+1,k,l}$
-            \STATE $q^{n+1,k,l} = M_{ij}^{-1} (D_j(T^{n+1,k})-N_{j}(q^{n+1,k,l-1}))$
-        \ENDWHILE
-        \STATE $q^{n+1,k+1,0} \leftarrow q^{n+1,k,l}$
-        \STATE $T^{n+1,k+1} = Heat_{\Delta t}(T^{n+1,k},q^{n+1,k+1,0})$
-    \ENDWHILE
-    \STATE $T^{n+1} \leftarrow T^{n+1,k+1}$
-    \STATE $q^{n+1} \leftarrow q^{n+1,k+1,0}$
-    \end{algorithmic}
-\end{algorithm}
-....
-
-==== Newton non-linear iteration
-
-The previous integral equation can be included in the variational formulation of the PDE as a boundary condition on the heat flux stem:[q(x)=\Big(-k \nabla T \cdot n \Big)(x)]:
-
-====
-[stem]
-++++
-q(x) = \epsilon(x) \Bigg( E_b(x) - \int_{\partial \Omega_R} E_b(x') dF_{x-x'} + \int_{\partial \Omega_R} \Big( \frac{1}{\epsilon(x')}-1\Big)q(x') dF_{x-x'}
-	\Bigg).
-++++
-====
-
-The linearization of the boundary condition generates the following terms to be added to the Jacobian matrix stem:[DF(T)], at iteration stem:[k],
-
-====
-[stem]
-++++
-DF(T_k)\alpha = \int_{\partial \Omega_R} 4\sigma \epsilon T_k^3 \alpha \varphi.
-++++
-====
-
-The following term is added to the residual stem:[F(T)] at iteration stem:[k], where we denoted by stem:[A] and stem:[A'] the areas surrounding points stem:[x] and stem:[x'].
-
-====
-[stem]
-++++
-\begin{multline}
-F(T_k) = \int_A \epsilon(x) \sigma T^4_k \varphi - \int_A \epsilon(x) \Big[\int_{A'} \sigma T^4_k(x') dF_{dA-dA'}\Big] \varphi(x) +\\
-	+ \int_A \epsilon(x) \Big[\int_{A'} \Big( \frac{1}{\epsilon(x')} -1\Big)(-k\nabla T_k \cdot \vec{n})  dF_{dA-dA'} \Big]\varphi(x).
-\end{multline}
-++++
-====
-In practice, the surface of the cavity is divided into smaller surfaces and the view factors stem:[F_{ij}] are often already computed and stored for all pairs  stem:[ij] of (finite) subsurfaces. In that case, the differential stem:[dF_{dA-dA'}] can be substituted by the ratio stem:[F_{ji}/|A_i|]. The meaning of  stem:[dF_{dA-dA'}] is ``the ratio (diffuse energy leaving $dA$ and intercepted by stem:[dA'])/(total energy leaving stem:[dA]) '', and the ratio stem:[F_{ji}/|A_i|] corresponds to the ratio of (energy leaving surface $j$ and intercepted by surface stem:[i])/(total energy leaving surface stem:[j]) divided by the area of the intercepting surface. The idea behind the substitution is that integrals stem:[ \Big(\int_{A'} \sigma T^4_k(x') dF_{dA-dA'}\Big) ] and stem:[\Big(\int_{A'} \Big( \frac{1}{\epsilon(x')} -1\Big)(-k\nabla T_k \cdot \vec{n})  dF_{dA-dA'} \Big)] produce values for all stem:[x\in A], by attributing them a portion of incident radiation which is proportional to the view factor. By dividing stem:[F_{ji}] by stem:[|A_i|] we construct a density for the view factor, constant over the whole receiving surface, to average the incoming radiation. We hence make the approximation that stem:[ dF_{dA-dA'} = \cos(\theta_i)\cos(\theta_j)/(\pi S^2)dA' \approx F_{ji}/|A_i| dA' = F_{ij}/|A_j| dA' ].
-
-== Bibliography
-
-[[Radiative_heat_transfer]]
-Modest, M.F., _Radiative Heat Transfer_, Elsevier Science (2013) https://doi.org/10.1016/C2010-0-65874-3
+references::[]

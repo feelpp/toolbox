@@ -1,0 +1,301 @@
+# SPDX-FileContributor: Christophe Prud'homme <christophe.prudhomme@feelpp.org>
+# SPDX-FileCopyrightText: 2026 University of Strasbourg
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""Draw analytical examples and boundary maps. No solver or network access."""
+
+import argparse
+from io import BytesIO
+from pathlib import Path
+
+import matplotlib as mpl
+import numpy as np
+from matplotlib.figure import Figure
+from matplotlib.patches import Circle, Rectangle, Wedge
+
+MODULES = Path(__file__).resolve().parents[2] / "toolboxes/modules"
+INK, MUTED = "#13354B", "#48657A"
+HOT, COLD, FLOW, RAD = "#C5441A", "#155B9E", "#007962", "#744597"
+STEFAN = 5.670374419e-8
+
+
+def radiation(t):
+    """Net radiation to large surroundings at 300 K, per square metre."""
+    return 0.8 * STEFAN * (t**4 - 300.0**4)
+
+
+def loss(t):
+    return 5 * (t - 300) + radiation(t)
+
+
+def surface_temperature():
+    left, right = 300.0, 360.0
+    for _ in range(50):
+        mid = (left + right) / 2
+        if 10 * (360 - mid) > loss(mid):
+            left = mid
+        else:
+            right = mid
+    return mid
+
+
+def panel(label, heading, note, chart=False):
+    fig = Figure(figsize=(5.5, 3.8))
+    fig.text(0.045, 0.925, label.upper(), color=FLOW, size=10, weight="bold")
+    fig.text(0.045, 0.842, heading, color=INK, size=16, weight="bold")
+    fig.text(0.045, 0.043, note, color=MUTED, size=11)
+    if chart:
+        ax = fig.add_axes((0.145, 0.218, 0.79, 0.52))
+        ax.grid(axis="y", color="#D9E5EB")
+        ax.set_axisbelow(True)
+        ax.tick_params(length=0, pad=5, labelsize=10, colors=MUTED)
+        ax.spines[:].set_visible(False)
+    else:
+        ax = fig.add_axes((0.03, 0.105, 0.94, 0.71), xlim=(0, 10), ylim=(0, 5))
+        ax.set_aspect("equal")
+        ax.set_axis_off()
+    return fig, ax
+
+
+def text(ax, x, y, s, color=INK, align="center", size=12):
+    ax.text(x, y, s, color=color, size=size, ha=align, va="center", weight="normal")
+
+
+def arrow(ax, start, end, color=FLOW, lw=2):
+    ax.annotate(
+        "",
+        xy=end,
+        xytext=start,
+        arrowprops={
+            "arrowstyle": "-|>",
+            "color": color,
+            "lw": lw,
+            "mutation_scale": 14,
+            "shrinkA": 0,
+            "shrinkB": 0,
+        },
+    )
+
+
+def bend():
+    fig, ax = panel(
+        "Electric   /   Boundary map",
+        "Current follows the bend",
+        "Current flows from V1 to V0. Both arcs are insulated.",
+    )
+    x, y = 3.25, 0.64
+    for i in range(45):
+        color = mpl.colormaps["RdBu"](0.26 + 0.48 * i / 44)
+        ax.add_patch(Wedge((x, y), 3.85, 2 * i, 2 * i + 2, width=1.925, fc=color, ec=color, lw=0.65))
+    ax.add_patch(Wedge((x, y), 3.85, 0, 90, width=1.925, fc="none", ec=INK, lw=1.25))
+    for r in (2.24, 2.85, 3.46):
+        t = np.linspace(0.04, 1.52, 70)
+        ax.plot(x + r * np.cos(t), y + r * np.sin(t), color=INK, lw=1.45)
+        arrow(ax, (x + r * 0.095, y + r * 0.995), (x - 0.42, y + r), INK, 1.5)
+    text(ax, 2.52, 3.85, "V0  ·  0 V", COLD, "right")
+    text(ax, 2.52, 3.16, "Outflow", COLD, "right", 11)
+    text(ax, 6.14, 0.19, "V1  ·  0.25 V", HOT)
+    text(ax, 7.42, 0.92, "Inflow", HOT, "left", 11)
+    text(ax, 4.12, 1.39, "1 m")
+    text(ax, 7.11, 3.09, "2 m", INK, "left")
+    return fig
+
+
+def crowding():
+    fig, ax = panel(
+        "Electric   /   Exact profile",
+        "Heating falls faster than current",
+        "Each curve is divided by its own value at the inner arc.",
+        True,
+    )
+    r = np.linspace(1, 2, 101)
+    ax.set(xlim=(1, 2), ylim=(0, 1.05), yticks=[0, 0.25, 0.5, 0.75, 1], xticks=[1, 1.25, 1.5, 1.75, 2])
+    ax.plot(r, 1 / r, color=FLOW, lw=2.5)
+    ax.plot(r, 1 / r**2, "--", color=HOT, lw=2.5)
+    text(ax, 1.66, 0.84, "Current density", FLOW)
+    text(ax, 1.41, 0.18, "Joule heating", HOT)
+    text(ax, 1.5, -0.219, "Radius (m)", MUTED, size=10)
+    return fig
+
+
+def conduction():
+    fig, ax = panel(
+        "Heat   /   Conduction",
+        "A steady drop through a wall",
+        "At 2 W/(m K), a drop of 20 K over 0.2 m gives 200 W/m².",
+    )
+    ax.add_patch(Rectangle((1.7, 0.78), 6.6, 3.65, fc="#F3F6F8", ec="none"))
+    for x, color, label in [(1.7, HOT, "360 K"), (8.3, COLD, "340 K")]:
+        ax.plot([x, x], [0.78, 4.43], color=color, lw=3)
+        text(ax, x, 4.78, label, color)
+    ax.plot([1.7, 8.3], [3.95, 1.5], color=INK, lw=2.3)
+    text(ax, 5.81, 3.58, "Temperature", INK)
+    arrow(ax, (3.15, 1.23), (6.85, 1.23))
+    text(ax, 5, 1.8, "Heat flux", FLOW)
+    text(ax, 5, 0.34, "Wall thickness  ·  0.20 m", MUTED, size=11)
+    return fig
+
+
+def normals():
+    fig, ax = panel(
+        "Heat   /   Sign convention",
+        "Heat entering the wall is positive",
+        "For 0.5 m² on each side, the rates are +100 W and −100 W.",
+    )
+    ax.add_patch(Rectangle((2.7, 0.85), 4.6, 3.35, fc="#F3F6F8", ec="none"))
+    for sign, color, side in [(-1, HOT, "Hot face"), (1, COLD, "Cold face")]:
+        x = 5 + sign * 2.3
+        ax.plot([x, x], [0.85, 4.2], color=color, lw=3)
+        text(ax, x, 4.68, side, color)
+        arrow(ax, (x, 3.18), (x + 1.99 * sign, 3.18), INK)
+        text(ax, x + 1.22 * sign, 3.69, "Normal", size=11)
+        text(ax, x + 1.04 * sign, 0.38, f"{-sign * 200:+d} W/m²".replace("-", "−"), color)
+    arrow(ax, (0.53, 1.65), (9.47, 1.65))
+    text(ax, 5, 2.22, "Heat flow", FLOW)
+    return fig
+
+
+def convection():
+    fig, ax = panel(
+        "Heat   /   Convection",
+        "Cooling at an exposed surface",
+        "With h = 5 W/(m² K), the inward flux is −200 W/m².",
+    )
+    ax.add_patch(Rectangle((0.45, 0.35), 2.4, 4.3, fc="#FCE4D7"))
+    ax.add_patch(Rectangle((2.85, 0.35), 6.7, 4.3, fc="#E5F3FA"))
+    ax.plot([2.85, 2.85], [0.35, 4.65], color=HOT, lw=3)
+    text(ax, 1.63, 2.89, "Wall", HOT)
+    text(ax, 1.63, 2.22, "340 K", HOT)
+    for y in (1.3, 2.5, 3.7):
+        arrow(ax, (2.85, y), (4.72, y))
+    text(ax, 6.13, 2.89, "Fluid", COLD)
+    text(ax, 6.13, 2.22, "300 K", COLD)
+    for x in (7.72, 8.65):
+        arrow(ax, (x, 1.05), (x, 3.94), COLD, 1.6)
+    return fig
+
+
+def emission():
+    flux = radiation(340)
+    fig, ax = panel(
+        "Heat   /   Radiation",
+        "Net exchange across a gap",
+        f"Emissivity 0.8 gives a net inward flux of −{flux:.1f} W/m².",
+    )
+    for x, color in [(1.1, HOT), (8.9, COLD)]:
+        ax.plot([x, x], [0.7, 3.97], lw=4, color=color)
+    text(ax, 0.6, 4.48, "Wall at 340 K", HOT, "left")
+    text(ax, 9.4, 4.48, "Surroundings at 300 K", COLD, "right")
+    for start, end, y, color in [(1.45, 8.54, 3.4, HOT), (8.54, 1.45, 2.25, COLD)]:
+        x = np.linspace(start, end, 181)
+        ax.plot(x, y + 0.17 * np.sin(np.linspace(0, 18 * np.pi, x.size)), lw=1.5, color=color)
+        arrow(ax, (end, y), (end + 0.28 * np.sign(end - start), y), color, 1.25)
+    arrow(ax, (3.35, 1.05), (6.65, 1.05), RAD)
+    text(ax, 5, 0.48, "Net radiation", RAD, size=11)
+    return fig
+
+
+def balance():
+    fig, ax = panel(
+        "Heat   /   Surface balance",
+        "Where heat supply equals loss",
+        "The intersection gives the steady surface temperature.",
+        True,
+    )
+    t = np.linspace(300, 360, 121)
+    tw = surface_temperature()
+    ax.set(xlim=(300, 360), ylim=(0, 720), yticks=[0, 200, 400, 600], xticks=[300, 320, 340, 360])
+    ax.plot(t, 10 * (360 - t), color=HOT, lw=2.5)
+    ax.plot(t, loss(t), color=RAD, lw=2.5, ls="--")
+    ax.plot([tw, tw], [0, loss(tw)], ls=":", lw=1.5, color=INK)
+    ax.plot(tw, loss(tw), "o", ms=8, color=INK)
+    text(ax, 306, 675, "Supply", HOT)
+    text(ax, 347, 675, "Total loss", RAD)
+    text(ax, tw, 478, f"{tw:.1f} K")
+    text(ax, 330, -148, "Wall temperature (K)", MUTED, size=10)
+    ax.set_ylabel("Flux (W/m²)", size=10, color=MUTED)
+    return fig
+
+
+def bridge():
+    fig, ax = panel(
+        "Heat   /   Case 3 targets",
+        "Heat balance at a thermal bridge",
+        "Inward rates are positive. The three targets sum to zero.",
+    )
+    ax.add_patch(Rectangle((4.08, 0.39), 1.84, 4.22, fc="#E5EEF4"))
+    text(ax, 5, 2.5, "Wall", size=11)
+    for y, label, rate in [(3.68, "Alpha", 46.09), (1.35, "Beta", 13.89)]:
+        text(ax, 1.32, y + 0.37, label)
+        text(ax, 1.32, y - 0.34, f"+{rate:.2f} W", HOT)
+        arrow(ax, (2.47, y), (4.38, y), HOT)
+    arrow(ax, (5.62, 2.5), (7.5, 2.5), COLD)
+    text(ax, 8.67, 2.87, "Gamma")
+    text(ax, 8.67, 2.16, "−59.98 W", COLD)
+    return fig
+
+
+def plate():
+    fig, ax = panel(
+        "Heat   /   Thermo2D",
+        "Where to measure heat transfer",
+        "The strip starts at x = 1 m. Probe A is in the moving band.",
+    )
+    ax.set_aspect("equal", adjustable="box")
+    ax.set(xlim=(-2.33, 2.73), ylim=(-1.27, 1.27))
+    for x, width, face in [(-1, 2, "#EEF4F6"), (1, 0.4, "#D2E5EC")]:
+        ax.add_patch(Rectangle((x, -1), width, 2, fc=face, ec=INK))
+    ax.add_patch(Rectangle((-1, 0.5), 2.4, 0.2, fc="#BEEADE"))
+    for x in (-0.88, -0.42, 0.12, 0.66, 1.09):
+        arrow(ax, (x, 0.6), (x + 0.23, 0.6), FLOW, 1.25)
+    ax.plot(-0.6, 0.6, "o", ms=6, color=INK)
+    text(ax, -0.6, 0.34, "A")
+    ax.add_patch(Circle((0, 0), 0.2, fc="white", ec=HOT, lw=2))
+    text(ax, 0, -0.38, "Hole wall", HOT, size=11)
+    text(ax, 0, -0.76, "Omega1", INK)
+    text(ax, 0.2, 1.14, "Insulated", MUTED, size=11)
+    text(ax, 0.2, -1.14, "Insulated", MUTED, size=11)
+    ax.text(1.2, -0.15, "Omega2", rotation=90, ha="center", va="center", size=11)
+    ax.plot([-1, -1], [-1, 1], color=HOT, lw=2.6)
+    ax.plot([1.4, 1.4], [-1, 1], color=COLD, lw=2.6)
+    text(ax, -1.12, 0, "Fixed T", HOT, "right")
+    arrow(ax, (1.4, 0), (1.84, 0), COLD, 1.6)
+    text(ax, 1.94, 0, "Robin", COLD, "left")
+    return fig
+
+
+PANELS = {
+    "electric": (bend, crowding),
+    "heat": (conduction, normals, convection, emission, balance, plate, bridge),
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Compare the SVG files without writing")
+    args = parser.parse_args()
+    with mpl.rc_context(
+        {
+            "svg.fonttype": "none",
+            "svg.hashsalt": "conduction",
+            "font.family": ["DejaVu Sans", "sans-serif"],
+            "font.sans-serif": ["DejaVu Sans", "Arial"],
+            "text.color": INK,
+        }
+    ):
+        for module, plots in PANELS.items():
+            for draw in plots:
+                name = MODULES / module / "images" / f"theory-{draw.__name__}.svg"
+                stream = BytesIO()
+                draw().savefig(stream, format="svg", metadata={"Date": None})
+                data = stream.getvalue().replace(b"'Arial';", b"'Arial', sans-serif;")
+                data = b"\n".join(line.rstrip() for line in data.splitlines()) + b"\n"
+                if args.check:
+                    if data != name.read_bytes():
+                        raise SystemExit(f"Regenerate {name.name}")
+                else:
+                    name.write_bytes(data)
+
+
+if __name__ == "__main__":
+    main()

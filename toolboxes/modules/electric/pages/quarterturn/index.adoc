@@ -18,6 +18,10 @@ The voltage drop is the same along every circular path.
 The path at the inner radius is half as long as the one at the outer radius.
 The exact solution therefore predicts twice the field strength and four times the local Joule heating there.
 
+Yang derives the resistance of a conducting quarter washer in Example 10-5 cite:yangSteadyCurrents[].
+Each circular strip connects the same electrodes. Its length grows with radius, so the current density falls as stem:[1/r].
+The two-dimensional calculation below reports current and power per metre of depth.
+
 == Geometry and model
 
 The {case-src}/2d.geo[geometry] is a quarter annulus in the first quadrant with radii 1 and 2 m.
@@ -154,3 +158,7 @@ The {case-src}/3d.cfg[3D configuration] and {case-src}/3d.json[model] retain the
 The potential should be independent of stem:[z].
 The xref:case-catalog.adoc[example catalogue] lists the volume case separately.
 All measurements above refer to the 2D run.
+
+== References
+
+references::[]

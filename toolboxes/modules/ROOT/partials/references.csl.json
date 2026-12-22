@@ -293,6 +293,34 @@
     "volume": "44"
   },
   {
+    "DOI": "10.1137/090759008",
+    "author": [
+      {
+        "family": "Ern",
+        "given": "Alexandre"
+      },
+      {
+        "family": "Vohralík",
+        "given": "Martin"
+      }
+    ],
+    "container-title": "SIAM Journal on Numerical Analysis",
+    "id": "ernVohralik2010",
+    "issue": "1",
+    "issued": {
+      "date-parts": [
+        [
+          2010,
+          1
+        ]
+      ]
+    },
+    "page": "198-223",
+    "title": "A Posteriori Error Estimation Based on Potential and Flux Reconstruction for the Heat Equation",
+    "type": "article-journal",
+    "volume": "48"
+  },
+  {
     "DOI": "10.1002/fld.953",
     "author": [
       {
@@ -409,6 +437,44 @@
     "title": "Efficient and scalable discretization of the Navier–Stokes equations with LPS modeling",
     "type": "article-journal",
     "volume": "333"
+  },
+  {
+    "URL": "https://www.iso.org/standard/40967.html",
+    "author": [
+      {
+        "family": "International Organization for Standardization"
+      }
+    ],
+    "id": "iso10211_2007",
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "publisher": "ISO",
+    "title": "ISO 10211:2007 — Thermal bridges in building construction — Heat flows and surface temperatures — Detailed calculations",
+    "type": "report"
+  },
+  {
+    "URL": "https://www.iso.org/standard/65710.html",
+    "author": [
+      {
+        "family": "International Organization for Standardization"
+      }
+    ],
+    "id": "iso10211_2017",
+    "issued": {
+      "date-parts": [
+        [
+          2017
+        ]
+      ]
+    },
+    "publisher": "ISO",
+    "title": "ISO 10211:2017 — Thermal bridges in building construction — Heat flows and surface temperatures — Detailed calculations",
+    "type": "report"
   },
   {
     "DOI": "10.1016/j.euromechflu.2025.204313",
@@ -571,6 +637,19 @@
     "publisher": "Springer Berlin Heidelberg",
     "title": "Proposal for Numerical Benchmarking of Fluid-Structure Interaction between an Elastic Object and Laminar Incompressible Flow",
     "type": "chapter"
+  },
+  {
+    "URL": "https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf",
+    "author": [
+      {
+        "family": "Yang",
+        "given": "Shang-Da"
+      }
+    ],
+    "id": "yangSteadyCurrents",
+    "publisher": "National Tsing Hua University",
+    "title": "Lesson 10. Steady Electric Currents",
+    "type": "report"
   },
   {
     "URL": "https://ocw.mit.edu/courses/2-20-marine-hydrodynamics-13-021-spring-2005/resources/lecture16/",

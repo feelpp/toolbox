@@ -1,321 +1,148 @@
-= Electrostatics toolbox
+= Steady electric conduction
+:stem: latexmath
 :tags: manual, reference
 :page-cards-order: 1
 :page-card-title: Theory
 :page-card-label: Reference
-:description: Relate the electric potential to current density and Joule losses.
+:description: Predict the current path, terminal signs and Joule loss in a conductor.
+:impl: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/electric
 
-ifeval::["{docname}" == "theory"]
 xref:index.adoc[Electric gallery] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs]
-endif::[]
 
-This toolbox solves a quasi-static conduction model for the electric potential stem:[V] in conducting materials.
-The starting point is the xref:toolboxes:maxwell:Maxwell.adoc[Maxwell equations].
+[.lead]
+Why does a copper bend heat up most along its inner arc?
+Each circular path sees the same voltage drop. The shorter path has the larger electric field.
+Doubling the radius halves the current density and divides the heating density by four.
 
-For the xref:manual.adoc#release-case[quarter-turn test], solve the steady conduction equation.
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/electric/electricassembly.hpp[weak form] subtracts the prescribed normal current density from the right-hand side.
-Thus positive stem:[g=\mathbf J\cdot\mathbf n] is an outward current density in A/m².
-In the absence of sources, the integral of the normal current over the whole boundary should vanish.
+.Terminal potentials and current paths in the ideal quarter turn
+image::theory-bend.svg[Current enters the horizontal terminal V1 and leaves the vertical terminal V0. The arcs carry no normal current.,link=self]
 
 == Fields and parameters (names and units)
 
-=== Fields
+anchor:_fields[]anchor:_required_material_properties_and_units[]anchor:_parameters_and_boundary_data[]
+Let stem:[\Omega] be the conductor, with position stem:[\mathbf x] in metres and outward unit normal stem:[\mathbf n].
+The xref:quarterturn/index.adoc[quarter-turn study] uses the quarter annulus between radii 1 and 2 m.
 
-[options="header"]
+[cols="1,2,2",options="header"]
 |===
-| Symbol | Physical name | Toolbox field name | SI unit | Role
+|Symbol |Meaning |Example or unit
 
-| stem:[V]
-| electric potential
-| `electric-potential`
-| stem:[V]
-| primary unknown
-
-| stem:[\mathbf{E}]
-| electric field
-| `electric-field`
-| stem:[V.m^{-1}]
-| derived from stem:[-\nabla V]
-
-| stem:[\mathbf{J}]
-| current density
-| `current-density`
-| stem:[A.m^{-2}]
-| derived from stem:[-\sigma \nabla V]
-
-| stem:[q_J]
-| Joule losses density
-| `joules-losses`
-| stem:[W.m^{-3}]
-| derived from stem:[\sigma \lVert \nabla V \rVert^2]
-
-| stem:[\mathbf{D}]
-| electric displacement
-| not exported
-| stem:[C.m^{-2}]
-| used in transient formulation
-
-| stem:[\rho]
-| electric charge density
-| not exported
-| stem:[C.m^{-3}]
-| used in transient formulation
+|stem:[V] |Electric potential, the scalar unknown |0 V on `V0` and 0.25 V on `V1`
+|stem:[\sigma] |Positive, isotropic conductivity |stem:[4.8\times10^7] S/m in `omega`
+|stem:[\mathbf E=-\nabla V] |Electric field |V/m
+|stem:[\mathbf J=\sigma\mathbf E] |Conventional current density |A/m²
+|stem:[g=\mathbf J\cdot\mathbf n] |Outward normal current density |A/m²
+|stem:[q_J=\mathbf J\cdot\mathbf E] |Joule heating per unit volume |W/m³
 |===
 
-=== Required material properties and units
+[[_quasi_static_electric_model]]
+== Charge conservation
 
-[options="header"]
-|===
-| Property | Symbol | SI unit | Required in steady model | Required in transient model | Possible dependency
-
-| electric conductivity
-| stem:[\sigma]
-| stem:[S.m^{-1}]
-| yes
-| yes
-| may depend on stem:[\mathbf{E}] (e.g. stem:[\sigma=\sigma(\mathbf{E})]), and more generally on model symbols
-
-| electric permittivity
-| stem:[\epsilon]
-| stem:[F.m^{-1}]
-| no
-| yes
-| may depend on stem:[\mathbf{E}] (e.g. stem:[\epsilon=\epsilon(\mathbf{E})]) for nonlinear dielectrics
-|===
-
-NOTE: In the current toolbox implementation, stem:[\sigma] is available as material property while stem:[\epsilon] is not yet assembled in the electric solver.
-
-=== Parameters and boundary data
-
-[options="header"]
-|===
-| Symbol | Name | JSON name/key | SI unit | Comment
-
-| stem:[\sigma]
-| electric conductivity
-| material property `sigma` (`electric-conductivity`)
-| stem:[S.m^{-1}]
-| required in current implementation, can be nonlinear (e.g. stem:[\sigma(\mathbf{E})])
-
-| stem:[\epsilon]
-| electric permittivity
-| planned transient material property
-| stem:[F.m^{-1}]
-| transient target model property, can be nonlinear (e.g. stem:[\epsilon(\mathbf{E})]); not yet assembled in current implementation
-
-| stem:[V_D]
-| imposed potential
-| BC `electric_potential` / `electric_potential_imposed`
-| stem:[V]
-| Dirichlet boundary data
-
-| stem:[g]
-| imposed normal current density
-| BC `surface_charge_density` / `charge_density`
-| stem:[A.m^{-2}]
-| Neumann-type boundary data
-
-| stem:[I]
-| imposed total current
-| integral-current condition
-| stem:[A]
-| currently unavailable in this toolbox
-
-| stem:[t]
-| time
-| model parameter `t`
-| stem:[s]
-| used in transient expressions
-
-| stem:[\mathbf{n}]
-| outward unit normal
-| geometric quantity
-| dimensionless
-| boundary orientation
-|===
-
-== Quasi-static electric model
-
-In quasi-static conditions, the charge conservation equation is
+The direct-current approximation neglects charge storage and induction.
+In the source-free conductor, conservation and Ohm's law give
 
 [stem]
 ++++
-\nabla \cdot \mathbf{J} = 0
+\nabla\cdot\mathbf J=0,\qquad
+-\nabla\cdot(\sigma\nabla V)=0.
 ++++
 
-with Ohm's law
-
-[stem]
-++++
-\mathbf{J} = -\sigma \nabla V
-++++
-
-which gives the strong form solved in this toolbox:
-
-[stem]
-++++
-\nabla \cdot \left( \sigma \nabla V \right) = 0 \quad \text{in } \Omega.
-++++
-
-The unknown is the scalar potential stem:[V]. The electric field and current density are then recovered from stem:[V].
-From a physical viewpoint, this is a conduction model: currents are driven by potential differences and weighted locally by the conductivity.
-
-For multiple materials stem:[\Omega_i], the conductivity stem:[\sigma_i] is piecewise defined.
-The implementation enforces continuity through the conforming finite-element space across interfaces.
-
-NOTE: A volumetric electric source term (Poisson right-hand side) is currently not assembled in this toolbox implementation.
-
-== Derived quantities
-
-After solving for stem:[V], the toolbox computes
-
-[stem]
-++++
-\mathbf{E} = -\nabla V, \qquad
-\mathbf{J} = -\sigma \nabla V, \qquad
-q_J = \sigma \lVert \nabla V \rVert^2.
-++++
-
-where stem:[q_J] is the Joule losses density.
-
-=== Boundary flux and power quantities
-
-For boundary interpretations, it is useful to name explicitly the normal current flux and its integrated value on a surface stem:[\Gamma]:
-
-[stem]
-++++
-j_n = \mathbf{J}\cdot\mathbf{n} \quad [A.m^{-2}], \qquad
-I_\Gamma = \int_\Gamma \mathbf{J}\cdot\mathbf{n}\,d\Gamma \quad [A].
-++++
-
-The electrical power flux density through a boundary is
-
-[stem]
-++++
-p_e = V\,\mathbf{J}\cdot\mathbf{n} \quad [W.m^{-2}]
-++++
-
-and the associated terminal power is stem:[P_\Gamma=\int_\Gamma p_e\,d\Gamma] with unit stem:[W].
-
-
+At a perfect contact between materials, potential is continuous.
+With an outward normal on each material the two normal currents sum to zero.
+The gradient can jump across a conductivity change.
+An air gap can be excluded from this model by insulating its boundary. Assigning zero conductivity to an entire meshed region leaves its interior potentials undetermined.
 
 == Boundary conditions
 
-Boundary conditions encode how the device is electrically connected to its environment.
-In practice, one usually combines potential constraints (to drive current and fix the reference level) with natural/flux conditions on other boundaries.
+anchor:_electric_potential_imposed_dirichlet[]anchor:_ground[]anchor:_surface_charge_density_normal_current_density_neumann[]
+Split the boundary into prescribed potentials stem:[\Gamma_D] and prescribed normal currents stem:[\Gamma_N].
+The xref:manual.adoc#_boundary_conditions[JSON keys] follow these conventions.
 
-=== Electric potential imposed (Dirichlet)
+[cols="1,2,3",options="header"]
+|===
+|Boundary |Law |Interpretation
+|Terminal |stem:[V=V_D] |Prescribe the potential. Ground means stem:[V_D=0]. The current follows from the solution.
+|Current feed |stem:[-\sigma\nabla V\cdot\mathbf n=g] |A positive number removes charge. A feed into the conductor has stem:[g<0].
+|Insulator |stem:[g=0] |The natural condition on an unassigned exterior face. In the bend these are `Rint` and `Rext`.
+|===
 
-On stem:[\Gamma_D]:
+anchor:_integral_current_condition[]
+For a uniform feed of magnitude stem:[I] over an area stem:[A], prescribe stem:[g=-I/A].
+Specifying this density fixes its distribution. Prescribing only a total current on an equipotential electrode would require an additional unknown and constraint.
+With only Neumann data, each isolated component needs zero net current and a potential reference to fix the additive constant.
 
-[stem]
-++++
-V = V_D.
-++++
+== Weak form and finite elements
 
-This is exposed in JSON with `electric_potential` (or alias `electric_potential_imposed`).
-This boundary condition is typically used on terminals where voltage is controlled.
-
-=== Ground
-
-Ground is a specialized Dirichlet condition:
-
-[stem]
-++++
-V = 0 \quad \text{on } \Gamma_g.
-++++
-
-This is exposed with the JSON key `ground`.
-It provides a potential reference and avoids the constant-offset indeterminacy of pure Neumann problems.
-
-=== Surface charge density / normal current density (Neumann)
-
-On stem:[\Gamma_N]:
+Find stem:[V\in H^1(\Omega)] with the prescribed trace.
+Multiply the conservation law by a test function stem:[w\in H^1(\Omega)] that vanishes on stem:[\Gamma_D] and integrate by parts.
 
 [stem]
 ++++
-\mathbf{J} \cdot \mathbf{n} = g
-\quad \Leftrightarrow \quad
--\sigma \nabla V \cdot \mathbf{n} = g.
+\int_\Omega \sigma\nabla V\cdot\nabla w\,d\Omega
+= -\int_{\Gamma_N} g\,w\,dS .
 ++++
 
-This is exposed with `surface_charge_density` (alias `charge_density`).
-It models injected/extracted normal current density on a boundary.
-If no such condition is set on a boundary part, the natural homogeneous condition applies:
+The {impl}/electricassembly.hpp#L50-L87[linear assembly] subtracts this boundary load.
+The density is an electric current per area, despite the word `charge` in the input key.
+In the xref:heat:theory.adoc#heat-boundaries[Heat model] a positive prescribed flux has the opposite orientation.
+
+The driver uses continuous scalar Lagrange elements on straight triangles or tetrahedra.
+For P1, the potential is linear within each element and the electric field is constant there.
+For P2 the field is piecewise linear. Gradients from adjacent elements need not agree on a common face.
+No time step or transport stabilization enters this elliptic solve.
+
+== Derived quantities
+
+For the ideal bend, measure the angle stem:[\theta] from the grounded vertical edge towards the horizontal edge, as in the supplied `atan2(x,y)` expression.
+Write stem:[\alpha=\pi/2], stem:[\Delta V=0.25] V and stem:[C=\Delta V/\alpha].
+Yang's quarter washer in Example 10-5 gives the corresponding resistance construction cite:yangSteadyCurrents[].
 
 [stem]
 ++++
-\mathbf{J}\cdot\mathbf{n}=0.
+\begin{aligned}
+ V &= C\theta, & \lVert\mathbf E\rVert &= C/r,\\
+ \lVert\mathbf J\rVert &= \sigma C/r, & q_J &= \sigma C^2/r^2 .
+\end{aligned}
 ++++
 
-=== Integral current condition
+.Exact radial decay. Both curves use their own value at 1 m as the reference.
+image::theory-crowding.svg[At the outer radius the current density is half and the Joule heating is one quarter of their inner values.,link=self]
 
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/electric/electricboundaryconditions.cpp[boundary parser] provides local data only. The following integral constraint is a modeling alternative.
+=== Boundary flux and power quantities
 
-The integral-current boundary condition
+Integrating along a terminal gives the magnitude of the current per unit depth stem:[I'].
+Integrating the heating density with area element stem:[r\,dr\,d\theta] gives power per unit depth stem:[P'].
+For inner and outer radii stem:[a,b],
 
 [stem]
 ++++
-\int_{\Gamma_I}\mathbf{J}\cdot\mathbf{n}\,d\Gamma = I
+\begin{aligned}
+ I' &= \sigma C \ln(b/a) \simeq 5.29525\ \mathrm{MA/m},\\
+ P' &= \Delta V I' \simeq 1.32381\ \mathrm{MW/m}.
+\end{aligned}
 ++++
 
-is not available in this standard electric toolbox implementation (it is an HDG-oriented feature).
-Conceptually, this condition is useful for terminal-driven models where total current is prescribed instead of pointwise flux.
+For a general conductor, check the signed terminal currents and the work done by the supply separately.
+
+[stem]
+++++
+\int_{\partial\Omega}\mathbf J\cdot\mathbf n\,dS=0,
+\qquad
+\int_\Omega q_J\,d\Omega
+=-\int_{\partial\Omega}V\mathbf J\cdot\mathbf n\,dS .
+++++
+
+Current enters at the high potential, so the minus sign gives positive dissipation.
+For an extrusion of uniform depth multiply both 2D results by that depth in metres.
+The xref:manual.adoc#electric-quarter-turn[recorded calculation] uses a polygonal boundary and raw element gradients. Compare both integrals with the analytic values before estimating convergence from finer meshes.
 
 == Time dependence
 
-For time-dependent electric evolution in conducting media, a transient electro-quasistatic model can be considered.
-Compared with the steady model, it introduces capacitive effects through the displacement field.
+anchor:_initial_condition_transient_case[]anchor:_boundary_condition_interpretation_in_transient_mode[]
+The {impl}/electric.cpp#L452-L464[standalone solve] computes a steady potential. It has no electrical initial condition or capacitive term.
+A sequence of thermal states can change conductivity and hence the electrical solution in a xref:thermoelectric:manual.adoc[coupled Joule heating model].
+The temperature then carries the time history.
 
-Starting from charge conservation:
+== References
 
-[stem]
-++++
-\partial_t \rho + \nabla\cdot\mathbf{J}=0
-++++
-
-with
-
-[stem]
-++++
-\mathbf{E}=-\nabla V,\qquad
-\mathbf{D}=\epsilon\mathbf{E}=-\epsilon\nabla V,\qquad
-\rho=\nabla\cdot\mathbf{D},
-++++
-
-and conductive current
-
-[stem]
-++++
-\mathbf{J}=-\sigma\nabla V,
-++++
-
-the transient electro-quasistatic PDE reads
-
-[stem]
-++++
-\nabla\cdot\left(\sigma\nabla V + \epsilon\,\partial_t\nabla V\right)=0.
-++++
-
-When stem:[\epsilon\to 0], this model reduces to the steady conduction equation.
-
-=== Initial condition (transient case)
-
-A transient solve requires an initial state, for example:
-
-[stem]
-++++
-V(\mathbf{x},0)=V_0(\mathbf{x}).
-++++
-
-=== Boundary-condition interpretation in transient mode
-
-Potential (Dirichlet) conditions keep the same form as in steady mode.
-For Neumann-like boundaries, one must choose whether the imposed normal quantity is:
-
-- conductive current only: stem:[\mathbf{J}\cdot\mathbf{n}]
-- or total current including displacement: stem:[(\mathbf{J}+\partial_t\mathbf{D})\cdot\mathbf{n}]
-
-This choice must be fixed consistently in model equations, weak form, and user-facing boundary-condition semantics.
-
-NOTE: The current electric toolbox implementation remains steady-state only. The transient formulation above is a target model for future implementation.
+references::[]

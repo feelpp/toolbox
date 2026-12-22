@@ -1,293 +1,152 @@
 = Electric Toolbox
+:stem: latexmath
+:electric-src: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/feel/feelmodels/electric
 
 == Models
 
-The electric toolbox solves a steady conduction model for the electric potential:
+The xref:manual.adoc#release-case[quarter-turn input] solves steady charge conservation with a prescribed conductivity.
+Here and below each listing is an excerpt. Edit the existing objects in the packaged files rather than adding a second object with the same key.
 
-[stem]
-++++
-\nabla \cdot \left( \sigma \nabla V \right)=0 \quad \text{in } \Omega.
-++++
+.CFG excerpt from `quarter-turn/2d.cfg`
+[source,ini]
+----
+case.dimension=2
 
-Derived quantities are
+[electric]
+filename=$cfgdir/2d.json
+pc-type=gamg
+ksp-monitor=1
+----
 
-[stem]
-++++
-\mathbf{E}=-\nabla V, \qquad \mathbf{J}=-\sigma\nabla V, \qquad q_J=\sigma|\nabla V|^2.
-++++
-
-This corresponds to a DC-like conduction regime.
-You prescribe material conductivity and boundary electrical constraints, then the toolbox computes the potential field and derived quantities used for analysis or multiphysics coupling.
-
-NOTE: In the current implementation, the volumetric Poisson source term is not assembled.
+`$cfgdir` is the directory containing the CFG.
+The file also contains the older `fe-approximation=P1` setting.
+The xref:electric.adoc[driver] reads `case.discretization`, defaulting to `P1`.
+To change the order, set `case.discretization=P2` before the section header or pass `--case.discretization=P2` on the command line.
+The {electric-src}/electric.cpp#L452-L464[standalone driver] requests a linear system. No volumetric Poisson source is assembled in {electric-src}/electricassembly.hpp#L61-L86[this equation].
 
 == Materials
 
-.Materials properties used by the electric toolbox
+[cols="2,3",options="header"]
 |===
-| Name | Symbol | Shape | Description
-
-| electric-conductivity | sigma | scalar | electrical conductivity
+|JSON path |Meaning in the bend
+|`Meshes.electric.Import.filename` |`$cfgdir/2d.geo` describes the quarter annulus.
+|`Meshes.electric.Import.hsize` |The requested characteristic length is 0.1 in the metre-based geometry.
+|`Materials.omega.sigma` |`"4.8e7"` assigns conductivity in S/m to the surface named `omega`.
 |===
 
-In JSON, the material property can be set with the symbol form used in examples:
-
-[source,json]
-----
-{
-  "Materials": {
-    "omega": {
-      "sigma": "4.8e7"
-    }
-  }
-}
-----
-
-In practical cases, stem:[\sigma] can be uniform per material region or expression-based (for parameter studies and nonlinear constitutive behavior).
+Use an explicit `markers` list if the material name differs from the mesh group.
+For a 3D case the conductor is a volume and its terminals are faces.
 
 == Fields and symbols
 
-.Primary field
-|===
-| Name | Description | Shape
-| electric-potential | electric potential | scalar
-|===
-
-The model also provides symbol expressions such as `electric_P`, `electric_grad_P_0`, `electric_grad_P_1`, `electric_grad_P_2`, and `electric_dn_P`.
+The field name in `Exports` or `Norm` is `electric-potential`.
+In expressions `electric_P` denotes potential, `electric_grad_P_0` and `electric_grad_P_1` its first two derivatives, and `electric_dn_P` the outward normal derivative.
+In 3D the third component is `electric_grad_P_2`.
+Use `-sigma` times the normal derivative for the outward current density, with the conductivity on the adjacent element.
 
 == Boundary Conditions
 
-The boundary-condition setup follows electrical engineering usage:
-voltage-controlled boundaries use Dirichlet constraints, while current-controlled boundaries use Neumann-type conditions.
-Most models also define one reference potential (often `ground`).
+The {electric-src}/electricboundaryconditions.cpp#L82-L123[boundary reader] accepts the following keys inside `BoundaryConditions.electric`.
+An entry name can identify the marker directly. Use `markers` when one named entry applies to a list of faces.
+
+[cols="2,3,2",options="header"]
+|===
+|Key |Object and units |Check
+|`electric_potential` or `electric_potential_imposed` |One object per terminal, with `expr` in volts |Read the trace of the potential
+|`ground` |One object with `markers`. The reader sets zero volts |Fix one reference per isolated component
+|`surface_charge_density` or `charge_density` |Named objects with `expr` in A/m². Positive current leaves the domain |Integrate over the marked terminal
+|No entry |Zero normal current |Inspect the two insulated arcs
+|===
 
 === Electric potential imposed
 
-[stem]
-++++
-V = g \quad \text{on } \Gamma
-++++
-
-JSON keywords: `electric_potential`, `electric_potential_imposed`
-
-.JSON properties
-|===
-| Property | Description | Value type | Optional | Default
-| `markers` | boundary markers where BC is applied | `string`, `array`, `JSON` | yes | BC name
-| `expr` | imposed potential | `string`, `number` | no |
-|===
-
+.The two terminals in `2d.json`
 [source,json]
 ----
 {
   "BoundaryConditions": {
     "electric": {
       "electric_potential": {
-        "V1": {
-          "markers": ["V1"],
-          "expr": "9"
-        }
+        "V0": {"expr": "0"},
+        "V1": {"expr": "0.25"}
       }
     }
   }
 }
 ----
+
+`V0` is the vertical edge. `V1` is the horizontal edge. The curved edges `Rint` and `Rext` need no entry.
 
 === Ground
 
-Ground is a Dirichlet condition with imposed value `0`.
-Use it to set the potential reference and stabilize models that would otherwise be defined up to an additive constant.
-
-JSON keyword: `ground`
-
-.JSON properties
-|===
-| Property | Description | Value type | Optional | Default
-| `markers` | boundary markers where ground is applied | `string`, `array`, `JSON` | no |
-|===
+The following object can replace the potential condition on `V0` inside `BoundaryConditions.electric`.
+Keep the separate `V1` condition. Ground is a single object without a named child.
 
 [source,json]
 ----
-{
-  "BoundaryConditions": {
-    "electric": {
-      "ground": {
-        "markers": ["V0"]
-      }
-    }
-  }
-}
+{"ground": {"markers": ["V0"]}}
 ----
 
 === Surface charge density / normal current density
 
-[stem]
-++++
-\mathbf{J}\cdot\mathbf{n}=g
-\quad \Leftrightarrow \quad
--\sigma \nabla V\cdot\mathbf{n}=g
-++++
-
-JSON keywords: `surface_charge_density`, `charge_density`
-
-.JSON properties
-|===
-| Property | Description | Value type | Optional | Default
-| `markers` | boundary markers where condition is applied | `string`, `array`, `JSON` | yes | BC name
-| `expr` | imposed value `g` | `string`, `number` | no |
-|===
+To drive by current, replace the entire electrical boundary block.
+This illustrative alternative imposes an inward current density of 1000 A/m² on `V1` and keeps the reference at `V0`.
+The result will differ from the voltage-driven archive.
 
 [source,json]
 ----
 {
   "BoundaryConditions": {
     "electric": {
+      "ground": {"markers": ["V0"]},
       "surface_charge_density": {
-        "inlet_flux": {
-          "markers": ["GammaIn"],
-          "expr": "1e5"
-        }
+        "feed": {"markers": ["V1"], "expr": "-1000"}
       }
     }
   }
 }
 ----
 
-A positive `expr` in this condition sends current out of the domain.
-If a boundary has no explicit condition, the natural insulation condition (`J.n = 0`) applies.
-This is useful for external boundaries where no current exchange is intended.
+In 2D the terminal length is 1 m, so the prescribed outward integral is −1000 A/m.
+The other terminal must carry +1000 A/m in the continuous solution.
+See the xref:theory.adoc#_boundary_conditions[weak form and compatibility condition] before replacing a voltage by a flux.
 
 == Post Processing
 
-Post-processing is split into three complementary mechanisms:
-
-- `Exports` for visualization fields (Paraview/Ensight workflows),
-- `Save` for controlled field persistence,
-- `Measures` for scalar/table outputs used in verification and regression checks.
-
-=== Outputs (short JSON block)
+anchor:_outputs_short_json_block[]
+The original `PostProcess.electric` selects the field and the potential separately.
 
 [source,json]
 ----
-{
-  "PostProcess": {
-    "electric": {
-      "Exports": {
-        "fields": ["electric-potential", "electric-field", "current-density", "joules-losses", "pid"]
-      },
-      "Save": {
-        "Fields": {
-          "names": ["electric-potential", "electric-field", "current-density"],
-          "format": "default"
-        }
-      },
-      "Measures": {
-        "Statistics": {
-          "meanVout": {
-            "type": "mean",
-            "field": "electric-potential",
-            "markers": ["V1"]
-          }
-        }
-      }
-    }
-  }
-}
+{"Exports": {"fields": ["electric-potential", "electric-field", "pid"]}}
 ----
 
 === Exports
 
-Fields available in `PostProcess.electric.Exports.fields`:
+[cols="2,3",options="header"]
+|===
+|Field |How to use it
+|`electric-potential` |Read the nodal voltage. Interpolate it along the circular profile at radius 1.5 m.
+|`electric-field` |Use the element vector in V/m. Its magnitude is strictly positive in this example.
+|`current-density` |Optional element vector in A/m². Integrate its normal component on each terminal separately.
+|`joules-losses` |Optional element power density in W/m³. Multiply by each cell area before summing in 2D.
+|===
 
-- `electric-potential`
-- `electric-field`
-- `current-density`
-- `joules-losses`
-- `pid`
-
-Short JSON example:
-
-[source,json]
-----
-{
-  "PostProcess": {
-    "electric": {
-      "Exports": {
-        "fields": ["electric-potential", "electric-field", "current-density", "pid"]
-      }
-    }
-  }
-}
-----
+The {electric-src}/electric.hpp#L170-L201[export expressions] are evaluated by material.
+In ParaView, inspect the association before integrating. Averaging gradients at vertices before squaring changes the inferred Joule power.
 
 === Save
 
-Fields available in `PostProcess.electric.Save.Fields.names`:
-
-- `electric-potential`
-- `electric-field`
-- `electric-conductivity`
-- `current-density`
-- `joules-losses`
-
-Short JSON example:
-
-[source,json]
-----
-{
-  "PostProcess": {
-    "electric": {
-      "Save": {
-        "Fields": {
-          "names": ["electric-potential", "electric-field", "electric-conductivity"],
-          "format": "default"
-        }
-      }
-    }
-  }
-}
-----
+`Exports` provides visualization files. The xref:manual.adoc#electric-quarter-turn[run archive] also contains the inputs and the measure table. Keep those with the field to recover its physical scaling and the run settings.
 
 === Measures
 
-Generic post-processing measures are available:
-
-- `Norm`/`Norms`
-- `Statistic`/`Statistics`
-- `Points`
-
-`Norm` and `Statistics` can be applied to fields or expressions.
-
-Short JSON example:
-
-[source,json]
-----
-{
-  "PostProcess": {
-    "electric": {
-      "Measures": {
-        "Norm": {
-          "errV": {
-            "field": "electric-potential",
-            "type": ["L2-error"],
-            "solution": "v_exact:v_exact"
-          }
-        },
-        "Statistics": {
-          "meanV1": {
-            "type": "mean",
-            "field": "electric-potential",
-            "markers": ["V1"]
-          }
-        }
-      }
-    }
-  }
-}
-----
+`PostProcess.electric.Measures.Norm.error-evaluated` selects `electric-potential`, the types `L2-error` and `H1-error`, and both `solution` and `grad_solution`.
+The exact expression uses `atan2(x,y)` with the angle measured from the vertical.
+`Checkers.Measures` compares the two errors with zero. The full H¹ norm includes the value error as well as the gradient error.
 
 == Solver and runtime notes
 
-- `case.dimension` supports 2 or 3.
-- `case.discretization` selects a compiled potential space. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp[0.112.0 driver] dispatches P1 and P2 in two and three dimensions.
-- The implementation is steady-state (no transient electric solve yet).
+For a mesh study, use the same terminals, conductivity and integration convention for every size.
+Record the actual mesh size, element count, both norms, current mismatch and power error.
+Use three or more grids before fitting a slope. Polygonal approximation of the arcs can affect that slope.

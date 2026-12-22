@@ -1,39 +1,23 @@
-= Electrostatics toolbox
+= Configure steady electric conduction
+:stem: latexmath
 :tags: manual, reference
 :page-cards-order: 2
 :page-card-title: JSON and CFG
 :page-card-label: Reference
-:description: Match materials, boundary conditions and outputs to the Electric model.
-:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/__init__.py
-
-[.lead]
-The Electrostatics toolbox solves a steady charge-conservation conduction model for the electric potential.
-It is often coupled in our applications with the xref:thermoelectric:manual.adoc[Thermoelectric toolbox] to model Joule heating.
+:description: Set conductivity, terminal voltages and normal currents. Check the potential, current balance and Joule power.
+:case-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn
 
 xref:index.adoc[Electric gallery] · xref:theory.adoc[Theory] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs]
+
+[.lead]
+Start with the two-terminal bend. Check the voltage drop in the viewer, then use the current and power integrals to check the solution independently.
 
 [[release-case]]
 == Quarter-turn conductor
 
-Compare potential with the exact solution and see how the current density varies through a bend in the xref:quarterturn/index.adoc[interactive study].
-
-[cols="1,2",options="header",role="striped compact"]
-|===
-|Model |Setting and source
-
-|Current
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.json[JSON model] sets `Materials.omega.sigma` to 4.8 × 10⁷ S/m. The potential is 0 V on `V0` and 0.25 V on `V1` under `BoundaryConditions` → `electric` → `electric_potential`.
-
-|Elements
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/quarter-turn/2d.cfg[CFG file] sets `case.dimension=2` and `filename=$cfgdir/2d.json` in `[electric]`. The driver uses `case.discretization` with default `P1`. Its selector does not read the legacy `fe-approximation` entry.
-
-|Error measures
-|The case requests `L2-error` and `H1-error` for `electric-potential` against `v_expr` and its gradient. Compare these norms on successive meshes.
-|===
-
-See xref:theory.adoc[the governing equations] and xref:electric.adoc[the command reference].
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/main_electric.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the {python-source}[`electric` factory].
+Keep {case-src}/2d.cfg[2d.cfg], {case-src}/2d.json[2d.json] and {case-src}/2d.geo[2d.geo] together.
+The geometry supplies the physical names. The JSON file assigns material and boundary values. The CFG selects the driver settings.
+Use the xref:quarterturn/index.adoc[study] for the full input archive and numerical comparison.
 
 include::ROOT:partial$fpp-run.adoc[]
 
@@ -42,33 +26,48 @@ include::ROOT:partial$fpp-run.adoc[]
 
 [source,bash,role=wrap]
 ----
+fpp run electric quarter-turn --dry-run
 fpp run electric quarter-turn
 ----
 
 The reference job took 7 s with a 4 GiB memory request.
+Open `electric.exports/Export.case` under `./feelppdb/toolboxes/electric/quarter-turn/2d/np_1/` for a default run.
+For the archived run use the files below.
 
-Compare the potential with the magnitude of the electric field.
-The solver evaluates the error norms against the analytical solution and records them in `electric.measures/values.csv`.
+xref:attachment$quarterturn/electric-quarter-turn.json[Explore potential, field and exact profiles,role=study-view]
 
-[cols="3,2,2",options="header",role="striped compact"]
+xref:attachment$quarterturn/electric-quarter-turn.csv[Profiles (CSV)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba11/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba14/download[Run details and checksums (JSON)]
+
+Check `V0` at 0 V and `V1` at 0.25 V. Switch to field magnitude and compare the two radii.
+The xref:theory.adoc#_derived_quantities[quarter washer solution] follows Yang's Example 10-5 cite:yangSteadyCurrents[].
+Use the voltage and conductivity in this case when evaluating it.
+
+[cols="2,2,2",options="header"]
 |===
-|Error norm |Computed |Tolerance
-|L² |0.00005551 |0.01
-|H¹ |0.004885 |1
+|Quantity |Recorded or reconstructed |Comparison
+|L² potential error |0.00005551 |Absolute tolerance 0.01
+|Full H¹ error |0.004885 |Absolute tolerance 1
+|Outward terminal currents |+5.27694 and −5.28006 MA/m |Imbalance of 0.059% of the incoming magnitude
+|Joule loss |1,326,109 W/m |Exact value 1,323,814 W/m
 |===
 
-Both checks pass on the supplied mesh. Estimating a convergence rate requires additional mesh sizes.
+Only the first two rows are solver checks from `electric.measures/values.csv`.
+The xref:quarterturn/index.adoc[study] reconstructs the other rows from the field.
+Compare currents with their signs intact. Use the same physical depth when comparing watts with watts per metre.
 
-https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba17/download[Download the electric quarter-turn scene (.vtkjs),role=vtk-scene]
-
-https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba11/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba14/download[Run details and checksums (JSON)]
-
-Open `electric.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/electric/quarter-turn/2d/np_1/` after a default run.
+To check spatial convergence, make separate copies of the input and halve `Meshes.electric.Import.hsize` from 0.1 to 0.05 and 0.025 m.
+Keep the voltage and polynomial order fixed. Compare the potential errors, the signed current sum and the relative power error on each mesh.
+Record the actual edge lengths on the two arcs. Refinement also changes their polygonal approximation.
+The archived run supplies only the first level.
 
 include::toolbox.adoc[leveloffset=+1]
 
 == See also
 
-- xref:theory.adoc[Theory]
-- xref:examples.adoc[Examples and coverage]
-- xref:electric.adoc[Application manual page (`feelpp_toolbox_electric`)]
+* xref:busbar/index.adoc[Busbar] for a straight current path.
+* xref:thermoelectric:manual.adoc[Thermo-Electric] for temperature feedback.
+* https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/__init__.py[Python factory] for builds with bindings.
+
+== References
+
+references::[]

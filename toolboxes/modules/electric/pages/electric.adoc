@@ -3,10 +3,55 @@
 :page-cards-order: 3
 :page-card-title: Command
 :page-card-label: Reference
-:description: Run feelpp_toolbox_electric and look up its options and examples.
+:description: Run feelpp_toolbox_electric and check the options supported by Feel++ 0.112.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/electric
 
-xref:index.adoc[Electric gallery]
+xref:index.adoc[Electric gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:case-catalog.adoc[All inputs]
 
-NOTE: Use `--case.dimension` for the dimension. The https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/electric/main_electric.cpp#L30-L47[0.112 driver] supports steady conduction with `P1` or `P2`. The P3 option in the imported table is unavailable.
+== Run the packaged example
 
-include::ROOT:partial$command-reference.adoc[]
+anchor:_feelpp_toolbox_electric1[]anchor:_name[]anchor:_synopsis[]
+Use the first command to inspect the launch plan and the second to run the solver.
+
+[source,bash]
+----
+fpp run electric quarter-turn --dry-run
+fpp run electric quarter-turn
+----
+
+anchor:_description[]
+To use the executable directly, change to the directory containing {src}/cases/quarter-turn/2d.cfg[2d.cfg], its JSON model and geometry.
+
+[source,bash]
+----
+feelpp_toolbox_electric --config-file 2d.cfg
+----
+
+== Options
+
+Use `case.dimension` and `case.discretization` at the top of the CFG or pass them on the command line.
+Check for fresh output files. An unmatched choice can return zero without launching a solve in the {src}/main_electric.cpp#L30-L54[0.112 driver].
+
+[cols="2,1,3",options="header"]
+|===
+|Option |Default |Choice
+|`--case.dimension` |3 |2 for a plane problem, 3 for a volume.
+|`--case.discretization` |`P1` |Continuous potential of order 1 or 2. The 0.112 driver dispatches `P1` and `P2` even though its help also lists P3.
+|`--electric.filename` |From CFG |JSON model with terminal voltages, conductivity and post-processing.
+|===
+
+== Examples
+
+To compare the spaces, copy the quarter-turn input directory and keep the original result. In the copy, select a separate output directory and run
+
+[source,bash]
+----
+feelpp_toolbox_electric --config-file 2d.cfg --case.discretization=P2
+----
+
+Check that a new potential field was written. Compare current and power on the same mesh with the xref:theory.adoc#_derived_quantities[analytical solution].
+
+== Further reading
+
+anchor:_resources[]anchor:_see_also[]anchor:_copying[]
+xref:quarterturn/index.adoc[Quarter-turn conductor] · xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] · xref:ROOT:modeling-analysis-using-json-files.adoc[JSON model]
