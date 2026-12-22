@@ -145,6 +145,11 @@ In ParaView, inspect the association before integrating. Averaging gradients at 
 The exact expression uses `atan2(x,y)` with the angle measured from the vertical.
 `Checkers.Measures` compares the two errors with zero. The full H¹ norm includes the value error as well as the gradient error.
 
+The xref:convergence-square/index.adoc[square test] also requests `SemiH1-error` to isolate the field error and `SemiH1` for the potential gradient.
+Use `solution` for the exact potential and `grad_solution` for its gradient. Supplying the electric field here reverses both signs.
+The `quad` and `quad1` settings select quadrature orders for the error integrals.
+For uniform conductivity, multiply the square of the potential seminorm by the conductivity to recover Joule power per unit depth in 2D.
+
 == Solver and runtime notes
 
 For a mesh study, use the same terminals, conductivity and integration convention for every size.

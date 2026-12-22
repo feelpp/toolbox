@@ -256,6 +256,27 @@
     "volume": "52"
   },
   {
+    "URL": "https://jsdokken.com/dolfinx-tutorial/chapter4/convergence.html",
+    "author": [
+      {
+        "family": "Dokken",
+        "given": "Jørgen S."
+      },
+      {
+        "family": "Langtangen",
+        "given": "Hans Petter"
+      },
+      {
+        "family": "Logg",
+        "given": "Anders"
+      }
+    ],
+    "container-title": "The FEniCSx tutorial",
+    "id": "dokkenConvergence",
+    "title": "Error control: Computing convergence rates",
+    "type": "webpage"
+  },
+  {
     "URL": "https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/demos/demo_cahn-hilliard.html",
     "container-title": "DOLFINx 0.10.0.post5 documentation",
     "id": "dolfinxCahnHilliard",

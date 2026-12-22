@@ -1,28 +1,191 @@
 = Convergence on a square
 :tags: benchmark, verification
+:page-parent: index.adoc
+:data-src: https://girder.math.unistra.fr/api/v1/file
 :page-cards-order: 1
 :page-card-title: Convergence on a square
-:page-card-label: Missing inputs
+:page-card-label: Verified study
+:page-illustration: theory-square.svg
 :stem: latexmath
-:description: Test specification for a harmonic potential. The packaged inputs are missing.
+:description: Compare the voltage and field errors of linear and quadratic elements on three triangular meshes.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0
+:inputs: fpp/v0.112.0/electric/square-p1-8
 
-xref:index.adoc[Electric gallery] · xref:case-catalog.adoc[All inputs]
+xref:index.adoc[Electric gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-[[command-line]]
-WARNING: The https://github.com/feelpp/feelpp/tree/v0.112.0/toolboxes/electric/cases[packaged Electric cases] do not include a CFG or mesh for this test.
-For an executable comparison with an exact solution, use the xref:quarterturn/index.adoc[quarter-turn conductor].
+*How much does halving the mesh size reduce the error?*
+The measured voltage error falls by a factor of about four with linear elements and eight with quadratic elements.
+On a square, each element has straight sides and the mesh covers the exact domain.
+The potential varies smoothly, yet neither linear nor quadratic elements can represent it exactly.
+This makes it possible to measure the discretization error separately from the boundary approximation in the xref:quarterturn/index.adoc[quarter turn].
 
-== Model setup
-
-Consider steady conduction on a square with uniform conductivity stem:[\sigma=1].
-Prescribe the exact potential on all four sides.
+image::theory-square.svg[alt="Exact potential contours bend across the unit square. Field arrows point to the left and upwards. The potential ranges from 0.54 V to 2.72 V.",link=self]
 
 == Exact solution
 
+Use a square with side length stem:[L=1] m. Write stem:[x,y] for the coordinates divided by stem:[L].
+The material has uniform conductivity stem:[\sigma=1] S/m.
+Prescribe the following voltage on all four sides, with stem:[V_*=1] V.
+
 [stem]
 ++++
-V(x,y) = e^x \cos(y)
+V=V_*e^x\cos y .
 ++++
 
-The two second derivatives cancel, so the potential solves Laplace's equation.
-To test convergence, compare the numerical potential with this expression in the stem:[L^2] and stem:[H^1] norms on successively finer meshes.
+The two second derivatives cancel, so the exact voltage satisfies Laplace's equation throughout the square.
+In physical coordinates the field is
+
+[stem]
+++++
+\mathbf E=\frac{V_*}{L}e^x
+\begin{pmatrix}-\cos y\\ \sin y\end{pmatrix}.
+++++
+
+The current density stem:[\mathbf J=\sigma\mathbf E] has zero divergence.
+The Joule heating density depends only on stem:[x].
+Its integral over the square gives an independent power check per metre of depth.
+
+[stem]
+++++
+\begin{aligned}
+ P'&=\sigma V_*^2\frac{e^2-1}{2}\\
+   &\simeq 3.19453\ \mathrm{W/m}.
+\end{aligned}
+++++
+
+== Set the boundary data and space
+
+anchor:_model_setup[]The xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] supplies new study inputs for the existing {src}/toolboxes/electric/main_electric.cpp[Electric driver].
+The following files describe the first P1 run.
+
+[cols="2,4",options="header"]
+|===
+|Input |Role
+|xref:ROOT:attachment${inputs}/square.geo[Geometry] |The physical surface `omega` fills the square. The physical line `boundary` groups all four edges.
+|xref:ROOT:attachment${inputs}/square.json[Model] |`Materials.omega.sigma` fixes conductivity. `BoundaryConditions.electric.electric_potential.boundary.expr` sets `exp(x)*cos(y):x:y`.
+|xref:ROOT:attachment${inputs}/square.cfg[Solver] |`case.dimension=2` and `case.discretization=P1` select continuous linear elements. The P2 inputs change the polynomial degree on the same grids.
+|===
+
+Prescribe the trace at boundary degrees of freedom. No current boundary condition or volume source is needed.
+The xref:theory.adoc[weak form] uses test functions vanishing on all four edges.
+The CFG requests GMRES with GAMG preconditioning and a relative tolerance of stem:[10^{-12}].
+
+[[command-line]]
+== Run the refinement study
+
+Use one fresh working directory. Each command selects a separate output directory.
+Append `--dry-run` to preview the solver and paths.
+
+[source,bash]
+----
+fpp run electric square-p1-8
+fpp run electric square-p1-16
+fpp run electric square-p1-32
+fpp run electric square-p2-8
+fpp run electric square-p2-16
+fpp run electric square-p2-32
+----
+
+The final number stem:[N] counts intervals along each edge.
+The transfinite grid splits each square into two triangles. Its maximum element diameter is stem:[h=\sqrt{2}L/N], while the edge spacing in the JSON file is stem:[L/N].
+
+[cols="1,2,2,2",options="header"]
+|===
+|stem:[N] |Triangles |P1 degrees of freedom |P2 degrees of freedom
+|8 |128 |81 |289
+|16 |512 |289 |1,089
+|32 |2,048 |1,089 |4,225
+|===
+
+These counts include the prescribed boundary degrees of freedom.
+The P2 space adds one degree of freedom on every edge.
+
+[[results]]
+== Inspect the six exported fields
+
+xref:attachment$convergence-square/fields.json[Select a mesh and polynomial degree,role=study-view]
+
+These six stationary runs used Feel++ 0.112.0 and Gmsh 4.12.1 on a single MPI rank.
+The horizontal axis follows the line at stem:[y=0.5] from left to right. Select *Export − exact* to see the interpolation error between mesh vertices.
+At a mesh edge the probe uses the first adjacent triangle for the piecewise constant field.
+Use *Linear* for potential and *Log* for the strictly positive field magnitude to compare equal ratios.
+
+For the first run, start under `feelppdb/toolboxes/electric/square-p1-8/np_1/`.
+Open `electric.exports/Export.case` in ParaView.
+Colour by potential, add contours at 1, 1.5 and 2 V, then inspect the element field and Joule losses.
+Along the line from stem:[(0,0.5)] to stem:[(1,0.5)], the exact field magnitude increases by a factor of stem:[e].
+
+=== Why the P2 export gives a different power
+
+At stem:[N=8] the P2 solver gives *3.19453 W/m* from the squared gradient norm.
+Integrating the squared cell field from the same EnSight export gives *3.18899 W/m*.
+The viewer interpolates the voltage linearly between 81 vertices and stores one field vector per triangle.
+The quadratic solver uses 289 voltage degrees of freedom and a varying gradient on each triangle.
+
+For convergence use the row in `electric.measures/values.csv`.
+The {src}/toolboxes/feel/feelmodels/modelcore/modelmeasuresnormevaluation.hpp#L30-L43[solver] evaluates the errors on the finite element function before the visualization export.
+The exported linear geometry alone cannot recover the P2 edge values.
+
+The `PostProcess.electric.Measures.Norm.voltage` block names `electric-potential` and sets `quad` and `quad1` to 8.
+Its `grad_solution` is the potential gradient, which has the opposite sign to the electric field.
+With the prefix `Norm_voltage_`, read the following suffixes.
+
+[cols="2,4",options="header"]
+|===
+|Suffix |Interpretation
+|`L2-error` |Voltage error integrated in the L² norm, in V·m
+|`SemiH1-error` |L² error in the field, in V
+|`H1-error` |Full H¹ error. Its square is the sum of the squares of the two error values above in the model coordinates.
+|`SemiH1` |L² norm of the computed voltage gradient. Square this value and multiply by the conductivity to recover power per unit depth.
+|===
+
+For the H¹ sum the numbers coincide with the dimensionless errors obtained by normalizing lengths by 1 m and potential by 1 V.
+Changing units without changing these scales would alter the relative weight of the two terms.
+
+== Compare the measured orders
+
+image::theory-convergence.svg[alt="Solver L² voltage error against subdivisions per side. The P2 curve falls faster than the P1 curve.",link=self]
+
+All three columns of errors below come from the native solver.
+The xref:attachment$convergence-square/verification.csv[verification table (CSV)] also distinguishes power from the solver (`native_W_m`) and from the exported field (`exported_W_m`).
+The profiles sample the exported fields at 101 points. Each ZIP contains the selected inputs, mesh, EnSight files, solver norms and analysis script.
+
+[cols="1,2,2,2,2",options="header"]
+|===
+|Space, N |Voltage L² |Field L² |Full H¹ |Data
+|P1, 8 |2.0503 × 10⁻³ |1.0280 × 10⁻¹ |1.0282 × 10⁻¹ |xref:attachment$convergence-square/electric-square-p1-8.csv[CSV] · {data-src}/6b2a19712db54981c18bc0c0/download[ZIP] · {data-src}/6b2a19712db54981c18bc0c3/download[Recipe (JSON)]
+|P1, 16 |5.1400 × 10⁻⁴ |5.1436 × 10⁻² |5.1438 × 10⁻² |xref:attachment$convergence-square/electric-square-p1-16.csv[CSV] · {data-src}/6b2a19702db54981c18bc0a2/download[ZIP] · {data-src}/6b2a19702db54981c18bc0a5/download[Recipe (JSON)]
+|P1, 32 |1.2859 × 10⁻⁴ |2.5722 × 10⁻² |2.5723 × 10⁻² |xref:attachment$convergence-square/electric-square-p1-32.csv[CSV] · {data-src}/6b2a19712db54981c18bc0b1/download[ZIP] · {data-src}/6b2a19712db54981c18bc0b4/download[Recipe (JSON)]
+|P2, 8 |4.0473 × 10⁻⁵ |2.3253 × 10⁻³ |2.3257 × 10⁻³ |xref:attachment$convergence-square/electric-square-p2-8.csv[CSV] · {data-src}/6b2a19732db54981c18bc0ed/download[ZIP] · {data-src}/6b2a19732db54981c18bc0f0/download[Recipe (JSON)]
+|P2, 16 |5.0579 × 10⁻⁶ |5.8169 × 10⁻⁴ |5.8171 × 10⁻⁴ |xref:attachment$convergence-square/electric-square-p2-16.csv[CSV] · {data-src}/6b2a19722db54981c18bc0cf/download[ZIP] · {data-src}/6b2a19722db54981c18bc0d2/download[Recipe (JSON)]
+|P2, 32 |6.3219 × 10⁻⁷ |1.4544 × 10⁻⁴ |1.4545 × 10⁻⁴ |xref:attachment$convergence-square/electric-square-p2-32.csv[CSV] · {data-src}/6b2a19722db54981c18bc0de/download[ZIP] · {data-src}/6b2a19722db54981c18bc0e1/download[Recipe (JSON)]
+|===
+
+For either error stem:[E] on consecutive meshes use
+
+[stem]
+++++
+r=\frac{\log(E_{\rm coarse}/E_{\rm fine})}
+{\log(h_{\rm coarse}/h_{\rm fine})}.
+++++
+
+Compute the slope separately on each pair of meshes, following Dokken, Langtangen and Logg cite:dokkenConvergence[].
+For smooth solutions on regular triangulations the expected orders are stem:[p+1] in voltage and stem:[p] in the gradient and full H¹ norm.
+The measured rates below use the unrounded solver columns.
+
+[cols="2,2,2,2",options="header"]
+|===
+|Space, N |Voltage |Field |Full H¹
+|P1, 8 → 16 |1.9960 |0.9990 |0.9992
+|P1, 16 → 32 |1.9990 |0.9997 |0.9998
+|P2, 8 → 16 |3.0004 |1.9991 |1.9993
+|P2, 16 → 32 |3.0001 |1.9998 |1.9998
+|===
+
+A single error on one mesh cannot show the slope.
+Check the diameter, polynomial order, trace and quadrature before interpreting a discrepancy.
+For a solution that both spaces can represent exactly, use the xref:busbar/index.adoc[busbar].
+
+== References
+
+references::[]

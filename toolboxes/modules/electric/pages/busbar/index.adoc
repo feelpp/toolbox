@@ -1,129 +1,149 @@
-= BusBar
+= Current in a straight busbar
+:stem: latexmath
+:page-parent: index.adoc
+:data-src: https://girder.math.unistra.fr/api/v1/file
 :tags: benchmark, conductors
 :page-cards-order: 1
 :page-card-title: Busbar
-:page-card-label: Benchmark
-:description: Compare the electric potential in a busbar in two and three dimensions.
+:page-card-label: Verified study
+:page-illustration: theory-busbar.svg
+:description: Check why the same voltage drives current to the left in the 2D bar and upwards in the 3D bar.
+:case-src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/electric/cases/busbar
 
-xref:index.adoc[Electric gallery]
+xref:index.adoc[Electric gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-In this example, we model a busbar as a rectangular conductor.
-A differential electrical potential is applied to the entry and exit.
+*Why does the current change direction?*
+The two models use the same material and a potential difference of 0.25 V.
+Extruding the rectangle adds 0.5 m of depth, and the 3D geometry also moves the electrodes onto the other pair of sides.
+That doubles the path length and halves the field strength.
+The computed current is 24 MA per metre of depth in 2D and 3 MA through the whole bar in 3D.
 
-== Running the case
+image::theory-busbar.svg[alt="Current flows left towards V0 at x = 0 in 2D and up towards V0 at y = 1 in the 3D midplane.",link=self]
 
-The command line to run this case in 2D is
+== Run the two inputs
+
+anchor:_running_the_case[]Use the xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] in a fresh directory.
+Append `--dry-run` to inspect the command and output location.
+anchor:_input_parameters[]These studies preserve the settings and geometry of the two supplied models.
 
 [[command-line-2d]]
-[source,mpirun]
+.2D {case-src}/2d.cfg[CFG], {case-src}/2d.json[JSON] and {case-src}/2d.geo[geometry]
+[source,bash]
 ----
-mpirun -np 4 feelpp_toolbox_electric --case "github:{path:toolboxes/electric/cases/busbar}" --case.config-file 2d.cfg
+fpp run electric busbar-2d
 ----
-
-The command line to run this case in 3D is
 
 [[command-line-3d]]
-[source,mpirun]
+.3D {case-src}/3d.cfg[CFG], {case-src}/3d.json[JSON] and {case-src}/3d.geo[geometry]
+[source,bash]
 ----
-mpirun -np 4 feelpp_toolbox_electric --case "github:{path:toolboxes/electric/cases/busbar}" --case.config-file 3d.cfg
+fpp run electric busbar-3d
 ----
 
-== Geometry
+anchor:_model_toolbox[]`case.dimension` chooses the dimension. The xref:electric.adoc#_options[driver] uses continuous P1 elements by default.
+The CFG contains the legacy `fe-approximation` option. Use `case.discretization` to select the polynomial order.
+Both models set `Meshes.electric.Import.hsize` to 0.1 m and use GAMG preconditioning.
 
-The busbar conductor consists in a rectangular cross section extruded along the x axis in 2D.
-In 3D, this is the same geometry, but extruded along the z axis.
+== Locate the terminals
 
-== Input parameters
+anchor:_geometry[]The rectangle spans 0 to 1 m along stem:[x] and −1 to 1 m along stem:[y].
+The extrusion spans −0.25 to 0.25 m along stem:[z].
+anchor:_materials[]In both models `Materials.omega.sigma` sets stem:[\sigma=4.8\times10^7] S/m.
+The model is stationary and has no volumetric current source.
 
-[options="header"]
+[cols="2,2,2",options="header"]
 |===
-| Name | Description | Value | Unit |
-| stem:[Lx] | length | 1 | stem:[m] |
-| stem:[Ly] | width | 2 | stem:[m] |
-| stem:[Lz] | thickness (3D) | 0.5 | stem:[m] |
-| stem:[V_D] | electrical potential | 9 | stem:[V] |
-|===
-
-=== Model & Toolbox
-
-- This problem is described by a steady electric conduction model for stem:[V] with Dirichlet boundary conditions on entry/exit.
-- **toolbox**:  electric
-
-=== Materials
-
-[options="header"]
-|===
-| Name | Description | Marker | Value | Unit |
-| stem:[\sigma] | electric conductivity | omega | stem:[4.8e7] | stem:[S.m^{-1}] |
+|Marker and condition |2D |3D
+|`V0`, 0 V |stem:[x=0] |stem:[y=1]
+|`V1`, 0.25 V |stem:[x=1] |stem:[y=-1]
+|`Lside`, `Rside`, insulated |stem:[y=\pm1] |stem:[x=1,0]
+|`top`, `bottom`, insulated |No end faces |stem:[z=\pm0.25]
 |===
 
-=== Boundary conditions
+anchor:_boundary_conditions[]Only `V0` and `V1` appear under `BoundaryConditions.electric.electric_potential`.
+The other sides carry zero normal current through the natural condition.
+In 3D, check the physical surfaces assigned from the Gmsh extrusion before using a profile from the 2D case.
 
-The boundary conditions are imposed electric potential on entry/exit (`V0`, `V1`).
-On the other boundaries, zero normal current is applied through the natural homogeneous Neumann condition.
+== Derive the reference
 
-[options="header"]
-|===
-| Marker | Type | Value |
-| V0 | Dirichlet | 0 |
-| V1 | Dirichlet | stem:[V_D] |
-| Lside, Rside, top*, bottom* | Neumann | 0 |
-|===
-
-
-*: only in 3D
-
-== Outputs
-
-The main fields of concern are:
-
-- electric potential stem:[V]
-- current density stem:[\mathbf{j}]
-- electric field stem:[\mathbf{E}]
-- Joule losses density
-
-== Verification Benchmark
-
-The analytical solution is given by:
+In a homogeneous conductor with constant cross section and equipotential end faces, the current magnitude is stem:[I=\sigma A\,\Delta V/L] cite:yangSteadyCurrents[].
+Use path length stem:[L] and cross section stem:[A] perpendicular to the current.
+In two dimensions replace the area by the terminal length to get current per metre of depth.
 
 [stem]
 ++++
-V(x) = V_0 + \left(\frac{x}{Lx}-1\right) (V_1-V_0)
+\begin{aligned}
+ V_{2\mathrm D}&=0.25x,\\
+ V_{3\mathrm D}&=0.125(1-y).
+\end{aligned}
 ++++
 
-Note that we may get an expression for the resistance stem:[R] of the busbar from this equation.
-We recall that stem:[R] is defined as stem:[R = V_D/I] where stem:[I] stands for the total current
-flowing in the busbar (stem:[V_D] corresponds to the differential applied voltage).
+Both potentials satisfy Laplace's equation and the marked boundary values with coordinates in metres.
+The electric field stem:[\mathbf E=-\nabla V] points towards `V0`.
+Use stem:[\mathbf J=\sigma\mathbf E] and outward normals when integrating the terminal currents.
 
-By definition:
+[cols="3,2,2",options="header"]
+|===
+|Analytical quantity |2D |3D
+|Path length |1 m |2 m
+|Terminal length or area |2 m |0.5 m²
+|Nonzero field component |stem:[E_x=-0.25] V/m |stem:[E_y=+0.125] V/m
+|Current at `V0` |+24 MA/m |+3 MA
+|Current at `V1` |−24 MA/m |−3 MA
+|Joule heating density |3 MW/m³ |0.75 MW/m³
+|Power |6 MW/m |0.75 MW
+|===
 
-[stem]
-++++
-I = \int_{V0} \mathbf{j} \cdot \mathbf{n} \,d\Gamma
-++++
+Check the power twice. Multiply the incoming current magnitude by 0.25 V, then integrate stem:[\sigma\lVert\mathbf E\rVert^2] over the domain.
+The ratio of the applied voltage to the incoming current gives 10.42 nΩ for a 1 m depth of the planar bar and 83.33 nΩ for the 3D bar.
+An extruded 2D solution with 0.5 m depth would carry 12 MA.
+The 3D result has a different current path and a smaller terminal area.
 
-From Gauss law we have: stem:[\mathbf{j} = \sigma\,\mathbf{E} = -\sigma \nabla V]. It follows:
+[[results]]
+== Compare the two bars
 
-[stem]
-++++
-R = \frac{1}{\sigma} \frac{Lx}{S}
-++++
-with stem:[S=Ly*Lz].
+anchor:_verification_benchmark[]The two stationary runs used Feel++ 0.112.0 and Gmsh 4.12.1 on one MPI rank.
+The 2D mesh has 484 triangles and the 3D mesh has 4,910 tetrahedra.
+The curves have the same endpoints. The 3D slope is half as steep when plotted against distance from the grounded end.
 
-We will check if the approximations converge at the appropriate rate:
+image::theory-terminals.svg[alt="Exact lines and sampled potentials reach 0.25 V at 1 m in 2D and at 2 m in 3D.",link=self]
 
-- k+1 for the stem:[L_2] norm for stem:[V]
-- k for the stem:[H_1] norm for stem:[V]
-- k for the stem:[L_2] norm for stem:[\mathbf{E}] and stem:[\mathbf{j}]
-- k-1 for the stem:[H_1] norm for stem:[\mathbf{E}] and stem:[\mathbf{j}]
+xref:attachment$busbar/fields.json[Explore both bars and compare the profiles,role=study-view]
 
+Select *2D busbar* and inspect *Current density x*. Switch to *3D busbar* and inspect *Current density y*.
+Use a linear scale for these signed components. Each exact component is uniform, so a narrow automatic range can exaggerate rounding differences.
+The 3D surface shows the boundary. The profile samples the interior along the line through the centre.
+The horizontal coordinate in the viewer is the fraction of the path from `V0` to `V1`.
 
-// .Electric potential 2D and 3D
-// |===
-// | image:rect/cvg_V_2D.png[potential 2D,100%] | image:rect/cvg_V_3D.png[potential 3D,100%]
-// |===
+[cols="3,2,2",options="header"]
+|===
+|From exported fields |2D, per metre |3D, total
+|Peak absolute potential error at vertices |1.49 × 10⁻⁸ V |7.45 × 10⁻⁹ V
+|Peak field error in cells |2.84 × 10⁻⁹ V/m |1.54 × 10⁻⁸ V/m
+|Net outward current |0 A/m |+0.112 A
+|Integrated Joule heating |6,000,000 W/m |749,999.996 W
+|===
 
-// .Electric field 2D and 3D
-// |===
-// | image:rect/cvg_E_2D.png[electric field 2D,100%] | image:rect/cvg_E_3D.png[electric field 3D,100%]
-// |===
+The 3D imbalance is below four parts in 100 million of the incoming current.
+These discrepancies include rounding of the single-precision exports. Zero at the recorded precision alone cannot certify exact conservation.
+The xref:attachment$busbar/verification.csv[balance table (CSV)] uses one metre of depth for 2D so its totals have units of amperes and watts.
+
+* 2D · xref:attachment$busbar/electric-busbar-2d.csv[Midline (CSV)] · {data-src}/6b2a196f2db54981c18bc083/download[Inputs, fields and analysis (ZIP)] · {data-src}/6b2a19702db54981c18bc086/download[Recipe (JSON)]
+* 3D · xref:attachment$busbar/electric-busbar-3d.csv[Midline (CSV)] · {data-src}/6b2a19702db54981c18bc092/download[Inputs, fields and analysis (ZIP)] · {data-src}/6b2a19702db54981c18bc095/download[Recipe (JSON)]
+
+=== Reconstruct the profiles in ParaView
+
+anchor:_outputs[]Open `electric.exports/Export.case` in ParaView under `feelppdb/toolboxes/electric/busbar/2d/np_1/` or the corresponding `3d` directory.
+The nodal array `electric-potential` and the cell array `electric-field` are the physical exports.
+`pid` identifies partitions. The input requests no integrated measures.
+To reconstruct power, square and integrate the unsmoothed cell field before applying the conductivity.
+
+Use *Plot Over Line* with 100 intervals from `V0` towards `V1`.
+Sample from stem:[(0,0,0)] to stem:[(1,0,0)] in 2D and from stem:[(0.5,1,0)] to stem:[(0.5,-1,0)] in 3D.
+Both midpoints should have a potential of 0.125 V.
+The linear potential belongs to the P1 space, so this checks the markers, signs and solve accuracy.
+Use the xref:convergence-square/index.adoc[harmonic square] to measure convergence under refinement.
+
+== References
+
+references::[]

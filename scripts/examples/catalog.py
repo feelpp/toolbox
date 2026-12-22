@@ -108,6 +108,8 @@ def describe(case: Case, files: set[str], repeated: bool) -> str:
         key = case.command.replace(" ", "-")
         title = "Start-up result (0.1 s)" if key == "fluid-cfd3-start" else "View result"
         info.append(f"xref:manual.adoc#{key}[{title}]")
+    elif case.module == "electric" and case.relative in ("busbar/2d.cfg", "busbar/3d.cfg"):
+        info.append("xref:busbar/index.adoc#results[View result]")
     info.extend("*" + issue + "*" for issue in case.issues)
     return f"* anchor:{anchor(case)}[]" + " · ".join(info)
 
@@ -265,6 +267,16 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
                 "The two packaged commands below use the rigid cylinder and bar.",
                 "See the xref:ROOT:fpp-studies.adoc#_cfd[external fpp catalog] for the "
                 "oscillating plate, cavity, backward-facing steps and cyclone.",
+                "",
+            ]
+        )
+    if module == "electric":
+        lines.extend(
+            [
+                "The xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] adds "
+                "xref:convergence-square/index.adoc#results[six square runs], "
+                "xref:busbar/index.adoc#results[both busbars] and "
+                "xref:quarterturn/index.adoc#refine-bend[two refined quarter-turn meshes].",
                 "",
             ]
         )

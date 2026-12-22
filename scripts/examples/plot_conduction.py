@@ -2,9 +2,10 @@
 # SPDX-FileCopyrightText: 2026 University of Strasbourg
 # SPDX-License-Identifier: GPL-3.0-only
 
-"""Draw analytical examples and boundary maps. No solver or network access."""
+"""Draw analytical examples, boundary maps and measured Electric comparisons offline."""
 
 import argparse
+import csv
 from io import BytesIO
 from pathlib import Path
 
@@ -115,6 +116,54 @@ def crowding():
     text(ax, 1.66, 0.84, "Current density", FLOW)
     text(ax, 1.41, 0.18, "Joule heating", HOT)
     text(ax, 1.5, -0.219, "Radius (m)", MUTED, size=10)
+    return fig
+
+
+def busbar() -> Figure:
+    """Compare the terminal markers in the two busbar meshes."""
+    fig, ax = panel(
+        "Electric   /   Boundary map",
+        "The electrodes change sides",
+        "Current enters at V1 (0.25 V) and leaves at V0 (0 V).",
+    )
+    for x, label in [(2.6, "2D"), (7.4, "3D, midplane")]:
+        ax.add_patch(Rectangle((x - 0.9, 0.65), 1.8, 3.6, fc="#E4F1F8", ec=INK))
+        text(ax, x, 4.72, label, size=11)
+    for i, (name, color) in enumerate([("V0", COLD), ("V1", HOT)]):
+        x, y = 1.7 + 1.8 * i, 4.25 - 3.6 * i
+        ax.plot([x, x], [0.65, 4.25], lw=3, color=color)
+        text(ax, x + 1.22 * (2 * i - 1), 2.45, name, color)
+        ax.plot([6.5, 8.3], [y, y], lw=3, color=color)
+        text(ax, 8.99, y, name, color)
+    for offset in (-0.55, 0, 0.55):
+        arrow(ax, (3.3, 2.45 + offset), (1.9, 2.45 + offset))
+        arrow(ax, (7.4 + offset, 0.89), (7.4 + offset, 4.01))
+    text(ax, 2.6, 0.19, "−x direction", size=11)
+    text(ax, 7.4, 0.19, "+y direction", size=11)
+    return fig
+
+
+def square() -> Figure:
+    """Plot analytical voltage contours and the local field direction."""
+    fig, ax = panel(
+        "Electric   /   Exact solution",
+        "Voltage bends across the square",
+        "The electric field crosses each voltage contour at 90°.",
+    )
+    ax.set(xlim=(-1.0, 2.0), ylim=(-0.16, 1.12))
+    x, y = np.meshgrid(np.linspace(0, 1, 120), np.linspace(0, 1, 120))
+    ax.add_patch(Rectangle((0, 0), 1, 1, fc="#EDF4F7", ec=INK))
+    levels = (0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5)
+    ax.contour(x, y, np.exp(x) * np.cos(y), levels, colors=COLD, linewidths=1.1)
+    for x in (0.24, 0.56, 0.88):
+        for y in (0.11, 0.42, 0.73):
+            arrow(ax, (x, y), (x - 0.19 * np.cos(y), y + 0.19 * np.sin(y)), FLOW, 1.6)
+    text(ax, -0.07, 0.99, "0.54 V", COLD, "right")
+    text(ax, 1.07, 0.01, "2.72 V", COLD, "left")
+    text(ax, 0.5, -0.10, "x (m)", MUTED, size=10)
+    text(ax, -0.07, 0.5, "y (m)", MUTED, "right", size=10)
+    text(ax, 1.07, 0.7, "Potential", COLD, "left")
+    text(ax, 1.07, 0.5, "Field direction", FLOW, "left")
     return fig
 
 
@@ -362,10 +411,79 @@ def dissipation():
     return fig
 
 
+def electric_rows(topic, file="verification"):
+    """Read the same rounded, downloadable samples a reader sees on the study page."""
+    path = MODULES / "electric/attachments" / topic / f"{file}.csv"
+    with path.open(newline="", encoding="utf-8") as data:
+        return [{key: float(value) for key, value in row.items()} for row in csv.DictReader(data)]
+
+
+def convergence():
+    rows = electric_rows("convergence-square")
+    fig, ax = panel(
+        "Electric   /   Square",
+        "Voltage error under refinement",
+        "Solver L² error (1 V, 1 m). Both axes are logarithmic.",
+        chart=True,
+    )
+    for order, color in ((1, COLD), (2, FLOW)):
+        data = [row for row in rows if row["p"] == order]
+        x = [row["intervals"] for row in data]
+        y = [row["L2"] for row in data]
+        ax.loglog(x, y, marker="o", color=color, lw=2)
+        text(ax, 39, y[-1], f"P{order}", color, size=11)
+    ax.set_xlim(7, 45)
+    ax.set_ylim(2e-7, 5e-3)
+    ax.set_xticks([8, 16, 32], ["N = 8", "16", "32"])
+    ax.set_yticks([1e-3, 1e-4, 1e-5, 1e-6], ["10⁻³", "10⁻⁴", "10⁻⁵", "10⁻⁶"])
+    ax.minorticks_off()
+    return fig
+
+
+def terminals():
+    fig, ax = panel(
+        "Electric   /   Busbar",
+        "Potential from the grounded end",
+        "From V0 (m). Exact lines and exported samples.",
+        chart=True,
+    )
+    for dim, length, color in ((2, 1, COLD), (3, 2, FLOW)):
+        data = electric_rows("busbar", f"electric-busbar-{dim}d")
+        x = [length * row["position"] for row in data]
+        ax.plot(x, [row["exact_V"] for row in data], color=color, lw=2)
+        ax.scatter(x[::10], [row["potential_V"] for row in data[::10]], s=22, color=color)
+        text(ax, length, 0.289, f"{dim}D", color, size=11)
+    ax.set_ylim(-0.02, 0.315)
+    ax.set_xlim(-0.045, 2.1)
+    ax.set_yticks([0, 0.125, 0.25], ["0 V", "0.125", "0.25"])
+    ax.set_xticks([0, 0.5, 1, 1.5, 2])
+    return fig
+
+
+def imbalance():
+    data = electric_rows("quarterturn")
+    fig, ax = panel(
+        "Electric   /   Quarter turn",
+        "Net outward current per metre",
+        "Triangle count below. The exact net current is zero.",
+        chart=True,
+    )
+    y = [r["balance_A_m"] / 1000 for r in data]
+    ax.bar(range(3), y, width=0.46, color=[FLOW if i > 0 else COLD for i in y])
+    ax.axhline(0, color=INK)
+    for i, value in enumerate(y):
+        text(ax, i, value + np.sign(value) * 0.43, f"{value:+.2f}", size=11)
+    ax.set_ylabel("kA/m", size=10, color=MUTED)
+    ax.set_ylim(-4, 2.3)
+    ax.set_yticks([-3, -2, -1, 0, 1])
+    ax.set_xticks(range(3), [f"{row['triangles']:,.0f}" for row in data])
+    return fig
+
+
 PANELS = {
     "thermoelectric": (conductors, coefficients),
     "heatfluid": (circulation, dissipation),
-    "electric": (bend, crowding),
+    "electric": (bend, crowding, busbar, square, convergence, terminals, imbalance),
     "heat": (conduction, normals, convection, emission, balance, plate, bridge),
 }
 

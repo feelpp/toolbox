@@ -30,9 +30,11 @@ The xref:theory.adoc[steady conduction equations] and the {solver-src}/toolboxes
 
 [stem]
 ++++
-\nabla\cdot\mathbf J=0,\qquad
-\mathbf J=\sigma\mathbf E,\qquad
-\mathbf E=-\nabla V.
+\begin{aligned}
+ \nabla\cdot\mathbf J&=0,\\
+ \mathbf J&=\sigma\mathbf E,\\
+ \mathbf E&=-\nabla V.
+\end{aligned}
 ++++
 
 [cols="1,2,3",options="header"]
@@ -49,9 +51,11 @@ With stem:[C=0.25/(\pi/2)] and stem:[r^2=x^2+y^2], the analytical solution is
 
 [stem]
 ++++
-V=C\,\operatorname{atan2}(x,y),\qquad
-\mathbf E=\frac{C}{r^2}(-y,x),\qquad
-\lVert\mathbf E\rVert=\frac{C}{r}.
+\begin{aligned}
+ V&=C\,\operatorname{atan2}(x,y),\\
+ \mathbf E&=\frac{C}{r^2}(-y,x),\\
+ \lVert\mathbf E\rVert&=\frac{C}{r}.
+\end{aligned}
 ++++
 
 Check the argument order in `Parameters.v_expr` by evaluating the formula at both ends.
@@ -82,7 +86,9 @@ Open `electric.exports/Export.case` from the ZIP or under `./feelppdb/toolboxes/
 The reference run used one MPI rank and produced a single steady solution.
 The export contains the potential at nodes, the electric field vector on elements and the partition identifier `pid`.
 
-xref:attachment$quarterturn/electric-quarter-turn.json[Quarter-turn conductor data index (JSON),role=study-view]
+xref:attachment$quarterturn/electric-quarter-turn.json[Compare three meshes and their profiles,role=study-view]
+
+Start with *Quarter-turn conductor* for the 0.1 m mesh. Use the other two runs for the xref:#refine-bend[refinement study].
 
 xref:attachment$quarterturn/electric-quarter-turn.csv[Profiles (CSV)] · {data-src}/6b20c6982db54981c18bba17/download[Download the surface (VTK.js)]
 
@@ -118,7 +124,7 @@ Both {solver-src}/feelpp/feel/feelmodels/modelpostprocess.cpp#L579-L592[checks a
 For the independent calculation, reconstruct the affine potential and its gradient on each triangle from the nodal values.
 Integrate the squared errors with a seven-point rule of degree five and take the square roots.
 The relative gaps are below stem:[10^{-6}] for both norms using the single-precision scene.
-A convergence rate would require a series of meshes.
+The mesh comparison below uses the native solver errors at all three levels.
 
 === Estimate the Joule loss per metre of depth
 
@@ -128,8 +134,10 @@ For the exact curved domain, use stem:[dA=r\,dr\,d\theta].
 
 [stem]
 ++++
-P'_h=\sigma\sum_K A_K\lVert\mathbf E_K\rVert^2,\qquad
-P'=\sigma C^2\frac{\pi}{2}\ln(2).
+\begin{aligned}
+ P'_h&=\sigma\sum_K A_K\lVert\mathbf E_K\rVert^2,\\
+ P'&=\sigma C^2\frac{\pi}{2}\ln(2).
+\end{aligned}
 ++++
 
 [cols="2,2,1",options="header"]
@@ -148,7 +156,76 @@ Take the normal pointing out of the conductor. Integrate stem:[-\sigma\nabla V_h
 The current per metre is *+5.27694 MA/m* through the grounded vertical edge and *−5.28006 MA/m* through the horizontal edge.
 The residual is about −3.12 kA/m, or 0.059% of the incoming magnitude.
 The exact magnitudes are equal to stem:[\sigma C\ln 2=5.29525] MA/m. Raw P1 gradients need not balance exactly.
-One mesh cannot establish an order of convergence.
+
+[[refine-bend]]
+== Separate the boundary and field errors
+
+The xref:ROOT:fpp-studies.adoc#electric-studies[additional inputs] halve the target mesh size from 0.1 m to 0.05 and 0.025 m.
+Keep the packaged 2D result as the reference run. Both refinements use the same material, voltages and P1 approximation.
+
+[source,bash]
+----
+fpp run electric quarter-turn-fine
+fpp run electric quarter-turn-finer
+----
+
+Start with the arc geometry. For each boundary chord of length stem:[a] on a circle of radius stem:[r], the largest radial gap is
+
+[stem]
+++++
+\delta=r-\sqrt{r^2-(a/2)^2}.
+++++
+
+Measure this gap separately on `Rint` and `Rext`.
+The chord approximation adds area inside the inner arc and removes it at the outer arc.
+Recording only the total area can hide this cancellation.
+Compare the mesh area with stem:[3\pi/4] m².
+
+On the 596-triangle mesh, 16 inner chords add 0.00126104 m² and 32 outer chords remove 0.00126150 m².
+The maximum radial gaps are 1.205 mm and 0.602 mm respectively.
+The area differences almost cancel, but the power density is four times larger near the inner arc.
+
+[cols="3,2",options="header"]
+|===
+|Field and integration domain |Power per metre
+|Exact field, circular arcs |1,323,813.60 W/m
+|Exact field, polygonal mesh |1,324,964.79 W/m
+|Computed cell field, polygonal mesh |1,326,109.30 W/m
+|===
+
+The xref:attachment$quarterturn/power.csv[geometry and power table (CSV)] uses the degree-five rule on each triangle for the middle row.
+Changing the integration domain adds about 1,151 W/m. Replacing the exact field by the computed field on this mesh adds a further 1,145 W/m.
+The latter difference includes the change in boundary normals.
+
+=== Compare the refinements
+
+Replaying the packaged case on one rank with Feel++ 0.112.0 and Gmsh 4.12.1 reproduced the input files, exported arrays and error table byte for byte.
+The two smaller target sizes use the same solver and post-processing settings.
+
+[cols="2,2,2,2,2",options="header"]
+|===
+|Target size |Triangles |Solver L² |Solver H¹ |Power from cells (W/m)
+|0.1 m |596 |5.5514 × 10⁻⁵ |4.8853 × 10⁻³ |1,326,109.30
+|0.05 m |2,257 |1.3912 × 10⁻⁵ |2.4626 × 10⁻³ |1,324,389.22
+|0.025 m |8,845 |3.5211 × 10⁻⁶ |1.2441 × 10⁻³ |1,323,962.09
+|===
+
+The L² error falls by about four at each step and the full H¹ error by about two.
+At 0.025 m the power excess has fallen to 148.49 W/m. Integrating the exact field over the polygon accounts for 74.21 W/m, leaving 74.28 W/m from the change in field.
+
+image::theory-imbalance.svg[alt="Net current is negative, positive and negative again as the mesh is refined.",link=self]
+
+The signed current defect changes from −3.12 to +1.29 and then −2.49 kA/m.
+Its magnitude increases at the last step even though both error norms decrease.
+The terminal gradients are local traces of the P1 solution. The global norm and power checks alone cannot certify terminal current balance.
+
+* xref:attachment$quarterturn/verification.csv[Three meshes, arc gaps, errors, currents and power (CSV)]
+* 0.05 m · xref:attachment$quarterturn/electric-quarter-turn-fine.csv[Profiles (CSV)] · {data-src}/6b2a19742db54981c18bc10b/download[Inputs, fields and analysis (ZIP)] · {data-src}/6b2a19742db54981c18bc10e/download[Recipe (JSON)]
+* 0.025 m · xref:attachment$quarterturn/electric-quarter-turn-finer.csv[Profiles (CSV)] · {data-src}/6b2a19732db54981c18bc0fc/download[Inputs, fields and analysis (ZIP)] · {data-src}/6b2a19732db54981c18bc0ff/download[Recipe (JSON)]
+
+The exact field is tangent to the circular arcs, but it has a nonzero normal component along parts of the straight chords.
+The observed errors therefore involve both the domain approximation and the potential space.
+The xref:convergence-square/index.adoc[square test] keeps its exact geometry on every mesh.
 
 [[command-line-3d]]
 == Three-dimensional variant

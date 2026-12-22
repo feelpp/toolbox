@@ -65,7 +65,12 @@ class PhysicsStudies(unittest.TestCase):
                 self.assertIn(f"*** xref:{slug}/index.adoc[", (root / "nav.adoc").read_text())
                 self.assertRegex(page, rf"xref:attachment\${slug}/{key}\.json\[.+,role=study-view\]")
                 index = json.loads((directory(key) / (key + ".json")).read_bytes())
-                self.assertEqual(list(index), [key])
+                extra = json.loads(RECIPES.read_bytes())[key].get("refinements", {})
+                self.assertEqual(list(index), [key, *extra])
+                for variant in extra:
+                    self.assertEqual(
+                        index[variant]["samples"]["curves"], index[key]["samples"]["curves"]
+                    )
                 run = index[key]
                 self.assertEqual(run["scene"]["format"], "surface-1")
                 for asset in (run["scene"], run["archive"]):

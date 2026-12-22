@@ -16,7 +16,7 @@ NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}")
 FILENAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}\.(?:cfg|geo|msh|json)")
 DIRECTORY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 # These drivers and inputs were exercised with the Ubuntu 24.04 packages.
-PROFILES = {"fluid": ["noble"], "cfpdes": ["noble"], "heat": ["noble"]}
+PROFILES = {"cfpdes": ["noble"], "electric": ["noble"], "fluid": ["noble"], "heat": ["noble"]}
 
 
 def children(folder: Path) -> list[Path]:

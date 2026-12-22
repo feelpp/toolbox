@@ -105,6 +105,8 @@ for (const [module, study, key, index, extra = []] of [
 }
 checkStudy('channel_flow_with_viscous_heating/index', ['nafemsR0123'], 'heatfluid')
 checkStudy('ISO_10211_2007/index', ['iso10211_2007', 'iso10211_2017'], 'heat')
+checkStudy('busbar/index', ['yangSteadyCurrents'], 'electric')
+checkStudy('convergence-square/index', ['dokkenConvergence'], 'electric')
 
 checkStudy('motor/index', ['lotfiMotor2019', 'lotfiCoupling2021', 'fiala2025'], 'heat')
 checkStudy('stokes_boundary_layer/index', ['nafemsR0123', 'yue2005', 'liu2008', 'riccardi2011'])
@@ -157,7 +159,13 @@ for (const [module, count] of Object.entries({ electric: 8, heat: 14, thermoelec
 
 // Check body text that a search limited to navigation titles would miss.
 // Check the deployed links as well as the source declarations.
+const studyTopics = {
+  'electric/convergence-square': 'Convergence test',
+  'electric/busbar': 'Current in conductors',
+  'heat/ISO_10211_2007': 'Heat loss and insulation',
+}
 for (const path of [
+  ...Object.keys(studyTopics),
   'csm/cantilever',
   'csm/NAFEMS-le10',
   'csm/pendulum2D',
@@ -176,7 +184,8 @@ for (const path of [
   assert(pages.has(url), 'Missing field study in Pagefind: ' + path)
   const html = readFileSync(join(site, url), 'utf8')
   const trail = html.match(/<nav class="breadcrumbs"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
-  assert.match(trail, /href="\.\.\/index\.html">[^<]+<\/a><\/li>\s*<li>Field studies<\/li>/, path)
+  const topic = trail?.match(/href="\.\.\/index\.html">[^<]+<\/a><\/li>\s*<li>([^<]+)<\/li>/)
+  assert.equal(topic?.[1], studyTopics[path] ?? 'Field studies', path)
   const links = [...html.matchAll(/href="([^"]+)" class="xref attachment study-view"/g)]
   assert.equal(links.length, path === 'csm/cantilever' ? 2 : 1, path)
   for (const [, href] of links) {

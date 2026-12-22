@@ -390,7 +390,7 @@ TOPICS = {
         ),
         Topic(
             "Convergence on a square",
-            "The square defines an analytical test. The solver distribution has no input files for it.",
+            "Compare linear and quadratic elements with a harmonic potential on three meshes.",
             studies="convergence-square/index examples",
         ),
     ),

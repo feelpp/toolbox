@@ -21,9 +21,9 @@ xref:index.adoc[Electric gallery] · xref:case-catalog.adoc[All inputs]
 | Dirichlet potential BC and analytical benchmark on rectangular geometry.
 
 | Convergence square
-| xref:convergence-square/index.adoc[Test specification only]
+| xref:convergence-square/index.adoc[Square inputs and commands]
 | 2D
-| Exact solution for a proposed refinement test.
+| Compare the potential and its gradient on three grids with two polynomial degrees.
 
 | Electromagnets (HL-31_H1 / HL-31-H1H4)
 | `toolboxes/electric/cases/ElectroMagnets/*`
