@@ -46,7 +46,7 @@ xref:ISO_10211_2007/index.adoc[Thermal bridges in building construction]
 
 Compare the boundary conditions and temperature distributions in two and three dimensions.
 
-xref:2Dbuilding/index.adoc[Example Toolboxes 2D building] · xref:3Dbuilding/index.adoc[3D Building] · xref:building-monozone/index.adoc[Single-zone building (outline)]
+xref:2Dbuilding/index.adoc[Heating two rooms through a plaster partition] · xref:3Dbuilding/index.adoc[3D Building] · xref:building-monozone/index.adoc[Single-zone building (outline)]
 
 .Study inputs
 * anchor:study-2dbuilding-thermo2d[]link:{study-src}/toolboxes/modules/heat/examples/2Dbuilding/thermo2d.cfg[thermo2d.cfg] · 2D · link:{study-src}/toolboxes/modules/heat/examples/2Dbuilding/thermo2d.geo[GEO] · link:{study-src}/toolboxes/modules/heat/examples/2Dbuilding/thermo2d.json[thermo2d.json]

@@ -284,6 +284,28 @@ def bridge():
     return fig
 
 
+def rooms():
+    fig, ax = panel(
+        "Heat   /   Two-room building",
+        "Two heaters and one partition",
+        "All four sides exchange heat with the 280 K exterior.",
+    )
+    ax.set(xlim=(-0.18, 3.18), ylim=(-0.34, 1.34))
+    ax.add_patch(Rectangle((0, 0), 3, 1, fc="#EEF4F6", ec=COLD, lw=2))
+    ax.add_patch(Rectangle((2, 0), 0.05, 1, fc=MUTED))
+    text(ax, 2.025, 1.18, "Plaster  ·  5 cm", MUTED)
+    for x, label, center, width in [(0.1, "Left", 1, "2 m"), (2.8, "Right", 2.47, "0.95 m")]:
+        ax.add_patch(Rectangle((x, 0.2), 0.1, 0.3, fc=HOT))
+        text(ax, center, 0.67, label)
+        text(ax, center, 0.35, "310 K", HOT)
+        if x < center:
+            arrow(ax, (center - 0.21, 0.35), (x + 0.1, 0.35), HOT, 1)
+        else:
+            arrow(ax, (center + 0.19, 0.35), (x, 0.35), HOT, 1)
+        text(ax, center, -0.17, width, INK)
+    return fig
+
+
 def plate():
     fig, ax = panel(
         "Heat   /   Thermo2D",
@@ -484,7 +506,7 @@ PANELS = {
     "thermoelectric": (conductors, coefficients),
     "heatfluid": (circulation, dissipation),
     "electric": (bend, crowding, busbar, square, convergence, terminals, imbalance),
-    "heat": (conduction, normals, convection, emission, balance, plate, bridge),
+    "heat": (conduction, normals, convection, emission, balance, plate, bridge, rooms),
 }
 
 

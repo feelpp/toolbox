@@ -1,245 +1,226 @@
-= Example Toolboxes 2D building
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
+= Heating two rooms through a plaster partition
+:stem: latexmath
+:files: https://girder.math.unistra.fr/api/v1/file
+:page-parent: index.adoc
 :tags: case, conduction
 :page-cards-order: 2
 :page-card-title: Two-room building
-:page-card-label: Case
-:page-illustration: 2Dbuilding/01_29_6_1000.png
-:description: Follow heat transfer between two rooms separated by a wall.
+:page-card-label: Transient study
+:page-illustration: theory-rooms.svg
+:description: Compare room temperatures, heater input and wall losses in a transient conduction model.
 
-xref:index.adoc[Heat Transfer gallery]
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-In this example, we will build a thermal model of the building. The strategy is to complicate the simple 2D model by adding physical parameters and using equivalent approximation terms and numerical methods of finite element. The Toolboxe `heat` will be used to solve the problem.
+*Will two identical heaters warm two rooms at the same rate?*
+The heaters have the same surface temperature. The rooms differ in area, heat capacity and exposed boundary length.
+At 49,800 s, the smaller room on the right is *1.805 K warmer* on average on the 10 mm mesh.
+Its heater draws 3.119 W/m, close to the 3.111 W/m in the larger room.
 
+anchor:_geometry[]
 
-The construction of the model requires a well-posed problem, that is to say, if from a theoretical point of view the equations have many unique solutions. For this, we need to make the weak formulations of the equations we will use. This is a part that remains important, because if the problem is poorly posed, then we may have no solution or several. This gives false numerical schemes and the simulations made may be wrong.
+.The model is a 3 m by 1 m section. Each red rectangle is a hole with a prescribed temperature on its perimeter.
+image::theory-rooms.svg[alt="A 5 cm plaster partition separates a 2 m wide room from a 0.95 m wide room. Both heaters are 310 K.",link=self]
 
+xref:attachment$2Dbuilding/history.json[Play the heating history on two meshes,role=study-view]
 
-== Running the case
+The viewer opens at 1,800 s. The temperature view uses a fixed scale from 280 to 310 K.
+The second view shows sensible energy density.
+Each material uses its own stem:[\rho C_p(T-280)/1000] in kJ/m³.
+The plaster stores much more energy per kelvin than the air.
+Try a custom range of 0 to 30 kJ/m³ to see the air alone. This saturates much of the plaster.
 
-The command line to run this case is
+The viewer traces area means over the *whole section*. Use the room histories below to distinguish left from right.
+Use *Compare with* to inspect both meshes at 58 common times.
+The 10 mm view keeps the initial state, the first step at 300 s, every 900 s through 49,500 s and the final state at 49,800 s.
+To see an intermediate time such as 600 s, open the 20 mm view alone or download the full archive.
+Each archive contains all 167 temperature fields and measurements.
+
+== Run the two-room model
+
+anchor:_data_files[]
+
+The xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] provides the
+xref:ROOT:attachment$fpp/v0.112.0/heat/two-room/two-room.cfg[CFG],
+xref:ROOT:attachment$fpp/v0.112.0/heat/two-room/two-room.geo[GEO] and
+xref:ROOT:attachment$fpp/v0.112.0/heat/two-room/two-room.json[JSON] together.
+These files adapt the xref:case-catalog.adoc#study-2dbuilding-thermo2d[earlier building inputs] to the 0.112 Heat driver.
+Despite the old file name `thermo2d.cfg`, the xref:thermo2d/index.adoc[two-material plate] is a separate example.
+
+anchor:_running_the_case[]
 
 [[command-line]]
-[source,mpirun]
+[source,bash]
 ----
-mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/2Dbuilding}"
+fpp run heat two-room --dry-run
+fpp run heat two-room
+fpp run heat two-room-coarse
 ----
 
-== Data files
+Use a fresh directory. Look under `feelppdb/toolboxes/heat/two-room` for `heat.measures/values.csv` and the EnSight output.
+The coarse case doubles both the nominal size and the size at the heater corners.
+The xref:attachment$2Dbuilding/two-room.csv[10 mm table] and xref:attachment$2Dbuilding/two-room-coarse.csv[20 mm table] contain each room mean, heater and envelope rates, and the energy calculation.
 
-The case data files are available in Github link:{uri-data}/2Dbuilding/[here]
+.The two rooms warm at different rates. The second panel compares total heater input with positive heat loss through the envelope.
+image::two-room.svg[alt="At 13 hours and 50 minutes the right room is about 1.8 K warmer. Heating falls toward the increasing wall loss.",link=self]
 
-* link:{uri-data}/2Dbuilding/thermo2d.cfg[CFG file] - [link:{uri-data-edit}/2Dbuilding/thermo2d.cfg[Edit the file]]
-* link:{uri-data}/2Dbuilding/thermo2d.json[JSON file] - [link:{uri-data-edit}/2Dbuilding/thermo2d.json[Edit the file]]
+== Interpret the air model
 
+anchor:_2d_thermal_model[]
 
-== 2D thermal model
+The Heat toolbox solves transient conduction in all three regions.
+The rooms exchange heat by conduction through the plaster with continuous temperature and normal heat flux.
+There is no prescribed air velocity or buoyancy equation.
+For a model that resolves circulation, see xref:heatfluid:naturalconvection/index.adoc[natural convection in a cavity].
 
-The 2D thermal model of two parts separated by plaster is considered. It is an object of stem:[\mathbb {R} ^ 2], it is subdivided into different domains stem:[\Omega_i, i = 1,2,3] (see the image). The sources of heat stem:[heater_i, i = 1,2] are the two radiators each of which is located downstairs in each room. The heat stem:[T] released in the subdomains is calculated thanks to the equation of heat transfer.
+[cols="2,1,1,1",options="header"]
+|===
+|Region |Area (m²) |Density (kg/m³) |Specific heat (J/(kg K))
+|`air` on the left |1.97 |1 |1004
+|`air2` on the right |0.92 |1 |1004
+|`internal-walls` |0.05 |150 |1000
+|===
 
-
-We use model multi-physique of heat tranfert with stem:[k_i (y)] which is the thermal conductivity which depends the coordinate from the stem height:[y], and we have stem:[0 \leq y \leq H].
+Each heater removes 0.03 m² of air. The partition occupies stem:[2\leq x\leq 2.05] m.
+Its conductivity is 0.25 W/(m K).
+For either room, the effective conductivity in W/(m K) varies with height as
 
 [stem]
 ++++
-k_i(y) = k_i^{ground} + \frac{y}{H} \left( k_i^{roof} - k_i^{ground}\right)
+\begin{aligned}
+k(y)&=k_0+(k_1-k_0)(y/H)^6,\\
+k_0&=0.001,\quad k_1=2.9.
+\end{aligned}
 ++++
 
-We notice that in this first model, taking the parameter stem:[k_i (y)] increasing linear, varied according to the height, we can simulate the effect that the cold air is at the bottom and the warm air diffuses towards the ceiling. This is the effect of natural convection. This is an improvement of the model with stem:[k] constant.
+The JSON evaluates the sixth power of the numerical coordinate in metres because stem:[H=1] m.
+At mid-height the conductivity is only 0.0463 W/(m K). A linear interpolation would give 1.4505 W/(m K).
+If the height changes, rescale the coordinate in the expression.
 
-.Géometry of stem:[\Omega = \cup^3_{i=1} \Omega_i] with stem:[\partial \Omega = \Gamma_{D} \cup \Gamma_R]
+anchor:_references[]
 
-|====
-a| image:2Dbuilding/geo_model1.png[]
-|====
+Van Schijndel derives an equivalent conductivity for a test box in Section 3.2 cite:vanSchijndel2012[].
+Equation (6) on page 3 gives a *constant* equivalent conductivity of 2.9 W/(m K) for one opaque 3D test box with zero air exchange.
+That example motivates an effective conductivity. The sixth-power profile and the two-room geometry are separate modelling assumptions here.
 
-The conditions at the edges:
+== Set the boundary and time data
 
-* Condition of Dirichlet
+anchor:_input[]
+
+Start the three regions at 280 K.
+Under `BoundaryConditions.heat.temperature`, impose 310 K on `heater1` and `heater2`.
+The two heater perimeters are each 0.8 m. Their power is an output.
+Under `convective_heat_flux`, apply the same external temperature of 280 K on both `exterior-walls` and `exterior-walls-iw`.
+The latter includes the two short ends of the partition. Together the markers cover the full 8 m perimeter.
+
+The series resistance of two surface films and four layers sets the exchange coefficient.
+In W/(m² K) it is
 
 [stem]
 ++++
-T = heater_i \quad \text{in} \quad \Gamma_{Di}
+\begin{aligned}
+R&=0.06+0.14\\
+ &\quad +0.01/0.5+0.3/0.8\\
+ &\quad +0.20/0.032\\
+ &\quad +0.016/0.313,\\
+h&=1/R\simeq 0.14501.
+\end{aligned}
 ++++
 
+anchor:_implementation[]
 
-* Condition of Robin
+Use continuous P1 temperature with a nominal mesh size of 10 mm and 2 mm at heater corners.
+The CFG requests BDF2 at a 300 s step. The prescribed heater temperature is constant.
+The 50,000 s bound ends the run. There is no heater cutoff in the model.
+The solver log ends at 49,800 s after 166 steps. The initial condition and every step appear in both the CSV and the EnSight export.
+
+== Check the heat budget
+
+anchor:_result[]
+
+. In ParaView, colour both rooms by temperature on the same 280 to 310 K scale. Inspect a horizontal cut at stem:[y=0.75] m across both contacts.
+. Plot `Statistics_left_mean`, `Statistics_right_mean` and `Statistics_partition_mean` against `time`.
+. Read the inward rates `Normal_Heat_Flux_heater1` and `Normal_Heat_Flux_heater2`. The normal of the heated domain points *into* each hole.
+. Compare `Normal_Heat_Flux_envelope` with `Statistics_film_integrate`. The film contributes stem:[h(280-T)] per unit area, negative when the building loses heat.
+
+For each region let stem:[\bar T_i] be its area mean.
+Per metre of depth, the stored energy above the initial temperature in J/m is
 
 [stem]
 ++++
-- k_i(y) \nabla T \cdot n  = h_i (T -T_{ext}) \quad \text{in} \quad \Gamma_{Ri} \\
+E=\sum_i\rho_i C_{p,i} A_i(\bar T_i-280).
 ++++
 
-Conditions at the interface stem:[\Gamma_{ij} = \Omega_i \cap \Omega_j]
+Once three measured states are available, use the BDF2 rate stem:[(3E_n-4E_{n-1}+E_{n-2})/(2\Delta t)].
+Subtract the two inward heater rates and the inward film rate. A closed budget would give zero.
+The table leaves the first two storage and residual entries empty.
 
-[stem]
-++++
-T_i = T_j
-\\
-k_i \nabla T \cdot n_i = - k_j \nabla T \cdot n_j
+At 49,800 s, the 10 mm run has stored *66.409 kJ/m*. The following quantities are in W/m.
 
-++++
+[cols="2,1",options="header"]
+|===
+|Quantity |Value
+|BDF2 storage rate |0.3162
+|Total heater input |6.2306
+|Inward film rate |−6.2085
+|Residual with film |0.2941
+|Inward envelope rate from gradients |−6.2957
+|Residual with gradients |0.3812
+|===
 
-Initial condition to stem:[t = 0s]
+*The measured rates do not close the budget.*
+The heater powers use raw temperature gradients on prescribed-temperature boundaries.
+The film term uses the weak boundary law, while the alternative envelope term uses the gradient on the same perimeter.
+Neither combination gives a discrete reaction balance.
+The close agreement of the heating and loss curves alone cannot demonstrate steady state.
 
-[stem]
-++++
-T = T_0
-++++
+anchor:_numerical_experiences[]
 
-=== Input
+== Compare at common physical times
 
-.Parameter table
+The 20 mm mesh has 31,984 triangles and 4 mm corners. The 10 mm mesh has 125,802 triangles and 2 mm corners.
+The first two rows use a 300 s time step and end at 49,800 s.
+The separate 150 s controls end at 49,950 s. The table compares all runs at *49,800 s*.
+The residual uses the inward film rate.
 
-[width="100%",options="header,footer"]
-|====================
-| Notation | Description  | Value  | Unit  | Note
-5+s|Paramètres globale
-| stem:[t] | times |  | s |
-|stem:[T] | temperature | |stem:[K] |
-|stem:[T_{ext}]| outside temperature| 280 | stem:[K] |
-|stem:[T_0]| initial temperature| 280 | stem:[K] |
-|stem:[H] | height | stem:[1,2,3]|stem:[m]|
+[cols="2,1,1,1",options="header"]
+|===
+|Mesh and step |Left (K) |Right (K) |Residual (W/m)
+|20 mm, 300 s |287.9673 |289.7729 |0.4794
+|10 mm, 300 s |287.9548 |289.7603 |0.2941
+|20 mm, 150 s |287.9681 |289.7739 |0.4793
+|10 mm, 150 s |287.9556 |289.7613 |0.2941
+|===
 
-5+s|Air
-|stem:[k_1(y)]| thermal conductivity||stem:[W.m^{-3}.K^{-1}] |
-|stem:[k_1^{ground}] | k_1(0) | stem:[1.,1.5.,2.]|stem:[W.m^{-3}.K^{-1}]|
-|stem:[k_1^{roof}] | k_1(H) | stem:[4.,5.,6.]|stem:[W.m^{-3}.K^{-1}]|
-|stem:[\rho_1]| mass volumique| 1 | stem:[ kg/(m^3) ]|
-|stem:[C_1]| thermal capacity| 1004 | stem:[ J/(kg*K) ]|
-|stem:[h_1]| heat transfer coefficient | 1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14) | stem:[ W.m^{−2}.K^{−1}  ]|
-|stem:[heater_1]| heat source| 310 | stem:[K] |
+At 300 s per step, refining the mesh changes either mean by less than 0.013 K and reduces the residual by 39%.
+Halving the step changes this final common residual by less than 0.00002 W/m on either mesh.
+Time resolution matters more during startup. On the 20 mm mesh at 1,800 s, halving the step changes the left mean from 282.8402 to 282.9102 K.
+The residual at that time changes from 0.5795 to 0.5782 W/m.
 
-5+s|Air2
-|stem:[k_2(y)]| thermal conductivity||stem:[W.m^{-3}.K^{-1}] |
-|stem:[k_2^{ground}] | k_2(0) | stem:[1.,1.5.,2.]|stem:[W.m^{-3}.K^{-1}]|
-|stem:[k_2^{roof}] | k_2(H) | stem:[4.,5.,6.]|stem:[W.m^{-3}.K^{-1}]|
-|stem:[\rho_2]| mass volumique| 1 | stem:[ kg/(m^3) ]|
-|stem:[C_2]| thermal capacity| 1004 | stem:[ J/(kg*K) ]|
-|stem:[h_2]| heat transfer coefficient | 1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14) | stem:[ W.m^{−2}.K^{−1}  ]|
-|stem:[heater_2]| heat source| 300 | stem:[K] |
-
-5+s|Plâtre
-|stem:[k_3(y)]| thermal conductivity||stem:[W.m^{-3}.K^{-1}] |
-|stem:[k_3^{ground}] | k_3(0) | stem:[0.25]|stem:[W.m^{-3}.K^{-1}]|
-|stem:[k_3^{roof}] | k_3(H) | stem:[0.25]|stem:[W.m^{-3}.K^{-1}]|
-|stem:[\rho_3]| mass volumique| 150 | stem:[ kg/(m^3) ]|
-|stem:[C_3]| thermal capacity| 1000 | stem:[ J/(kg*K) ]|
-|stem:[h_3]| heat transfer coefficient| 1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14) | stem:[ W.m^{−2}.K^{−1} ]|
-
-|====================
-
-=== Numerical experiences
-
-==== Geometry
-
-.Geometry with GMSH
-|====
-a|image:2Dbuilding/geo1_model1.png[]
-|====
-
-.Mesh with GMSH
-|====
-a|image:2Dbuilding/mesh_model1.png[]
-|====
-
-[source,cpp]
-.Parameter to vary
+[source,bash]
 ----
-h=0.1;
-hHeater=h/5.;
-
-W=2; //height
-w=1; //width
-ep1=0.1; //plaster width
+fpp run heat two-room-coarse-half-step
+fpp run heat two-room-half-step
 ----
 
+Use separate directories for the controls.
+To reproduce the means from the EnSight fields, integrate each linear triangle by multiplying its area by the average of its three vertex temperatures.
+Divide the sum for each region by its own area. On the two 300 s runs this agrees with the exported means within stem:[3\times10^{-6}] K across all 334 fields.
 
-== Implementation
+== Download the time series
 
-Note on the definition of the function stem:[k_i(y)] in the `.cfg` file
+The EnSight archives contain the full fields, inputs, measurements and scripts.
+Use the JSON recipes to check the run settings and SHA-256 digests.
+The smaller viewer files pair temperature and sensible energy density at the same saved times.
 
-[source,ini]
-include::example$2Dbuilding/thermo2d.cfg[]
+xref:attachment$2Dbuilding/history.json[Viewer index (JSON)]
 
+[cols="1,3",options="header"]
+|===
+|Mesh |Downloads
+|10 mm |{files}/6b2a3d682db54981c18bc194/download[EnSight ZIP] · {files}/6b2a3d692db54981c18bc197/download[Recipe] · {files}/6b2a3d682db54981c18bc191/download[Viewer ZIP] · {files}/6b2a3d672db54981c18bc18e/download[PNG]
+|20 mm |{files}/6b2a3d6a2db54981c18bc1a3/download[EnSight ZIP] · {files}/6b2a3d6a2db54981c18bc1a6/download[Recipe] · {files}/6b2a3d692db54981c18bc1a0/download[Viewer ZIP] · {files}/6b2a3d692db54981c18bc19d/download[PNG]
+|===
 
-[source,json]
-include::example$2Dbuilding/thermo2d.json[]
-
-
-.Command line to execute
-[source,sh]
-----
-mpirun -np 16 feelpp_toolbox_heat_2d --config-file thermo2d.cfg
-----
-
-.Command line to execute using the `case` with link to folder which represents a remote data in a github repository.
-[source,sh]
-----
-mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/2Dbuilding}"
-----
-
-You can also use some options to change the variables like `time-final`, taille du maillage `hsize`, ...
-[source,sh]
-----
-mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heat/examples/2Dbuilding}" --ts.time-final 3000
-----
-
-
-== Result
-
-Choose k following an equivalent value stem:[k_{eq} = 2.9] (see <<1>>) then generate the value of stem:[k^{ground}] and stem:[k^{roof}] follow a normal distribution
-
-.Illustration
-|====
-a|image:2Dbuilding/norm_model1.png[600,600]
-|====
-
-.stem:[k^{ground} = 2.356 , k^{roof} = 3.443 , tmax=1000, dt = 0.01]
-|====
-a|image:2Dbuilding/result3_model1.png[600,600]
-|====
-
-Utilise la fonction stem:[k(y)] non linéaire
-
-[stem]
-++++
-k_i(y) = k_i^{ground} + \left( k_i^{roof} - k_i^{ground} \right) y^4
-++++
-
-|=========
-|stem:[k^{ground} = 0. , k^{roof} = 2.9 , tmax=1000, dt = 0.01] |stem:[k^{ground} = 0. , k^{roof} = 2.9 , tmax=150000, dt = 500]
-|image:2Dbuilding/0_29_4_1000.png[600,600] |image:2Dbuilding/01_29_4_15000.png[600,600]
-|=========
-
-Uses the function stem:[k(y)] nonlinear with powerful 6
-
-[stem]
-++++
-k_i(y) = k_i^{ground} + \left( k_i^{roof} - k_i^{ground} \right) y^6
-++++
-
-|=========
-|stem:[k^{ground} = 0. , k^{roof} = 2.9 , tmax=1000] |stem:[k^{ground} = 0. , k^{roof} = 2.9 , tmax=1000, dt=300]
-|image:2Dbuilding/01_29_6_1000.png[600,600] |image:2Dbuilding/01_29_6_300_150000.png[600,600]
-|=========
-
-.2D Model
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5aff018eb0e9574027048056/download]
-----
-{
-  "fields": [
-    {
-      "scene": "Export.case",
-      "name": "temperature"
-    }
-  ]
-}
-----
-
-[.reference]
 == References
 
-- [[1]] A.W.M (Jos)  van  Schijndel, _Building  Energy  Simulation  using  Finite  Element  Methods_
+references::[]

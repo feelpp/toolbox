@@ -89,6 +89,28 @@ fpp run heat bridge-4
 fpp run heat bridge-4-fine
 ----
 
+The xref:heat:2Dbuilding/index.adoc[two-room model] uses transient conduction and separate room averages.
+
+[source,bash]
+----
+fpp run heat two-room --dry-run
+fpp run heat two-room
+fpp run heat two-room-coarse
+fpp run heat two-room-half-step
+fpp run heat two-room-coarse-half-step
+----
+
+The xref:heat:thermo2d/index.adoc[two-material plate] records the film law and the normal gradient at every saved time.
+Halve the mesh size or the time step separately.
+
+[source,bash]
+----
+fpp run heat plate-film --dry-run
+fpp run heat plate-film
+fpp run heat plate-film-fine
+fpp run heat plate-film-half-step
+----
+
 == CFD
 
 === Cylinder and rigid bar
