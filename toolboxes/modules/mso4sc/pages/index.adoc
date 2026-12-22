@@ -8,7 +8,7 @@ include::partial$mso4sc-uri.adoc[]
 This document will provide basic information:
 
 * to connect to the {uri-msoportal-www}[Portal],
-* to purchase a xref:toolboxes:mso4sc:offer.adoc[{feelpp} application],
+* to purchase a xref:{page-component-version}@toolboxes:mso4sc:offer.adoc[{feelpp} application],
 * to run a  {feelpp} application.
 
 and it defines the role of <<enduser, *EndUser*>>.

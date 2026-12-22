@@ -123,7 +123,7 @@ Append `--dry-run` to inspect the solver options and the destination under `./fe
 .Equivalent native command
 [%collapsible]
 ====
-Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html#apt[package guide].
+Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/{page-component-version}/install/get.html#apt[package guide].
 Use a fresh working directory.
 
 [source,bash,role=wrap]

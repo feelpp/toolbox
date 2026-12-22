@@ -66,7 +66,7 @@ fpp solid scan --online
 ====
 The following command tests the input reader only. It cannot produce a loaded reference solution.
 
-Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html#apt[package guide].
+Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/{page-component-version}/install/get.html#apt[package guide].
 Use a fresh working directory.
 
 [[command-line]]

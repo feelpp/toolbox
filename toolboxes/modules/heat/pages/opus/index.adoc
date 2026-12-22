@@ -61,7 +61,7 @@ The xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] supplies the
 xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1a/case.cfg[CFG],
 xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1a/model.json[JSON] and
 xref:ROOT:attachment$fpp/v0.112.0/heat/opus-test1a/eads.geo[GEO].
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp], choose a fresh directory and check the command before running.
+https://docs.feelpp.org/user/{page-component-version}/install/start.html[Install fpp], choose a fresh directory and check the command before running.
 
 [[command-line-test1a]]
 [source,bash]
@@ -191,7 +191,7 @@ The xref:attachment$opus/cooling.csv[download] retains startup, every ten second
 
 Related channel studies distinguish conduction along the substrate from transport in the air cite:alves2011[] and examine how interface bonding affects heating in arrays of sources cite:varma2025[].
 Their configurations differ from this two-chip section.
-The https://docs.feelpp.org/mor/latest/opusheat/index.html[reduced-order OPUS model] also has its own https://github.com/feelpp/feelpp/blob/v0.112.0/mor/apps/opusheat/opusheat-heat.json[inputs].
+The https://docs.feelpp.org/mor/{page-component-version}/opusheat/index.html[reduced-order OPUS model] also has its own https://github.com/feelpp/feelpp/blob/v0.112.0/mor/apps/opusheat/opusheat-heat.json[inputs].
 
 == Separate mesh, time and stabilization effects
 

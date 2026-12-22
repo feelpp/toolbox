@@ -21,7 +21,7 @@ The two conductors share a heat problem but have separate voltage supplies.
 
 == Run or inspect the case
 
-With https://docs.feelpp.org/user/latest/install/start.html[fpp installed], preview the command and run it from a fresh working directory.
+With https://docs.feelpp.org/user/{page-component-version}/install/start.html[fpp installed], preview the command and run it from a fresh working directory.
 
 [source,bash]
 ----

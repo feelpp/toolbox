@@ -256,6 +256,17 @@ const edition = '/toolboxes/0.112/'
 const hasEdition = pages.has(edition + 'index.html')
 if (process.env.FEELPP_REQUIRE_EDITION === '0.112') assert(hasEdition, 'Missing the published 0.112 edition')
 if (hasEdition) {
+  // Explicit component resource IDs must resolve inside the selected edition.
+  for (const url of pages.keys()) {
+    if (!url.startsWith(edition)) continue
+    const html = readFileSync(join(site, url), 'utf8')
+    for (const block of html.matchAll(/<(?:article|nav class="nav-menu")[^>]*>([\s\S]*?)<\/(?:article|nav)>/g)) {
+      for (const [, href] of block[1].matchAll(/<a [^>]*href="([^"]+)"/g)) {
+        const path = new URL(href, new URL(url.slice(1), mount)).pathname
+        assert(!(!href.startsWith('http') && path.includes('/toolboxes/latest/')), `Cross-edition link on ${url}: ${href}`)
+      }
+    }
+  }
   const stableArticle = edition + 'cfpdes/cahn-hilliard/index.html'
   const currentArticle = stableArticle.replace('/0.112/', '/latest/')
   assert(pages.has(stableArticle) && pages.has(currentArticle))

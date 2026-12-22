@@ -173,7 +173,7 @@ Velocity SUPG is active in the planar runs and off in the volume. There is no pr
 === Launch the section
 
 anchor:command-line2d[]
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and extract the *2D graded walls* archive below.
+https://docs.feelpp.org/user/{page-component-version}/install/start.html[Install fpp] and extract the *2D graded walls* archive below.
 In its root, beside `catalog.json`, check the three input hashes against the manifest.
 Inspect the xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-layer/case.cfg[CFG],
 xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-layer/model.json[JSON] and

@@ -9,7 +9,7 @@
 .Definition: A {feelpp} Toolbox
 [.def#toolbox]
 ****
-For a given set of partial differential equations for a given physics (_e.g._ xref:toolboxes:cfd:manual.adoc[computational fluid dynamics]) or set of physics (_e.g._ xref:toolboxes:fsi:manual.adoc[fluid structure interaction]), a {feelpp} toolbox provides:
+For a given set of partial differential equations for a given physics (_e.g._ xref:{page-component-version}@toolboxes:cfd:manual.adoc[computational fluid dynamics]) or set of physics (_e.g._ xref:{page-component-version}@toolboxes:fsi:manual.adoc[fluid structure interaction]), a {feelpp} toolbox provides:
 
 * the configuration the set of equations through one or several (`.json`) files and (`.cfg`) files
 * one or more solution strategies to solve the set of equations
@@ -27,13 +27,13 @@ In the following table, we have listed for each toolbox the name of executable a
 |===
 ; Toolbox ; Executable ; Prefix
 
-; xref:toolboxes:heat:manual.adoc[Heat Transfer]  ; `feelpp_toolbox_heat` ; `heat`
-; xref:toolboxes:cfd:manual.adoc[Computational Fluid Dynamics]  ; `feelpp_toolbox_fluid` ; `fluid`
-; xref:toolboxes:csm:manual.adoc[Computational Solid Mechanics]  ; `feelpp_toolbox_solid` ; `solid`
-; xref:toolboxes:thermoelectric:manual.adoc[Fluid Structure Interaction in 3d]  ; `feelpp_toolbox_thermoelectric` ; `thermo-electric`
+; xref:{page-component-version}@toolboxes:heat:manual.adoc[Heat Transfer]  ; `feelpp_toolbox_heat` ; `heat`
+; xref:{page-component-version}@toolboxes:cfd:manual.adoc[Computational Fluid Dynamics]  ; `feelpp_toolbox_fluid` ; `fluid`
+; xref:{page-component-version}@toolboxes:csm:manual.adoc[Computational Solid Mechanics]  ; `feelpp_toolbox_solid` ; `solid`
+; xref:{page-component-version}@toolboxes:thermoelectric:manual.adoc[Fluid Structure Interaction in 3d]  ; `feelpp_toolbox_thermoelectric` ; `thermo-electric`
 ; Heat Fluid  ; `feelpp_toolbox_heatfluid` ; `heat-fluid`
-; xref:toolboxes:fsi:manual.adoc[Fluid Structure Interaction in 2d]  ; `feelpp_toolbox_fsi_2d` ; `fsi`
-; xref:toolboxes:fsi:manual.adoc[Fluid Structure Interaction in 3d]  ; `feelpp_toolbox_fsi_3d` ; `fsi`
+; xref:{page-component-version}@toolboxes:fsi:manual.adoc[Fluid Structure Interaction in 2d]  ; `feelpp_toolbox_fsi_2d` ; `fsi`
+; xref:{page-component-version}@toolboxes:fsi:manual.adoc[Fluid Structure Interaction in 3d]  ; `feelpp_toolbox_fsi_3d` ; `fsi`
 |===
 
 
