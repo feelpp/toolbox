@@ -26,6 +26,7 @@ jobs:
         python3 -m unittest discover -s scripts/examples -p test_solid_studies.py
         python3 -m unittest discover -s scripts/examples -p test_physics.py
         python3 -m unittest discover -s scripts/examples -p test_conduction.py
+        python3 -m unittest discover -s scripts/examples -p test_couplings.py
         python3 -m unittest discover -s scripts/examples -p test_catalog.py -k only_fluid_rigid_body -k topic_catalogs
     - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:

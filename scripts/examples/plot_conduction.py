@@ -264,7 +264,107 @@ def plate():
     return fig
 
 
+def conductors():
+    fig, ax = panel(
+        "Thermo-Electric   /   Boundary map",
+        "Two current paths, one heat equation",
+        "Green arrows show current. Blue edges fix T at zero.",
+    )
+    ax.set(xlim=(-2.1, 4.1), ylim=(-1.85, 1.85))
+    for x, y, width, height, color in [
+        (-1, -1.4, 2, 2.8, "#E4F1F8"),
+        (-1, -1, 2, 2, "#FFE6D8"),
+        (1, -1.4, 0.5, 2.8, "#F3F6F8"),
+        (1.5, -1.4, 0.5, 2.8, "#E4F1F8"),
+        (2, -1.4, 1, 2.8, "#FFE6D8"),
+    ]:
+        ax.add_patch(Rectangle((x, y), width, height, fc=color, ec=INK))
+    ax.add_patch(Circle((0, 0), 0.2, fc="white", ec=INK))
+    for sign in (-1, 1):
+        ax.plot([-1, 1], [1.4 * sign] * 2, color=COLD, lw=3)
+        text(ax, 0, sign * 1.2, "HT", size=10)
+        arrow(ax, (0.82, sign * 0.43), (-0.82, sign * 0.43))
+    ax.plot([3, 3], [-1.4, 1.4], color=COLD, lw=3)
+    text(ax, -1.1, 0, "0.1 V", FLOW, "right")
+    text(ax, 0.91, 0, "0.3 V", FLOW, "right", size=10)
+    text(ax, 0, 0.78, "TE", HOT, size=11)
+    text(ax, 2.5, 1.65, "0.2 V", FLOW)
+    text(ax, 2.5, -1.65, "0.5 V", FLOW)
+    arrow(ax, (2.5, -1.18), (2.5, 0.64))
+    text(ax, 2.5, 0.98, "TE2", HOT, size=11)
+    for x, name in [(1.25, "HT2"), (1.75, "HT3")]:
+        ax.text(x, 0, name, rotation=90, ha="center", va="center", color=INK)
+    return fig
+
+
+def coefficients():
+    fig, ax = panel(
+        "Thermo-Electric   /   Quarter turn",
+        "How the material responds to heat",
+        "Both ratios equal one at 293 K. These are input laws.",
+        True,
+    )
+    t = np.linspace(293, 493, 201)
+    sigma = 1 / (1 + 0.0036 * (t - 293))
+    ax.set(xlim=(293, 493), ylim=(0.5, 1.05), xticks=[293, 343, 393, 443, 493])
+    ax.plot(t, sigma, color=FLOW, lw=2.5)
+    ax.plot(t, sigma * t / 293, color=HOT, ls="--", lw=2.5)
+    text(ax, 438, 0.91, "Thermal", HOT)
+    text(ax, 368, 0.60, "Electrical", FLOW)
+    text(ax, 393, 0.39, "Temperature (K)", MUTED, size=10)
+    ax.set_ylabel("Ratio to value at 293 K", size=10, color=MUTED)
+    return fig
+
+
+def circulation():
+    fig, ax = panel(
+        "Heat & Fluid   /   Natural convection",
+        "Buoyancy drives a clockwise flow",
+        "No slip on all four walls. Heat enters on the left.",
+    )
+    ax.add_patch(Rectangle((3, 0.5), 4, 4, fc="#F3F6F8", ec=INK))
+    for y in (0.23, 4.77):
+        text(ax, 5, y, "Insulated", size=10)
+    for x, color, side, temp, sign in [
+        (3, HOT, "Hot wall", "+0.5", "+"),
+        (7, COLD, "Cold wall", "−0.5", "−"),
+    ]:
+        ax.plot([x, x], [0.5, 4.5], color=color, lw=3)
+        cx = x + (x - 5) * 0.72
+        text(ax, cx, 3.78, side, color)
+        text(ax, cx, 3.1, "T = " + temp, color)
+        text(ax, cx, 1.4, sign + " inward flux", color, size=10)
+        arrow(ax, (min(cx, x) - 0.38, 2.25), (max(cx, x) + 0.38, 2.25), color)
+    arrow(ax, (3.53, 1.32), (3.53, 3.68), HOT)
+    arrow(ax, (6.47, 3.68), (6.47, 1.32), COLD)
+    arrow(ax, (3.8, 3.94), (6.2, 3.94))
+    arrow(ax, (6.2, 1.06), (3.8, 1.06))
+    arrow(ax, (5, 3.1), (5, 2.28), INK, 1.3)
+    text(ax, 5, 1.91, "Gravity", size=10)
+    return fig
+
+
+def dissipation():
+    fig, ax = panel(
+        "Heat & Fluid   /   Plane channel",
+        "Fast core, heating near the walls",
+        "Velocity and dissipation each use their own maximum.",
+        True,
+    )
+    eta = np.linspace(-1, 1, 201)
+    ax.set(xlim=(-1, 1), ylim=(0, 1.07), xticks=[-1, -0.5, 0, 0.5, 1])
+    ax.plot(eta, 1 - eta**2, lw=2.5, color=FLOW)
+    ax.plot(eta, eta**2, lw=2.5, color=HOT, ls="--")
+    text(ax, 0, 0.8, "Velocity", FLOW)
+    text(ax, 0, 0.32, "Viscous heating", HOT)
+    text(ax, 0, -0.22, "Transverse position y/b", MUTED, size=10)
+    ax.set_ylabel("Fraction of peak", size=10, color=MUTED)
+    return fig
+
+
 PANELS = {
+    "thermoelectric": (conductors, coefficients),
+    "heatfluid": (circulation, dissipation),
     "electric": (bend, crowding),
     "heat": (conduction, normals, convection, emission, balance, plate, bridge),
 }

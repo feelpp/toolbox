@@ -1,75 +1,64 @@
-= Thermo-Electric
-:stem: latexmath
+= Configure Joule heating
 :tags: manual, reference
 :page-cards-order: 2
 :page-card-title: JSON and CFG
 :page-card-label: Reference
-:description: Match materials, boundary conditions and outputs to the Thermo-Electric model.
-:python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/thermoelectric/__init__.py
-
-[.lead]
-Use the electric potential to compute the Joule heat source and the resulting temperature.
-If the conductivity depends on temperature, the electric problem also depends on the heat solution.
+:description: Pair conducting regions with thermal materials and compare sequential and nonlinear solves in Feel++ 0.112.
+:stem: latexmath
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:cases: {src}/thermoelectric/cases
+:implementation: {src}/feel/feelmodels/thermoelectric/thermoelectric.cpp
 
 xref:index.adoc[Thermo-Electric gallery] · xref:theory.adoc[Theory] · xref:thermoelectric.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
+anchor:_theory_of_joule_heating[]anchor:_electrostatic_problem[]
+Choose the electrical domain before assigning voltages.
+Every conducting part needs an electrical model and a thermal model to generate Joule heat.
+The surrounding material can carry heat without an electric potential.
+
 [[release-case]]
-== Joule heating
+== Joule heating in two conductors
 
-Find which regions dissipate electric power and which reach the highest temperature in the xref:joule-heating/index.adoc[interactive study].
-
-[cols="1,2",options="header",role="striped compact"]
-|===
-|Model |Setting and source
-
-|Regions
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.json[JSON model] pairs `heat1` with `elec1` on `OmegaTE` and `heat4` with `elec2` on `OmegaTE2` through `Models.thermoelectric`. The other regions conduct heat only.
-
-|Voltage drop
-|`BoundaryConditions` → `electric` → `electric_potential` imposes 0.3 and 0.1 V on `rightTE` and `leftTE`. The second conductor uses 0.2 and 0.5 V on `topTE2` and `bottomTE2`.
-
-|Heat removal
-|`BoundaryConditions` → `heat` → `temperature` fixes the temperature on `outerHT` and `rightTE2`. The `flux.insulation` condition sets the flux to zero on the listed markers.
-
-|Elements
-|The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/test/test-thermoelectric.cfg[CFG file] selects 2D P1. Use `[thermo-electric]` for the model filename and its `.heat` and `.electric` subsections for solver options.
-|===
-
-See xref:theory.adoc[the governing equations] and xref:thermoelectric.adoc[the command reference].
-The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/main_thermoelectric.cpp[C++ driver] selects the compiled variants.
-For builds with Python bindings, see the {python-source}[`thermoelectric` factory].
+Start with the {cases}/test/test-thermoelectric.cfg[CFG], {cases}/test/test-thermoelectric.json[JSON model] and {cases}/test/test-thermoelectric.geo[geometry].
+The steady P1 test uses constant electrical conductivities, so the automatic solver computes voltage first.
+In the xref:joule-heating/index.adoc[worked example] a hole concentrates the current, while a different material limits heat removal.
 
 include::ROOT:partial$fpp-run.adoc[]
 
 [[thermoelectric-test]]
-=== Inspect Joule heating
+=== Check the source and the temperature
 
 [source,bash,role=wrap]
 ----
+fpp run thermoelectric test --dry-run
 fpp run thermoelectric test
 ----
 
-The reference job took 6 s with a 4 GiB memory request.
+The one-rank reference job took 6 s with 4 GiB requested.
+Open `thermoelectric.exports/Export.case` under `./feelppdb/toolboxes/thermoelectric/test/np_1/` or use the same steady fields below.
 
-Compare the temperature with the volumetric Joule losses.
-The electric model acts on `OmegaTE` and `OmegaTE2`. Heat conduction also extends into the other materials.
+xref:attachment$joule-heating/thermoelectric-test.json[Compare temperature and Joule losses,role=study-view]
 
-[cols="3,2",options="header",role="striped compact"]
-|===
-|Quantity |Maximum in the export
-|Nodal temperature |1,352.49 K
-|Cell Joule losses |1.98702 × 10⁶ W/m³
-|===
-
-The example prescribes zero temperature on `outerHT` and `rightTE2`.
-Interpret these values in the context of this numerical test.
-
-https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba24/download[Download the thermoelectric test scene (.vtkjs),role=vtk-scene]
+xref:attachment$joule-heating/materials.csv[Material balances (CSV)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba24/download[Surface (VTK.js)]
 
 https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba1e/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba21/download[Run details and checksums (JSON)]
 
-Open `thermoelectric.exports/Export.case` from the ZIP or find it under `./feelppdb/toolboxes/thermoelectric/test/np_1/` after a default run.
+[cols="2,2,3",options="header"]
+|===
+|Quantity |Recorded value |Where to check
+|Peak source |1,987,015.5 W/m³ |Cells around the hole in `OmegaTE`
+|Peak temperature |1,352.49 K |Nodes on the `OmegaHT3` and `OmegaTE2` interface
+|Power per depth |4,853,966.01 W/m |Sum the five `power_W_m` entries. Three vanish.
+|===
 
-include::theory.adoc[leveloffset=+1]
+anchor:_heat_transfer_problem[]
+For the uniform second conductor the law stem:[Q_J=\sigma\lvert\mathbf E\rvert^2] cite:yangSteadyCurrents[] gives stem:[89\times10^6(0.3/2.8)^2] W/m³.
+Multiply by 2.8 m² to recover 2,860,714.29 W/m.
+Keep the full linear range to see the zero source outside the conductors.
+Use the cell values for this integral even if a plotting tool interpolates across the interface.
 
 include::toolbox.adoc[leveloffset=+1]
+
+== References
+
+references::[]

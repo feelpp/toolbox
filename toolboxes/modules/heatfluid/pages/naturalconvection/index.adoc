@@ -106,6 +106,27 @@ The two samples of temperature at the centre of the square should be compared at
 
 image::naturalconvection-profiles.svg[alt="Horizontal and vertical velocities reverse across the cavity. Wall transfer peaks near the bottom of the hot wall and the top of the cold wall.",link=self]
 
+[[reference-scales]]
+== Compare the same observables as the literature
+
+The JSON checks protect the supplied case. A separate comparison uses Table V of de Vahl Davis cite:deVahlDavis1983[] at stem:[Ra=10^5] and stem:[Pr=0.71].
+The paper gives *4.509* at the wall and *4.519* for the average across the cavity.
+A wall integral should be compared with the first value.
+For centreline speeds, multiply the marked-line extrema by stem:[\sqrt{Ra\,Pr}=266.46] to change from the free-fall scale to the thermal diffusion scale.
+
+[cols="3,2,2",options="header"]
+|===
+|Observable |Export or measure |Table V
+|Hot-wall mean |4.51574 |4.509
+|Hot-wall minimum |0.73368 |0.729
+|Hot-wall maximum |7.69913 |7.717
+|Maximum horizontal velocity at stem:[x=0.5] |34.83 |34.73
+|Maximum vertical velocity at stem:[y=0.5] |68.68 |68.59
+|===
+
+Molina-Herrera et al. cite:molinaHerrera2026[] report a magnitude of 4.5214 on both walls for stem:[Ra=10^5] in Appendix A, Table A1, with a 1 K difference and a side of 0.1012 m.
+Their values provide a second numerical comparison. Here the two integrals have opposite signs because both normals point out of the fluid.
+
 == Reconstruct the heat balance
 
 At steady state, zero internal heating and insulated horizontal walls imply opposite integrated normal derivatives on the two vertical walls.
@@ -126,3 +147,7 @@ The raw CSV preserves the outward derivative on every edge.
 
 The maximum speed at wall vertices is below stem:[10^{-12}] on a velocity scale of order one.
 The xref:case-catalog.adoc[3D cavity] heats the opposite face and needs a separate comparison.
+
+== References
+
+references::[]

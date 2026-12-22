@@ -1,12 +1,72 @@
-= Coupled Heat and Fluid Flow Command Reference
+= Heat & Fluid Command Reference
 :tags: manual, reference
 :page-cards-order: 3
 :page-card-title: Command
 :page-card-label: Reference
-:description: Run feelpp_toolbox_heatfluid and look up its options and examples.
+:description: Run the square cavity, select the finite element spaces and locate flow and heat measurements in Feel++ 0.112.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid
 
-xref:index.adoc[Heat & Fluid gallery]
+xref:index.adoc[Heat & Fluid gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:case-catalog.adoc[All inputs]
 
-NOTE: Use `--case.dimension` for the dimension. The https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/heatfluid/main_heatfluid.cpp#L55-L79[Heat & Fluid driver] defaults to `P1-P2P1` for temperature, velocity and pressure.
+== Run the square cavity
 
-include::ROOT:partial$command-reference.adoc[]
+anchor:_feelpp_toolbox_heatfluid1[]anchor:_name[]anchor:_synopsis[]
+Preview the solver, inputs and destination before starting the steady calculation.
+
+[source,bash]
+----
+fpp run heatfluid cavity --dry-run
+fpp run heatfluid cavity
+----
+
+anchor:_description[]
+For a native run set `root` to the installed cases directory or its equivalent in the 0.112 sources.
+Keep {src}/cases/NaturalConvection/cavity/2d_laminar.cfg[2d_laminar.cfg], its JSON and geometry in the same folder.
+
+[source,bash,role=wrap]
+----
+root=/usr/share/feelpp/data/testcases/toolboxes/heatfluid/cases
+case_dir="$root/NaturalConvection/cavity"
+feelpp_toolbox_heatfluid --config-file "$case_dir/2d_laminar.cfg"
+----
+
+== Options
+
+[cols="2,1,3",options="header"]
+|===
+|Option |Default |Choice
+|`--case.dimension` |3 |Use 2 for the square. A cube requires volume markers, three velocity components and the correct gravity direction.
+|`--case.discretization` |`P1-P2P1` |The {src}/main_heatfluid.cpp#L65-L85[0.112 driver] also dispatches `P1-P1P1` and `P2-P2P1`. The order is temperature, velocity, pressure.
+|`--heat-fluid.filename` |From CFG |Select the JSON model with both subproblems.
+|`--heat-fluid.use-natural-convection` |false |Turn on thermal feedback for the sealed cavity.
+|`--heat-fluid.Boussinesq.ref-temperature` |300 |Use zero for the scaled square.
+|`--directory` |From CFG |Keep each result in a separate directory.
+|===
+
+An unsupported combination can exit without a solve.
+Check that the run produced a fresh `heatfluid.exports/Export.case` and the requested measurements.
+For equal-order elements review xref:manual.adoc#_stabilization_methods[pressure stabilization].
+
+== Examples
+
+Raise the temperature order while keeping the velocity and pressure pair.
+Compare the same signed wall integrals and centreline velocities with the xref:manual.adoc#heatfluid-cavity[P1 temperature result].
+
+[source,bash,role=wrap]
+----
+feelpp_toolbox_heatfluid --config-file "$case_dir/2d_laminar.cfg" \
+  --case.discretization=P2-P2P1 --directory="$PWD/cavity-p2"
+----
+
+For the separate xref:manual.adoc#forced-channel[forced channel], use the transient model that requests mesh adaptation.
+
+[source,bash,role=wrap]
+----
+feelpp_toolbox_heatfluid --config-file "$root/ForcedConvection/TurekHron/cfd3.cfg"
+----
+
+The {src}/main_heatfluid.cpp#L8-L46[time loop] exports the initial state on a fresh transient run.
+Check the recorded times before matching a history to saved fields.
+
+anchor:_resources[]anchor:_see_also[]anchor:_copying[]
+See xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].

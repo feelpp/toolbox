@@ -1,12 +1,63 @@
-= Thermoelectricity Command Reference
+= Thermo-Electric Command Reference
 :tags: manual, reference
 :page-cards-order: 3
 :page-card-title: Command
 :page-card-label: Reference
-:description: Run feelpp_toolbox_thermoelectric and look up its options and examples.
+:description: Run the P1 conductor test or compare two quarter-turn material laws with Feel++ 0.112.
+:code: https://github.com/feelpp/feelpp/blob/v0.112.0
 
-xref:index.adoc[Thermo-Electric gallery]
+xref:index.adoc[Thermo-Electric gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:case-catalog.adoc[All inputs]
 
-NOTE: Use `--case.dimension` for the dimension. The https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/thermoelectric/main_thermoelectric.cpp#L53-L72[Thermo-Electric driver] defaults to `P1`.
+== Run the packaged test
 
-include::ROOT:partial$command-reference.adoc[]
+anchor:_feelpp_toolbox_thermoelectric1[]anchor:_name[]anchor:_synopsis[]
+Preview the solver, inputs and destination before launching the plane test.
+
+[source,bash]
+----
+fpp run thermoelectric test --dry-run
+fpp run thermoelectric test
+----
+
+anchor:_description[]
+For a native run use the matching `feelpp-toolboxes-thermoelectric` and `feelpp-toolboxes-data` packages.
+Set `root` to the installed cases directory or the https://github.com/feelpp/feelpp/tree/v0.112.0/toolboxes/thermoelectric/cases[source directory] of the same release.
+
+[source,bash,role=wrap]
+----
+root=/usr/share/feelpp/data/testcases/toolboxes/thermoelectric/cases
+feelpp_toolbox_thermoelectric --config-file "$root/test/test-thermoelectric.cfg"
+----
+
+== Options
+
+[cols="2,1,3",options="header"]
+|===
+|Option |Default |Effect
+|`--case.dimension` |3 |Use 2 for the plane test and 3 for the quarter turn.
+|`--case.discretization` |`P1` |Same continuous order for temperature and voltage. Higher orders depend on the build.
+|`--thermo-electric.filename` |From CFG |Select the JSON file containing the mesh and both submodels.
+|`--thermo-electric.solver` |`automatic` |Choose the coupling strategy from the electrical conductivity. See xref:manual.adoc#_choose_and_monitor_the_solver[solver options].
+|`--directory` |From CFG |Write each comparison to its own directory. In a container use a writable mount.
+|===
+
+The {code}/toolboxes/thermoelectric/main_thermoelectric.cpp#L53-L76[driver] dispatches only the dimension and order pairs in {code}/feelpp/feel/feeldiscr/discretizationsdescr.hpp#L59-L63[Pc_t].
+The maximum order comes from `FEELPP_INSTANTIATION_ORDER_MAX`.
+Check for a new EnSight export even when the process exits successfully.
+
+== Examples
+
+Use the same geometry for both xref:manual.adoc#quarter-turn[quarter-turn configurations]. The CFG files select different output directories.
+
+[source,bash,role=wrap]
+----
+turn="$root/ElectroMagnets/quarterturn"
+feelpp_toolbox_thermoelectric --config-file "$turn/quarterturn.cfg"
+feelpp_toolbox_thermoelectric --config-file "$turn/quarterturn_nonlinear.cfg"
+----
+
+Compare integrated power and peak temperature after checking convergence.
+For the plane test compare the new `thermoelectric.exports/Export.case` with the xref:manual.adoc#thermoelectric-test[archived surface and material totals].
+
+anchor:_resources[]anchor:_see_also[]anchor:_copying[]
+See xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options] and xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models].
