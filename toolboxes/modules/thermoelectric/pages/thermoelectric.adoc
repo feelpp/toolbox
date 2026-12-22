@@ -47,16 +47,21 @@ Check for a new EnSight export even when the process exits successfully.
 
 == Examples
 
-Use the same geometry for both xref:manual.adoc#quarter-turn[quarter-turn configurations]. The CFG files select different output directories.
+Use the same geometry for each pair of xref:manual.adoc#quarter-turn[material laws].
+The xref:ROOT:fpp-studies.adoc#conductor-profile[0.112.1 profile and study catalog] give each run a separate directory.
+Preview the three-dimensional input with `--dry-run` before solving.
 
-[source,bash,role=wrap]
+[source,bash]
 ----
-turn="$root/ElectroMagnets/quarterturn"
-feelpp_toolbox_thermoelectric --config-file "$turn/quarterturn.cfg"
-feelpp_toolbox_thermoelectric --config-file "$turn/quarterturn_nonlinear.cfg"
+fpp run thermoelectric quarterturn-constant --dry-run
+fpp run thermoelectric quarterturn-constant
+fpp run thermoelectric quarterturn-temperature
+fpp run thermoelectric hl-31-h1-constant
+fpp run thermoelectric hl-31-h1-temperature
 ----
 
-Compare integrated power and peak temperature after checking convergence.
+In the xref:quarterturn/index.adoc[cooled sector], compare the radial temperature with the reference at the same radius.
+In the xref:electromagnet/index.adoc[HL-31 helix], check the terminal currents, power and heat removed through the two cooled surfaces.
 For the plane test compare the new `thermoelectric.exports/Export.case` with the xref:manual.adoc#thermoelectric-test[archived surface and material totals].
 
 anchor:_resources[]anchor:_see_also[]anchor:_copying[]

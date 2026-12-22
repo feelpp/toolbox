@@ -273,10 +273,25 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
     if module == "electric":
         lines.extend(
             [
-                "The xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] adds "
-                "xref:convergence-square/index.adoc#results[six square runs], "
-                "xref:busbar/index.adoc#results[both busbars] and "
-                "xref:quarterturn/index.adoc#refine-bend[two refined quarter-turn meshes].",
+                (
+                    "The xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] adds "
+                    "xref:convergence-square/index.adoc#results[six square runs], "
+                    "xref:busbar/index.adoc#results[both busbars], "
+                    "xref:quarterturn/index.adoc#refine-bend[two refined quarter-turn meshes] and "
+                    "xref:electromagnets/index.adoc[the HL-31 conductors]."
+                ),
+                "",
+            ]
+        )
+    if module == "thermoelectric":
+        lines.extend(
+            [
+                (
+                    "The xref:ROOT:fpp-studies.adoc#thermoelectric-studies[external catalog] pairs "
+                    "constant and temperature-dependent material laws for the "
+                    "xref:quarterturn/index.adoc[cooled sector] and "
+                    "xref:electromagnet/index.adoc[HL-31 helix]."
+                ),
                 "",
             ]
         )
@@ -492,7 +507,7 @@ def index(cases: list[Case]) -> str:
         "",
         f"Counts cover {len(cases)} published configuration paths, including {aliases} aliases, templates, solver settings and older tests.",
         "The last column counts the commands in the packaged launcher. Two xref:csm:case-catalog.adoc[Solid] commands share the T9 configuration. The point force remains a diagnostic.",
-        "For additional CFD and CFPDE cases, xref:fpp-studies.adoc[run a study from the Toolbox catalog].",
+        "For additional examples, xref:fpp-studies.adoc[run a study from the Toolbox catalog].",
         "",
         "== Read or reproduce a case",
         "",

@@ -150,6 +150,10 @@ Use `solution` for the exact potential and `grad_solution` for its gradient. Sup
 The `quad` and `quad1` settings select quadrature orders for the error integrals.
 For uniform conductivity, multiply the square of the potential seminorm by the conductivity to recover Joule power per unit depth in 2D.
 
+In the xref:electromagnets/index.adoc[HL-31 inputs], `PostProcess.electric.Measures.Statistics` reports a mean potential in volts.
+The single-helix `mystatA` samples the prescribed terminal voltage. The four-helix `meanH2V0` samples a contact inside the assembly.
+To recover power in watts, integrate Joule heating over the copper tetrahedra and compare with the two supply terminals only.
+
 == Solver and runtime notes
 
 For a mesh study, use the same terminals, conductivity and integration convention for every size.

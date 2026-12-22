@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 University of Strasbourg
 # SPDX-License-Identifier: GPL-3.0-only
 
-"""Draw analytical examples, boundary maps and measured Electric comparisons offline."""
+"""Draw analytical examples, boundary maps and measured conduction comparisons offline."""
 
 import argparse
 import csv
@@ -502,8 +502,57 @@ def imbalance():
     return fig
 
 
+def radial():
+    """Compare the two independent temperature references at the same radius."""
+    data = MODULES / "thermoelectric/attachments/quarterturn/radial.csv"
+    values = np.genfromtxt(data, delimiter=",", names=True)
+    fig, ax = panel(
+        "Water-cooled sector  /  radial reference",
+        "Temperature across the bend",
+        "Water at 293 K on both walls  ·  Applied voltage 0.05 V",
+        chart=True,
+    )
+    radii = values["radius_mm"]
+    for key, label, colour, style in (
+        ("constant_K", "Constant properties", HOT, "-"),
+        ("variable_K", "Temperature-dependent", COLD, "--"),
+    ):
+        temp = values[key]
+        ax.plot(radii, temp, color=colour, lw=2.5, ls=style)
+        i = temp.argmax()
+        ax.plot(radii[i], temp[i], marker="o", color=colour, ms=6)
+        text(ax, 1.025, temp[i] + 8, f"{label}    {temp[i]:.2f} K", colour, "left", 11)
+    ax.set(xlim=(1, 2), ylim=(400, 490), yticks=[400, 420, 440, 460, 480])
+    ax.set_ylabel("Temperature (K)", color=MUTED, size=10)
+    ax.set_xlabel("Radius (mm)", color=MUTED, size=10)
+    return fig
+
+
+def winding():
+    """Evaluate the variable copper laws relative to the constant H1 model."""
+    fig, ax = panel(
+        "HL-31 H1  /  copper properties",
+        "What changes with temperature?",
+        "Ratios use the two fixed properties of the H1 model.",
+        chart=True,
+    )
+    t = np.linspace(290, 400, 111)
+    ratio = 1 / (1 + 0.0036 * (t - 290))
+    k = 53000 * ratio * 2.47e-8 * t
+    ax.axhline(1, color=MUTED, lw=1.2, ls=":")
+    ax.plot(t, k / 0.370, color=HOT, lw=2.5)
+    ax.plot(t, ratio, color=COLD, lw=2.5, ls="--")
+    text(ax, 345, 1.069, "Thermal conductivity", HOT, size=11)
+    text(ax, 325, 0.76, "Electrical conductivity", COLD, size=11)
+    ax.set(xlim=(290, 400), ylim=(0.68, 1.11), xticks=[290, 320, 350, 380, 400])
+    ax.set_yticks([0.7, 0.8, 0.9, 1.0, 1.1])
+    ax.set_ylabel("Ratio to fixed value", color=MUTED, size=10)
+    ax.set_xlabel("Temperature (K)", color=MUTED, size=10)
+    return fig
+
+
 PANELS = {
-    "thermoelectric": (conductors, coefficients),
+    "thermoelectric": (conductors, coefficients, radial, winding),
     "heatfluid": (circulation, dissipation),
     "electric": (bend, crowding, busbar, square, convergence, terminals, imbalance),
     "heat": (conduction, normals, convection, emission, balance, plate, bridge, rooms),

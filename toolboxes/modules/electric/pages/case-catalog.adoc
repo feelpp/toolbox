@@ -10,7 +10,7 @@
 
 xref:index.adoc[Electric gallery] · xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
 
-The xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] adds xref:convergence-square/index.adoc#results[six square runs], xref:busbar/index.adoc#results[both busbars] and xref:quarterturn/index.adoc#refine-bend[two refined quarter-turn meshes].
+The xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] adds xref:convergence-square/index.adoc#results[six square runs], xref:busbar/index.adoc#results[both busbars], xref:quarterturn/index.adoc#refine-bend[two refined quarter-turn meshes] and xref:electromagnets/index.adoc[the HL-31 conductors].
 
 == Run and inspect
 
@@ -38,7 +38,7 @@ xref:quarterturn/index.adoc[Current crowding in a quarter-turn conductor] · xre
 
 Identify the grounded terminal and trace the current path through each conductor.
 
-xref:electromagnets/index.adoc[Electromagnets]
+xref:electromagnets/index.adoc[Current paths in HL-31 electromagnets]
 
 .Solver inputs
 * anchor:solver-electromagnets-hl-31-h1h4-hl-31-h1h4[]link:{solver-src}/toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4/HL-31-H1H4.cfg[HL-31-H1H4.cfg] · P1 · link:{solver-src}/toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4/HL-31-H1H4.json[HL-31-H1H4.json]

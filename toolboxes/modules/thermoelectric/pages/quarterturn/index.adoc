@@ -1,139 +1,201 @@
-= QuarterTurn
+= Water cooling in a quarter-turn conductor
+:stem: latexmath
+:page-parent: index.adoc
 :tags: benchmark, conductors
 :page-cards-order: 1
 :page-card-title: Water-cooled quarter turn
-:page-card-label: Benchmark
-:page-illustration: quarterturn/quarterturn2d.png
-:description: Inspect how forced water cooling changes heat transfer in a conductor bend.
+:page-card-label: Radial benchmark
+:page-illustration: theory-radial.svg
+:description: Locate the hottest radius and balance Joule heating against cooling on the inner and outer walls.
+:source: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn
 
-xref:index.adoc[Thermo-Electric gallery]
+xref:index.adoc[Thermo-Electric gallery] · xref:theory.adoc[Theory] · xref:manual.adoc#quarter-turn[JSON and CFG] · xref:thermoelectric.adoc[Command] · xref:case-catalog.adoc#_quarter_turn[All inputs]
 
-In this example, we will estimate the rise in temperature due to Joules losses in a stranded conductor. An electrical potential stem:[V_0] is applied to the entry/exit of the conductor which is also cooled by a force flow. +
-The geometry of the conductor is choosen as to have an analytical expression for the temperature.
+*Where is the hottest point in the bend?*
+Current crowds near the inner wall, but the water cools that wall directly.
+The maximum lies inside the copper, about 0.27 mm from the inner wall.
+At a fixed voltage of 0.05 V, temperature feedback lowers the peak by about 56 K in the radial model.
 
-== Running the case
+.Temperature at the same 201 radii. The solid line is an analytical solution. The dashed line comes from an independent one-dimensional calculation.
+image::theory-radial.svg[alt="The maximum drops from 474.75 K to 418.99 K when both conductivities depend on temperature.",link=self]
 
-The command line to run this case in 2D is
+xref:attachment$quarterturn/radial.csv[Radial reference (CSV)] · xref:attachment$quarterturn/radial.py[Generate and check both profiles (Python)]
 
-[[command-line-2d]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_thermoelectric --case "github:{path:toolboxes/thermoelectric/cases/cvg}" --case.config-file 2d.cfg
-----
+== Geometry and boundary conditions
 
-The command line to run this case in 3D is
+anchor:_geometry[]anchor:_input_parameters[]anchor:_model_toolbox[]
+The {source}/quarterturn.geo[geometry] is a quarter annulus extruded by stem:[d=4] mm.
+The radii are stem:[r_i=1] and stem:[r_e=2] mm. The angle is stem:[\delta=\pi/2].
+Both models use continuous P1 elements for temperature and potential, with a target mesh size of 0.05 mm.
 
-[[command-line-3d]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_thermoelectric --case "github:{path:toolboxes/thermoelectric/cases/cvg}" --case.config-file 3d.cfg
-----
-
-
-
-== Geometry
-
-The conductor consists in a rectangular cross section torus which is somehow "cut" to allow for applying electrical potential. The conductor is cooled with a force flow along its cylindrical faces.+
-In 2D, the geometry is as follow:
-image:quarterturn/quarterturn-geo.png[geometry,50%] +
-In 3D, this is the same geometry, but extruded along the z axis.
-
-== Input parameters
-
-[options="header"]
+anchor:_boundary_conditions[]
+[cols="2,2,2",options="header"]
 |===
-| Name | Description | Value | Unit |
-| stem:[r_i] | internal radius | 1 | stem:[m] |
-| stem:[r_e] | external radius | 2 | stem:[m] |
-| stem:[\delta] | angle | stem:[\pi/2] | stem:[rad] |
-| stem:[V_D] | electrical potential | 9 | stem:[V] |
-| stem:[h_i] | internal transfer coefficient | stem:[60e3] | stem:[W\cdot m^{-2}\cdot K^{-1}] |
-| stem:[T_{wi}] | internal water temperature | 303 | stem:[K] |
-| stem:[h_e] | external transfer coefficient | stem:[58e3] | stem:[W\cdot m^{-2}\cdot K^{-1}] |
-| stem:[T_{we}] | external water temperature | 293 | stem:[K] |
+|Faces |Electric condition |Heat condition
+|`V0` on the positive stem:[y] axis |stem:[V=U=0.05] V |Insulated
+|`V1` on the positive stem:[x] axis |Ground |Insulated
+|`Rint` and `Rext` |Insulated |Water at 293 K
+|`top` and `bottom` |Insulated |Insulated
 |===
 
-=== Model & Toolbox
+On both cylindrical walls `convective_heat_flux` removes stem:[h(T-T_w)] per unit area with stem:[h=0.08] W/(mm² K) and stem:[T_w=293] K.
+The initial guess of 290 K is separate from the water temperature.
+The cooled and insulated faces use the same two thermal conditions as the high-field magnet model cite:hildThesis2020[Eqs. 4.7f–g].
 
-- This problem is fully described by a Thermo-Electric model, namely a poisson equation for the electrical potential stem:[V] and a standard heat equation for the temperature field stem:[T] with Joules losses as a source term.
-- **toolbox**:  thermoelectric
+anchor:_materials[]
+For constant properties, stem:[\sigma_0=58\,000] S/mm and stem:[k_0=0.380] W/(mm K).
+For the second model set stem:[D=1+\alpha(T-T_w)] with stem:[\alpha=0.0036] K⁻¹.
+Then stem:[\sigma=\sigma_0/D] and stem:[k=k_0 T/(T_w D)].
+The xref:manual.adoc#quarter-turn[material entries] show the expressions used by the solver.
 
-=== Materials
+[[radial-reference]]
+== Derive a radial reference
 
-[options="header"]
-|===
-| Name | Description | Marker | Value | Unit
-| stem:[\sigma] | electric conductivity | omega | stem:[4.8e7] | stem:[S.m^{-1}]
-| stem:[k] | thermic conductivity | omega | stem:[377] | stem:[W/(m.K)]
-|===
-
-=== Boundary conditions
-
-The boundary conditions for the electrical probleme are introduced as simple Dirichlet boundary conditions for the electric potential on the entry/exit of the conductor. For the remaining faces, as no current is flowing througth these faces, we add Homogeneous Neumann conditions.
-
-[options="header"]
-|===
-| Marker | Type | Value |
-| V0 | Dirichlet | 0 |
-| V1 | Dirichlet | stem:[V_D] |
-| Rint, Rext, top*, bottom* | Neumann | 0 |
-|===
-
-As for the heat equation, the forced water cooling is modeled by robin boundary condition with stem:[Tw] the temperature of the coolant and stem:[h] an heat exchange coefficient.
-
-[options="header"]
-|===
-| Marker | Type | Value |
-| Rint | Robin | stem:[h_i(T-T_{wi})] |
-| Rext | Robin | stem:[h_e(T-T_{we})] |
-| V0, V1, top*, bottom* | Neumann | 0 |
-|===
-
-*: only in 3D
-
-== Outputs
-
-The main fields of concern are the electric potential stem:[V], the temperature stem:[T] and the current density stem:[\mathbf{j}] or the electric field stem:[\mathbf{E}]. // presented in the following figure.
-
-== Verification Benchmark
-
-The analytical solutions are given by:
+anchor:_verification_benchmark[]
+Measure stem:[\theta] counterclockwise from the positive stem:[x] axis.
+A potential linear in angle matches both terminal values and gives zero radial and axial current.
+When conductivity depends on radius alone, the angular current is independent of angle, so its divergence vanishes.
+This reduces the coupled equations cite:daversinThesis2016[Eq. 3.18] to one radial heat equation for this geometry.
+With stem:[g=U/\delta] the fields are
 
 [stem]
 ++++
-\begin{align*}
-V&=\frac{V_D}{\delta}\theta=\frac{V_D}{\delta}\operatorname{atan2}(y,x)\\
-\mathbf{E}&=\left( -\frac{V_D}{\delta}\frac{y}{x^2+y^2}, \frac{V_D}{\delta}\frac{x}{x^2+y^2}\right)\\
-T&=A\log(r)^2+B\log(r)+C=A\log\left(\sqrt{x^2+y^2}\right)^2+B\log\left(\sqrt{x^2+y^2}\right)+C\\
-A&=-\frac{\sigma}{2k}\left(\frac{V_D}{\delta}\right)^2\\
-B&=\frac{B_e-B_i}{D}\\
-C&=\frac{C_e-C_i}{D}\\
-B_e&=2T_{we}\delta^2h_eh_ikr_er_i + V_D^2h_eh_ir_er_i\sigma\log(r_e)^2 + V_D^2h_ikr_i\sigma\log(r_e^2)\\
-B_i&=2T_{wi}\delta^2h_eh_ikr_er_i + V_D^2h_eh_ir_er_i\sigma\log(r_i)^2 - V_D^2h_ekr_e\sigma\log(r_i^2)\\
-C_e&=(h_er_e\log(r_e) + k)(2T_{wi}\delta^2h_ikr_i + V_D^2h_ir_i\sigma\log(r_i)^2 - V_D^2k\sigma\log(r_i^2))\\
-C_i&=(h_ir_i\log(r_i) - k)(2T_{we}\delta^2h_ekr_e + V_D^2h_er_e\sigma\log(r_e)^2 + V_D^2k\sigma\log(r_e^2))\\
-D&=2\delta^2k(h_eh_ir_er_i\log(r_e) - h_eh_ir_er_i\log(r_i) + h_ekr_e + h_ikr_i)
-\end{align*}
+\begin{aligned}
+V &= g\theta,\\
+\mathbf E &= -\frac{g}{r}\mathbf e_\theta,\\
+Q_J &= \sigma(T)\frac{g^2}{r^2}.
+\end{aligned}
 ++++
 
-We will check if the approximations converge at the appropriate rate:
+Current enters through `V0` and exits through `V1`.
+For constant conductivity the source at the inner radius is four times that at the outer radius.
 
-- k+1 for the stem:[L_2] norm for stem:[V] and stem:[T]
-- k for the stem:[H_1] norm for stem:[V] and stem:[T]
-- k for the stem:[L_2] norm for stem:[\mathbf{E}] and stem:[\mathbf{j}]
-- k-1 for the stem:[H_1] norm for stem:[\mathbf{E}] and stem:[\mathbf{j}]
+Set stem:[u=\ln(r/r_i)], stem:[s=\ln(r_e/r_i)] and stem:[q=k\,dT/du].
+The outward normal points towards smaller radii at the inner wall and larger radii at the outer wall.
+The heat equation and the two film conditions become
 
-.Temperature 2D and 3D
+[stem]
+++++
+\begin{aligned}
+dT/du &= q/k(T),\\
+dq/du &= -g^2\sigma(T),\\
+q(0) &= h r_i(T_i-T_w),\\
+q(s) &= -h r_e(T_e-T_w).
+\end{aligned}
+++++
+
+With constant coefficients put stem:[b_j=k_0/(h r_j)] for each wall.
+The solution is
+
+[stem]
+++++
+\begin{aligned}
+T &= T_w+A u^2+B(u+b_i),\\
+A &= -\sigma_0 g^2/(2k_0),\\
+B &= -A\frac{s^2+2b_e s}{s+b_i+b_e}.
+\end{aligned}
+++++
+
+The maximum occurs at stem:[u=-B/(2A)].
+For the variable model, the Python script adjusts the inner temperature by bisection until the outer film condition is satisfied.
+It uses fourth-order Runge–Kutta integration and locates the zero of stem:[q] between the walls.
+Doubling the integration grid from 128 to 256 intervals changes the sampled temperatures by less than stem:[10^{-7}] K.
+This checks the radial integration only.
+
+== Compare the power and the two walls
+
+anchor:_outputs[]
+The current magnitude is stem:[I=d g\int_0^s\sigma(T)\,du].
+Compare the electrical input stem:[U I] with the sum of the two film losses stem:[h d\delta r_j(T_j-T_w)].
+
+.Independent radial references for the two laws
+[cols="2,1,1",options="header"]
 |===
-| image:quarterturn/cvg_T_2D.png[temperature 2D,100%] | image:quarterturn/cvg_T_3D.png[potential 2D,100%]
+|Quantity |Constant |Variable
+|Current (A) |5,118.746 |3,545.943
+|Joule power (W) |255.937 |177.297
+|Inner film (W) |89.094 |61.730
+|Outer film (W) |166.843 |115.567
+|Peak (K) |474.749 |418.989
+|Peak radius (mm) |1.27289 |1.27427
 |===
 
-.Electric potential 2D and 3D
+The outer wall is cooler but its area is twice as large. It removes about 65% of the power in each model.
+
+=== Compare the radial solutions with the 3D fields
+
+xref:attachment$quarterturn/fields.json[Compare the two surface fields side by side,role=study-view]
+
+Choose *Custom* in *Range* on each panel. Use 400 to 480 K for temperature and 0 to 80 W/mm³ for Joule heating.
+
+.Cuts at mid-height. The hottest region lies inside the copper, while the largest volumetric loss occurs at the inner wall.
+image::quarterturn/quarterturn-sections.png[Fields at z = 2 mm on equal scales across both material laws,link=self]
+
+.Temperature along the ray compared with the analytical and numerical radial references.
+image::quarterturn/quarterturn-profiles.png[Computed radial profiles and their respective reference curves,link=self]
+
+xref:attachment$quarterturn/profiles.json[Inspect the radial error for each material law,role=study-view]
+
+Choose a law under *Run*. Select *3D minus radial model* in *Plot* for the signed difference in millikelvin.
+The position slider spans the common interval from 1 to 1.995 mm on the 45° ray.
+
+Download the matched data for xref:attachment$quarterturn/quarterturn-constant-comparison.csv[constant properties] and xref:attachment$quarterturn/quarterturn-temperature-comparison.csv[variable properties].
+Each CSV retains the physical radius, the computed and reference temperatures and the signed error.
+
+The Feel++ 0.112.1 calculation used the same 341,181 tetrahedra for both material laws.
+The power below is the integral of the Joule source. The temperature maximum is taken over all exported volume nodes.
+
+[cols="3,2,2",options="header"]
 |===
-| image:quarterturn/cvg_V_2D.png[potential 2D,100%] | image:quarterturn/cvg_V_3D.png[potential 3D,100%]
+|3D measurement |Constant |Variable
+|Joule power (W) |256.0954 |177.3852
+|Sum of the two films (W) |256.0954 |177.3852
+|Nodal maximum (K) |474.8959 |419.0754
+|Maximum absolute profile error (K) |0.1388 |0.0817
 |===
 
-.Electric field 2D and 3D
+The profile errors use the 200 common radii inside the mesh on the 45° ray at mid-height.
+The outer facet ends at 1.999899 mm on this ray. Extrapolating to the last reference point at 2 mm would change the comparison.
+The nonlinear solve converged in four Newton steps. These errors quantify one mesh.
+
+=== Reproduce the results
+
+The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
+Use the xref:ROOT:fpp-studies.adoc#conductor-profile[isolated launcher profile] with the catalog inside the ZIP.
+
+[cols="1,4",options="header"]
 |===
-| image:quarterturn/cvg_E_2D.png[electric field 2D,100%] | image:quarterturn/cvg_E_3D.png[electric field 3D,100%]
+|Properties |Feel++ 0.112.1 downloads
+|Constant |https://girder.math.unistra.fr/api/v1/file/6b2a5c752db54981c18bc1cc/download[Run ZIP] · https://girder.math.unistra.fr/api/v1/file/6b2a5c772db54981c18bc1cf/download[VTK.js] · https://girder.math.unistra.fr/api/v1/file/6b2a5c792db54981c18bc1d2/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2a5c7a2db54981c18bc1d5/download[Recipe]
+|Variable |https://girder.math.unistra.fr/api/v1/file/6b2a5c7f2db54981c18bc1db/download[Run ZIP] · https://girder.math.unistra.fr/api/v1/file/6b2a5c822db54981c18bc1de/download[VTK.js] · https://girder.math.unistra.fr/api/v1/file/6b2a5c832db54981c18bc1e1/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2a5c842db54981c18bc1e4/download[Recipe]
 |===
+
+xref:attachment$quarterturn/fields.json[View index and SHA-256 digests] · xref:index.adoc[Back to the Thermo-Electric gallery]
+
+[[command-line-3d]]
+== Run the 3D comparison
+
+anchor:_running_the_case[]anchor:command-line-2d[]
+Use the xref:ROOT:fpp-studies.adoc#conductor-profile[0.112.1 profile] and the xref:ROOT:fpp-studies.adoc#thermoelectric-studies[study catalog] for the coupled problem.
+For the plane electric problem without cooling, see the xref:electric:quarterturn/index.adoc[Electric quarter turn].
+
+[source,bash]
+----
+fpp run thermoelectric quarterturn-constant --dry-run
+fpp run thermoelectric quarterturn-constant
+fpp run thermoelectric quarterturn-temperature
+----
+
+*Constant* uses sequential electric and heat solves.
+*Temperature-dependent* starts Newton from a linear voltage solution.
+Check the convergence reasons and the new EnSight export for each run.
+
+. In ParaView, slice at stem:[z=2] mm and plot temperature along the 45° ray. Use radius in millimetres on the horizontal axis. A line distance measured from the inner wall needs a 1 mm offset.
+. Compare both profiles against their own CSV columns. A faceted boundary can leave the exact end points outside the mesh. Keep missing samples out of the error norm.
+. Check the outward signs of `Intensity0` and `Intensity1`. Compare the volume integral `Power` with `CoolingRint` plus `CoolingRext`. The gradients on the insulated terminals measure a separate discretization error.
+
+The xref:electromagnet/index.adoc[HL-31 winding] uses a different material law and reverses the ground assignment.
+
+== References
+
+references::[]

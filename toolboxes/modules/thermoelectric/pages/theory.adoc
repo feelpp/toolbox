@@ -42,7 +42,7 @@ Current stops at the electrical boundary while heat can cross into `OmegaHT2`.
 
 For steady conduction with no internal current source, solve stem:[\nabla\cdot\mathbf J=0].
 At each thermal time step the voltage problem is quasi-static.
-For an isotropic conductor the local dissipation follows from Ohm's law cite:yangSteadyCurrents[].
+For an isotropic conductor, take the scalar product of the current with the electric field.
 
 [stem]
 ++++
@@ -72,6 +72,10 @@ With stem:[\mathbf n_T] outward, the xref:heat:theory.adoc[Heat convention] uses
 stem:[q_\mathrm{in}=-\mathbf q\cdot\mathbf n_T=k\partial_{n_T}T].
 A film at ambient temperature stem:[T_\infty] supplies stem:[h(T_\infty-T)] W/m².
 The coefficient stem:[h] has units W/(m² K).
+
+Daversin-Catty writes the same film as an outward loss in the steady magnet model cite:daversinThesis2016[Eq. 3.18].
+Hild separates water-cooled faces from insulated faces cite:hildThesis2020[Eqs. 4.7f–g].
+To compare their outward loss with the Heat input convention, reverse the sign once.
 
 [IMPORTANT]
 ====
@@ -125,6 +129,17 @@ image::theory-coefficients.svg[alt="Between 293 K and 493 K the conductivity rat
 For a uniform bar at fixed voltage, lower conductivity reduces its power stem:[V_\mathrm{drop}^2/R].
 At fixed current it increases stem:[I^2R], where stem:[R] is the resistance.
 In a heterogeneous part, recompute the current distribution before inferring the change in local losses.
+
+The xref:quarterturn/index.adoc#radial-reference[cooled sector] keeps the same angular potential for either radial conductivity.
+The xref:electromagnet/index.adoc#material-laws[HL-31 winding] requires a new electric solve when the temperature changes.
+Its variable law uses stem:[k=L\sigma T]. At 290 K this gives 0.379639 W/(mm K), while the constant model uses 0.370 W/(mm K).
+Both the source and the diffusion coefficient change between these two winding models.
+
+=== How these calculations fit into magnet design
+
+The three-dimensional polyhelix study by Daversin and colleagues couples the electrical and thermal fields to additional physics on a full insert cite:daversin2016[].
+The reduced basis work targets repeated evaluations as model parameters change cite:daversin2013[].
+The two examples here solve the full finite element equations for voltage and temperature on a fixed mesh. Predicting the magnetic field requires a further calculation.
 
 == What to measure
 

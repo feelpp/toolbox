@@ -1,72 +1,187 @@
 = Joule heating in the HL-31 electromagnet
 Romain Hild
+:stem: latexmath
+:page-parent: index.adoc
 :tags: case, conductors
 :page-cards-order: 2
 :page-card-title: HL-31 electromagnet
-:page-card-label: Input files
-:stem: latexmath
-:description: Compare the two HL-31 input sets and locate the mesh, cooling surfaces and temperature probes.
-:inputs: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/thermoelectric/cases/ElectroMagnets/HL-31_H1
+:page-card-label: Material comparison
+:page-illustration: theory-winding.svg
+:description: Compare two conductivity laws on the same copper helix and check where current and heat leave.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes
+:inputs: {src}/thermoelectric/cases/ElectroMagnets/HL-31_H1
+:mesh: https://girder.math.unistra.fr/api/v1/file/5af862d6b0e9574027047fc8/download
 
-xref:index.adoc[Thermo-Electric gallery] · xref:case-catalog.adoc#_electromagnets[Electromagnet inputs]
+xref:index.adoc[Thermo-Electric gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:thermoelectric.adoc[Command] · xref:case-catalog.adoc#_electromagnets[All inputs]
 
-How does temperature-dependent conductivity change the heating of a water-cooled copper helix?
-The two models use the same mesh and voltage but different material laws.
+*What changes when the copper heats up?*
+At 350 K the variable law reduces electrical conductivity by 17.8% relative to the constant model.
+The thermal conductivity also changes. To interpret a difference in peak temperature, check the electric power and both cooling surfaces.
 
-NOTE: This page describes the packaged inputs. For a calculation with verified fields and power measurements, see xref:joule-heating/index.adoc[Joule heating in two conductors].
+.Material properties at prescribed temperatures. The dotted line represents the two constant coefficients after normalization.
+image::theory-winding.svg[alt="Electrical conductivity falls by about 28 percent between 290 and 400 K. Thermal conductivity stays slightly above the fixed value.",link=self]
 
-== Data files
+== Locate the contacts and the two films
 
-Keep the CFG and its matching JSON together. The CFG selects the JSON relative to its own directory.
+anchor:_geometry[]anchor:_boundary_conditions[]
+This study isolates the copper conductor H1.
+The {mesh}[original mesh] has 17,898 vertices, 64,099 copper tetrahedra and 26,088 exterior triangles.
+The xref:electric:electromagnets/index.adoc[Electric comparison] also covers four helices.
+The four-helix mesh needs its own terminal markers.
 
-[cols="2,1,1",options="header"]
+[cols="2,1,2,2",options="header"]
 |===
-|Material law |Configuration |Model
-|Constant conductivities
-|link:{inputs}/HL-31_H1.cfg[Linear CFG]
-|link:{inputs}/HL-31_H1.json[Linear JSON]
-|Conductivities that depend on temperature
-|link:{inputs}/HL-31_H1_nonlinear.cfg[Nonlinear CFG]
-|link:{inputs}/HL-31_H1_nonlinear.json[Nonlinear JSON]
+|Faces |Triangles |Electric condition |Heat condition
+|`V0` and `V1` |169 each |0 and 9 V |Insulated
+|`Rint` |9,510 |Insulated |Water at 290 K
+|`Rext` |10,810 |Insulated |Water at 290 K
+|`Interface` and `GR_1_Interface` |2,712 and 2,718 |Insulated |Insulated
 |===
 
-== Geometry
+On each film the outward heat flux is stem:[h(T-290)] with stem:[h=0.085] W/(mm² K).
+The inner area is 40,009.93 mm² and the outer area 50,181.57 mm².
+Use the xref:electric:attachment$electromagnets/markers.csv[marker inventory (CSV)] to check these areas and the six boundary groups.
+The water temperature and the heat transfer coefficient are prescribed.
+There is no coolant velocity or pressure field.
 
-Both JSON files set `Meshes.thermoelectric.Import.filename` to `girder:{file:5af862d6b0e9574027047fc8}`.
-Download the https://girder.math.unistra.fr/api/v1/file/5af862d6b0e9574027047fc8/download[HL-31_H1-coarse.msh mesh] to inspect the copper volume and the six boundary groups.
+[[material-laws]]
+== Compare the material laws
 
-== Input parameters
+anchor:_data_files[]anchor:_input_parameters[]
+Use millimetres, amperes, watts and kelvin throughout.
+The same steady continuous P1 approximation applies to both fields.
 
 [[command-line-linear]]
 === Constant conductivities
 
-The linear model assigns the copper region `Cu` an electrical conductivity of 53,000 S/mm and a thermal conductivity of 0.370 W/(mm K).
+The {inputs}/HL-31_H1.json[constant model] sets stem:[\sigma=53\,000] S/mm and stem:[k=0.370] W/(mm K).
+The automatic solver computes the potential first and passes the Joule losses to Heat.
+The stand-alone Electric input uses 58,000 S/mm on the same H1 mesh at 9 V.
+For uniform conductivity the potential is independent of its value.
+Thus the H1 current and total Joule power here should equal stem:[53/58] of the corresponding Electric quantities.
+Compare currents computed with the same definition in both runs.
 
 [[command-line-nonlinear]]
 === Temperature-dependent conductivities
 
-The nonlinear model starts at 290 K and evaluates
+The {inputs}/HL-31_H1_nonlinear.json[variable model] starts at 290 K.
+The electrical and thermal laws in `Materials.Cu` are
 
 [stem]
 ++++
-\sigma(T)=\frac{\sigma_0}{1+\alpha(T-T_0)},\qquad k(T)=\sigma(T)L T .
+\begin{aligned}
+\sigma(T)&=\frac{\sigma_0}{1+\alpha(T-T_0)},\\
+k(T)&=\sigma(T)\,L\,T .
+\end{aligned}
 ++++
 
-Here stem:[\sigma_0] is 53,000 S/mm at stem:[T_0=290] K, stem:[\alpha=0.0036] K⁻¹ and the Lorenz number is stem:[L=2.47\times10^{-8}] W Ω/K².
-The CFG enables a linear electric solve for the initial Newton iterate.
+Here stem:[\sigma_0=53\,000] S/mm, stem:[T_0=290] K, stem:[\alpha=0.0036] K⁻¹ and stem:[L=2.47\times10^{-8}] W Ω/K².
+The JSON calls the last parameter `Lorentz`.
+In `k`, `sigma` refers to the same material's electrical conductivity.
+Use `materials_Cu_sigma` in post-processing expressions.
 
-=== Boundary conditions
+Even at 290 K this law gives 0.379639 W/(mm K), compared with 0.370 in the constant model.
+To isolate electrical feedback in a further comparison, hold `k` fixed and change only `sigma`.
+The xref:quarterturn/index.adoc#radial-reference[cooled sector] uses a different thermal law.
 
-[cols="1,2,2",options="header"]
+== Run the pair
+
+Use the xref:ROOT:fpp-studies.adoc#conductor-profile[0.112.1 profile]. The xref:ROOT:fpp-studies.adoc#thermoelectric-studies[study catalog] provides one CFG and one JSON per run.
+Both request the same mesh via `girder:{file:5af862d6b0e9574027047fc8}`.
+Allow network access when the solver retrieves this file.
+
+[source,bash]
+----
+fpp run thermoelectric hl-31-h1-constant --dry-run
+fpp run thermoelectric hl-31-h1-constant
+fpp run thermoelectric hl-31-h1-temperature
+----
+
+The temperature-dependent model initializes Newton with a linear electrical solve.
+Its preconditioner uses an additive field split with GAMG for each block.
+Check the reported convergence reasons and confirm that each run writes a fresh `thermoelectric.exports/Export.case`.
+
+== Check the heat and current paths
+
+anchor:_outputs[]
+. In ParaView, compare potential and temperature on identical scales across the pair. Inspect the ends of the winding and a section at stem:[z=0].
+. Use the line at stem:[x=0.6] and stem:[y=22] mm. The three temperature probes `closeToV0`, `middle` and `closeToV1` lie at stem:[z=108], 0 and −226 mm respectively. Leave the slots between turns blank. Both end potentials are prescribed, so the middle value is the more informative check.
+. Expect a positive outward current on `V0` and a negative one on `V1`. Inspect the sum of `Intensity0` and `Intensity1`. Compare `Power` with stem:[-9 I_1] in watts. Direct integration of a P1 boundary gradient can leave a current imbalance. A discrete electrode reaction provides a separate check.
+. Compare `CoolingRint` plus `CoolingRext` with `Power`. The measures `FluxV0` and `FluxV1` evaluate temperature gradients at insulated ends. They cannot substitute for the two film integrals.
+
+The `Checkers` entries in the original inputs are regression targets.
+A result on this single coarse mesh cannot establish mesh convergence.
+
+=== Compare the winding at 9 V
+
+xref:attachment$electromagnet/fields.json[Compare surface temperatures, potential and Joule heating,role=study-view]
+
+In *Range*, choose *Custom* on both panels. Use 250 to 450 K for temperature and 0 to 40 W/mm³ for Joule heating.
+Narrow the latter to 0 to 5 W/mm³ to inspect the turns. This saturates the brightest faces, whose peak values reach 34.79 and 20.94 W/mm³.
+
+.The central section at z = 0 mm uses a common scale for each quantity. The surface view shows the exterior of the same volume.
+image::electromagnet/hl-31-h1-sections.png[Central sections for both conductivity laws with matching color scales,link=self]
+
+.The axial line crosses 18 copper intervals. Gaps separate the turns. The markers locate the three probes.
+image::electromagnet/hl-31-h1-profiles.png[Axial profiles in the copper with blank intervals outside the winding,link=self]
+
+Download the axial profiles and probe values for
+xref:attachment$electromagnet/hl-31-h1-constant-profile.csv[constant properties] (xref:attachment$electromagnet/hl-31-h1-constant-trace-probes.csv[probes]) and
+xref:attachment$electromagnet/hl-31-h1-temperature-profile.csv[variable properties] (xref:attachment$electromagnet/hl-31-h1-temperature-trace-probes.csv[probes]).
+Group by `segment` to preserve the gaps. The CSV gives the mean loss density in the intersected cell. A point evaluation at the middle probe gives 3.002 W/mm³ for the variable law, compared with a cell mean of 3.077 W/mm³.
+
+=== Check the power balance
+
+These Feel++ 0.112.1 runs used the same 64,099 tetrahedra and an electric GAMG relative tolerance of `1e-12` for the initial potential.
+The temperature-dependent solve converged in four Newton steps.
+
+[cols="3,2,2",options="header"]
 |===
-|Surface |Electric condition |Thermal condition
-|`V0`, `V1` |Ground at V0 and 9 V at V1 |Zero imposed heat flux
-|`Rint`, `Rext` |Insulated |Water cooling with `h=0.085` and `Text=290`
-|`Interface`, `GR_1_Interface` |Insulated |Insulated
+|Quantity |Constant |Temperature-dependent
+|Outward current at `V0` from the electrode reaction (A) |38,637.658 |29,484.305
+|Joule power (W) |347,738.928 |265,358.760
+|Sum of the cooling films (W) |347,738.926 |265,358.749
+|Middle probe (K) |427.104 |397.987
+|Maximum over all volume nodes (K) |435.875 |404.733
 |===
 
-== Outputs
+At constant conductivity the potential agrees at all 17,898 exported nodes with the xref:electric:electromagnets/index.adoc[electrical calculation].
+Integrating the two power densities gives a ratio of 0.91379310336, consistent with the ratio of conductivities.
 
-Inspect the potential, electric field, current density and temperature exported by `PostProcess.thermoelectric.Exports`.
-Compare the temperature extrema and the probes `closeToV0` and `closeToV1` at the same locations for both material laws.
-Use the checks in the matching JSON when interpreting the terminal currents and heat fluxes.
+[IMPORTANT]
+====
+For the variable law, the exported current density samples conductivity at the tetrahedron barycentre.
+Multiplying the two exported vectors cell by cell gives 265,321.520 W, about 37.24 W below the solver integral.
+The P1 electric field is constant on each tetrahedron. Integrate the conductivity of the interpolated temperature there and multiply by the squared field magnitude.
+This recovers 265,358.762 W and gives the electrode reactions used above.
+====
+
+=== Reproduce the results
+
+The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
+Use the xref:ROOT:fpp-studies.adoc#conductor-profile[isolated launcher profile] with the catalog inside the ZIP.
+
+[cols="1,4",options="header"]
+|===
+|Properties |Feel++ 0.112.1 downloads
+|Constant |https://girder.math.unistra.fr/api/v1/file/6b2a5c882db54981c18bc1ea/download[Run ZIP] · https://girder.math.unistra.fr/api/v1/file/6b2a5c8a2db54981c18bc1ed/download[VTK.js] · https://girder.math.unistra.fr/api/v1/file/6b2a5c8b2db54981c18bc1f0/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2a5c8c2db54981c18bc1f3/download[Recipe]
+|Variable |https://girder.math.unistra.fr/api/v1/file/6b2a5c902db54981c18bc1f9/download[Run ZIP] · https://girder.math.unistra.fr/api/v1/file/6b2a5c912db54981c18bc1fc/download[VTK.js] · https://girder.math.unistra.fr/api/v1/file/6b2a5c932db54981c18bc1ff/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2a5c942db54981c18bc202/download[Recipe]
+|===
+
+xref:attachment$electromagnet/fields.json[View index and SHA-256 digests] · xref:index.adoc[Back to the Thermo-Electric gallery]
+
+== Scope of the comparison
+
+Daversin-Catty derives the coupled voltage and heat equations with water cooling cite:daversinThesis2016[Eq. 3.18].
+The three-dimensional study of a 14-helix insert puts the single winding in context cite:daversin2016[].
+
+Hild reports results for `HL-31_H1` under a prescribed current of 30 kA cite:hildThesis2020[Table 4.8, p. 65].
+Under our prescribed voltage of 9 V, the current changes with the material law.
+The distinction matters when comparing peaks. An integral current condition leaves the terminal potential unknown cite:bertoluzza2023[].
+Use the thesis to compare the choice of observables. A numerical error against its temperatures would require matching the terminal and cooling data.
+
+The https://www.cemosis.fr/en/projects/jnl-g/[JNL-G project] extends the scope to the supply, cooling circuit and measurements.
+
+== References
+
+references::[]

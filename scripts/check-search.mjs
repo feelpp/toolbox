@@ -94,7 +94,6 @@ function checkStudy (path, expectedKeys, module = 'cfd') {
 for (const [module, study, key, index, extra = []] of [
   ['electric', 'quarterturn', 'yangSteadyCurrents', 'electric-quarter-turn'],
   ['heat', 'thermo2d', 'ernVohralik2010', 'heat-thermo2d'],
-  ['thermoelectric', 'joule-heating', 'yangSteadyCurrents', 'thermoelectric-test'],
   ['heatfluid', 'naturalconvection', 'deVahlDavis1983', 'heatfluid-cavity', ['molinaHerrera2026']]
 ]) {
   checkStudy(study + '/index', [key, ...extra], module)
@@ -103,6 +102,16 @@ for (const [module, study, key, index, extra = []] of [
   assert(manual.includes('study-view') && manual.includes('_attachments/' + study + '/' + index + '.json'),
     'Missing study viewer on ' + module + '/manual')
 }
+const thermalTheses = ['daversinThesis2016', 'hildThesis2020']
+checkStudy('theory', [...thermalTheses, 'daversin2013', 'daversin2016'], 'thermoelectric')
+const jouleManual = checkStudy('manual', [...thermalTheses, 'bertoluzza2023'], 'thermoelectric')
+checkStudy('toolbox', [...thermalTheses, 'bertoluzza2023'], 'thermoelectric')
+assert(jouleManual.includes('study-view') && jouleManual.includes('_attachments/joule-heating/thermoelectric-test.json'),
+  'Missing Joule heating viewer in the manual')
+checkStudy('joule-heating/index', ['daversinThesis2016'], 'thermoelectric')
+checkStudy('quarterturn/index', thermalTheses, 'thermoelectric')
+checkStudy('electromagnet/index', [...thermalTheses, 'daversin2016', 'bertoluzza2023'], 'thermoelectric')
+checkStudy('electromagnets/index', ['daversin2016'], 'electric')
 checkStudy('channel_flow_with_viscous_heating/index', ['nafemsR0123'], 'heatfluid')
 checkStudy('ISO_10211_2007/index', ['iso10211_2007', 'iso10211_2017'], 'heat')
 checkStudy('2Dbuilding/index', ['vanSchijndel2012'], 'heat')
@@ -163,6 +172,9 @@ for (const [module, count] of Object.entries({ electric: 8, heat: 14, thermoelec
 const studyTopics = {
   'electric/convergence-square': 'Convergence test',
   'electric/busbar': 'Current in conductors',
+  'electric/electromagnets': 'Current in conductors',
+  'thermoelectric/quarterturn': 'Water-cooled conductors',
+  'thermoelectric/electromagnet': 'Water-cooled conductors',
   'heat/2Dbuilding': 'Heat loss and insulation',
   'heat/ISO_10211_2007': 'Heat loss and insulation',
 }
@@ -189,7 +201,8 @@ for (const path of [
   const topic = trail?.match(/href="\.\.\/index\.html">[^<]+<\/a><\/li>\s*<li>([^<]+)<\/li>/)
   assert.equal(topic?.[1], studyTopics[path] ?? 'Field studies', path)
   const links = [...html.matchAll(/href="([^"]+)" class="xref attachment study-view"/g)]
-  assert.equal(links.length, path === 'csm/cantilever' ? 2 : 1, path)
+  const pairedLinks = ['csm/cantilever', 'thermoelectric/quarterturn'].includes(path)
+  assert.equal(links.length, pairedLinks ? 2 : 1, path)
   for (const [, href] of links) {
     const index = new URL(href, new URL(url.slice(1), mount))
     const local = index.pathname.slice(mount.pathname.length)

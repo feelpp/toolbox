@@ -67,6 +67,59 @@
     "volume": "473"
   },
   {
+    "DOI": "10.1007/s10915-023-02109-5",
+    "author": [
+      {
+        "family": "Bertoluzza",
+        "given": "Silvia"
+      },
+      {
+        "family": "Guidoboni",
+        "given": "Giovanna"
+      },
+      {
+        "family": "Hild",
+        "given": "Romain"
+      },
+      {
+        "family": "Prada",
+        "given": "Daniele"
+      },
+      {
+        "family": "Prud’homme",
+        "given": "Christophe"
+      },
+      {
+        "family": "Sacco",
+        "given": "Riccardo"
+      },
+      {
+        "family": "Sala",
+        "given": "Lorenzo"
+      },
+      {
+        "family": "Szopos",
+        "given": "Marcela"
+      }
+    ],
+    "container-title": "Journal of Scientific Computing",
+    "id": "bertoluzza2023",
+    "issue": "1",
+    "issued": {
+      "date-parts": [
+        [
+          2023,
+          2,
+          15
+        ]
+      ]
+    },
+    "page": "6",
+    "title": "A HDG Method for Elliptic Problems with Integral Boundary Condition: Theory and Applications",
+    "type": "article-journal",
+    "volume": "95"
+  },
+  {
     "DOI": "10.1016/j.compfluid.2004.12.004",
     "author": [
       {
@@ -170,6 +223,95 @@
     "title": "Free Energy of a Nonuniform System. I. Interfacial Free Energy",
     "type": "article-journal",
     "volume": "28"
+  },
+  {
+    "DOI": "10.1051/proc/201343015",
+    "author": [
+      {
+        "family": "Daversin",
+        "given": "Cécile"
+      },
+      {
+        "family": "Veys",
+        "given": "Stéphane"
+      },
+      {
+        "family": "Trophime",
+        "given": "Christophe"
+      },
+      {
+        "family": "Prud’homme",
+        "given": "Christophe"
+      }
+    ],
+    "container-title": "ESAIM: Proceedings",
+    "id": "daversin2013",
+    "issued": {
+      "date-parts": [
+        [
+          2013,
+          12
+        ]
+      ]
+    },
+    "page": "225-254",
+    "title": "A Reduced Basis Framework: Application to large scale non-linear multi-physics problems",
+    "type": "article-journal",
+    "volume": "43"
+  },
+  {
+    "DOI": "10.1109/tasc.2016.2516241",
+    "author": [
+      {
+        "family": "Daversin",
+        "given": "Cécile"
+      },
+      {
+        "family": "Prud’homme",
+        "given": "Christophe"
+      },
+      {
+        "family": "Trophime",
+        "given": "Christophe"
+      }
+    ],
+    "container-title": "IEEE Transactions on Applied Superconductivity",
+    "id": "daversin2016",
+    "issue": "4",
+    "issued": {
+      "date-parts": [
+        [
+          2016,
+          6
+        ]
+      ]
+    },
+    "page": "1-4",
+    "title": "Full Three-Dimensional Multiphysics Model of High-Field Polyhelices Magnets",
+    "type": "article-journal",
+    "volume": "26"
+  },
+  {
+    "DOI": "10.70675/0b201363zb3d0z42c5zadb6z8276237f17e2",
+    "author": [
+      {
+        "family": "Daversin-Catty",
+        "given": "Cécile"
+      }
+    ],
+    "id": "daversinThesis2016",
+    "issued": {
+      "date-parts": [
+        [
+          2016,
+          9,
+          19
+        ]
+      ]
+    },
+    "publisher": "Université de Strasbourg",
+    "title": "Reduced basis method applied to large non-linear multi-physics problems. Application to high field magnets design",
+    "type": "thesis"
   },
   {
     "URL": "https://doi.org/10.1002/%28sici%291097-0363%2819981115%2928%3A7%3C1073%3A%3Aaid-fld755%3E3.0.co%3B2-h",
@@ -509,6 +651,28 @@
     "title": "Efficient and scalable discretization of the Navier–Stokes equations with LPS modeling",
     "type": "article-journal",
     "volume": "333"
+  },
+  {
+    "DOI": "10.70675/3b644675z6948z4e3czba12zd4c56b5c8323",
+    "author": [
+      {
+        "family": "Hild",
+        "given": "Romain"
+      }
+    ],
+    "id": "hildThesis2020",
+    "issued": {
+      "date-parts": [
+        [
+          2020,
+          11,
+          27
+        ]
+      ]
+    },
+    "publisher": "Université de Strasbourg",
+    "title": "Contrôle et optimisation de champs magnétiques intenses",
+    "type": "thesis"
   },
   {
     "URL": "https://www.iso.org/standard/40967.html",
