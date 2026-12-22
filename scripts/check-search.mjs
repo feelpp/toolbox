@@ -42,7 +42,11 @@ for (const name of fragments) {
   assert(expected.delete(target.href), `Unexpected or duplicate result: ${url}`)
   assert(meta.title && content.trim(), `Empty search result: ${url}`)
   assert.deepEqual(filters.component, [url.split('/')[1]], `Wrong manual filter: ${url}`)
-  assert.deepEqual(filters.release, ['current'], `Wrong edition filter: ${url}`)
+  const stable = url.startsWith('/toolboxes/') && url.split('/')[2] !== 'latest'
+  assert.deepEqual(filters.release, [stable ? 'archive' : 'current'], `Wrong edition filter: ${url}`)
+  if (stable) {
+    assert.deepEqual(filters.version, [url.split('/')[2]], `Wrong version filter: ${url}`)
+  }
 
   const html = readFileSync(join(site, url), 'utf8')
   assert.equal(html.match(/id="search-query"/g)?.length, 1, `Expected one search field: ${url}`)
@@ -247,4 +251,30 @@ assert.match(study.content, /skew-shock-fine/)
 assert(study.anchors.some(anchor => anchor.id === 'run'), 'Missing section for the run commands')
 assert.match(pages.get('/contribute/case-generator.html').content, /feelpp_case_generator/)
 checkNotebooks(site)
+
+const edition = '/toolboxes/0.112/'
+const hasEdition = pages.has(edition + 'index.html')
+if (process.env.FEELPP_REQUIRE_EDITION === '0.112') assert(hasEdition, 'Missing the published 0.112 edition')
+if (hasEdition) {
+  const stableArticle = edition + 'cfpdes/cahn-hilliard/index.html'
+  const currentArticle = stableArticle.replace('/0.112/', '/latest/')
+  assert(pages.has(stableArticle) && pages.has(currentArticle))
+  const stableWorks = readFileSync(join(site, edition, 'cited-by.html'), 'utf8')
+  assert(stableWorks.includes('cfpdes/cahn-hilliard/index.html#cite-cahnHilliard1958-2'))
+  assert(!stableWorks.includes('/latest/cfpdes/cahn-hilliard/index.html#cite-'))
+  assert.deepEqual(JSON.parse(pages.get(stableArticle).meta.alternates),
+    [{ version: 'latest', url: currentArticle }])
+  const stableHtml = readFileSync(join(site, stableArticle), 'utf8')
+  assert(stableHtml.includes('href="../index.html"'), 'Missing frozen gallery link')
+  assert.match(stableHtml, /href="[^"]*latest\/cfpdes\/cahn-hilliard\/index.html"/)
+  // Antora's canonical URL intentionally points to the latest copy for web
+  // search; Pagefind still indexes both edition-specific resource URLs.
+  assert(stableHtml.includes(`href="${new URL(currentArticle.slice(1), mount).href}"`))
+  const catalogPage = readFileSync(join(site, edition, 'fpp-studies.html'), 'utf8')
+  for (const version of ['v0.112.0', 'v0.112.1']) {
+    const relative = `_attachments/fpp/catalog-${version}.zip`
+    assert(catalogPage.includes(`href="${relative}"`))
+    assert(statSync(join(site, edition, relative)).size > 0)
+  }
+}
 console.log(`Verified ${pages.size} Pagefind results and their section links under ${mount.pathname}`)

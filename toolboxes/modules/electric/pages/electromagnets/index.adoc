@@ -60,8 +60,8 @@ The catalog provides a CFG and a JSON model for each run. Electric retrieves its
 
 [source,bash]
 ----
-fpp run electric hl-31-h1
-fpp run electric hl-31-h1h4
+fpp --release 0.112.1 run electric hl-31-h1
+fpp --release 0.112.1 run electric hl-31-h1h4
 ----
 
 [cols="2,1,1,1",options="header"]
@@ -163,7 +163,7 @@ Use the reaction for the balance. A single mesh for each geometry leaves the loc
 === Reproduce the results
 
 The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
-Use the xref:ROOT:fpp-studies.adoc#conductor-profile[isolated launcher profile] with the catalog inside the ZIP.
+Use the xref:ROOT:fpp-studies.adoc#conductor-profile[0.112.1 launcher] with the catalog inside the ZIP.
 
 [cols="1,4",options="header"]
 |===

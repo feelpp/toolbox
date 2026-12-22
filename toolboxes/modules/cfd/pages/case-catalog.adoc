@@ -13,7 +13,7 @@ See the xref:ROOT:fpp-studies.adoc#_cfd[external fpp catalog] for the oscillatin
 
 == Run and inspect
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.
+xref:ROOT:fpp-studies.adoc#_check_the_installation[Install fpp] and use a fresh working directory.
 Open a result for the measurements, interactive view and downloadable files.
 
 * xref:manual.adoc#fluid-cfd1[Steady drag and lift] · `fpp run fluid cfd1` · link:#solver-turekhron-cfd1[Inputs]

@@ -17,11 +17,12 @@ Look for the time series under `np_1/fluid.measures/`.
 == Check the installation
 
 Run `fpp --help` and look for `--release`.
-The following revision supports both releases and their external catalogs. It requires Python 3.11 or later.
+The published https://pypi.org/project/feelpp-cli/0.1.0/[feelpp-cli 0.1.0] supports both releases and their external catalogs.
+It requires Python 3.11 or later.
 
 [source,bash]
 ----
-uv tool install --python 3.12 --reinstall 'https://github.com/feelpp/feelpp/archive/af4946ab6cace2c9ace6b8c04b9d6ec2159aaa72.zip#subdirectory=ops/cli'
+uv tool install --python 3.12 --reinstall feelpp-cli==0.1.0
 fpp info
 fpp list --online
 ----
@@ -31,6 +32,42 @@ The six three-dimensional conductor studies use <<conductor-profile,a separate 0
 The launcher selects the runtime. Add `--runtime native` to use an installed solver.
 With Slurm, add `--slurm sbatch` to submit the calculation, or `--slurm srun` for an interactive step.
 The launcher checks the inputs before submission. Use a directory visible from the compute node.
+
+[#frozen-catalog]
+== Reproduce the inputs from this edition
+
+The published launcher checks the latest online Toolbox catalog by default.
+To reproduce a version of this manual using the exact documented inputs, download the catalog and its files.
+
+* xref:attachment$fpp/catalog-v0.112.0.zip[Feel++ 0.112.0 catalog and inputs (ZIP)]
+* xref:attachment$fpp/catalog-v0.112.1.zip[Feel++ 0.112.1 catalog and inputs (ZIP)]
+
+Extract the matching ZIP in a fresh directory and keep the catalog beside its input folders.
+Use `--catalog` on any external study command in this manual to select those files.
+For example:
+
+[source,bash]
+----
+unzip catalog-v0.112.0.zip -d cases-0.112.0
+fpp --release 0.112.0 list --catalog cases-0.112.0/catalog.json
+fpp --release 0.112.0 run fluid stokes-layer --catalog cases-0.112.0/catalog.json --dry-run
+----
+
+The launcher verifies the inputs against the SHA-256 values in the manifest before staging them.
+
+== Inspect the exported results
+
+The public https://pypi.org/project/feelpp-results/0.1.0/[feelpp-results 0.1.0] package reads local EnSight archives, compares profiles and generates reproducible figures.
+Install it in a Python environment when a study's reproduction script uses this package:
+
+[source,bash]
+----
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install 'feelpp-results[plot]==0.1.0'
+----
+
+Follow the study's recipe for any additional analysis dependencies and reference data.
 
 [[electric-studies]]
 == Electric
@@ -64,38 +101,21 @@ fpp run electric quarter-turn-finer
 === Set up the six conductor runs
 
 The xref:electric:electromagnets/index.adoc[HL-31 conductors] and the four <<thermoelectric-studies,coupled runs>> use the xref:attachment$fpp/v0.112.1/catalog.json[0.112.1 catalog].
-Check `fpp info` first. The Python launcher in the 0.112.1 tag still ships a profile for 0.112.0.
-If needed, download the xref:attachment$fpp/conductors-noble.json[verified Noble profile] as `conductors-noble.json`.
-In a new directory containing that file, install the launcher in an isolated environment on Linux x86-64.
+Use the published launcher and select the 0.112.1 solver explicitly.
 
 [source,bash]
 ----
-uv venv --python 3.12 .venv
-source .venv/bin/activate
-uv pip install 'https://github.com/feelpp/feelpp/archive/748ec5d5b4c4d20217c50238d4410c7f3337b080.zip#subdirectory=ops/cli'
-python - <<'PY'
-import hashlib
-import sys
-from pathlib import Path
-import feelpp.simulate
-
-data = Path('conductors-noble.json').read_bytes()
-target = Path(feelpp.simulate.__file__).with_name('release.json').resolve()
-if not target.is_relative_to(Path('.venv').resolve()) or sys.prefix == sys.base_prefix:
-    raise SystemExit('Activate the study environment first')
-if hashlib.sha256(data).hexdigest() != 'c22b727cd7181b6ce297423ad2a9b6f7210bf73bde5224ce3f8a44200a5ea660':
-    raise SystemExit('Check the downloaded profile')
-target.write_bytes(data)
-PY
-fpp info
-fpp list --online
+fpp --release 0.112.1 info
+fpp --release 0.112.1 list --online
 ----
 
 Check for Feel++ 0.112.1 before running. The profile selects the official Noble image and the two drivers used here.
 Add `--runtime apptainer --profile noble` to select the runtime used on Gaya.
-To replay a downloaded run, extract the ZIP, change to its root and follow its README with `--catalog catalog.json`.
+For a fixed catalog, extract the xref:attachment$fpp/catalog-v0.112.1.zip[0.112.1 input ZIP] as described in <<frozen-catalog>>.
+To replay a downloaded run, extract the reproduction ZIP, change to its root, and add `--release 0.112.1` before `run` and `--catalog catalog.json` after the selector in its recorded command.
 The archive uses the local mesh where the online JSON requests a Girder file.
-Run `deactivate` when you finish to return to the original launcher.
+
+The xref:attachment$fpp/conductors-noble.json[original verified profile] records the Gaya calculation setup at solver commit `748ec5d5b4c4d20217c50238d4410c7f3337b080` with SHA-256 `c22b727cd7181b6ce297423ad2a9b6f7210bf73bde5224ce3f8a44200a5ea660`.
 
 === Compare the HL-31 conductors
 
@@ -105,8 +125,8 @@ Allow network access for the 3.82 MiB single-helix mesh or the 14.99 MiB four-he
 
 [source,bash]
 ----
-fpp run electric hl-31-h1
-fpp run electric hl-31-h1h4
+fpp --release 0.112.1 run electric hl-31-h1
+fpp --release 0.112.1 run electric hl-31-h1h4
 ----
 
 [[thermoelectric-studies]]
@@ -119,10 +139,10 @@ The sector includes a Gmsh geometry. The helix needs access to the same Girder m
 
 [source,bash]
 ----
-fpp run thermoelectric quarterturn-constant
-fpp run thermoelectric quarterturn-temperature
-fpp run thermoelectric hl-31-h1-constant
-fpp run thermoelectric hl-31-h1-temperature
+fpp --release 0.112.1 run thermoelectric quarterturn-constant
+fpp --release 0.112.1 run thermoelectric quarterturn-temperature
+fpp --release 0.112.1 run thermoelectric hl-31-h1-constant
+fpp --release 0.112.1 run thermoelectric hl-31-h1-temperature
 ----
 
 The `temperature` variants update both conductivities from the temperature field.

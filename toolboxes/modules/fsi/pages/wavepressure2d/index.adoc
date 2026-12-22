@@ -240,7 +240,8 @@ image::wavepressure2d/ImplicitSemi_Implicit.png[caption="Figure 8 : ", title="Im
 [[img-geometry9]]
 image::wavepressure2d/FSICoupling.png[caption="Figure 9 : ", title="Implicit and semi-implicit FSI coupling comparison", alt="FSI 2", width="700", align="center"]
 
-All the files used  for this case can be found in this https://github.com/feelpp/feelpp/tree/develop/toolboxes/fsi/wavepressure2d[rep] [https://github.com/feelpp/feelpp/tree/develop/toolboxes/fsi/wavepressure2d/wavepressure2d_fluid.geo[geo file],  https://github.com/feelpp/feelpp/tree/develop/toolboxes/fsi/wavepressure2d/wavepressure2d.cfg[config file], https://github.com/feelpp/feelpp/tree/develop/toolboxes/fsi/wavepressure2d/wavepressure2d_fluid.json[fluid json file], https://github.com/feelpp/feelpp/tree/develop/toolboxes/fsi/wavepressure2d/wavepressure2d_solid.json[solid json file]].
+The released case files are available in the https://github.com/feelpp/feelpp/tree/{feelpp-git-tag}/toolboxes/fsi/cases/wavepressure2d[wavepressure2d directory].
+The directory contains the https://github.com/feelpp/feelpp/blob/{feelpp-git-tag}/toolboxes/fsi/cases/wavepressure2d/wavepressure2d_fluid.geo[geometry], https://github.com/feelpp/feelpp/blob/{feelpp-git-tag}/toolboxes/fsi/cases/wavepressure2d/wavepressure2d.cfg[configuration] and https://github.com/feelpp/feelpp/blob/{feelpp-git-tag}/toolboxes/fsi/cases/wavepressure2d/wavepressure2d.json[model].
 
 === Conclusion
 

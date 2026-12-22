@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import re
+import zipfile
 from pathlib import Path
 
 RELEASE = "v0.112.0"
@@ -101,6 +103,27 @@ def render(root: Path) -> str:
     return text
 
 
+def catalog_archive(root: Path, manifest: str) -> bytes:
+    """Package the manifest and its exact relative inputs for offline runs."""
+    data = json.loads(manifest)
+    entries = {"catalog.json": manifest.encode()}
+    for selector, recipe_data in data["examples"].items():
+        model, case = selector.split()
+        for name in recipe_data["files"]:
+            relative = f"{model}/{case}/{name}"
+            entries[relative] = (root / relative).read_bytes()
+    stream = io.BytesIO()
+    # Fixed ZIP metadata and uncompressed bytes keep the archive portable
+    # across Python runtimes and compression library versions.
+    with zipfile.ZipFile(stream, "w") as archive:
+        for name, contents in sorted(entries.items()):
+            info = zipfile.ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, contents)
+    return stream.getvalue()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -111,10 +134,15 @@ def main() -> None:
         root = ROOT / release
         path = root / "catalog.json"
         manifest = render(root)
+        bundle = ROOT / f"catalog-{release}.zip"
+        archive = catalog_archive(root, manifest)
         if args.write:
             path.write_text(manifest, encoding="utf-8")
+            bundle.write_bytes(archive)
         elif not path.exists() or path.read_bytes() != manifest.encode():
             raise SystemExit(f"Stale {release} catalog. Review inputs before running with --write.")
+        elif not bundle.exists() or bundle.read_bytes() != archive:
+            raise SystemExit(f"Stale {release} catalog archive. Regenerate with --write.")
         print(f"Verified {len(json.loads(manifest)['examples'])} Toolbox studies for {release}.")
 
 

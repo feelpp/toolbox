@@ -1,6 +1,8 @@
 name: toolboxes
 title: Toolboxes Manual
-version: 'latest'
+version:
+  'v(?<version>+({0..9}).+({0..9}))': $<version>
+  '**': latest
 nav:
 - modules/ROOT/nav.adoc
 - modules/cfpdes/nav.adoc
@@ -33,7 +35,8 @@ asciidoc:
     swimmer: Swimmer
     cpp: C++
     python: Python
-    feelpp-git-tag: develop
+    feelpp-git-tag: 11fc3d2e60dc1b39369b4b59e6a83fb9b5c3ae28
+    feelpp-command-ref: af4946ab6cace2c9ace6b8c04b9d6ec2159aaa72
     uri-github: https://github.com/
     uri-org-feelpp: https://github.com/feelpp/
     uri-github-feelpp: https://github.com/feelpp/feelpp/

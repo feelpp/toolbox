@@ -1,7 +1,7 @@
 = Natural convection in two rooms separated by a wall
 :stem: latexmath
 :files: https://girder.math.unistra.fr/api/v1/file
-:files-scripts: https://github.com/feelpp/toolbox/blob/develop/scripts/examples/compare_room_flow.py
+:files-scripts: https://github.com/feelpp/toolbox/blob/{page-origin-refname}/scripts/examples/compare_room_flow.py
 :solver-monitor: https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelalg/solvernonlinearpetsc.cpp#L179-L208
 :src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels
 :page-parent: index.adoc

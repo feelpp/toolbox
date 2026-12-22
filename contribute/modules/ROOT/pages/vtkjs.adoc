@@ -15,7 +15,7 @@ The {vtkjs}  are uploaded then to https://girder.math.unistra.fr[Girder] and are
 See
 
 * [x] xref:girder:README.adoc[how to contribute data using Girder]
-* [x] and the xref:data:ROOT:manual.adoc[Data manual] to understand {feelpp} data management.
+* [x] and the https://docs.feelpp.org/data/index.html[Data manual] to understand {feelpp} data management.
 
 == Import the javascript library in an Antora page
 

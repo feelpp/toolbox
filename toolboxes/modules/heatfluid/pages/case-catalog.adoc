@@ -14,7 +14,7 @@ The xref:ROOT:fpp-studies.adoc#heatfluid-studies[external catalog] provides the 
 
 == Run and inspect
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.
+xref:ROOT:fpp-studies.adoc#_check_the_installation[Install fpp] and use a fresh working directory.
 Open a result for the measurements, interactive view and downloadable files.
 
 * xref:manual.adoc#heatfluid-cavity[Natural convection in a cavity] · `fpp run heatfluid cavity` · link:#solver-naturalconvection-cavity-2d-laminar[Inputs]
