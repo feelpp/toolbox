@@ -535,6 +535,28 @@
     "module": "heatfluid",
     "topic": "naturalconvection",
     "title": "Square cavity · Ra = 100,000",
+    "coupling": {
+      "coordinateUnit": "",
+      "regionsFrom": "heat_fluid.heat.temperature",
+      "vector": {
+        "id": "velocity",
+        "source": "heat_fluid.fluid.velocity",
+        "unit": "",
+        "regions": ["Omega"]
+      },
+      "cavity": {
+        "temperature": "Dimensionless temperature",
+        "speed": "Dimensionless speed",
+        "rayleigh": 100000,
+        "prandtl": 0.71
+      }
+    },
+    "view": {
+      "probe": true,
+      "field": "Dimensionless temperature",
+      "streamlines": {"field": "velocity", "x": 0.5, "seeds": 12, "visible": true},
+      "isolines": {"field": "Dimensionless temperature", "value": 0}
+    },
     "archive": {
       "file_id": "6b20c6982db54981c18bba2b",
       "sha256": "055b6bd71aa6ba16abee1f21ed7620e8bd92e0ca41fd756b7e8190c3e9f26a99"
@@ -567,22 +589,26 @@
         {
           "column": "ux",
           "label": "Horizontal velocity at x = 0.5",
-          "coordinate": "y"
+          "coordinate": "y",
+          "at": 0.5
         },
         {
           "column": "uy",
           "label": "Vertical velocity at y = 0.5",
-          "coordinate": "x"
+          "coordinate": "x",
+          "at": 0.5
         },
         {
           "column": "T_vertical",
           "label": "Temperature at x = 0.5",
-          "coordinate": "y"
+          "coordinate": "y",
+          "at": 0.5
         },
         {
           "column": "T_horizontal",
           "label": "Temperature at y = 0.5",
-          "coordinate": "x"
+          "coordinate": "x",
+          "at": 0.5
         }
       ]
     },
@@ -682,6 +708,17 @@
     "module": "thermoelectric",
     "topic": "joule-heating",
     "title": "Two conductors · steady state",
+    "coupling": {
+      "coordinateUnit": "m",
+      "regionsFrom": "thermo_electric.heat.temperature",
+      "joule": {
+        "field": "Joule heating",
+        "losses": "thermo_electric.electric.joules_losses",
+        "current": "thermo_electric.electric.current_density",
+        "electricField": "thermo_electric.electric.electric_field"
+      }
+    },
+    "view": {"pair": ["Joule heating", "Temperature"], "probe": true},
     "archive": {
       "file_id": "6b20c6982db54981c18bba1e",
       "sha256": "01923bb78f217ca8df3b1a0d54b096557965499c66dfca6e128952a0af136724"

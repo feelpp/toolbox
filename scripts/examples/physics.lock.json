@@ -12,12 +12,14 @@
   "heat/attachments/thermo2d/heat-thermo2d.csv": "8afaf9ba5e6435153fb64dc00f8d4da9841ee3175e74b3fd36d0f0d6e169cadf",
   "heat/attachments/thermo2d/heat-thermo2d.json": "c6da9a1697c0bb5a7a92f6a45063f8873f49b8698c06864e10865843bac4ed5c",
   "heat/images/thermo2d-profiles.svg": "cdae9b6d5c8f26086a00a4409a159c92a79638b926ec8071c8ab5d453817ad10",
+  "heatfluid/attachments/naturalconvection/heatfluid-cavity-coupling.json": "dc36cb1208d767d65b4174d4fd8c0bbf6d41a1ffca4ffbd58ba3d27a6969c23c",
   "heatfluid/attachments/naturalconvection/heatfluid-cavity.csv": "e4f271c4db4426f8a26dbad8ec1cf89fbfacc6bc906f6056f8887eaf73b5c6ad",
-  "heatfluid/attachments/naturalconvection/heatfluid-cavity.json": "d5cad2a59dad0f024197e53147fecbd4e43b9eef5e187c3415c7e8dad09a4901",
+  "heatfluid/attachments/naturalconvection/heatfluid-cavity.json": "b1c04251f535052e833979e4dec5e99f4697586bd3c68ce7499ede54ec61c10b",
   "heatfluid/attachments/naturalconvection/walls.csv": "0bb10ce96a17ae0ff72f615eaa6c79b2b1ff2d550219dc396a65408e88e6da7f",
   "heatfluid/images/naturalconvection-profiles.svg": "b77aa0d6d941610bbe4e6fad0f6a56892e8abe9bdfaa9d604f4800eaae0e176b",
-  "physics.json": "ea908265f45931fa6aaffe13b3fe356781bb4d6b89067abaffecfc7e11329293",
+  "physics.json": "7ab3f72b834cb4741bdf690352af8c3d2bd31bae5de0a78d548fc02951059a74",
   "thermoelectric/attachments/joule-heating/materials.csv": "9b1510ead9f4ab5a11f9cd3e775a3a7b4ccba8c057b09e62d3226ac94320977e",
-  "thermoelectric/attachments/joule-heating/thermoelectric-test.json": "7c442560ba80ab4b05f49a17db1bcf832a0909bdfff4b86b33e7a9b6af4a8e9a",
+  "thermoelectric/attachments/joule-heating/thermoelectric-test-coupling.json": "6c1d350c91d73ca2eb1b6b316652f1b49a66653d13f5896f291681afb1ddd0db",
+  "thermoelectric/attachments/joule-heating/thermoelectric-test.json": "ed9182b2d5b2fb874a3a444275df4b5687845c5a0eec490195832829439dfdcf",
   "thermoelectric/images/joule-heating-profiles.svg": "82e173481dd6f0023a05179771d10c0fc4d72d579d939e6d91de4d1f5e7cf55d"
 }

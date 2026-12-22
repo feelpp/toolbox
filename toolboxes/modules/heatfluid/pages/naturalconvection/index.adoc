@@ -44,6 +44,11 @@ Use *Linear* for the temperature difference across the cavity.
 With *Sym log* and a custom range of −0.5 to 0.5, the central colour still marks zero and the weak variations in the core stand out.
 For speed, keep the full range to compare the two boundary layers.
 
+Follow the arrows on the temperature map. Near the left wall the fluid carries heat upwards.
+Switch on *Isolines* at zero to see where the temperature crosses the reference value.
+Move *Seed x* or change *Seeds* to trace a different set of streamlines.
+The xref:attachment$naturalconvection/heatfluid-cavity-coupling.json[velocity components and heat transfer (JSON)] come from the same steady export.
+
 == Follow the two-way coupling
 
 The {inputs}/2d_laminar.geo[unit square] has no slip on all four walls.
@@ -101,8 +106,11 @@ In +table.horizontal_centerline.0.csv+, stem:[u_y] peaks at 0.257263 near stem:[
 In +table.vertical_centerline.0.csv+, stem:[u_x] reaches −0.130648 near the bottom and 0.130640 near the top.
 These samples show clockwise circulation. Their spacing can miss the extrema evaluated on the marked lines.
 
-The profile selector uses the physical coordinate along each cut. The scene shows the speed, while the profiles give the signed velocity components.
-The two samples of temperature at the centre of the square should be compared at the same position.
+Choose the horizontal velocity profile. Moving the cursor changes stem:[y] at stem:[x=0.5].
+Switch to the vertical velocity to sweep stem:[x] at stem:[y=0.5].
+The marker follows the chosen cut. Tap the field for a free reading, then move the cursor to return to the profile.
+The chart uses the recorded solver samples. The probe and streamlines interpolate the exported vertex velocities linearly.
+They omit the edge values of the quadratic velocity space. Use the solver measurements for the reference comparison.
 
 image::naturalconvection-profiles.svg[alt="Horizontal and vertical velocities reverse across the cavity. Wall transfer peaks near the bottom of the hot wall and the top of the cold wall.",link=self]
 
@@ -118,6 +126,7 @@ For centreline speeds, multiply the marked-line extrema by stem:[\sqrt{Ra\,Pr}=2
 |===
 |Observable |Export or measure |Table V
 |Hot-wall mean |4.51574 |4.509
+|Mean across the cavity from vertex fields |4.51229 |4.519
 |Hot-wall minimum |0.73368 |0.729
 |Hot-wall maximum |7.69913 |7.717
 |Maximum horizontal velocity at stem:[x=0.5] |34.83 |34.73
@@ -139,6 +148,19 @@ The reconstructed integrals are *+4.51574434* on the hot wall and *−4.51795061
 The hot integral differs from the stored measure by stem:[2.26\times10^{-8}].
 The two-wall imbalance relative to the hot integral is *0.04886%*.
 This is a diagnostic of the exported gradients on one mesh. A refinement study would show how the imbalance changes.
+
+The probe also reports the mean flux across the unit square in the same units as the wall integral.
+For the free-fall velocity scale it is
+
+[stem]
+++++
+\overline{Nu}=\int_\Omega
+\left(\sqrt{Ra\,Pr}\,u_x T-\partial_x T\right)\,dA.
+++++
+
+Integrate the product of the two linear vertex interpolants exactly on each triangle.
+The result, *4.51229*, differs from the hot-wall value by about 0.076%.
+The first calculation uses the whole domain and the reconstructed velocity. The second uses only the temperature gradient at the wall.
 
 Download the xref:attachment$naturalconvection/walls.csv[edge gradients (CSV)].
 For each wall, sum `normal_gradient` times `y1 − y0`. The two outward normals have opposite signs.

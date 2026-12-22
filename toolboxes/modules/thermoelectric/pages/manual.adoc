@@ -39,6 +39,10 @@ Open `thermoelectric.exports/Export.case` under `./feelppdb/toolboxes/thermoelec
 
 xref:attachment$joule-heating/thermoelectric-test.json[Compare temperature and Joule losses,role=study-view]
 
+Choose *Max Joule heating* to locate the source near the hole, then *Max Temperature* to inspect the other conductor.
+Use *Element* to switch between the two materials at the same interface node.
+The legends are independent. Compare the local loss in W/m³ with the selected region's power per depth in W/m.
+
 xref:attachment$joule-heating/materials.csv[Material balances (CSV)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba24/download[Surface (VTK.js)]
 
 https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba1e/download[Inputs and results (ZIP)] · https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba21/download[Run details and checksums (JSON)]
