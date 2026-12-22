@@ -1,8 +1,16 @@
 = Thermoelectric Effects: Peltier Cooling and Thermoelectric Generation
 :stem: latexmath
-:page-tags: case
-:description: We simulate the thermoelectric effects of Peltier cooling and thermoelectric generation.
-:page-illustration: peltier/peltiermodule-temperature.png
+:tags: case, cooling
+:page-cards-order: 1
+:page-card-title: Peltier cooling
+:page-card-label: Specification
+:description: Model specification for Peltier cooling and thermoelectric generation. A matching solver configuration is still needed.
+:page-illustration: peltier/peltiermodule_partitioning.png
+
+xref:index.adoc[Thermo-Electric gallery]
+
+NOTE: This model requires thermoelectric transport terms in addition to Joule heating.
+For a verified calculation of resistive heat production, see xref:joule-heating/index.adoc[Joule heating in two conductors].
 
 == Introduction
 This document describes the mathematical model for the simulation of thermoelectric effects, specifically Peltier cooling and thermoelectric generation. The coupled heat equation and Poisson's equation are extended to include the thermoelectric effects. 
@@ -49,12 +57,7 @@ We consider a Peltier device
 .Partitioning of the geometry
 image::peltier/peltiermodule_partitioning.png[]
 
-== Results
+== Quantities to compare
 
-We simulate the thermoelectric effects of Peltier cooling and thermoelectric generation. The following plots show the temperature and voltage distribution in the Peltier device.
-
-.Temperature distribution
-image::peltier/peltiermodule-temperature.png[]
-
-.Voltage distribution
-image::peltier/peltiermodule-electricpotential.png[]
+For each operating point, record the terminal voltage, current and heat transfer at the hot and cold faces.
+A quantitative comparison requires the transport coefficients, boundary conditions and a matching solver configuration.

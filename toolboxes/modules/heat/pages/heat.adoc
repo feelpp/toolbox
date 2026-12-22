@@ -1,6 +1,12 @@
 = Heat Transfer Command Reference
-:page-tags: manual
+:tags: manual, reference
+:page-cards-order: 3
+:page-card-title: Command
+:page-card-label: Reference
 :description: Run feelpp_toolbox_heat and look up its options and examples.
-:page-illustration: pass:[toolboxes::manual.svg]
+
+xref:index.adoc[Heat Transfer gallery]
+
+NOTE: Use `--case.dimension` for the dimension and `--case.discretization` for the temperature space. Check the orders compiled into the https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/heat/main_ht.cpp#L57-L88[Heat driver].
 
 include::ROOT:partial$command-reference.adoc[]

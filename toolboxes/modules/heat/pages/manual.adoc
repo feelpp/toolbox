@@ -1,13 +1,15 @@
 = Heat Transfer
-:page-tags: manual
-:description: Heat Transfer toolbox user Manual
-:page-illustration: pass:[toolboxes::manual.svg]
+:tags: manual, reference
+:page-cards-order: 2
+:page-card-title: JSON and CFG
+:page-card-label: Reference
+:description: Match materials, boundary conditions and outputs to the Heat Transfer model.
 :python-source: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/heat/__init__.py
 
 [.lead]
 Use a prescribed velocity for thermal advection or xref:heatfluid:manual.adoc[couple the velocity to the flow equations].
 
-Browse the xref:case-catalog.adoc[examples and input files] for this model.
+xref:index.adoc[Heat Transfer gallery] · xref:theory.adoc[Theory] · xref:heat.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
 [[release-case]]
 == Transient heat transport

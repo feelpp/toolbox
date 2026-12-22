@@ -1,3 +1,13 @@
 * xref:index.adoc[Electric]
 ** Field studies
 *** xref:quarterturn/index.adoc[Quarter-turn conductor]
+** Current in conductors
+*** xref:busbar/index.adoc[Busbar]
+*** xref:electromagnets/index.adoc[HL-31 electromagnets]
+** Convergence test
+*** xref:convergence-square/index.adoc[Convergence on a square]
+** Reference
+*** xref:theory.adoc[Theory]
+*** xref:manual.adoc[JSON and CFG]
+*** xref:electric.adoc[Command]
+*** xref:case-catalog.adoc[All inputs]

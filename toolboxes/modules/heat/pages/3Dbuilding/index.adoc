@@ -6,9 +6,14 @@
 :page-vtkjs: true
 :uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
 :uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
-:page-tags: case
+:tags: case, conduction
+:page-cards-order: 3
+:page-card-title: Building with five heaters
+:page-card-label: Case
 :page-illustration: 3Dbuilding/heat_3d.png
-:description: We simulate the heat transfer in a 3D building with 5 heaters.
+:description: Inspect the temperature distribution in a building with five heaters.
+
+xref:index.adoc[Heat Transfer gallery]
 
 In this example, we estimate an apartment with 5 rooms using the stationary heat equation.
 

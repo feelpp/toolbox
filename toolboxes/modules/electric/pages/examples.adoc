@@ -2,7 +2,7 @@
 :page-tags: examples
 :description: Electric toolbox examples and feature coverage
 
-This page summarizes the currently documented/available electric examples and what they cover.
+xref:index.adoc[Electric gallery] · xref:case-catalog.adoc[All inputs]
 
 == Cases
 
@@ -21,9 +21,9 @@ This page summarizes the currently documented/available electric examples and wh
 | Dirichlet potential BC and analytical benchmark on rectangular geometry.
 
 | Convergence square
-| `toolboxes/electric/cases/convergence-square`
+| xref:convergence-square/index.adoc[Test specification only]
 | 2D
-| Exact solution with L2/H1 norm checks.
+| Exact solution for a proposed refinement test.
 
 | Electromagnets (HL-31_H1 / HL-31-H1H4)
 | `toolboxes/electric/cases/ElectroMagnets/*`

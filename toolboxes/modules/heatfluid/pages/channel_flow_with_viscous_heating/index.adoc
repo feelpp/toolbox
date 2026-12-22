@@ -2,13 +2,17 @@
 :stem: latexmath
 :imageprefix:
 ifdef::env-github,env-browser[:imagesdir: ../../images/]
-:page-tags: case
+:tags: case, convection
+:page-cards-order: 2
+:page-card-title: Viscous heating in a channel
+:page-card-label: Specification
 :page-illustration: channel_flow_with_viscous_heating/geometry.png
-:description: We simulate the flow of a viscous fluid in a channel with a constant pressure drop. The fluid is heated at the inlet and cooled at the outlet. The flow is fully developed and steady. The temperature profile across the channel is compared with the analytical solution of the extended Graetz-Nusselt problem.
+:description: NAFEMS benchmark specification for viscous heating in a channel. No matching solver run is available.
 
-Analysis Type:  Convective heat transfer
+xref:index.adoc[Heat & Fluid gallery]
 
-WARNING: this benchmark has been published by NAFEMS, it has not yet been implemented/tested using {feelpp}.
+NOTE: This page describes the NAFEMS benchmark. Reproducing the temperature profile requires a viscous dissipation source in the heat equation.
+The xref:case-catalog.adoc[available configurations] include no verified run of this test.
 
 == Introduction
 Channel flow is one of the basic flow arrangements that can be found in many engineering systems. In processes with highly viscous working fluids, shear may contribute importantly to the overall energy balance. Such viscous heating, often characterized by the Brinkman number, has to be taken into account in polymer processing as well as in the food process industry.

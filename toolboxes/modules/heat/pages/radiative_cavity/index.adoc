@@ -3,25 +3,23 @@
 :stem: latexmath
 :feelpp: Feel++
 :nofooter:
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
-:page-tags: case
+:tags: case, cooling
+:page-cards-order: 3
+:page-card-title: Radiative cavities
+:page-card-label: Specification
 :page-illustration: radiative_cavity/cylinder_radiative.png
-:description: We simulate radiative heat transfer in 2d and 3d closed cavities.
+:description: Three enclosure radiation benchmarks. They require a driver that supports radiative exchange.
 
-We simulate radiative heat transfer in 2d and 3d closed cavities. The results of our computations are tested against literature results.
+xref:index.adoc[Heat Transfer gallery]
 
-[NOTE]
-====
-The following tests have been carried out using Newton's non-linear iterations applied to the non-linear radiative boundary condition (see the heat toolbox documentation for more details on the formulation).
+NOTE: These are benchmark specifications. The https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels/heat/heatboundaryconditions.cpp#L102-L140[standard Heat boundary-condition reader] does not register enclosure radiation.
+The xref:case-catalog.adoc#_radiative_cavities[cavity inputs] describe the geometries and boundary data. A verified radiation solver is still required.
 
-Particular care has been put into the generation of the geometries in order to be as close as possible to the literature examples: small volumes of insulating material are inserted in correspondence of the junctions between the different materials in order to avoid heat trasfer through conduction.
-====
+Thin insulating regions at the joints limit heat conduction between adjacent walls.
 
 == Rectangular cavity
 
-This example is taken from <<Discontinuous_fem>>. It consists in the simulation of the steady state of a rectangular cavity whose surfaces are kept at constant temperatures. The test requires to evalate the net radiative heat flux that leaves each surfaces.
+This example is taken from <<Discontinuous_fem>>. It consists in the simulation of the steady state of a rectangular cavity whose surfaces are kept at constant temperatures. The test requires to evaluate the net radiative heat flux that leaves each surfaces.
 
 === Geometry and setup
 
@@ -32,7 +30,7 @@ image::radiative_cavity/rectangle_radiative.png[]
 
 The required temperatures are imposed as Dirichlet boundary conditions on the external surfaces of the rectangles which are parallel to the cavity boundaries. Homogeneous Neumann conditions are imposed on the remaining surfaces of the rectangles.
 
-=== Parameters and results
+=== Parameters
 
 .Parameters (in SI units)
 [options="header"]
@@ -47,20 +45,9 @@ The required temperatures are imposed as Dirichlet boundary conditions on the ex
 | Length cavity wall stem:[L] | 3
 |===
 
-.Results (in SI units)
-|===
-| Name | Value
-| Flux top wall | 35767
-| Flux side walls | -97403
-| Flux bottom wall | 159040
-|===
-
-.Temperature distribution in the rectangular cavity
-image::radiative_cavity/rectangle_radiative_temp.png[]
-
 == Triangular cavity
 
-This example is taken from <<Comsol>>. It consists in the simulation of the steady state of a triangular cavity where heat flux and temperature boundary conditions are imposed. The test requires to evalate the net radiative heat flux and temperatures on the surfaces of the cavity.
+This example is taken from <<Comsol>>. It consists in the simulation of the steady state of a triangular cavity where heat flux and temperature boundary conditions are imposed. The test requires to evaluate the net radiative heat flux and temperatures on the surfaces of the cavity.
 
 === Geometry and setup
 
@@ -85,22 +72,10 @@ The required temperatures (fluxes) are imposed as Dirichlet (Neumann) boundary c
 | Emissivity bottom surface stem:[\epsilon] | 0.8
 |===
 
-.Results (in SI units)
-|===
-| Name | Value
-| Temperature top wall | 641
-| Temperature side wall | 600
-| Flux bottom wall | -2750
-|===
-
-.Temperature distribution in the triangular cavity
-image::radiative_cavity/triangle_radiative_temp.png[]
-
-
 == Cylindrical cavity
 
 
-This example is taken from <<Radiative_heat_transfer>>. It consists in the simulation of the steady state of a cylindrical cavity whose surfaces are kept at constant temperatures. The test requires to evalate the net radiative heat flux that leaves the hole on the top of the cavity.
+This example is taken from <<Radiative_heat_transfer>>. It consists in the simulation of the steady state of a cylindrical cavity whose surfaces are kept at constant temperatures. The test requires to evaluate the net radiative heat flux that leaves the hole on the top of the cavity.
 
 === Geometry and setup
 
@@ -126,21 +101,13 @@ The required temperatures are imposed as Dirichlet boundary conditions on the ex
 | Height of the cavity | 1
 |===
 
-.Results (in SI units)
-|===
-| Name | Value
-| Flux through hole | 88.593
-|===
-
-.Temperature distribution in the cylindrical cavity (section)
-image::radiative_cavity/cylinder_radiative_temp.png[]
-
-
-
 == Bibliography
 
-<<Radiative_heat_transfer>> Modest, M.F., _Radiative Heat Transfer_, Elsevier Science (2013) https://doi.org/10.1016/C2010-0-65874-3
+[[Radiative_heat_transfer]]
+Modest, M.F., _Radiative Heat Transfer_, Elsevier Science (2013) https://doi.org/10.1016/C2010-0-65874-3
 
-<<Discontinuous_fem>> Ben Q. Li, _Discontinuous Finite Elements in Fluid Dynamics and Heat Transfer_, Springer (2006) https://doi.org/10.1007/1-84628-205-5
+[[Discontinuous_fem]]
+Ben Q. Li, _Discontinuous Finite Elements in Fluid Dynamics and Heat Transfer_, Springer (2006) https://doi.org/10.1007/1-84628-205-5
 
-<<Comsol>> _Radiation in a cavity_, COMSOL Multiphysics documentation https://doc.comsol.com/5.6/doc/com.comsol.help.models.heat.cavity_radiation/models.heat.cavity_radiation.pdf
+[[Comsol]]
+_Radiation in a cavity_, COMSOL Multiphysics documentation https://doc.comsol.com/5.6/doc/com.comsol.help.models.heat.cavity_radiation/models.heat.cavity_radiation.pdf

@@ -4,10 +4,15 @@
 :case-prefix: TurekHron
 :uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/{toolbox}/examples
 :uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/{toolbox}/examples
-:page-tags: case
+:tags: case, convection
+:page-cards-order: 1
+:page-card-title: Heated flow past a cylinder
+:page-card-label: Case
 :page-illustration: TurekHron/TurekHronCFDGeometry.png
-:description: We simulate the forced convection of an heat source at the entrance of a channel with a cylinder inside.
+:description: Inspect the flow and temperature downstream of a cylinder in a heated channel.
 ifdef::env-github,env-browser,env-vscode[:imagesdir: ../../images/]
+
+xref:index.adoc[Heat & Fluid gallery]
 
 We consider the forced convection of an heat source at the entrance of a channel with a cylinder inside.
 

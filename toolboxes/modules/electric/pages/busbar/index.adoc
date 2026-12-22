@@ -1,7 +1,11 @@
 = BusBar
-:page-tags: benchmark
-:page-illustration: pass:[toolboxes::wip/wip-1.svg]
-:description: We simulate the electrical potential in a busbar conductor.
+:tags: benchmark, conductors
+:page-cards-order: 1
+:page-card-title: Busbar
+:page-card-label: Benchmark
+:description: Compare the electric potential in a busbar in two and three dimensions.
+
+xref:index.adoc[Electric gallery]
 
 In this example, we model a busbar as a rectangular conductor.
 A differential electrical potential is applied to the entry and exit.

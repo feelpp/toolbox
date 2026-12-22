@@ -1,12 +1,17 @@
 = Aerothermal Flow in an Airplane Cabin
 JB Wahl <wahl@math.unistra.fr>
-:description: airflow and heat transfer in an airplane cabin
+:description: Inspect air circulation and temperature in an aircraft cabin.
 :keywords: feelpp, heatfluid, cfd, heat-transfer, airplane
 :page-vtkjs: true
 :uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples
-:page-tags: case
+:tags: case, indoor
+:page-cards-order: 2
+:page-card-title: Aircraft cabin
+:page-card-label: Case
 :page-illustration: cabin/cabin3d.png
 :description: We simulate the airflow and heat transfer in an airplane cabin
+
+xref:index.adoc[Heat & Fluid gallery]
 
 The aim of this example is to model the
 aerothermal flows in an airplane cabin. Cooling air is flowing in from

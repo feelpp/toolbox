@@ -1,10 +1,19 @@
 = Thermo-Electric
-:page-layout: case-study
+:page-layout: manuals
+:page-cards-layout: topics
+:page-cards-tag: fields, conductors, cooling, reference
+:page-cards-fields-title: Field studies
+:page-cards-conductors-title: Water-cooled conductors
+:page-cards-cooling-title: Thermoelectric cooling
+:page-cards-reference-title: Reference
 :page-tags: toolbox
-:page-illustration: peltiermodule-electricpotential-600x300.png
-:description: A toolbox to solve the heat equation coupled to the electric currents equation including temperature-dependent material properties.
+:page-illustration: joule-heating-profiles.svg
+:description: Relate electric potential, Joule heating and thermal transport in conductors.
 
+[[cases]]
 [.lead]
-Find which regions dissipate electric power and which reach the highest temperature.
+Compare heat production in two conductors and inspect the effect of water cooling on a current-carrying coil.
 
-xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:thermoelectric.adoc[Command] · xref:case-catalog.adoc[All inputs]
+[[manuals]]xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:thermoelectric.adoc[Command] · xref:case-catalog.adoc[All inputs]
+
+[[benchmarks]]Start with the xref:joule-heating/index.adoc[verified study] for a runnable example, interactive fields and measurements.

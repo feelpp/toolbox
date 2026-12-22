@@ -1,7 +1,13 @@
 = Electrostatics toolbox
-:page-tags: manual
-:description: Electrostatics toolbox modeling theory
-:page-illustration: pass:[toolboxes::manual.svg]
+:tags: manual, reference
+:page-cards-order: 1
+:page-card-title: Theory
+:page-card-label: Reference
+:description: Relate the electric potential to current density and Joule losses.
+
+ifeval::["{docname}" == "theory"]
+xref:index.adoc[Electric gallery] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs]
+endif::[]
 
 This toolbox solves a quasi-static conduction model for the electric potential stem:[V] in conducting materials.
 The starting point is the xref:toolboxes:maxwell:Maxwell.adoc[Maxwell equations].

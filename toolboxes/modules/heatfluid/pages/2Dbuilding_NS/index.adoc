@@ -2,9 +2,14 @@
 :page-vtkjs: true
 :uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples
 :uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heatfluid/examples
-:page-tags: case
+:tags: case, indoor
+:page-cards-order: 1
+:page-card-title: Two-room building
+:page-card-label: Case
 :page-illustration: 2Dbuilding_NS/velocity.png
-:description: We simulate the phenomena of natural convection in an apartment of 2 rooms.
+:description: Study how buoyancy drives air between rooms.
+
+xref:index.adoc[Heat & Fluid gallery]
 
 In this example, we simulate the phenomena of natural convection in an apartment of 2 rooms.
 We use the  Navier-Stokes model to simulate the natural convection and the toolbox `heatfluid` to solve it.

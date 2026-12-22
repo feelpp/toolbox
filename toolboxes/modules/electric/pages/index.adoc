@@ -1,10 +1,19 @@
 = Electric
-:page-layout: case-study
+:page-layout: manuals
+:page-cards-layout: topics
+:page-cards-tag: fields, conductors, verification, reference
+:page-cards-fields-title: Field studies
+:page-cards-conductors-title: Current in conductors
+:page-cards-verification-title: Convergence test
+:page-cards-reference-title: Reference
 :page-tags: toolbox
 :page-illustration: Magnet_3D_brochure_highresolution2-600x300.png
-:description: A toolbox that solves the steady electric conduction equation and computes electric potential, electric field, and current density.
+:description: Follow current through a quarter turn, a busbar or an electromagnet.
 
+[[cases]]
 [.lead]
-Compare potential with the exact solution and see how the current density varies through a bend.
+Check the potential and current density along a curved conductor, then compare the available geometries.
 
-xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs] · xref:examples.adoc[Coverage]
+[[manuals]]xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs] · xref:examples.adoc[Coverage]
+
+[[benchmarks]]Start with the xref:quarterturn/index.adoc[verified study] for a runnable example, interactive fields and measurements.

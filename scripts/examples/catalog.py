@@ -36,11 +36,17 @@ LABELS = {
     "csm/NAFEMS-le1/index": "NAFEMS LE1 plate",
     "csm/NAFEMS-le10/index": "NAFEMS LE10 plate",
     "heat/building-monozone/index": "Single-zone building (outline)",
-    "heat/motor/index": "Heat transfer in a motor",
+    "heat/motor/index": "Motor heat transfer (incomplete inputs)",
     "heat/opus/index": "Electronic component cooling",
-    "heatfluid/naturalconvection/index": "Natural convection (outline)",
     "maxwell/mqs/AV": "A–V formulation",
 }
+TOPIC_GALLERIES = {
+    "electric": "Electric",
+    "heat": "Heat Transfer",
+    "thermoelectric": "Thermo-Electric",
+    "heatfluid": "Heat & Fluid",
+}
+GALLERIES = {"cfpdes": "CFPDE", "cfd": "CFD", **TOPIC_GALLERIES}
 
 
 def location(module: str) -> tuple[str, str]:
@@ -216,11 +222,20 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
         "cfpdes": "Examples of coefficient form PDEs",
     }.get(module, NAMES[module] + " examples")
     study_ref = SOLID_STUDIES if module == "csm" else STUDIES
+    # The book appends lists for page-tags, even when nav.adoc already lists
+    # the page. The shared gallery layout also accepts plain tags.
+    card = [":page-tags: manual", ":page-illustration: fa-solid fa-flask"]
+    if module in TOPIC_GALLERIES:
+        card = [
+            ":tags: manual, reference",
+            ":page-cards-order: 4",
+            ":page-card-title: All inputs",
+            ":page-card-label: Reference",
+        ]
     lines = [
         GENERATED,
         f"= {title}",
-        ":page-tags: manual",
-        ":page-illustration: fa-solid fa-flask",
+        *card,
         ":description: Find the input files, compare variants and follow the related studies.",
         f":solver-src: https://github.com/feelpp/feelpp/blob/{TAG}",
         f":study-src: https://github.com/feelpp/toolbox/blob/{study_ref}",
@@ -230,10 +245,8 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
     if module not in EXTRA:
         theory = "Maxwell" if module == "maxwell" else "theory"
         back += f" · xref:manual.adoc[Manual] · xref:{theory}.adoc[Theory]"
-    if module == "cfpdes":
-        back = "xref:index.adoc[CFPDE gallery] · " + back
-    elif module == "cfd":
-        back = "xref:index.adoc[CFD gallery] · " + back
+    if module in GALLERIES:
+        back = f"xref:index.adoc[{GALLERIES[module]} gallery] · " + back
     lines.extend([back, ""])
     if module == "cfd":
         lines.extend(

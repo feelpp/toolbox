@@ -1,7 +1,11 @@
 = Electromagnets
-:page-tags: benchmark
-:description: Electric toolbox examples on HL-31 electromagnet geometries
-:page-illustration: pass:[toolboxes::wip/wip-1.svg]
+:tags: benchmark, conductors
+:page-cards-order: 2
+:page-card-title: HL-31 electromagnets
+:page-card-label: Benchmark
+:description: Locate electrical terminals and material regions in two HL-31 models.
+
+xref:index.adoc[Electric gallery]
 
 These examples solve electric conduction on HL-31 electromagnet geometries.
 

@@ -105,6 +105,39 @@ checkStudy('lid-driven-cavity/index', [
   'ghia1982', 'erturk2005', 'li2025', 'ghia1982', 'bruneau2006', 'sengupta2025', 'haferssas2018'
 ])
 
+// The topic menus must offer the same paths in the same order as the cards.
+for (const [module, count] of Object.entries({ electric: 8, heat: 14, thermoelectric: 8, heatfluid: 9 })) {
+  const dir = '/toolboxes/latest/' + module + '/'
+  const gallery = readFileSync(join(site, dir, 'index.html'), 'utf8')
+  const cards = [...gallery.matchAll(/<a class="page-card [^"]*" href="([^"]+)"/g)].map(m => m[1])
+  const topics = new Map()
+  for (const section of gallery.split('<h2 class="topic-heading discrete">').slice(1)) {
+    const heading = section.split('</h2>')[0]
+    for (const [, href] of section.matchAll(/<a class="page-card [^"]*" href="([^"]+)"/g)) {
+      topics.set(href, heading)
+    }
+  }
+  const menu = [...gallery.matchAll(/<a class="nav-link" href="([^"]+)"/g)].map(m => m[1])
+    .filter(href => !href.startsWith('../') && href !== 'index.html')
+  assert.equal(cards.length, count, 'Missing cards in ' + dir)
+  assert.equal(new Set(cards).size, count, 'Repeated cards in ' + dir)
+  assert.deepEqual(menu, cards, 'Menu and cards disagree in ' + dir)
+  for (const href of cards) {
+    const url = dir + href
+    assert(pages.has(url), 'Missing card in Pagefind: ' + url)
+    const page = readFileSync(join(site, url), 'utf8')
+    const trail = page.match(/<nav class="breadcrumbs"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || ''
+    const article = page.match(/<article class="doc"[^>]*>([\s\S]*?)<\/article>/)?.[1] || ''
+    const target = new URL(url.slice(1), mount)
+    const home = new URL(dir.slice(1) + 'index.html', mount)
+    const returns = markup => [...markup.matchAll(/<a [^>]*href="([^"]+)"/g)]
+      .filter(([, link]) => new URL(link, target).href === home.href)
+    assert.equal(returns(trail).length, 1, 'Expected one gallery breadcrumb on ' + url)
+    assert(trail.includes('<li>' + topics.get(href) + '</li>'), 'Wrong topic in breadcrumb on ' + url)
+    assert(returns(article).length > 0, 'Missing gallery link in ' + url)
+  }
+}
+
 // Check body text that a search limited to navigation titles would miss.
 // Check the deployed links as well as the source declarations.
 for (const path of [

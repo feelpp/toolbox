@@ -1,7 +1,10 @@
 = Heat transfer and circulation in a square cavity
 :stem: latexmath
 :page-parent: index.adoc
-:tags: case
+:tags: case, fields
+:page-cards-order: 1
+:page-card-title: Natural convection
+:page-card-label: Verified study
 :page-illustration: naturalconvection-profiles.svg
 :description: Measure the circulation driven by a hot wall and check the heat balance from the temperature field.
 :src: https://github.com/feelpp/feelpp/blob/v0.112.0

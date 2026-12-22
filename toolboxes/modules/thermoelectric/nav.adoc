@@ -1,3 +1,13 @@
 * xref:index.adoc[Thermo-Electric]
 ** Field studies
 *** xref:joule-heating/index.adoc[Joule heating]
+** Water-cooled conductors
+*** xref:quarterturn/index.adoc[Water-cooled quarter turn]
+*** xref:electromagnet/index.adoc[HL-31 electromagnet]
+** Thermoelectric cooling
+*** xref:peltier/index.adoc[Peltier cooling]
+** Reference
+*** xref:theory.adoc[Theory]
+*** xref:manual.adoc[JSON and CFG]
+*** xref:thermoelectric.adoc[Command]
+*** xref:case-catalog.adoc[All inputs]

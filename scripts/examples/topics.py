@@ -308,6 +308,7 @@ TOPICS = {
             "Transient heat conduction",
             "Follow the recorded temperature over time and compare the last sample with the requested end time.",
             "thermo2d",
+            studies="thermo2d/index",
         ),
         Topic(
             "Thermal bridges",
@@ -323,7 +324,7 @@ TOPICS = {
         ),
         Topic(
             "Radiative cavities",
-            "Compare heat exchange across the visible surfaces for each enclosure.",
+            "These benchmark specifications require radiative boundary conditions outside the standard Heat driver.",
             "cylindrical_cavity rectangular_cavity triangular_cavity",
             studies="radiative_cavity/index",
         ),
@@ -336,7 +337,7 @@ TOPICS = {
         ),
         Topic(
             "Cooling electronics and motors",
-            "Compare hot spots between cooling configurations. Match each component to its material.",
+            "Compare cooling configurations in OPUS. The motor configuration is missing two inputs.",
             docs="opus motor",
             studies="opus/index motor/index",
         ),
@@ -368,7 +369,7 @@ TOPICS = {
         ),
         Topic(
             "Boundary layers and transport in a pipe",
-            "Compare downstream profiles and separate thermal transport from mass transport.",
+            "Distinguish heat and mass transport. The viscous heating benchmark has no matching run here.",
             docs="boundlayer pipestockes_mass",
             studies="boundary_layer_development/index pipestokesmass/index channel_flow_with_viscous_heating/index",
         ),
@@ -388,7 +389,7 @@ TOPICS = {
         ),
         Topic(
             "Convergence on a square",
-            "Use the analytical solution to study the error under mesh refinement.",
+            "The square defines an analytical test. The solver distribution has no input files for it.",
             studies="convergence-square/index examples",
         ),
     ),
@@ -397,6 +398,7 @@ TOPICS = {
             "Joule heating",
             "Compare potential and temperature and identify where electrical power becomes heat.",
             "test",
+            studies="joule-heating/index",
         ),
         Topic(
             "Electromagnets",
@@ -423,7 +425,7 @@ TOPICS = {
         ),
         Topic(
             "Convergence and thermoelectric cooling",
-            "Use refinement to assess field errors. The Peltier study describes a separate cooling mechanism.",
+            "The convergence inputs test field errors. The Peltier model is a separate specification.",
             "cvg",
             studies="peltier/index",
         ),

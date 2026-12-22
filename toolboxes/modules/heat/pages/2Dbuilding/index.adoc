@@ -2,10 +2,14 @@
 :page-vtkjs: true
 :uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heat/examples
 :uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heat/examples
-:page-tags: case
+:tags: case, conduction
+:page-cards-order: 2
+:page-card-title: Two-room building
+:page-card-label: Case
 :page-illustration: 2Dbuilding/01_29_6_1000.png
-:description: We simulate the temperature in a 2D building with two rooms separated by a plaster. The temperature is calculated by the heat equation. The thermal conductivity is a function of the height. We use the Toolbox `heat` to solve the problem.
+:description: Follow heat transfer between two rooms separated by a wall.
 
+xref:index.adoc[Heat Transfer gallery]
 
 In this example, we will build a thermal model of the building. The strategy is to complicate the simple 2D model by adding physical parameters and using equivalent approximation terms and numerical methods of finite element. The Toolboxe `heat` will be used to solve the problem.
 
