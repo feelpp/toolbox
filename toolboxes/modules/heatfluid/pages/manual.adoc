@@ -60,6 +60,30 @@ All three pass the configured tolerance of 0.1. The target is a regression check
 For a literature comparison, use the matching wall mean from de Vahl Davis cite:deVahlDavis1983[].
 The xref:naturalconvection/index.adoc#reference-scales[comparison] also converts the centreline velocities to the published units.
 
+== Follow transient fields and heat balances
+
+The xref:TurekHron/index.adoc[heated channel], xref:2Dbuilding_NS/index.adoc[two-room building] and xref:cabin/index.adoc[aircraft cabin] exercise different couplings and boundary conditions.
+Use the solver release and input variant indicated on the chosen study page.
+
+For conjugate heat transfer, review the material names in each `Models` entry.
+The {src}/feel/feelmodels/modelmaterials/materialsproperties.hpp#L121-L125[material assignment in 0.112.0] uses the materials associated with each model.
+Assign the fluid model only to the air, and include the air and solid regions in the heat model.
+Check the number of degrees of freedom and the exported material regions to confirm that the velocity equation is assembled only in the fluid.
+For disconnected sealed fluid regions, review `define-pressure-cst.markers` in the fluid CFG and check each pressure average.
+
+[cols="2,3,3",options="header"]
+|===
+|Configuration |Fields |Integral quantities
+|Forced channel |Velocity, pressure and temperature at the same time |Inlet and outlet flow, obstacle forces and net heat transfer
+|Two sealed rooms |Air circulation in each connected room, temperature in air and walls |Heat storage and wall exchange, separate pressure averages
+|Ventilated cabin |Temperature and velocity through occupied regions, sections in 3D |Inlet and outlet flow, imposed passenger heating and heat balance
+|===
+
+Use the field viewer and the time series together.
+Compare meshes at common recorded instants and check the definition and units of each measured quantity before interpreting agreement.
+In an open domain, enthalpy leaves with the flow even at a thermally insulated outlet.
+For transient balances use the actual time integration scheme and account for storage.
+
 include::toolbox.adoc[leveloffset=+1]
 
 == References

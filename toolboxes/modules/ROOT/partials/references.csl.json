@@ -95,6 +95,38 @@
     "volume": "473"
   },
   {
+    "DOI": "10.1137/22m1488934",
+    "author": [
+      {
+        "family": "Barrenechea",
+        "given": "Gabriel R."
+      },
+      {
+        "family": "John",
+        "given": "Volker"
+      },
+      {
+        "family": "Knobloch",
+        "given": "Petr"
+      }
+    ],
+    "container-title": "SIAM Review",
+    "id": "barrenechea2024",
+    "issue": "1",
+    "issued": {
+      "date-parts": [
+        [
+          2024,
+          2
+        ]
+      ]
+    },
+    "page": "3-88",
+    "title": "Finite Element Methods Respecting the Discrete Maximum Principle for Convection-Diffusion Equations",
+    "type": "article-journal",
+    "volume": "66"
+  },
+  {
     "DOI": "10.1007/s10915-023-02109-5",
     "author": [
       {
@@ -397,6 +429,34 @@
     "title": "Natural convection of air in a square cavity: A bench mark numerical solution",
     "type": "article-journal",
     "volume": "3"
+  },
+  {
+    "DOI": "10.25967/610020",
+    "author": [
+      {
+        "family": "Dehne",
+        "given": "T."
+      },
+      {
+        "family": "Volkmann",
+        "given": "A."
+      },
+      {
+        "family": "Schmeling",
+        "given": "D."
+      }
+    ],
+    "id": "dehne2024",
+    "issued": {
+      "date-parts": [
+        [
+          2024
+        ]
+      ]
+    },
+    "publisher": "Deutsche Gesellschaft für Luft- und Raumfahrt - Lilienthal-Oberth e.V.",
+    "title": "Increased Passenger Density in a Long-Range Aircraft Cabin Mock-Up at Mixing Ventilation",
+    "type": "paper-conference"
   },
   {
     "URL": "https://openalex.org/W3126093068",
@@ -848,6 +908,76 @@
     "type": "report"
   },
   {
+    "DOI": "10.1016/j.icheatmasstransfer.2016.12.003",
+    "author": [
+      {
+        "family": "Khatamifar",
+        "given": "Mehdi"
+      },
+      {
+        "family": "Lin",
+        "given": "Wenxian"
+      },
+      {
+        "family": "Armfield",
+        "given": "S.W."
+      },
+      {
+        "family": "Holmes",
+        "given": "David"
+      },
+      {
+        "family": "Kirkpatrick",
+        "given": "M.P."
+      }
+    ],
+    "container-title": "International Communications in Heat and Mass Transfer",
+    "id": "khatamifar2017",
+    "issued": {
+      "date-parts": [
+        [
+          2017,
+          2
+        ]
+      ]
+    },
+    "page": "92-103",
+    "title": "Conjugate natural convection heat transfer in a partitioned differentially-heated square cavity",
+    "type": "article-journal",
+    "volume": "81"
+  },
+  {
+    "DOI": "10.1016/j.csite.2021.100952",
+    "author": [
+      {
+        "family": "Khatamifar",
+        "given": "Mehdi"
+      },
+      {
+        "family": "Lin",
+        "given": "Wenxian"
+      },
+      {
+        "family": "Dong",
+        "given": "Liqiang"
+      }
+    ],
+    "container-title": "Case Studies in Thermal Engineering",
+    "id": "khatamifar2021",
+    "issued": {
+      "date-parts": [
+        [
+          2021,
+          6
+        ]
+      ]
+    },
+    "page": "100952",
+    "title": "Transient conjugate natural convection heat transfer in a differentially-heated square cavity with a partition of finite thickness and thermal conductivity",
+    "type": "article-journal",
+    "volume": "25"
+  },
+  {
     "DOI": "10.1016/j.euromechflu.2025.204313",
     "author": [
       {
@@ -1247,6 +1377,53 @@
     "publisher": "National Tsing Hua University",
     "title": "Lesson 10. Steady Electric Currents",
     "type": "report"
+  },
+  {
+    "DOI": "10.1016/j.buildenv.2018.03.057",
+    "author": [
+      {
+        "family": "You",
+        "given": "Ruoyu"
+      },
+      {
+        "family": "Zhang",
+        "given": "Yongzhi"
+      },
+      {
+        "family": "Zhao",
+        "given": "Xingwang"
+      },
+      {
+        "family": "Lin",
+        "given": "Chao-Hsin"
+      },
+      {
+        "family": "Wei",
+        "given": "Daniel"
+      },
+      {
+        "family": "Liu",
+        "given": "Junjie"
+      },
+      {
+        "family": "Chen",
+        "given": "Qingyan"
+      }
+    ],
+    "container-title": "Building and Environment",
+    "id": "you2018",
+    "issued": {
+      "date-parts": [
+        [
+          2018,
+          6
+        ]
+      ]
+    },
+    "page": "41-50",
+    "title": "An innovative personalized displacement ventilation system for airliner cabins",
+    "type": "article-journal",
+    "volume": "137"
   },
   {
     "URL": "https://ocw.mit.edu/courses/2-20-marine-hydrodynamics-13-021-spring-2005/resources/lecture16/",

@@ -46,7 +46,16 @@ class CatalogTests(unittest.TestCase):
         pages = ROOT.parents[1] / "pages"
         guide = (pages / "fpp-studies.adoc").read_text()
         for key in entries:
-            self.assertIn(f"fpp run {key}", guide, key)
+            self.assertRegex(guide, rf"fpp(?: --release 0\.112\.0)? run {re.escape(key)}\b", key)
+
+    def test_heatfluid_manifest(self):
+        """Check that the coupled driver has its own Noble profile."""
+        self.cfg.write_text(self.cfg.read_text().replace("fluid/case", "heatfluid/case"))
+        (self.root / "fluid").rename(self.root / "heatfluid")
+        entries = json.loads(render(self.root))["examples"]
+        self.assertEqual(list(entries), ["heatfluid example"])
+        self.assertEqual(entries["heatfluid example"]["profiles"], ["noble"])
+        self.assertEqual(entries["heatfluid example"]["directory"], "heatfluid/case")
 
     def test_changed_input(self):
         before = render(self.root)

@@ -1,183 +1,311 @@
-= Forced convection around a cylinder
-:toolbox: heatfluid
-:case: TurekHron
-:case-prefix: TurekHron
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/{toolbox}/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/{toolbox}/examples
+= Heated flow past a cylinder and a fixed bar
+:stem: latexmath
+:page-parent: index.adoc
 :tags: case, convection
 :page-cards-order: 1
 :page-card-title: Heated flow past a cylinder
-:page-card-label: Case
-:page-illustration: TurekHron/TurekHronCFDGeometry.png
-:description: Inspect the flow and temperature downstream of a cylinder in a heated channel.
-ifdef::env-github,env-browser,env-vscode[:imagesdir: ../../images/]
+:page-card-label: Mesh and time-step study
+:page-illustration: TurekHron/channel.png
+:description: Follow a warm inlet stream through a wake and test whether a small energy imbalance guarantees accurate local temperatures.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0
+:inputs: {src}/toolboxes/heatfluid/cases/ForcedConvection/TurekHron
+:impl: {src}/toolboxes/feel/feelmodels
+:files: https://girder.math.unistra.fr/api/v1/file
 
-xref:index.adoc[Heat & Fluid gallery]
+xref:index.adoc[Heat & Fluid gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heatfluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-We consider the forced convection of an heat source at the entrance of a channel with a cylinder inside.
+*Can a small global heat imbalance hide a large local error?*
+At 3 s the fine mesh gives a cumulative gap of just 0.044% of net heat input.
+Yet 15.46% of the fluid area is at least 0.01 K colder than any prescribed temperature.
+The warm inlet stream should never cool below the ambient fluid or become hotter than its inlet peak.
 
-== Running the case
+xref:attachment$TurekHron/history.json[Follow temperature rise and speed,role=study-view]
 
-The command line to run this case is
+anchor:_fields[]The view opens on *Pe = 2*, a separate diffusivity control that shows how the wake develops over 10 s.
+Compare its first 0.10 s with *Euler* to inspect the effect of the thermal time scheme.
+Switch to *Base · 10 ms* for the original material coefficients. Move to 0.96 s to see a cold region at the obstacle.
+At 2.93 s inspect the hot spot just below the end of the bar.
+Use *Compare with* to follow the same 301 instants on the finer mesh or at half the time step.
+
+* Temperature rise is stem:[T-293.15] in kelvin. Use *Each frame* for local contrast, especially for the 5 ms run. Its full range extends from −25 to +25 K. Try *Sym log* for signed values.
+* Speed uses the velocities at triangle vertices. The viewer linearly interpolates those values. The quadratic velocity used for the solver integrals also has edge degrees of freedom.
+* Each chart shows an area-weighted mean over the fluid. Use the xref:attachment$TurekHron/matched.csv[matched measurements] to locate a probe, a flux or a force at the same time.
+
+== Measure the effect of resolution
+
+anchor:_numerical_experiments[]The three runs below use the original material coefficients and start from rest.
+The prescribed velocity reaches its nominal value at 2 s. The histories show only one further second at that speed.
+
+[cols="28,22,25,25",options="header"]
+|===
+|Run |Triangles |Lowest rise (K) |Highest rise (K)
+|Base, 10 ms |3 425 |−0.603 |+1.914
+|Fine, 10 ms |6 396 |−0.545 |+1.253
+|Base, 5 ms |3 425 |−24.031 |+24.762
+|===
+
+These are extrema over the saved vertices and times from 0 to 3 s.
+The 5 ms run records its integral measurements at every step and its fields every second step.
+The Gaussian inlet adds at most 0.99736 K.
+The base mesh reaches +1.914 K at 2.93 s near stem:[(0.5945,0.1809)] m and falls back to +1.045 K at the next saved time.
+
+.Base mesh near the cylinder. The large rings mark the extrema. Dashed blue lines mark 293.14 K. The small white circle locates the wake probe.
+image::TurekHron/wake.png[Signed temperature rise at 0.96 and 2.93 seconds]
+
+.The top panel uses logarithmic spacing below −0.65 K. The cold area comes from intersecting each triangle with the region below 293.14 K. The dashed inlet reference shows heat carried by the prescribed flow on the fine mesh.
+image::TurekHron/startup.png[Lowest temperature rise and fraction below 293.14 K with heat transport through the channel]
+
+The finer mesh reduces the cold area at 3 s from 22.12% to 15.46%.
+The heat leaving through the film on the obstacle falls by 14.3%.
+Halving the time step hardly changes the integrated heat at 3 s, but amplifies the local excursion near the bar tip.
+At 2.93 s, adjacent vertices record −24.031 K and +24.762 K relative to ambient.
+The film rate reaches 2 861 W/m at that instant.
+Two levels give a sensitivity check. They cannot establish convergence of a thermal layer much thinner than either mesh.
+
+[cols="27,23,25,25",options="header"]
+|===
+|At 3 s |Wake rise (K) |Film (W/m) |Outlet (kW/m)
+|Base, 10 ms |0.9173 |1 638 |626.12
+|Fine, 10 ms |0.9105 |1 403 |637.30
+|Base, 5 ms |0.9185 |1 646 |625.22
+|===
+
+The wake probe lies at stem:[(0.8,0.2)] m, downstream of the bar.
+The outlet carries heat stored during the ramp, so its instantaneous rate can exceed the inlet rate.
+The heated stream reaches the outlet well after it reaches the probe.
+
+.The inlet, wake and outlet cuts use the same 165 heights at 3 s. The continuous inlet curve is known analytically. The downstream traces are computed.
+image::TurekHron/cuts.png[Temperature rise as a function of height at three stations]
+
+Download the xref:attachment$TurekHron/cuts.csv[three cuts] to compare values at fixed height. The fourth curve shows the separate diffusivity control.
+
+== Why the temperature oscillates
+
+anchor:_input_parameters[]The clearances around the obstacle are large compared with the thermal diffusion length.
+For a characteristic length stem:[D=0.1] m and mean inlet speed stem:[U=2] m/s, the transport numbers are
+
+[stem]
+++++
+\begin{aligned}
+\alpha &= k/(\rho C_p),\\
+Re_D &= \rho U D/\mu=200,\\
+Pe_D &= U D/\alpha,\\
+Bi_D &= h_f D/k.
+\end{aligned}
+++++
+
+anchor:_materials[]The {inputs}/cfd3.json[distributed model] assigns stem:[\rho=1000] kg/m³, stem:[\mu=1] Pa·s and stem:[C_p=4185] J/(kg·K) to `Fluid`.
+The {impl}/heat/heatassembly.hpp#L80-L131[thermal assembly] uses `k` as conductivity in W/(m·K). It multiplies the time and advection terms by stem:[\rho C_p].
+Treating `k` as diffusivity would change the experiment.
+
+[cols="36,32,32",options="header"]
+|===
+|Quantity |Original inputs |Control
+|stem:[k] (W/(m·K)) |0.000029 |418 500
+|stem:[\alpha] (m²/s) |stem:[6.93\,10^{-12}] |0.1
+|stem:[Pe_D] |stem:[2.89\,10^{10}] |2
+|stem:[Bi_D] |stem:[1.38\,10^7] |0.000956
+|stem:[D^2/\alpha] (s) |stem:[1.44\,10^9] |0.1
+|===
+
+The original diffusion length stem:[\sqrt{\alpha t}] is only 4.56 µm at 3 s.
+Even the finer mesh targets 7.5 mm near the cylinder.
+The model uses Galerkin least squares (GLS) for temperature cite:hughes1989[].
+With P1 temperature and constant conductivity the element Laplacian vanishes, leaving a streamline test in the {impl}/heat/heatupdatestabilizationgls.hpp#L488-L561[GLS assembly].
+A streamline term alone does not enforce a discrete maximum principle cite:barrenechea2024[].
+
+[IMPORTANT]
+====
+Treat the high-Péclet temperature and wall heat transfer as *resolution diagnostics*.
+The minimum, maximum and cold area quantify the violation of the physical bounds.
+Neither the algebraic convergence checks nor the global energy comparison establish local accuracy.
+Before using those temperatures in design, test a bound-preserving transport scheme or justify a different set of material data with independent measurements.
+====
+
+== Separate heat diffusion from vortex shedding
+
+The *Pe = 2* control deliberately increases only stem:[k] and uses that value in the two gradient measurements.
+The film coefficient, mesh, inlet and flow solver are unchanged from the base run.
+This artificial conductivity lets heat diffuse across a cylinder diameter in 0.1 s.
+It does not represent the original thermal material.
+
+At 3 s the wake rise falls from 0.9173 K in the original base run to 0.1615 K in the control. The film rate falls from 1 638 to 724 W/m.
+At 10 s the wake rise is 0.1617 K, the film rate is still 724 W/m and the outlet carries 553.62 kW/m.
+Most of the domain now has almost uniform temperature. Inspect the speed field to see vortices shed from the bar.
+
+The hot inlet first adds heat by conduction. Later it absorbs heat where the incoming fluid is colder than the channel interior.
+Over 10 s the net outward energy inferred from the inlet reaction is 574.73 kJ/m. The reconstructed gradient gives 702.03 kJ/m.
+The archived `implied_inlet_reaction_J_m` uses the inward convention (−574.73 kJ/m), while `raw_inlet_J_m` is positive outward.
+The 127.31 kJ/m difference shows why this gradient alone is a poor measure of boundary exchange on the base mesh.
+
+=== Why check the first two steps?
+
+At 10 and 20 ms the fluid is still at rest, yet the inlet vertices are already warmer than their neighbours.
+At 10 ms a weight of 0.5 in the heat equation produces a maximum rise of 1.1753 K at stem:[x=0.00879] m and stem:[y=0.20223] m, inside the first layer.
+At 30 ms a second excursion reaches 1.0363 K.
+The hottest imposed vertex on this mesh rises only 0.9758 K.
+
+The short *Euler* run changes just the thermal weight to 1.
+It uses the same conductivity, mesh, 10 ms step, initial temperature and inlet values as the long control.
+In all 11 saved states the maximum rise stays at the inlet value of 0.9758 K.
+Both schemes start with 855 J/m of excess heat.
+After 10 ms they store 8 735 J/m at weight 0.5 and 6 700 J/m at weight 1.
+After 100 ms the difference has narrowed from 2 036 to 186 J/m.
+This comparison describes the first ten steps on one mesh. It does not establish a general maximum principle for backward Euler.
+
+.Peak rise and stored excess heat over the first 100 ms. The dashed line marks the maximum of the continuous Gaussian inlet.
+image::TurekHron/onset.png[Startup trajectories for theta one half and backward Euler at Péclet number two]
+
+Download the xref:attachment$TurekHron/onset.csv[11 shared samples] or check the xref:TurekHron/heatfluid-informations.adoc#_check_the_inlet_reaction_while_the_fluid_is_at_rest[inlet reaction at rest].
+
+=== Compare the hydrodynamic forces
+
+The fixed geometry follows the xref:cfd:TurekHron/cfd3.adoc[CFD3 flow problem] cite:turekHron2006[Table 7].
+Both flows have the same nominal inlet speed. The xref:cfd:TurekHron/index.adoc[flow-only study] uses an adapted mesh and starts the cosine ramp immediately.
+The heated case holds the velocity at zero through 20 ms. Its thermal boundary data are specific to this example.
+With `use-natural-convection=false` and `beta=0`, Feel++ {impl}/heatfluid/heatfluid.cpp#L749-L758[solves flow before heat].
+The temperature cannot feed back on the forces.
+Over the first 301 common states of the two 10 ms base-mesh runs, changing conductivity alters neither drag nor lift by more than 0.000000001 N/m.
+Exported velocities at the vertices agree within stem:[3\times10^{-11}] m/s.
+
+The first rising zero of lift after the ramp occurs at 7.449 s, compared with 5.228 s in the flow-only study.
+The heated run records 11 complete cycles. The last one spans 9.704–9.936 s.
+Its lift half-range is still growing, from 339.80 N/m in the preceding cycle to 358.70 N/m, an increase of 5.56%.
+The table compares this *developing wake* with the periodic references. The 10 s run is too short to claim a settled amplitude.
+Mesh resolution and the initial flow prescription differ between the two Feel++ studies, so their difference does not isolate a single effect.
+
+.The top panel shows lift against clock time. The lower panels align each final complete cycle at a rising zero of lift. The dashed levels are the extrema reported by Turek and Hron.
+image::TurekHron/forces.png[Force history and final cycle of lift and drag against the hydrodynamic reference]
+
+[cols="31,25,26,18",options="header"]
+|===
+|Source |Drag (N/m) |Lift (N/m) |Hz
+|Heat & Fluid |413.77 ± 2.78 |−41.64 ± 358.70 |4.3152
+|CFD3, 10 ms |437.23 ± 5.65 |−11.09 ± 432.06 |4.4100
+|Turek and Hron cite:turekHron2006[Table 7] |439.45 ± 5.6183 |−11.893 ± 437.81 |4.3956
+|Caccia and Masarati, 49k mesh cite:caccia2021[Table 2] |441.45 ± 5.17 |−15.51 ± 412.03 |4.41
+|===
+
+The centre and half-range use extrema of each load over one complete lift cycle.
+Linear interpolation locates the two rising zeros.
+The xref:attachment$TurekHron/cycles.csv[cycle table] also gives a quadratic estimate of each amplitude.
+Download the xref:attachment$TurekHron/phase.csv[last heated cycle] and the xref:cfd:attachment$TurekHron/cfd3.csv[flow-only trace] to repeat the phase comparison.
+Neither publication supplies an exact thermal reference for this inlet and wall law.
+
+== Geometry and boundary data
+
+anchor:_geometry[]anchor:ImageModelingCFDTurekHronGeometry[]The channel is 2.5 m long and 0.41 m high.
+A fixed cylinder of radius 0.05 m is centred at stem:[(0.2,0.2)] m.
+The rigid, 0.02 m thick bar extends to stem:[x=0.6] m.
+The fluid domain excludes both solids. All extensive quantities are per metre of span.
+
+anchor:_initial_condition[]The flow starts at rest with zero gauge pressure.
+The initial fluid temperature is stem:[T_0=293.15] K, with the hot inlet already assigned at its vertices.
+Subtract the *measured* initial heat content when computing stored energy.
+
+anchor:_boundary_conditions[]Use the following physical names from the {inputs}/cfd.geo[geometry].
+
+[cols="31,69",options="header"]
+|===
+|Marker |Flow and thermal data
+|`inlet`
+|At stem:[x=0], impose the axial profile below and zero transverse velocity. Set temperature to stem:[T_0+G(y)].
+|`wall1`
+|No slip on the channel walls. No conductive heat crosses them.
+|`wall2`
+|No slip on the cylinder and bar. Use `convective_heat_flux` with `h=4000` W/(m²·K) and `Text=293.15` K.
+|`outlet`
+|Zero prescribed traction at stem:[x=2.5] m. Conductive flux vanishes, while the flow carries heat out.
+|`line-downstream`
+|Construction line in the wake. It imposes no boundary data. Probes use the surrounding fluid elements.
+|===
+
+For height stem:[y] in metres, set stem:[H=0.41] m and stem:[\sigma=0.02] m.
+The full-speed parabola and the Gaussian temperature rise are
+
+[stem]
+++++
+\begin{aligned}
+u_*(y)&=6U\,y(H-y)/H^2,\\
+z&=(y-0.2)/\sigma,\\
+G(y)&=\frac{0.05}{\sigma\sqrt{2\pi}}e^{-z^2/2}.
+\end{aligned}
+++++
+
+The Gaussian has area 0.05 K·m on the full real line.
+The velocity is zero through 0.02 s, then follows stem:[u_*(1-\cos(\pi t/2))/2] until 2 s and stays at stem:[u_*] thereafter.
+The older https://github.com/feelpp/toolbox/blob/25ea998b/toolboxes/modules/heatfluid/examples/TurekHron/TurekHron.json[manual input] used a 300 K band, a different start and no active film.
+The runs here retain the packaged Gaussian, start gate and film.
+
+== Check heat and force signs
+
+anchor:_measures[]Use the outward normal of the fluid. The {impl}/heat/heatassembly.hpp#L195-L211[Robin term] removes heat at the positive rate
+
+[stem]
+++++
+\begin{aligned}
+\theta &= T-T_0,\\
+W &= \int_{\rm wall2}h_f\theta\,ds,\\
+E &= \int_\Omega \rho C_p\theta\,dA.
+\end{aligned}
+++++
+
+The inlet and outlet transport measurements both use the positive stem:[x] direction.
+They integrate stem:[\rho C_p u_x\theta] over each end.
+At full speed the continuous inlet gives 621.402 kW/m.
+Two-point Gauss quadrature of the P2 velocity and P1 inlet trace gives 621.220 kW/m on the base mesh and 621.324 kW/m on the finer mesh.
+
+Define the direct balance gap with stem:[G_{\rm in}] equal to the **outward** conductive rate from the reconstructed inlet gradient.
+
+[stem]
+++++
+\begin{aligned}
+B &= F_{\rm out}-F_{\rm in},\\
+R &= \Delta E+\int_0^t(B+W)\,dt,\\
+R_g &= R+\int_0^t G_{\rm in}\,dt.
+\end{aligned}
+++++
+
+Integrate over all solver steps using trapezoids for weight 0.5 and right endpoints for backward Euler.
+On the fine mesh at 3 s, stem:[\Delta E=732.673] kJ/m and the net input including the raw conductive term is 732.348 kJ/m.
+The +0.326 kJ/m gap measures how well that gradient closes the balance.
+
+The imposed inlet temperature can exchange heat through a reaction on constrained degrees of freedom.
+The reaction inferred from the weak residual uses the volume integral of stem:[\rho C_p\mathbf u\cdot\nabla T] in place of stem:[B].
+The measured integrals agree to within 0.0000005 W/m in the original runs.
+This closure is inferred from the same measurements, so it cannot independently verify a flux.
+Direct P1 gradients also miss the thin layer at the obstacle. At 3 s on the fine mesh they give just 0.00212 W/m there, while the imposed film law gives 1 403 W/m.
+
+For forces on the obstacle use `-drag_wall2` and `-lift_wall2`.
+Measure stem:[p_B-p_A] from the upstream nose stem:[B=(0.15,0.2)] to the downstream tip stem:[A=(0.6,0.2)].
+At 3 s the pressure difference rises from 7 326 Pa on the base mesh to 7 441 Pa on the fine mesh.
+
+== Run the case
+
+anchor:_running_the_case[]Use https://docs.feelpp.org/user/latest/install/start.html[fpp] with the xref:ROOT:fpp-studies.adoc[external catalog] and a fresh output directory for each run.
 
 [[command-line]]
-[source,mpirun,subs="verbatim,attributes"]
+[source,bash]
 ----
-mpirun -np 4 feelpp_toolbox_{toolbox} --case "github:{repo:toolbox,path:examples/modules/{toolbox}/examples/{case}}"
-----
-
-NOTE: The report of the execution of the command above is available xref:TurekHron/heatfluid-informations.adoc[here].
-
-== Data files
-
-The case data files are available in Github link:{uri-data}/rotating-winch/[here]
-
-* link:{uri-data}/{case}/{case-prefix}.cfg[CFG file] - [link:{uri-data-edit}/{case}/{case-prefix}.cfg[Edit the file]]
-* link:{uri-data}/{case}/{case-prefix}.json[JSON file] - [link:{uri-data-edit}/{case}/{case-prefix}.json[Edit the file]]
-
-
-== Geometry
-
-A channel with a  cylinder inside
-
-We consider a 2D model representative of a laminar incompressible flow around an obstacle. The flow domain, named stem:[\Omega_f], is contained into
-the rectangle stem:[ \lbrack 0,Long \rbrack \times \lbrack 0,Haut \rbrack ]. It is characterised, in particular, by its dynamic viscosity stem:[\mu_f] and by its density stem:[\rho_f].
-
-[[ImageModelingCFDTurekHronGeometry]]
-.Geometry of the Turek & Hron HeatFluid Benchmark
-image:TurekHron/TurekHronCFDGeometry.png[alt="TurekHron Geometry",align="center"]
-
-
-In order to describe the flow, the incompressible Navier-Stokes model is chosen for this case, define by the conservation of momentum equation and the conservation of mass equation. At them, we add the material constitutive equation, that help us to define stem:[\boldsymbol{\sigma}_f]
-
-The goal of this benchmark is to couple the Naviers-Stockes equations and the heat equations
-We remind that the Naviers-Stokes equation are
-++++
-           \begin{array}[c]{rl}
-           \rho( \frac{\partial u}{\partial t} + u \cdot \nabla u) - \nu \Delta u + \nabla p & = f\ \mbox{ in } \Omega\\
-           \nabla \cdot u & = 0\ \mbox{ in } \Omega
-           \end{array}
-++++
-And the Heat equations is
-++++
-\begin{array}[c]{rl}
-\rho C_p \left( \frac{\partial T}{\partial t} + \boldsymbol{u} \cdot \nabla T \right) - \nabla \cdot \left( k \nabla T \right) = Q, \quad \text{ in } \Omega
-\end{array}
-++++
-
-The toolbox is HeatFluid
-
-== Input parameters
-
-The following table displays the various fixed and variables
-parameters of this test-case.
-
-.Fixed and Variable Input Parameters
-|===
-| Name |Description | Units
-|stem:[u] |fluid velocity |stem:[m/s]
-|stem:[\rho] | density of the fluid| stem:[kg/m^3]
-|stem:[\nu] | dynamic viscosity | stem:[kg/(m×s)]
-|stem:[p]  | pression|stem:[Pa]
-|stem:[f] | source term|stem:[kg/(m^3×s)]
-|stem:[C_p] |thermal capacity|stem:[J/(kg∗K)]
-|stem:[T] | Temperature|stem:[K]
-|stem:[Q] | heat source|stem:[W.m^{-3}]
-|stem:[k] | Thermal conductivity |stem:[W⋅m^{-1}⋅K^{-1}]
-|===
-
-
-=== initial condition
-
-For the fluid:
-
-We use a parabolic velocity profile, in order to describe the flow inlet by stem:[ \Gamma_{in} ], which can be express by
-
-[stem]
-++++
-  v_{cst} = 1.5 \bar{U} \frac{4}{0.1681} y \left(0.41-y\right)
-++++
-where stem:[\bar{U}] is the mean inflow velocity.
-
-However, we want to impose a progressive increase of this velocity profile. That's why we define
-
-[stem]
-++++
-  v_{in} =
-  \left\{
-  \begin{aligned}
-   & v_{cst} \frac{1-\cos\left( \frac{\pi}{2} t \right) }{2}  \quad & \text{ if } t < 2 \\
-   & v_{cst}  \quad & \text{ otherwise }
-  \end{aligned}
-  \right.
-++++
-
-With t the time.
-
-For the temperature:
-
-We give as source this temperature
-
-[stem]
-++++
-  T_{in}=300*(y>0.15)*(y<0.25)+(293.15*(y<(0.15-1e-9)))+(293.15*(y>(0.25-1e-9)))
-++++
-
-=== Materials
-
-[source,json,subs="verbatim,attributes"]
-----
-include::example${case}/{case-prefix}.json[tags=materials]
+fpp --release 0.112.0 run heatfluid heated-cylinder-coarse --dry-run
+fpp --release 0.112.0 run heatfluid heated-cylinder-coarse
+fpp --release 0.112.0 run heatfluid heated-cylinder-fine
+fpp --release 0.112.0 run heatfluid heated-cylinder-half-step
+fpp --release 0.112.0 run heatfluid heated-cylinder-pe2
+fpp --release 0.112.0 run heatfluid heated-cylinder-pe2-be
 ----
 
-=== Boundary conditions
+anchor:_data_files[]The {inputs}/cfd3.cfg[distributed CFG] and {inputs}/cfd3.json[model] enable a moving refinement pattern.
+For the comparisons each run uses a fixed, graded mesh so the field vertices and triangles remain identical over time.
+The 5 ms and 10 ms base runs share their mesh.
+The temperature, velocity and pressure spaces are continuous P1, P2 and P1, respectively.
+Both solvers use the theta method with weight 0.5, except for the short startup control which sets the heat weight to one.
 
-For the fluid:
+Open xref:TurekHron/heatfluid-informations.adoc[inputs, solver checks and reproducible archives] to inspect the five configurations.
+In ParaView, open `heatfluid.exports/Export.case`, select `heat_fluid.heat.temperature` and subtract 293.15 K.
+Use `heat_fluid.fluid.pressure` for the pressure drop and `heat_fluid.fluid.velocity` to see the wake.
+The xref:attachment$TurekHron/history.json[viewer index] records the files, times and checksums for each run.
 
+== References
 
-We set
-
-* On stem:[\Gamma_{in}], an inflow Dirichlet condition :
- stem:[ \boldsymbol{u}_f=(v_{in},0) ]
-
-* On stem:[\Gamma_{wall}] and stem:[\Gamma_{obst}], a homogeneous Dirichlet condition :
-stem:[ \boldsymbol{u}_f=\boldsymbol{0} ]
-
-* On stem:[\Gamma_{out}], a Neumann condition :
-stem:[ \boldsymbol{\sigma}_f\boldsymbol{ n }_f=\boldsymbol{0} ]
-
-For the heat:
-
-* On stem:[\Gamma_{in}], an inflow Dirichlet condition :
- stem:[ \boldsymbol{T}_f=T_{in} ]
-
-
-=== Fields
-
-We are intersting in the visualisation of the three fields : the velocity, the pressure and the temperature of the fluid
-----
-include::example${case}/{case-prefix}.json[tags=fields]
-----
-
-=== Measures
-
-the pressure is measured on two points to see the behavior of the pressure as a function of time
-
-[source,json,subs="verbatim,attributes"]
-----
-include::example${case}/{case-prefix}.json[tags=measures]
-----
-
-== Numerical Experiments
-
-We run this model, using the command labeled at the top, we have the following results.
-
-.Temperature:
-video::G000zI8Ap2U[youtube,width=1262, height=720, opts="autoplay,loop",theme=light]
-
-.Velocity
-video::24Rt--sbSIc[youtube,width=1262, height=720, opts="autoplay,loop",theme=light]
-
-.Pressure:
-video::5RkDuVmvEaU[youtube,width=1262, height=720, opts="autoplay,loop",theme=light]
-
+references::[]

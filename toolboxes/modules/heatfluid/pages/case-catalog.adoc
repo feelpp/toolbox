@@ -10,6 +10,8 @@
 
 xref:index.adoc[Heat & Fluid gallery] · xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
 
+The xref:ROOT:fpp-studies.adoc#heatfluid-studies[external catalog] provides the transient variants for xref:TurekHron/index.adoc[the heated cylinder], xref:2Dbuilding_NS/index.adoc[the two-room building] and xref:cabin/index.adoc[the cabin].
+
 == Run and inspect
 
 https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.
@@ -35,7 +37,7 @@ xref:naturalconvection/index.adoc[Heat transfer and circulation in a square cavi
 
 Follow the wake and the temperature field downstream of a cylinder.
 
-xref:TurekHron/index.adoc[Forced convection around a cylinder]
+xref:TurekHron/index.adoc[Heated flow past a cylinder and a fixed bar]
 
 .Solver inputs
 * anchor:solver-forcedconvection-turekhron-cfd3[]link:{solver-src}/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.cfg[cfd3.cfg] · 2D · link:{solver-src}/toolboxes/heatfluid/cases/ForcedConvection/TurekHron/cfd3.json[cfd3.json]
@@ -47,7 +49,7 @@ xref:TurekHron/index.adoc[Forced convection around a cylinder]
 
 Locate recirculation and hot spots in a building or an aircraft cabin.
 
-xref:2Dbuilding_NS/index.adoc[2D building with natural convection] · xref:cabin/index.adoc[Aerothermal Flow in an Airplane Cabin]
+xref:2Dbuilding_NS/index.adoc[Natural convection in two rooms separated by a wall] · xref:cabin/index.adoc[Ventilating an aircraft cabin]
 
 .Study inputs
 * anchor:study-2dbuilding-ns-aero[]link:{study-src}/toolboxes/modules/heatfluid/examples/2Dbuilding_NS/aero.cfg[aero.cfg] · 2D · link:{study-src}/toolboxes/modules/heatfluid/examples/2Dbuilding_NS/aero.geo[GEO] · link:{study-src}/toolboxes/modules/heatfluid/examples/2Dbuilding_NS/aero.json[aero.json]

@@ -18,7 +18,8 @@ FILENAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}\.(?:cfg|geo|msh|json)"
 DIRECTORY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 # Study inputs target the Ubuntu 24.04 distribution of the release.
 PROFILES = {
-    model: ["noble"] for model in ("cfpdes", "electric", "fluid", "heat", "thermoelectric")
+    model: ["noble"]
+    for model in ("cfpdes", "electric", "fluid", "heat", "heatfluid", "thermoelectric")
 }
 
 
