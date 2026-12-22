@@ -1,57 +1,208 @@
 = Heat Fluid Toolbox
+:stem: latexmath
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:cavity: {src}/heatfluid/cases/NaturalConvection/cavity
+:channel: {src}/heatfluid/cases/ForcedConvection/TurekHron
 
 == Models
 
-Use `Models.fluid.equations` to select `Navier-Stokes`.
-In the xref:manual.adoc#release-case[cavity], the CFG prefix is `heat-fluid` and the JSON mesh key is `Meshes.heatfluid.Import`.
+Use `heat-fluid` in the CFG, `heatfluid` for the shared mesh and outputs, and `fluid` and `heat` for the two sets of boundary data.
+Here is the essential part of the {cavity}/2d_laminar.cfg[steady cavity configuration].
 
 [source,ini]
 ----
 case.dimension=2
+case.discretization=P1-P2P1
+
 [heat-fluid]
 filename=$cfgdir/2d_laminar.json
 use-natural-convection=1
 Boussinesq.ref-temperature=0
 gravity-force={0,-1}
+pc-type=lu
+ksp-type=preonly
+snes-monitor=1
+
+[heat-fluid.fluid]
+define-pressure-cst=1
+define-pressure-cst.method=algebraic
 ----
+
+The pressure constraint fixes the arbitrary constant in this closed cavity.
+Do not add an artificial outlet to set the pressure.
+These {src}/feel/feelmodels/modelcore/options.cpp#L455-L468[options] in `[heat-fluid]` determine the coupling.
+
+[cols="2,1,3",options="header"]
+|===
+|Key |Default |Choice
+|`use-natural-convection` |false |Enable the Boussinesq force to drive the cavity.
+|`gravity-force` |Downward, 9.80665 |Negative y in 2D and negative z in 3D. Set unit gravity for the scaled square.
+|`Boussinesq.ref-temperature` |300 |Use the same units as the temperature boundary values. The scaled midpoint is zero.
+|`solver` |`automatic` |Newton for the fully coupled solve. The other documented nonlinear choice is `Picard`.
+|`use-semi-implicit-time-scheme` |false |For transient natural convection solve Heat with extrapolated velocity before Fluid. The steady driver disables this option.
+|===
 
 == Materials
 
-Define `rho`, `mu`, `k`, `Cp` and the thermal expansion coefficient `beta` on the fluid region.
-Use the same temperature scale for the boundary data and reference temperature.
+Keep the geometry, material and wall temperature scales consistent.
+This excerpt of {cavity}/2d_laminar.json[the model] uses the {cavity}/2d_laminar.geo[unit square].
+The expressions declare their parameter names after the formula.
 
-== Boundary Conditions
+[source,json]
+----
+{
+  "Models": {"fluid": {"equations": "Navier-Stokes"}},
+  "Parameters": {"Ra": 100000, "Pr": 0.71},
+  "Meshes": {"heatfluid": {"Import": {
+    "filename": "$cfgdir/2d_laminar.geo", "hsize": 0.03
+  }}},
+  "Materials": {"Omega": {
+    "rho": "1", "Cp": "1", "beta": "1",
+    "mu": "sqrt(Pr/Ra):Pr:Ra",
+    "k": "1/sqrt(Ra*Pr):Pr:Ra"
+  }}
+}
+----
+
+These are dimensionless coefficients. The unit value of `beta` belongs to the scaled force.
+For dimensional air or water use consistent density, viscosity, specific heat, conductivity, expansion and gravity in the xref:theory.adoc[physical equations].
+
+== Boundary conditions
 
 === Dirichlet
 
-Set `BoundaryConditions.fluid.velocity` on the walls and `BoundaryConditions.heat.temperature` on the prescribed-temperature boundaries.
+Apply no slip on every wall, including the insulated pair.
+The thermal data impose a unit difference about zero.
+
+[source,json]
+----
+{
+  "BoundaryConditions": {
+    "fluid": {"velocity": {"wall": {
+      "markers": ["hot_wall", "cold_wall", "insulated"], "expr": "{0,0}"
+    }}},
+    "heat": {"temperature": {
+      "hot_wall": {"expr": "0.5"}, "cold_wall": {"expr": "-0.5"}
+    }}
+  }
+}
+----
 
 === Neumann
 
-The xref:heat:toolbox.adoc[Heat flux convention] uses positive values for energy entering the domain.
-An insulated wall has zero flux.
+The horizontal walls have no heat boundary entry. Their natural conductive flux is zero.
+For an imposed load use `BoundaryConditions.heat.flux` with `markers` and `expr`.
+A positive input adds energy. The outward conductive flux is its negative.
 
 === Robin
 
-Under `BoundaryConditions.heat.convective_heat_flux` set `h` and `Text` for exchange with the ambient fluid.
+Under `BoundaryConditions.heat.convective_heat_flux` assign `h` and `Text` to a boundary.
+The inward flux is stem:[h(T_\mathrm{ext}-T)].
+The xref:heat:manual.adoc[Heat manual] describes the same sign convention.
+A film describes exchange with a reservoir outside the mesh. The flow inside the mesh is already part of the solution.
 
-== Initial Conditions
+[[forced-channel]]
+== Initial conditions and forced convection
 
-For transient data, use the submodel keys `heat` and `fluid` under `InitialConditions`.
-Check the time interval under `[ts]`.
+anchor:_initial_conditions[]
+For the 0.112 heated channel use {channel}/cfd3.cfg[cfd3.cfg] and {channel}/cfd3.json[cfd3.json].
+The settings below describe the solver inputs. The xref:manual.adoc#heatfluid-cavity[cavity download] contains only a steady state.
 
-== Post Processing
+The xref:TurekHron/index.adoc[separate gallery study] has its own xref:case-catalog.adoc#study-turekhron-turekhron[TurekHron.cfg].
+It uses an Oseen solve, requests BDF order two and supplies a 300 K inlet strip between 0.15 and 0.25 m.
+`cfd3.cfg` uses a Gaussian temperature profile, wall cooling and the theta scheme.
+Do not compare the two temperature histories as a mesh refinement experiment.
+
+[cols="2,4",options="header"]
+|===
+|Input |Setting in the channel
+|`Materials` |In SI units, `rho=1000`, `mu=1`, `Cp=4185`, `k=2.9e-5` and `beta=0`. The inlet drives the flow.
+|`InitialConditions.heat.temperature` |Initialize `Fluid` to 293.15 K and the inlet to the imposed temperature profile.
+|`inlet` |The parabolic profile vanishes at stem:[y=0] and 0.41 m. Its mean is zero through 0.02 s, follows the cosine ramp to 2 s and then stays at 2 m/s.
+|Inlet temperature |Add a Gaussian centred at 0.20 m with standard deviation 0.02 m to 293.15 K. The peak rise is stem:[1/(20\sqrt{2\pi}\,0.02)] K.
+|`wall1`, `wall2` |Both impose no slip. The first is insulated. The second uses `h=4000` W/(m² K) and `Text=293.15` K.
+|`outlet` |Set `fluid.normal_stress` to zero. The natural heat boundary carries no imposed conductive load. Account for heat advected out of the domain.
+|===
+
+This excerpt ties each wall to its fluid condition and sets the cooling coefficient on the second wall.
+
+[source,json]
+----
+{
+  "BoundaryConditions": {
+    "fluid": {
+      "velocity": {"wall1": {"expr": "{0,0}"}, "wall2": {"expr": "{0,0}"}},
+      "normal_stress": {"outlet": {"expr": "0"}}
+    },
+    "heat": {"convective_heat_flux": {"wall2": {"h": 4000, "Text": 293.15}}}
+  }
+}
+----
+
+The CFG selects the theta scheme for both fields.
+The accompanying `bdf.order=2` entries do not select BDF2 when `time-stepping=Theta`.
+
+[source,ini]
+----
+case.dimension=2
+[heat-fluid]
+filename=$cfgdir/cfd3.json
+exporter.use-static-mesh=0
+[heat-fluid.fluid]
+time-stepping=Theta
+[heat-fluid.heat]
+time-stepping=Theta
+stabilization-gls=1
+[ts]
+time-step=0.01
+time-final=10
+----
+
+The mesh adaptation list requests refinement based on wall distance after import.
+It adds the temperature gradient after initialization and every fourth step.
+Check that the adapted mesh preserves the inlet, no-slip walls and sampling markers.
+Use the mesh saved with each field when plotting a time history.
+
+== Post processing
 
 === Exports
 
-The cavity exports `fluid.velocity`, `fluid.pressure`, `heat.temperature` and `pid` under `PostProcess.heatfluid.Exports.fields`.
+Use `PostProcess.heatfluid.Exports.fields` for the two field prefixes.
+Keep a common temperature range when comparing runs. Use a linear or symmetric log scale for signed temperature.
+Use speed for a boundary-layer view and signed components to distinguish directions.
 
 === Measures
 
-Inspect `PostProcess.heatfluid.Measures.Statistics.Nusselt_number` for the wall-normal temperature derivative.
-The sign depends on the outward normal.
+These keys reproduce the hot-wall statistic in the cavity.
+
+[source,json]
+----
+{
+  "PostProcess": {"heatfluid": {
+    "Exports": {"fields": ["fluid.velocity", "fluid.pressure", "heat.temperature", "pid"]},
+    "Measures": {"Statistics": {"Nusselt_number": {
+      "type": ["integrate", "max", "min"],
+      "expr": "heat_dn_T:heat_dn_T", "markers": "hot_wall"
+    }}}
+  }}
+}
+----
+
+`heat_dn_T` is the outward derivative. Multiply it by `k` for the dimensional *inward* flux.
+For this scaled square its integral directly gives the signed mean Nusselt number.
+For a balance, duplicate the statistic under a different name on `cold_wall` and add the two signed integrals.
+
+Use `Measures.Points` with `over_geometry.segment` to sample 100 positions from stem:[(0.5,0)] to stem:[(0.5,1)] or from stem:[(0,0.5)] to stem:[(1,0.5)].
+The `Statistics` entries on the marked lines use `fluid_U_0` for horizontal velocity and `fluid_U_1` for vertical velocity.
+The extrema need not coincide with a row of the sampled CSV.
 
 == Stabilization methods
 
-Use the fluid subsection `[heat-fluid.fluid]` for flow-specific options.
-See the xref:cfd:manual.adoc[CFD model] and xref:heatfluid.adoc[coupled command reference].
+Use `[heat-fluid.fluid]` for momentum and pressure and `[heat-fluid.heat]` for the thermal equation.
+The cavity uses the Taylor–Hood velocity and pressure pair.
+For equal-order `P1-P1P1`, enable pressure stabilization, for example with `stabilization-gls=1` and `stabilization-gls.type=pspg` in the fluid section.
+The channel instead activates thermal GLS for the advected inlet profile.
+
+Check the wall transfer, peak temperature and flow rate across meshes.
+In a transient study halve the time step at fixed mesh settings and compare those quantities at the same times.
+See the xref:cfd:manual.adoc[fluid options] and the {src}/python/feelpp/toolboxes/heatfluid/__init__.py[Python factory].

@@ -205,6 +205,30 @@
     "volume": "28"
   },
   {
+    "DOI": "10.1002/fld.1650030305",
+    "author": [
+      {
+        "family": "De Vahl Davis",
+        "given": "G."
+      }
+    ],
+    "container-title": "International Journal for Numerical Methods in Fluids",
+    "id": "deVahlDavis1983",
+    "issue": "3",
+    "issued": {
+      "date-parts": [
+        [
+          1983,
+          5
+        ]
+      ]
+    },
+    "page": "249-264",
+    "title": "Natural convection of air in a square cavity: A bench mark numerical solution",
+    "type": "article-journal",
+    "volume": "3"
+  },
+  {
     "URL": "https://openalex.org/W3126093068",
     "author": [
       {
@@ -530,6 +554,59 @@
     "title": "Complete Solutions to Extended Stokes′ Problems",
     "type": "article-journal",
     "volume": "2008"
+  },
+  {
+    "DOI": "10.3390/chemengineering10080098",
+    "author": [
+      {
+        "family": "Molina-Herrera",
+        "given": "Fernando I."
+      },
+      {
+        "family": "Jiménez-Islas",
+        "given": "Hugo"
+      },
+      {
+        "family": "López-González",
+        "given": "María L."
+      },
+      {
+        "family": "Maldonado-Sierra",
+        "given": "Nora E."
+      },
+      {
+        "family": "Yañez-Contreras",
+        "given": "Pedro"
+      },
+      {
+        "family": "Santander-Bastida",
+        "given": "Francisco J."
+      },
+      {
+        "family": "Oliveros-Muñoz",
+        "given": "Juan M."
+      },
+      {
+        "family": "Flores-Martínez",
+        "given": "Norma L."
+      }
+    ],
+    "container-title": "ChemEngineering",
+    "id": "molinaHerrera2026",
+    "issue": "8",
+    "issued": {
+      "date-parts": [
+        [
+          2026,
+          8,
+          5
+        ]
+      ]
+    },
+    "page": "98",
+    "title": "Dimensional and Non-Dimensional Implementations for the Differentially Heated Square Cavity Benchmark: Accuracy and Computational Efficiency",
+    "type": "article-journal",
+    "volume": "10"
   },
   {
     "URL": "https://www.nafems.org/publications/resource_center/r0123/",

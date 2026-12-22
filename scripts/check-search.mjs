@@ -91,16 +91,19 @@ function checkStudy (path, expectedKeys, module = 'cfd') {
   return studyHtml
 }
 
-for (const [module, study, key, index] of [
+for (const [module, study, key, index, extra = []] of [
   ['electric', 'quarterturn', 'yangSteadyCurrents', 'electric-quarter-turn'],
-  ['heat', 'thermo2d', 'ernVohralik2010', 'heat-thermo2d']
+  ['heat', 'thermo2d', 'ernVohralik2010', 'heat-thermo2d'],
+  ['thermoelectric', 'joule-heating', 'yangSteadyCurrents', 'thermoelectric-test'],
+  ['heatfluid', 'naturalconvection', 'deVahlDavis1983', 'heatfluid-cavity', ['molinaHerrera2026']]
 ]) {
-  checkStudy(study + '/index', [key], module)
+  checkStudy(study + '/index', [key, ...extra], module)
   checkStudy('theory', [key], module)
   const manual = checkStudy('manual', [key], module)
   assert(manual.includes('study-view') && manual.includes('_attachments/' + study + '/' + index + '.json'),
     'Missing study viewer on ' + module + '/manual')
 }
+checkStudy('channel_flow_with_viscous_heating/index', ['nafemsR0123'], 'heatfluid')
 checkStudy('ISO_10211_2007/index', ['iso10211_2007', 'iso10211_2017'], 'heat')
 
 checkStudy('stokes_boundary_layer/index', ['nafemsR0123', 'yue2005', 'liu2008', 'riccardi2011'])

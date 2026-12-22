@@ -58,7 +58,8 @@ Q_J=\boldsymbol J\cdot\boldsymbol E,\qquad -\nabla\cdot(k\nabla T)=Q_J .
 
 The three remaining materials conduct heat with stem:[Q_J=0].
 Writing stem:[r^2=x^2+y^2], the thermal conductivities in W/(m K) are stem:[100+350r^2] in `OmegaTE`, stem:[10+350r^2] in `OmegaHT`, 50 in `OmegaHT2`, 8 in `OmegaHT3` and 370 in `OmegaTE2`.
-The heat boundary conditions set zero flux on `rightTE`, `leftTE`, `leftHT`, `rightHT` and `cylinder`.
+The thermal flux list sets a zero load on `rightTE`, `leftTE`, `leftHT`, `rightHT` and `cylinder`.
+The first and fourth of these lie on the internal edge at stem:[x=1]. Temperature stays continuous there and heat crosses into `OmegaHT2`.
 They impose stem:[T=0] on `outerHT` and `rightTE2`.
 This zero reference makes the example a numerical test. The temperatures do not represent a calibrated device.
 
@@ -109,6 +110,7 @@ The shared view offers temperature and loss on their native supports. Restrict p
 
 == Check the result
 
+Use the steady power law cite:yangSteadyCurrents[] to check the second conductor independently.
 The rectangular second conductor is 1 m wide and 2.8 m long.
 Its insulated electrical sides and uniform end potentials give a linear potential with stem:[|\boldsymbol E|=0.3/2.8] V/m.
 Independently of the mesh, this predicts stem:[P'_2=89\times10^6(0.3/2.8)^2\times2.8=2\,860\,714.29] W/m.
@@ -120,3 +122,7 @@ Reconstructing the P1 gradients and integrating the quadratic conductivities wit
 This tests the thermal response to the source. An independent measurement of heat removal at the prescribed-temperature boundaries would require boundary fluxes or reactions.
 
 See the xref:theory.adoc[governing equations], xref:manual.adoc#thermoelectric-test[reference run], xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG options], xref:ROOT:modeling-analysis-using-json-files.adoc[JSON models] and xref:case-catalog.adoc[other cases].
+
+== References
+
+references::[]

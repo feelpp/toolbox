@@ -216,6 +216,8 @@ def has_field_view(command: str, section: str) -> bool:
     indexes = {
         "electric quarter-turn": "quarterturn/electric-quarter-turn.json",
         "heat thermo2d": "thermo2d/heat-thermo2d.json",
+        "heatfluid cavity": "naturalconvection/heatfluid-cavity.json",
+        "thermoelectric test": "joule-heating/thermoelectric-test.json",
     }
     if command not in indexes:
         return "role=vtk-scene" in section
