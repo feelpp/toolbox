@@ -136,6 +136,27 @@ Current enters at the high potential, so the minus sign gives positive dissipati
 For an extrusion of uniform depth multiply both 2D results by that depth in metres.
 The xref:manual.adoc#electric-quarter-turn[recorded calculation] uses a polygonal boundary and raw element gradients. Compare both integrals with the analytic values before estimating convergence from finer meshes.
 
+=== Two checks on straight edges
+
+An affine voltage lies in both P1 and P2. The xref:busbar/index.adoc[busbar] tests the placement of the electrodes, the direction of current and the power balance.
+Use the xref:convergence-square/index.adoc[square] to measure a convergence rate. Its harmonic voltage varies nonlinearly along the edges.
+
+Let stem:[e=V_h-V] and measure coordinates in metres.
+The gradient error equals the L² error of the electric field before any projection.
+On the square the two integrals are
+
+[stem]
+++++
+\begin{aligned}
+ E_V^2 &= \int_\Omega e^2\,dA,\\
+ E_E^2 &= \int_\Omega |\nabla e|^2\,dA.
+\end{aligned}
+++++
+
+Their square roots have units V·m and V, respectively.
+The solver's full H¹ error combines their numerical values in the chosen coordinates.
+Keep them separate for physical interpretation.
+
 == Time dependence
 
 anchor:_initial_condition_transient_case[]anchor:_boundary_condition_interpretation_in_transient_mode[]

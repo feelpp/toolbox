@@ -42,6 +42,9 @@ Check for fresh output files. An unmatched choice can return zero without launch
 
 == Examples
 
+The xref:ROOT:fpp-studies.adoc#electric-studies[additional Electric commands] use the external catalog.
+Use the xref:convergence-square/index.adoc[square] to change space on identical meshes and the xref:busbar/index.adoc[busbars] to check the electrode positions.
+
 To compare the spaces, copy the quarter-turn input directory and keep the original result. In the copy, select a separate output directory and run
 
 [source,bash]

@@ -11,7 +11,7 @@ electric current positive outward and archived measurements in their recorded
 direction. The wall curves compare positive magnitudes of supply and loss.
 
 Run the following command at the repository root to compare the SVG files
-with the reference rendering. Omit `--check` to regenerate all thirteen files.
+with the reference rendering. Omit `--check` to regenerate all the diagrams.
 
 ```bash
 uv run --no-project --python 3.12 --with matplotlib==3.11.2 --with numpy==2.5.5 \
@@ -22,6 +22,30 @@ python3 -m unittest discover -s scripts/examples -p test_couplings.py
 
 Site builds use the committed SVG files. The offline tests check the physical
 signs, JSON examples, surface balance and links without installing Matplotlib.
+
+To reproduce the quarter-turn geometry and power comparison, use an environment
+with `feelpp.results` installed. Download the ZIP identified by
+`electric-quarter-turn.archive` in `physics.json`, then run
+`python scripts/examples/electric_bend.py quarter-turn.zip`. The script checks
+the SHA-256 digest and regenerates `electric/attachments/quarterturn/power.csv`.
+
+The Electric studies add six square runs, two straight conductors and two
+refinements of the same packaged bend. Use the ZIP and JSON for one run and
+the Python package versions listed in its recipe. For example, place the
+two downloads in `data/` and run the following from the repository root.
+
+```bash
+python scripts/examples/electric_results.py data/electric-square-p2-8.zip data/electric-square-p2-8.json rebuilt
+python3 -m unittest discover -s scripts/examples -p test_electric_studies.py
+```
+
+Compare the reconstructed CSV files with `derived/` in the archive and check
+the PNG and VTK.js digests in the recipe. For the square, keep native solver
+norms separate from linearly interpolated EnSight values. For the busbars the
+table reports totals for the stated depth. For the bend, each run includes
+the signed outward currents and the power integrated on the polygon.
+The `refinements` entries of `physics.json` reuse the original profile schema.
+`plot_physics.py` combines all three meshes in the original viewer index.
 
 ## Maintain the fpp studies
 

@@ -10,6 +10,8 @@
 
 xref:index.adoc[Electric gallery] · xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
 
+The xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] adds xref:convergence-square/index.adoc#results[six square runs], xref:busbar/index.adoc#results[both busbars] and xref:quarterturn/index.adoc#refine-bend[two refined quarter-turn meshes].
+
 == Run and inspect
 
 https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.
@@ -24,13 +26,13 @@ Only cases with a result link have a verified run here. Related studies may use 
 
 Compare potential and current density along a curved conductor and a straight busbar.
 
-xref:quarterturn/index.adoc[Current crowding in a quarter-turn conductor] · xref:busbar/index.adoc[BusBar]
+xref:quarterturn/index.adoc[Current crowding in a quarter-turn conductor] · xref:busbar/index.adoc[Current in a straight busbar]
 
 .Solver inputs
 * anchor:solver-quarter-turn-2d[]link:{solver-src}/toolboxes/electric/cases/quarter-turn/2d.cfg[quarter-turn / 2d.cfg] · 2D · link:{solver-src}/toolboxes/electric/cases/quarter-turn/2d.json[2d.json] · xref:manual.adoc#electric-quarter-turn[View result]
 * anchor:solver-quarter-turn-3d[]link:{solver-src}/toolboxes/electric/cases/quarter-turn/3d.cfg[quarter-turn / 3d.cfg] · 3D · link:{solver-src}/toolboxes/electric/cases/quarter-turn/3d.json[3d.json]
-* anchor:solver-busbar-2d[]link:{solver-src}/toolboxes/electric/cases/busbar/2d.cfg[busbar / 2d.cfg] · 2D · link:{solver-src}/toolboxes/electric/cases/busbar/2d.json[2d.json]
-* anchor:solver-busbar-3d[]link:{solver-src}/toolboxes/electric/cases/busbar/3d.cfg[busbar / 3d.cfg] · 3D · link:{solver-src}/toolboxes/electric/cases/busbar/3d.json[3d.json]
+* anchor:solver-busbar-2d[]link:{solver-src}/toolboxes/electric/cases/busbar/2d.cfg[busbar / 2d.cfg] · 2D · link:{solver-src}/toolboxes/electric/cases/busbar/2d.json[2d.json] · xref:busbar/index.adoc#results[View result]
+* anchor:solver-busbar-3d[]link:{solver-src}/toolboxes/electric/cases/busbar/3d.cfg[busbar / 3d.cfg] · 3D · link:{solver-src}/toolboxes/electric/cases/busbar/3d.json[3d.json] · xref:busbar/index.adoc#results[View result]
 
 == Electromagnets
 
@@ -44,7 +46,7 @@ xref:electromagnets/index.adoc[Electromagnets]
 
 == Convergence on a square
 
-The square defines an analytical test. The solver distribution has no input files for it.
+Compare linear and quadratic elements with a harmonic potential on three meshes.
 
 xref:convergence-square/index.adoc[Convergence on a square] · xref:examples.adoc[Electric examples]
 

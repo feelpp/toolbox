@@ -8,12 +8,12 @@
 :page-cards-reference-title: Reference
 :page-tags: toolbox
 :page-illustration: Magnet_3D_brochure_highresolution2-600x300.png
-:description: Follow current through a quarter turn, a busbar or an electromagnet.
+:description: Compare currents in straight and curved conductors and measure convergence on a square.
 
 [[cases]]
 [.lead]
-Check the potential and current density along a curved conductor, then compare the available geometries.
+Start with a straight busbar, follow the current around a bend or compare two finite element spaces on a square.
 
 [[manuals]]xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs] · xref:examples.adoc[Coverage]
 
-[[benchmarks]]Start with the xref:quarterturn/index.adoc[verified study] for a runnable example, interactive fields and measurements.
+[[benchmarks]]Compare xref:busbar/index.adoc#results[terminal currents], xref:quarterturn/index.adoc#refine-bend[three meshes of the bend] and xref:convergence-square/index.adoc#results[convergence rates] against analytical solutions.

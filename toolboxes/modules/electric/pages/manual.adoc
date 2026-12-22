@@ -55,7 +55,7 @@ Only the first two rows are solver checks from `electric.measures/values.csv`.
 The xref:quarterturn/index.adoc[study] reconstructs the other rows from the field.
 Compare currents with their signs intact. Use the same physical depth when comparing watts with watts per metre.
 
-To check spatial convergence, make separate copies of the input and halve `Meshes.electric.Import.hsize` from 0.1 to 0.05 and 0.025 m.
+The xref:quarterturn/index.adoc#refine-bend[refinement study] halves `Meshes.electric.Import.hsize` from 0.1 to 0.05 and 0.025 m in both the geometry and its import settings.
 Keep the voltage and polynomial order fixed. Compare the potential errors, the signed current sum and the relative power error on each mesh.
 Record the actual edge lengths on the two arcs. Refinement also changes their polygonal approximation.
 The archived run supplies only the first level.
@@ -65,6 +65,7 @@ include::toolbox.adoc[leveloffset=+1]
 == See also
 
 * xref:busbar/index.adoc[Busbar] for a straight current path.
+* xref:convergence-square/index.adoc[Convergence on a square] for a gradient error without a curved boundary.
 * xref:thermoelectric:manual.adoc[Thermo-Electric] for temperature feedback.
 * https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/python/feelpp/toolboxes/electric/__init__.py[Python factory] for builds with bindings.
 
