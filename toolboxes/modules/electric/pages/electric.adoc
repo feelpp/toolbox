@@ -44,6 +44,14 @@ Check for fresh output files. An unmatched choice can return zero without launch
 
 The xref:ROOT:fpp-studies.adoc#electric-studies[additional Electric commands] use the external catalog.
 Use the xref:convergence-square/index.adoc[square] to change space on identical meshes and the xref:busbar/index.adoc[busbars] to check the electrode positions.
+For three-dimensional current paths, use the xref:ROOT:fpp-studies.adoc#conductor-profile[0.112.1 profile] and compare the xref:electromagnets/index.adoc[HL-31 conductors].
+Each solver input requests its original mesh from Girder.
+
+[source,bash]
+----
+fpp run electric hl-31-h1
+fpp run electric hl-31-h1h4
+----
 
 To compare the spaces, copy the quarter-turn input directory and keep the original result. In the copy, select a separate output directory and run
 

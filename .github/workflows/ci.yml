@@ -27,6 +27,8 @@ jobs:
         python3 -m unittest discover -s scripts/examples -p test_physics.py
         python3 -m unittest discover -s scripts/examples -p test_conduction.py
         python3 -m unittest discover -s scripts/examples -p test_couplings.py
+        python3 -m unittest discover -s scripts/examples -p test_hl31.py
+        python3 -m unittest discover -s scripts/examples -p test_cooled_conductors.py
         python3 -m unittest discover -s scripts/examples -p test_electric_studies.py
         python3 -m unittest discover -s scripts/examples -p test_heat_fields.py
         python3 -m unittest discover -s scripts/examples -p test_heat_history.py

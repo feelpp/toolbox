@@ -157,6 +157,20 @@ Their square roots have units V·m and V, respectively.
 The solver's full H¹ error combines their numerical values in the chosen coordinates.
 Keep them separate for physical interpretation.
 
+== Contacts between conductors
+
+The xref:electromagnets/index.adoc[HL-31 assembly] connects four helices in series through three copper rings.
+For perfect contact, the potential is continuous. With a separate outward normal for each side,
+
+[stem]
+++++
+\mathbf J_1\cdot\mathbf n_1 + \mathbf J_2\cdot\mathbf n_2 = 0 .
+++++
+
+An internal contact therefore contributes zero net power to the assembly.
+Include only the two supply terminals in the global power balance.
+On the interface, compare the two integrated currents separately to test the transfer between parts.
+
 == Time dependence
 
 anchor:_initial_condition_transient_case[]anchor:_boundary_condition_interpretation_in_transient_mode[]

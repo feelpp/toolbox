@@ -56,12 +56,12 @@ https://girder.math.unistra.fr/api/v1/file/6b20c6982db54981c18bba1e/download[Inp
 |===
 
 anchor:_heat_transfer_problem[]
-For the uniform second conductor the law stem:[Q_J=\sigma\lvert\mathbf E\rvert^2] cite:yangSteadyCurrents[] gives stem:[89\times10^6(0.3/2.8)^2] W/m³.
+For the uniform second conductor the law stem:[Q_J=\sigma\lvert\mathbf E\rvert^2] gives stem:[89\times10^6(0.3/2.8)^2] W/m³.
 Multiply by 2.8 m² to recover 2,860,714.29 W/m.
 Keep the full linear range to see the zero source outside the conductors.
 Use the cell values for this integral even if a plotting tool interpolates across the interface.
 
-include::toolbox.adoc[leveloffset=+1]
+include::toolbox.adoc[leveloffset=+1,tags=!standalone-references]
 
 == References
 

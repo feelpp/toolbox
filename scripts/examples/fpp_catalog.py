@@ -11,12 +11,15 @@ import re
 from pathlib import Path
 
 RELEASE = "v0.112.0"
+CONDUCTOR_RELEASE = "v0.112.1"
 ROOT = Path(__file__).resolve().parents[2] / "toolboxes/modules/ROOT/attachments/fpp"
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}")
 FILENAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}\.(?:cfg|geo|msh|json)")
 DIRECTORY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
-# These drivers and inputs were exercised with the Ubuntu 24.04 packages.
-PROFILES = {"cfpdes": ["noble"], "electric": ["noble"], "fluid": ["noble"], "heat": ["noble"]}
+# Study inputs target the Ubuntu 24.04 distribution of the release.
+PROFILES = {
+    model: ["noble"] for model in ("cfpdes", "electric", "fluid", "heat", "thermoelectric")
+}
 
 
 def children(folder: Path) -> list[Path]:
@@ -103,14 +106,15 @@ def main() -> None:
         "--write", action="store_true", help="regenerate after reviewing the inputs"
     )
     args = parser.parse_args()
-    root = ROOT / RELEASE
-    path = root / "catalog.json"
-    manifest = render(root)
-    if args.write:
-        path.write_text(manifest, encoding="utf-8")
-    elif not path.exists() or path.read_bytes() != manifest.encode():
-        raise SystemExit("Stale fpp catalog. Review the inputs before running with --write.")
-    print(f"Verified {len(json.loads(manifest)['examples'])} Toolbox studies for {RELEASE}.")
+    for release in (RELEASE, CONDUCTOR_RELEASE):
+        root = ROOT / release
+        path = root / "catalog.json"
+        manifest = render(root)
+        if args.write:
+            path.write_text(manifest, encoding="utf-8")
+        elif not path.exists() or path.read_bytes() != manifest.encode():
+            raise SystemExit(f"Stale {release} catalog. Review inputs before running with --write.")
+        print(f"Verified {len(json.loads(manifest)['examples'])} Toolbox studies for {release}.")
 
 
 if __name__ == "__main__":

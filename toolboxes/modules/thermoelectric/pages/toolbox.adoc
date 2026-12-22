@@ -96,27 +96,39 @@ The thermal part of the test reads
 For current data see xref:electric:manual.adoc[Electric]. For thermal inputs see xref:heat:manual.adoc[Heat].
 The xref:theory.adoc[power balance] uses positive *outward* current and positive *inward* heat flux.
 
+For water cooling, map the wetted faces to `convective_heat_flux`. Set `h` to the film coefficient and `Text` to the water temperature.
+This implements the two wall conditions in Hild's electro-thermal model cite:hildThesis2020[Eqs. 4.7f–g] when the remaining thermal faces are insulated.
+Use consistent units for the mesh and film. The cooled sector uses 0.08 W/(mm² K), equivalent to 80,000 W/(m² K).
+
+Decide which terminal quantity is prescribed before selecting a configuration.
+The xref:electromagnet/index.adoc[H1 example] fixes the voltage drop and measures current.
+Prescribing total current on an equipotential electrode with unknown voltage requires an integral condition.
+Bertoluzza and colleagues give an HDG formulation for this problem cite:bertoluzza2023[]. A pointwise flux condition prescribes more information.
+
 [[quarter-turn]]
 == Switch on temperature feedback
 
-The {cases}/ElectroMagnets/quarterturn/quarterturn.cfg[constant] and {cases}/ElectroMagnets/quarterturn/quarterturn_nonlinear.cfg[nonlinear] configurations share {cases}/ElectroMagnets/quarterturn/quarterturn.json[one 3D model].
-Run them in separate output directories.
-The xref:quarterturn/index.adoc[water-cooled benchmark] uses different film coefficients and terminal assignments.
-Its internal water temperature is 303 K. The supplied 3D pair below uses 293 K on both cooled surfaces.
-The inputs below describe a comparison to run. The xref:manual.adoc#thermoelectric-test[two-conductor archive] covers only the plane test.
+The xref:quarterturn/index.adoc[cooled sector] compares two material laws on the same geometry.
+Use the xref:ROOT:fpp-studies.adoc#thermoelectric-studies[study catalog] for both runs.
+Each CFG selects a complete model with its own `Materials.omega` entry.
+The temperature-dependent conductivities enter both the Joule source and the heat diffusion term cite:daversinThesis2016[Eq. 3.18].
+The {cases}/ElectroMagnets/quarterturn/quarterturn_nonlinear.cfg[original nonlinear CFG] uses a legacy material override.
+The https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelmodels/modelproperties.cpp#L78-L112[0.112 JSON reader] handles `json.patch` and `json.merge_patch`.
+For a reproducible comparison, inspect the material in the staged `model.json` before running.
 
-. Keep `Materials.omega.filename` set to `$cfgdir/omega.json` for constant `sigma=58e3` and `k=0.380` in the model's length units.
-. Keep `electric.ground` on `V1` and impose `dif=0.05` on `V0`. Initialize `heat.temperature.Expression.myic1.expr` to 290 under `InitialConditions`.
-. Under `BoundaryConditions.heat.convective_heat_flux.cooling` apply `h=param_h:param_h` and `Text=Tw:Tw` on `Rint` and `Rext` with `param_h=0.08` and `Tw=293`. The top, bottom and terminals are thermally insulated.
-. For the nonlinear solve, replace only the material file through `json-editions`. The {cases}/ElectroMagnets/quarterturn/nonlinear_mat.json[conductivity expressions] use `heat_T`, `T0=293` and `alpha=0.0036`. Keep the geometry and coefficients in the same unit system.
+. Use millimetres for all lengths, including the units of conductivity and film coefficient.
+. Ground `V1`, set `dif=0.05` V on `V0` and initialize `heat.temperature.Expression.myic1.expr` to 290 K.
+. Cool both cylindrical surfaces with `param_h=0.08` W/(mm² K) and `Tw=293` K. Insulate the top, bottom and terminals.
+. In the temperature-dependent case, initialize the coupled solve with the electric subproblem. Ask PETSc to report why it stopped.
 
 [source,ini,role=wrap]
 ----
 [thermo-electric]
-filename=$cfgdir/quarterturn.json
-json-editions=Materials.omega.filename:$cfgdir/nonlinear_mat.json
+json.filename=$cfgdir/model.json
+solver=automatic
 solver-newton.initial-guess.use-linear-electric=1
 snes-monitor=1
+snes-converged-reason=
 pc-type=fieldsplit
 fieldsplit-type=additive
 
@@ -127,7 +139,8 @@ pc-type=gamg
 pc-type=gamg
 ----
 
-For the constant case, omit the material override from the CFG and use the contents of {cases}/ElectroMagnets/quarterturn/omega.json[omega.json].
+For constant conductivities, use this `Materials.omega` entry from {cases}/ElectroMagnets/quarterturn/omega.json[omega.json].
+The automatic solver runs Electric and then Heat.
 
 [source,json]
 ----
@@ -175,3 +188,9 @@ Compare the slope in `OmegaHT2` and `OmegaHT3` with the respective conductivitie
 Sum the product of cell area and loss separately on each conductor before adding them.
 
 See the xref:thermoelectric.adoc[command reference] and the {src}/python/feelpp/toolboxes/thermoelectric/__init__.py[Python factory] for installations with bindings.
+
+// tag::standalone-references[]
+== References
+
+references::[]
+// end::standalone-references[]

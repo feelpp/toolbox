@@ -18,10 +18,35 @@ uv run --no-project --python 3.12 --with matplotlib==3.11.2 --with numpy==2.5.5 
   python scripts/examples/plot_conduction.py --check
 python3 -m unittest discover -s scripts/examples -p test_conduction.py
 python3 -m unittest discover -s scripts/examples -p test_couplings.py
+python3 -m unittest discover -s scripts/examples -p test_hl31.py
+python3 -m unittest discover -s scripts/examples -p test_cooled_conductors.py
 ```
 
 Site builds use the committed SVG files. The offline tests check the physical
 signs, JSON examples, surface balance and links without installing Matplotlib.
+
+For the water-cooled sector, run `python3 radial.py` from
+`toolboxes/modules/thermoelectric/attachments/quarterturn/` to regenerate the two
+temperature curves in `radial.csv`. The script checks the closed form, the
+temperature-dependent radial solution and grid refinement. The offline test
+independently integrates the power on the exported radii. These values are
+references for comparison with three-dimensional simulations.
+
+The HL-31 checks read the marker inventory and the six study models locally.
+Only the three-dimensional runs need to retrieve the two meshes from Girder.
+The single helix uses the same mesh in Electric and Thermo-Electric. Keep the
+two fixed electrical conductivities distinct when comparing currents.
+
+The six three-dimensional conductor runs have a separate `v0.112.1` catalog.
+Run `python3 scripts/examples/fpp_catalog.py` to check both releases. Follow
+the isolated launcher setup in `toolboxes/modules/ROOT/pages/fpp-studies.adoc`
+before using the new catalog. The older examples keep their 0.112.0 profile.
+Each run ZIP contains its own catalog and replay instructions. Compare the
+recomputed fields with the stored measurements before updating the figures.
+The coupled `fields.json` indexes pair the two material laws. The sector's
+`profiles.json` reuses those same scenes with one radial probe at a time.
+Keep the sample checksums and the displayed error in millikelvins in sync
+when regenerating the CSV files.
 
 To reproduce the quarter-turn geometry and power comparison, use an environment
 with `feelpp.results` installed. Download the ZIP identified by

@@ -1,33 +1,179 @@
-= Electromagnets
+= Current paths in HL-31 electromagnets
+:stem: latexmath
+:page-parent: index.adoc
 :tags: benchmark, conductors
 :page-cards-order: 2
 :page-card-title: HL-31 electromagnets
-:page-card-label: Benchmark
-:description: Locate electrical terminals and material regions in two HL-31 models.
+:page-card-label: Current and power
+:page-illustration: electromagnets/sections.png
+:description: Identify the two supply terminals in each HL-31 conductor and follow the current across six internal contacts.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.1/toolboxes/electric/cases/ElectroMagnets
+:files: https://girder.math.unistra.fr/api/v1/file
 
-xref:index.adoc[Electric gallery]
+xref:index.adoc[Electric gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:electric.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-These examples solve electric conduction on HL-31 electromagnet geometries.
+*Why does current leave the grounded terminal of one magnet and enter the grounded terminal of the other?*
+The other terminal is at +9 V on the single helix and −35 V on the assembly.
+Current flows from higher to lower potential.
+Ground fixes the voltage reference. It does not fix the direction of current.
 
-== Available cases
+== Trace the supply path
 
-- `toolboxes/electric/cases/ElectroMagnets/HL-31_H1`
-- `toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4`
+anchor:_available_cases[]The https://lncmi.cnrs.fr/en/static-fields/[LNCMI description of polyhelix magnets] explains the series connection of the helices.
+The four-helix mesh has eight names ending in `V0` or `V1`.
+Two connect to the power supply and six mark contacts with copper rings.
+Even on the first helix, the face called `V0` changes ends between meshes.
 
-== Running the cases
+.Sections through the conductors at stem:[x=0.6] mm on the positive stem:[y] side. Orange marks the rings. Dots locate probes from the related thermoelectric study. The vertical scale is enlarged.
+image::electromagnets/sections.png[Single helix above a series connection of four copper helices and three rings.,link=self]
 
-[source,mpirun]
+[cols="2,2,1,1",options="header"]
+|===
+|Geometry |Terminal |stem:[z] (mm) |Potential (V)
+|Single |`V0` |108 |0
+|Single |`V1` |−226 |9
+|Assembly |`H1_V0` |−226 |0
+|Assembly |`H4_V0` |−125 |−35
+|===
+
+On the single helix, `BoundaryConditions.electric.ground.markers` selects `V0` and `electric_potential.V1.expr` sets the voltage.
+The assembly sets both values in `electric_potential`.
+All other exposed conducting faces have zero normal current through the natural condition.
+
+[cols="1,2,2,1",options="header"]
+|===
+|Ring |First contact |Second contact |stem:[z] (mm)
+|`R1` |`H1_V1` |`H2_V1` |108
+|`R2` |`H2_V0` |`H3_V0` |−108
+|`R3` |`H3_V1` |`H4_V1` |125
+|===
+
+The xref:attachment$electromagnets/markers.csv[marker inventory (CSV)] lists every physical group, its size and its adjacent conducting regions.
+Each terminal triangle has one conducting neighbour.
+Each of the 851 contact triangles has two, one on the helix and one on the ring.
+
+== Run the electrical models
+
+anchor:_running_the_cases[]Use the xref:ROOT:fpp-studies.adoc#conductor-profile[0.112.1 profile and catalog] from a fresh directory.
+Append `--dry-run` to inspect the command first.
+The catalog provides a CFG and a JSON model for each run. Electric retrieves its mesh from Girder at startup.
+
+[source,bash]
 ----
-mpirun -np 4 feelpp_toolbox_electric --case "github:{path:toolboxes/electric/cases/ElectroMagnets/HL-31_H1}"
+fpp run electric hl-31-h1
+fpp run electric hl-31-h1h4
 ----
 
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_electric --case "github:{path:toolboxes/electric/cases/ElectroMagnets/HL-31-H1H4}"
-----
+[cols="2,1,1,1",options="header"]
+|===
+|Inputs |Mesh |Vertices |Tetrahedra
+|Single {src}/HL-31_H1/HL-31_H1.cfg[CFG] · {src}/HL-31_H1/HL-31_H1.json[JSON]
+|{files}/5af862d6b0e9574027047fc8/download[MSH] |17,898 |64,099
+|Assembly {src}/HL-31-H1H4/HL-31-H1H4.cfg[CFG] · {src}/HL-31-H1H4/HL-31-H1H4.json[JSON]
+|{files}/5e37ea0db0e95704757e24b0/download[MSH] |55,047 |232,692
+|===
 
-== Notes
+Both models use stationary conduction in 3D with continuous P1 potential and GAMG preconditioning.
+Keep the mesh in millimetres. `Materials.Cu.sigma` is stem:[58\,000] S/mm, equivalent to 58 MS/m.
+The xref:thermoelectric:electromagnet/index.adoc[heated single helix] starts from a different conductivity.
+For the coupled model of a 14-helix insert, see the three-dimensional study by Daversin, Prud’homme and Trophime cite:daversin2016[].
+Here the supplied voltages determine the electrical fields and losses at fixed conductivity.
+Temperature, magnetic field and the effect of water cooling remain outside the model.
 
-- Meshes are referenced through RemoteData (`girder:{file:...}`) in the case JSON.
-- `HL-31_H1` demonstrates the `ground` boundary condition.
-- Both cases export `electric-potential`, `current-density`, and `electric-field`.
+In the assembly, `Materials.Cu.markers` expands `H%1%_Cu` with `index1="1:5"` and `R%2%` with `index2="1:4"`.
+The upper bounds are excluded.
+The seven conductors contain 185,024 tetrahedra. Exclude the other 47,668 insulating cells from the electrical balances.
+
+[[results]]
+== Check the current and power
+
+anchor:_notes[]In ParaView, open `np_1/electric.exports/Export.case` under each output directory.
+Use the nodal potential stem:[V] in volts for contours and the cell field stem:[\mathbf E=-\nabla V] in V/mm.
+The cell current density stem:[\mathbf J=\sigma\mathbf E] is in A/mm².
+Integrate stem:[\mathbf J\cdot\mathbf E] on the conducting cells before converting cell data to point data.
+
+Take current positive out of the conductor.
+For each terminal stem:[k], sum the weak reactions of the P1 basis functions stem:[\phi_i] at the terminal nodes stem:[N_k].
+Include every incident tetrahedron, counting each terminal node only once.
+
+[stem]
+++++
+\begin{aligned}
+ I_k &= \sum_{i\in N_k}
+ \int_{\Omega_c}\mathbf J\cdot\nabla\phi_i\,dV,\\
+ I_1+I_2 &= 0,\\
+ P &= -\sum_{k=1}^2 V_k I_k\\
+   &= \int_{\Omega_c}\mathbf J\cdot\mathbf E\,dV.
+\end{aligned}
+++++
+
+Use only the two exposed terminals for the supply power.
+Repeat the reaction sum separately on either side of each internal contact.
+The two currents there should have equal magnitude and opposite signs.
+The xref:quarterturn/index.adoc[quarter turn] provides a separate analytical test with a simpler geometry.
+
+The statistic `mystatA` checks the prescribed 9 V at `V1`.
+In the assembly, `meanH2V0` measures the area-weighted potential at the internal `H2_V0` contact.
+Both appear in `np_1/electric.measures/values.csv`.
+
+=== Follow the voltage drop
+
+xref:attachment$electromagnets/fields.json[Explore both magnets and their cumulative losses,role=study-view]
+
+Use *Potential* to follow the voltage drop. In the assembly switch to *Axial current density* and select a symmetric log scale to distinguish the alternating directions.
+Only the conducting surfaces are shown. The potential is nodal. Each triangle takes its current density from the adjacent tetrahedron.
+
+.One helix. The cut at x = 0.6 mm shows the winding on the positive y side.
+image::electromagnets/electric-hl-31-h1.png[Voltage along one helix and current concentration at the turns,link=self]
+
+.Four helices. Compare the potential across the rings. Each cut uses its own logarithmic current density scale.
+image::electromagnets/electric-hl-31-h1h4.png[Voltage drops through successive windings and losses accumulate in the copper,link=self]
+
+The profile sorts tetrahedra by decreasing loss density. At position 0.1, the most intensely heated 10% of the copper volume accounts for 28.6% of the loss in H1 and 24.4% in H1H4.
+The diagonal gives the uniform heating baseline.
+
+=== Check the terminal balances
+
+The two checks use GAMG with `ksp-rtol=1e-12` under `[electric]`.
+The first terminal is grounded in each case. The opposite terminal is at 9 V for H1 and −35 V for H1H4, which reverses the current direction.
+
+[cols="3,2,2",options="header"]
+|===
+|Quantity |H1 |H1H4
+|Outward reaction at ground (A) |+42,282.721 |−27,534.567
+|Integrated Joule losses (W) |380,544.488 |963,709.859
+|Relative power imbalance |1.08 × 10⁻¹⁰ |1.38 × 10⁻⁹
+|Relative residual of the original linear system |7.51 × 10⁻⁷ |1.88 × 10⁻⁶
+|===
+
+The stopping test uses a preconditioned residual. With the original settings the unpreconditioned relative residuals were 1.015% and 10.37%.
+The tighter tolerance reduced both without changing the mesh or physical data. The six internal contacts in H1H4 balance individually. The mean potential on `H2_V0` is −13.50732 V.
+
+At `H4_V0`, integrating the cell current directly on the faces gives about 27.71 kA. The electrode reaction gives 27.53 kA.
+Use the reaction for the balance. A single mesh for each geometry leaves the local peak's sensitivity to mesh size open.
+
+[cols="1,2,2",options="header"]
+|===
+|CSV |One helix |Four helices
+|Currents |xref:attachment$electromagnets/h1-currents.csv[Terminals] |xref:attachment$electromagnets/h1h4-currents.csv[Terminals and contacts]
+|Losses |xref:attachment$electromagnets/electric-hl-31-h1.csv[Volume fraction] |xref:attachment$electromagnets/electric-hl-31-h1h4.csv[Volume fraction] and xref:attachment$electromagnets/h1h4-regions.csv[regions]
+|Solver |xref:attachment$electromagnets/h1-residuals.csv[27 iterations] |xref:attachment$electromagnets/h1h4-residuals.csv[30 iterations]
+|===
+
+=== Reproduce the results
+
+The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
+Use the xref:ROOT:fpp-studies.adoc#conductor-profile[isolated launcher profile] with the catalog inside the ZIP.
+
+[cols="1,4",options="header"]
+|===
+|Model |Feel++ 0.112.1 downloads
+|H1 |https://girder.math.unistra.fr/api/v1/file/6b2a5c602db54981c18bc1ad/download[Run ZIP] · https://girder.math.unistra.fr/api/v1/file/6b2a5c612db54981c18bc1b0/download[VTK.js] · https://girder.math.unistra.fr/api/v1/file/6b2a5c632db54981c18bc1b3/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2a5c642db54981c18bc1b6/download[Recipe]
+|H1H4 |https://girder.math.unistra.fr/api/v1/file/6b2a5c692db54981c18bc1bc/download[Run ZIP] · https://girder.math.unistra.fr/api/v1/file/6b2a5c6c2db54981c18bc1bf/download[VTK.js] · https://girder.math.unistra.fr/api/v1/file/6b2a5c6e2db54981c18bc1c2/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2a5c6f2db54981c18bc1c5/download[Recipe]
+|===
+
+xref:attachment$electromagnets/fields.json[View index and SHA-256 digests] · xref:index.adoc[Back to the Electric gallery]
+
+== References
+
+references::[]

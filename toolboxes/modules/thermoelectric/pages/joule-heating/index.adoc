@@ -122,7 +122,8 @@ The shared view offers temperature and loss on their native supports. Restrict p
 
 == Check the result
 
-Use the steady power law cite:yangSteadyCurrents[] to check the second conductor independently.
+The heat source in the coupled magnet equations is the product of conductivity and squared potential gradient cite:daversinThesis2016[Eq. 3.18].
+Here a uniform conductor gives a separate check of that term.
 The rectangular second conductor is 1 m wide and 2.8 m long.
 Its insulated electrical sides and uniform end potentials give a linear potential with stem:[|\boldsymbol E|=0.3/2.8] V/m.
 Independently of the mesh, this predicts stem:[P'_2=89\times10^6(0.3/2.8)^2\times2.8=2\,860\,714.29] W/m.

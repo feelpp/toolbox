@@ -10,6 +10,8 @@
 
 xref:index.adoc[Thermo-Electric gallery] · xref:ROOT:examples.adoc[All Toolbox examples] · xref:manual.adoc[Manual] · xref:theory.adoc[Theory]
 
+The xref:ROOT:fpp-studies.adoc#thermoelectric-studies[external catalog] pairs constant and temperature-dependent material laws for the xref:quarterturn/index.adoc[cooled sector] and xref:electromagnet/index.adoc[HL-31 helix].
+
 == Run and inspect
 
 https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.
@@ -49,7 +51,7 @@ xref:electromagnet/index.adoc[Joule heating in the HL-31 electromagnet]
 
 Compare the computed temperature against a radial profile and inspect the surface cooling law.
 
-xref:quarterturn/index.adoc[QuarterTurn]
+xref:quarterturn/index.adoc[Water cooling in a quarter-turn conductor]
 
 .Solver inputs
 * anchor:solver-electromagnets-quarterturn-quarterturn[]link:{solver-src}/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn.cfg[quarterturn.cfg] · P1 · link:{solver-src}/toolboxes/thermoelectric/cases/ElectroMagnets/quarterturn/quarterturn.json[quarterturn.json]
