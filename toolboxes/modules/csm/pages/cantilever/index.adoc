@@ -74,7 +74,7 @@ Quickstart reads the expressions from the CFG directly. This example needs no So
 [[run-2d]]
 === Run Quickstart
 
-Install `feelpp-quickstart` and `feelpp-data` using the https://docs.feelpp.org/user/latest/install/get.html#apt[package instructions].
+Install `feelpp-quickstart` and `feelpp-data` using the https://docs.feelpp.org/user/{page-component-version}/install/get.html#apt[package instructions].
 Use a fresh output directory.
 Use the Quickstart executable for the 2D beam. The `fpp` catalog entry for the cantilever runs the 3D Solid case.
 

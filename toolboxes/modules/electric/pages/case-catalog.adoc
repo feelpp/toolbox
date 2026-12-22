@@ -14,7 +14,7 @@ The xref:ROOT:fpp-studies.adoc#electric-studies[external catalog] adds xref:conv
 
 == Run and inspect
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.
+xref:ROOT:fpp-studies.adoc#_check_the_installation[Install fpp] and use a fresh working directory.
 Open a result for the measurements, interactive view and downloadable files.
 
 * xref:manual.adoc#electric-quarter-turn[Potential in a quarter turn] · `fpp run electric quarter-turn` · link:#solver-quarter-turn-2d[Inputs]

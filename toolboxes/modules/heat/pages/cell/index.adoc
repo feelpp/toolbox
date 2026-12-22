@@ -62,7 +62,7 @@ Neither the section nor the small mass defect guarantees pointwise accuracy.
 
 == Run the three variants
 
-anchor:_running_the_model[]Use https://docs.feelpp.org/user/latest/install/start.html[fpp] with the xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] in a fresh directory.
+anchor:_running_the_model[]Use https://docs.feelpp.org/user/{page-component-version}/install/start.html[fpp] with the xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] in a fresh directory.
 These mesh and solver inputs target Feel++ 0.112.0.
 The selected runs use one CPU each.
 

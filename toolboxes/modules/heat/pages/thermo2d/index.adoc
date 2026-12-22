@@ -37,7 +37,7 @@ Each archive contains all 400 temperature fields and measurements.
 
 == Run the case or inspect the archive
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and start in a fresh directory.
+https://docs.feelpp.org/user/{page-component-version}/install/start.html[Install fpp] and start in a fresh directory.
 The xref:ROOT:fpp-studies.adoc#heat-transfer[external catalog] provides the
 xref:ROOT:attachment$fpp/v0.112.0/heat/plate-film/thermo2d.cfg[CFG],
 xref:ROOT:attachment$fpp/v0.112.0/heat/plate-film/thermo2d.json[JSON] and

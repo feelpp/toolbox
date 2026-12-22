@@ -34,7 +34,7 @@ NOTE: The Marketplace is not available anymore, for technical reasons. For now, 
 [[data]]
 == Benchmarks and Examples Catalogue
 
-Go to the xref:toolboxes:ROOT:index.adoc[{feelpp} Toolboxes Manual] to discover examples and benchmarks for the different {feelpp} applications.
+Go to the xref:{page-component-version}@toolboxes:ROOT:index.adoc[{feelpp} Toolboxes Manual] to discover examples and benchmarks for the different {feelpp} applications.
 
 [[running]]
 == Running an {feelpp} application in *Experiments*

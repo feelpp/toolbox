@@ -8,6 +8,7 @@ on:
       - '.github/workflows/init.yml'
     tags:
       - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10 including semver
+  workflow_dispatch:
 
 jobs:
 
@@ -17,6 +18,8 @@ jobs:
     if: "!contains(github.event.head_commit.message, 'docs skip')"
     steps:
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
     - name: Check the published fpp catalog and study inputs
       run: |
         python3 scripts/examples/fpp_catalog.py
@@ -61,7 +64,11 @@ jobs:
         npm ci
         npm run antora -- --extension ./scripts/check-blocks.js
     - name: Verify the Pagefind index and search links
-      run: npm run check:search
+      run: |
+        if git show-ref --verify --quiet refs/tags/v0.112; then
+          export FEELPP_REQUIRE_EDITION=0.112
+        fi
+        npm run check:search
     - name: Deploy
       uses: JamesIves/github-pages-deploy-action@v4
       if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'

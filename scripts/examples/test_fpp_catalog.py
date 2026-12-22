@@ -9,11 +9,12 @@ import math
 import re
 import tempfile
 import unittest
+import zipfile
 from itertools import pairwise
 from pathlib import Path
 from typing import ClassVar
 
-from fpp_catalog import RELEASE, ROOT, render
+from fpp_catalog import CONDUCTOR_RELEASE, RELEASE, ROOT, catalog_archive, render
 
 
 class CatalogTests(unittest.TestCase):
@@ -47,6 +48,24 @@ class CatalogTests(unittest.TestCase):
         guide = (pages / "fpp-studies.adoc").read_text()
         for key in entries:
             self.assertRegex(guide, rf"fpp(?: --release 0\.112\.0)? run {re.escape(key)}\b", key)
+
+    def test_release_catalog_archives(self):
+        """A frozen edition downloads every hashed input in its local layout."""
+        for release in (RELEASE, CONDUCTOR_RELEASE):
+            root = ROOT / release
+            manifest = render(root)
+            path = ROOT / f"catalog-{release}.zip"
+            self.assertEqual(path.read_bytes(), catalog_archive(root, manifest))
+            with zipfile.ZipFile(path) as archive:
+                self.assertEqual(archive.read("catalog.json"), manifest.encode())
+                names = {"catalog.json"}
+                for selector, recipe in json.loads(manifest)["examples"].items():
+                    model, case = selector.split()
+                    for filename, digest in recipe["files"].items():
+                        relative = f"{model}/{case}/{filename}"
+                        names.add(relative)
+                        self.assertEqual(hashlib.sha256(archive.read(relative)).hexdigest(), digest)
+                self.assertCountEqual(archive.namelist(), names)
 
     def test_heatfluid_manifest(self):
         """Check that the coupled driver has its own Noble profile."""

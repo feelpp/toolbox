@@ -92,9 +92,9 @@ Allow network access when the solver retrieves this file.
 
 [source,bash]
 ----
-fpp run thermoelectric hl-31-h1-constant --dry-run
-fpp run thermoelectric hl-31-h1-constant
-fpp run thermoelectric hl-31-h1-temperature
+fpp --release 0.112.1 run thermoelectric hl-31-h1-constant --dry-run
+fpp --release 0.112.1 run thermoelectric hl-31-h1-constant
+fpp --release 0.112.1 run thermoelectric hl-31-h1-temperature
 ----
 
 The temperature-dependent model initializes Newton with a linear electrical solve.
@@ -159,7 +159,7 @@ This recovers 265,358.762 W and gives the electrode reactions used above.
 === Reproduce the results
 
 The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
-Use the xref:ROOT:fpp-studies.adoc#conductor-profile[isolated launcher profile] with the catalog inside the ZIP.
+Use the xref:ROOT:fpp-studies.adoc#conductor-profile[0.112.1 launcher] with the catalog inside the ZIP.
 
 [cols="1,4",options="header"]
 |===

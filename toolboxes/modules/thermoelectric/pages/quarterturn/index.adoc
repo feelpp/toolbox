@@ -161,7 +161,7 @@ The nonlinear solve converged in four Newton steps. These errors quantify one me
 === Reproduce the results
 
 The ZIP includes the inputs, EnSight fields, measurements and checks for one run.
-Use the xref:ROOT:fpp-studies.adoc#conductor-profile[isolated launcher profile] with the catalog inside the ZIP.
+Use the xref:ROOT:fpp-studies.adoc#conductor-profile[0.112.1 launcher] with the catalog inside the ZIP.
 
 [cols="1,4",options="header"]
 |===
@@ -181,9 +181,9 @@ For the plane electric problem without cooling, see the xref:electric:quartertur
 
 [source,bash]
 ----
-fpp run thermoelectric quarterturn-constant --dry-run
-fpp run thermoelectric quarterturn-constant
-fpp run thermoelectric quarterturn-temperature
+fpp --release 0.112.1 run thermoelectric quarterturn-constant --dry-run
+fpp --release 0.112.1 run thermoelectric quarterturn-constant
+fpp --release 0.112.1 run thermoelectric quarterturn-temperature
 ----
 
 *Constant* uses sequential electric and heat solves.

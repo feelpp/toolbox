@@ -1,4 +1,4 @@
-https://docs.feelpp.org/user/latest/install/start.html[Install the fpp launcher] once.
+https://docs.feelpp.org/user/{page-component-version}/install/start.html[Install the fpp launcher] once.
 Run each command in a fresh working directory, or use `--output` to choose a new destination.
 
 .On a cluster

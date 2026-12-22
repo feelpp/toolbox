@@ -129,7 +129,7 @@ This step may require
 * [x] generating {plotly} interactive graphics embedded in the browser to show 2D data, convergence plots, ...
 
 The generation of {vtkjs} files is now **preferred** as it permits interaction.
-Have a look at the xref:toolboxes:csm:README.adoc[examples in computational solid mechanics] providing both images and {vtkjs} files.
+Have a look at the xref:toolboxes:csm:index.adoc[examples in computational solid mechanics] providing both images and {vtkjs} files.
 
 NOTE: The image files for the example `electromagnet` in the `thermoelectric` toolbox are in
 link:https://github.com/feelpp/toolbox/tree/master/examples/modules/thermoelectric/images/electromagnet[examples/modules/thermoelectric/images/electromagnet/]

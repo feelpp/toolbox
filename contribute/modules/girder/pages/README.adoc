@@ -4,7 +4,7 @@
 
 Girder is a data management platform.
 It can be used to store (large) files such as meshes, simulation results, etc...
-Read more about it in the {feelpp} xref:data:ROOT:data-storage.adoc[data manual] or
+Read more about it in the {feelpp} https://docs.feelpp.org/data/data-storage.html[data manual] or
 link:http://girder.readthedocs.io/[on the official website].
 
 == File access options

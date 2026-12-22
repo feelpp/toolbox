@@ -282,7 +282,7 @@ At 3 s the pressure difference rises from 7 326 Pa on the base mesh to 7 441 Pa 
 
 == Run the case
 
-anchor:_running_the_case[]Use https://docs.feelpp.org/user/latest/install/start.html[fpp] with the xref:ROOT:fpp-studies.adoc[external catalog] and a fresh output directory for each run.
+anchor:_running_the_case[]Use https://docs.feelpp.org/user/{page-component-version}/install/start.html[fpp] with the xref:ROOT:fpp-studies.adoc[external catalog] and a fresh output directory for each run.
 
 [[command-line]]
 [source,bash]

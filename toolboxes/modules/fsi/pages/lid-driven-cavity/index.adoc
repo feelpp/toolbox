@@ -97,7 +97,7 @@ For the structure time discretization,  Newmark-beta method is the one we used. 
 
 == Implementation
 
-All the codes files are into https://github.com/feelpp/feelpp/tree/develop/toolboxes/feel/feelmodels/fsi[FSI]
+The implementation is available in the https://github.com/feelpp/feelpp/tree/{feelpp-git-tag}/toolboxes/feel/feelmodels/fsi[FSI solver sources].
 
 == Results
 

@@ -20,7 +20,7 @@ The fluid rises on the hot left side and descends on the cold right side.
 
 == Run the case or open the reference result
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.
+https://docs.feelpp.org/user/{page-component-version}/install/start.html[Install fpp] and use a fresh working directory.
 The first command previews the driver and destination. The second runs the case.
 
 [source,bash]

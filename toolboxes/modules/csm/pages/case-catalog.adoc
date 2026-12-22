@@ -18,12 +18,12 @@ Append `--dry-run` to preview the solver command.
 .Install the launcher and list the Solid commands
 [%collapsible]
 ====
-Use Python 3.10 or later and https://docs.astral.sh/uv/[uv].
-The https://docs.feelpp.org/user/latest/install/start.html[installation guide] covers solver requirements.
+Use Python 3.11 or later and https://docs.astral.sh/uv/[uv].
+The xref:ROOT:fpp-studies.adoc#_check_the_installation[installation guide] covers the released launcher.
 
 [source,bash,role=wrap]
 ----
-uv tool install 'https://github.com/feelpp/feelpp/archive/8e16e3b2cb20fa3dfff844d09d080e5ad171ebce.zip#subdirectory=ops/cli'
+uv tool install feelpp-cli==0.1.0
 fpp list solid
 ----
 

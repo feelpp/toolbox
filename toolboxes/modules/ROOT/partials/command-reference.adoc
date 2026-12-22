@@ -14,4 +14,4 @@ endif::[]
 
 The xref:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG file] sets the solver options and points to the xref:ROOT:modeling-analysis-using-json-files.adoc[JSON file] that defines the model, materials and boundary conditions.
 
-include::{uri-github-feelpp-raw}/{feelpp-git-tag}/toolboxes/{command-dir}/{docname}.adoc[leveloffset=+1]
+include::{uri-github-feelpp-raw}/{feelpp-command-ref}/toolboxes/{command-dir}/{docname}.adoc[leveloffset=+1]

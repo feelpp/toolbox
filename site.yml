@@ -6,6 +6,7 @@ content:
   sources:
   - url: .
     branches: HEAD
+    tags: [v0.112]
     start_path: toolboxes
   - url: .
     branches: HEAD

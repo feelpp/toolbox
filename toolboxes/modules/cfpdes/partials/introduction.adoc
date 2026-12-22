@@ -47,7 +47,7 @@ The two coefficients `a` multiply the unknown of their own row. The second row t
 
 Keep `thealpha=0.4`, `thebeta=2`, `thegamma=0.6` and `thedelta=1` under `Parameters`.
 The colon-separated suffix lists every symbol in the expression, including parameters.
-Check the xref:toolboxes:cfpdes:theory.adoc#_coupled_diffusion_and_reaction[signs of both reactions] before comparing the xref:toolboxes:cfpdes:prey-predator/index.adoc[population histories].
+Check the xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#_coupled_diffusion_and_reaction[signs of both reactions] before comparing the xref:{page-component-version}@toolboxes:cfpdes:prey-predator/index.adoc[population histories].
 
 === Read a field or a derivative
 
@@ -60,12 +60,12 @@ Check the xref:toolboxes:cfpdes:theory.adoc#_coupled_diffusion_and_reaction[sign
 |{cf-cases}/fluid/stokes/stokes.json[Stokes] |`mass_p`, `momentum_grad_u_01` |The pressure in the stress and the derivative of velocity component 0 with respect to coordinate 1.
 |===
 
-For the xref:toolboxes:cfpdes:theory.adoc#mixed-systems[mixed systems], read the `d` entries first.
+For the xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#mixed-systems[mixed systems], read the `d` entries first.
 In Cahn–Hilliard only the composition evolves. In stationary Stokes flow the mass row enforces a constraint by using `f` equal to minus the sum of `momentum_grad_u_00` and `momentum_grad_u_11` in 2D.
 
 == Coefficients
 
-Place these keys in `Models.<id>.setup.coefficients`. Use the xref:toolboxes:cfpdes:theory.adoc#scalar-balance[balance law] to choose signs and units.
+Place these keys in `Models.<id>.setup.coefficients`. Use the xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#scalar-balance[balance law] to choose signs and units.
 Here stem:[n] is the space dimension. The {cf-core}/modelphysics.cpp#L1197-L1227[coefficient parser] checks the shape of expressions.
 
 [cols="1,3,5",options="header",role="striped compact config-map"]
@@ -78,7 +78,7 @@ Here stem:[n] is the space dimension. The {cf-core}/modelphysics.cpp#L1197-L1227
 |`beta` |Vector of length stem:[n] |Advection outside the divergence.
 |`a` |Scalar |Multiplies the unknown on the left. A positive constant gives a sink.
 |`f` |Same shape as the unknown |Source on the right.
-|`zeta` |Scalar for a vector unknown |Weights the curl–curl term in the xref:toolboxes:cfpdes:magnetic/index.adoc[magnetic problem].
+|`zeta` |Scalar for a vector unknown |Weights the curl–curl term in the xref:{page-component-version}@toolboxes:cfpdes:magnetic/index.adoc[magnetic problem].
 |===
 
 [IMPORTANT]
@@ -114,15 +114,15 @@ Check which JSON the CFG selects before comparing two cases in the same director
 == Finite element approximation
 
 Set `basis` inside `setup.unknown` for each field.
-The {cf-code}/CMakeLists.txt#L6-L24[compiled list] gives six choices. See xref:toolboxes:cfpdes:theory.adoc#spaces[spaces and traces] for their continuity.
+The {cf-code}/CMakeLists.txt#L6-L24[compiled list] gives six choices. See xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#spaces[spaces and traces] for their continuity.
 
 [cols="2,3,4",options="header",role="striped compact"]
 |===
 |Basis |Field |Example
-|`Pch1` (default), `Pch2` |Continuous scalar, linear or quadratic |xref:toolboxes:cfpdes:bratu/index.adoc[Bratu] and xref:toolboxes:cfpdes:taylor-green-vortex/index.adoc[Taylor–Green transport]
-|`Pchv1`, `Pchv2` |Continuous vector, linear or quadratic |xref:toolboxes:cfpdes:harmonic/index.adoc[Harmonic motion] and xref:toolboxes:cfpdes:stokes-cavity/index.adoc[Stokes flow]
-|`Pdh1` |Discontinuous linear scalar |xref:toolboxes:cfpdes:rotating-hill/index.adoc[Rotating hill]
-|`Ned1h0` |Lowest-order Nédélec edge field |xref:toolboxes:cfpdes:magnetic/index.adoc[Magnetostatics]
+|`Pch1` (default), `Pch2` |Continuous scalar, linear or quadratic |xref:{page-component-version}@toolboxes:cfpdes:bratu/index.adoc[Bratu] and xref:{page-component-version}@toolboxes:cfpdes:taylor-green-vortex/index.adoc[Taylor–Green transport]
+|`Pchv1`, `Pchv2` |Continuous vector, linear or quadratic |xref:{page-component-version}@toolboxes:cfpdes:harmonic/index.adoc[Harmonic motion] and xref:{page-component-version}@toolboxes:cfpdes:stokes-cavity/index.adoc[Stokes flow]
+|`Pdh1` |Discontinuous linear scalar |xref:{page-component-version}@toolboxes:cfpdes:rotating-hill/index.adoc[Rotating hill]
+|`Ned1h0` |Lowest-order Nédélec edge field |xref:{page-component-version}@toolboxes:cfpdes:magnetic/index.adoc[Magnetostatics]
 |===
 
 [#ex:vectorial]
@@ -161,7 +161,7 @@ Use `BoundaryConditions.<id>.<type>.<label>`.
 The {cf-code}/coefficientformpdeboundaryconditions.cpp#L107-L149[CFPDE parser] recognizes `Dirichlet`, `Neumann` and `Robin`.
 If `markers` is absent the label doubles as the mesh marker. Otherwise give a marker string or a list.
 Use boundary markers for these data and cell markers for the materials.
-See the xref:toolboxes:cfpdes:theory.adoc#boundary-map[weak form and outward normal convention].
+See the xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#boundary-map[weak form and outward normal convention].
 
 === Dirichlet
 
@@ -223,7 +223,7 @@ Use data independent of the current unknowns for both entries. The Newton assemb
 [[flux-test]]
 === Check the marker and flux direction
 
-For the xref:toolboxes:cfpdes:theory.adoc#boundary-map[unit-square sign check], keep the Bratu geometry, set `coefficients` to `{"c":"2"}` and replace its entire `BoundaryConditions.equation1` object with
+For the xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#boundary-map[unit-square sign check], keep the Bratu geometry, set `coefficients` to `{"c":"2"}` and replace its entire `BoundaryConditions.equation1` object with
 
 [source,json]
 ----
@@ -297,7 +297,7 @@ freq=10
 ----
 
 The theta scheme uses one history level even if `bdf.order=2` appears elsewhere.
-The xref:toolboxes:cfpdes:prey-predator/index.adoc[recorded studies] use their own steps and shorter intervals.
+The xref:{page-component-version}@toolboxes:cfpdes:prey-predator/index.adoc[recorded studies] use their own steps and shorter intervals.
 Compare physical times in the files. A frame index alone does not determine the time.
 
 [[solver-choice]]
@@ -311,7 +311,7 @@ The {cf-code}/coefficientformpdes.cpp#L509-L543[automatic selection] looks for t
 |Value |When to use it
 |`automatic` |Default. Selects `Newton` when a dependency or active shock capturing is detected and `Linear` otherwise. A linear cross-field expression can still trigger Newton.
 |`Linear` |Use when coefficients and data are prescribed independently of the solution, as for constant diffusion with fixed boundary data.
-|`Newton` |Use the xref:toolboxes:cfpdes:theory.adoc#jacobian[automatically differentiated Jacobian] for problems such as Bratu and the coupled populations.
+|`Newton` |Use the xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#jacobian[automatically differentiated Jacobian] for problems such as Bratu and the coupled populations.
 |`Picard` |The {cf-core}/modelalgebraicfactory.cpp#L564-L579[solver dispatch] uses a frozen-coefficient linearization. Check that the retained terms define a solvable problem for each iterate.
 |===
 
@@ -328,7 +328,7 @@ ksp-monitor=1
 Inspect the nonlinear residual after each Newton step and the linear residual inside each step.
 If convergence degrades, check the expression suffixes and the signs of `a` and `f`.
 The volume derivative can include a gradient symbol from another equation.
-Keep storage `d` independent of the current solution for a consistent Newton tangent, and check the xref:toolboxes:cfpdes:theory.adoc#jacobian[boundary derivative limits].
+Keep storage `d` independent of the current solution for a consistent Newton tangent, and check the xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#jacobian[boundary derivative limits].
 
 == Stabilized finite element methods
 
@@ -347,7 +347,7 @@ stabilization.gls.shock-capturing=false
 |===
 |Key under +[cfpdes.<id>]+ |Default |Effect
 |`stabilization` |`false` |Enable the continuous Lagrange residual correction for this row.
-|`stabilization.type` |`gls` |Choose `supg`, `gls` or `unusual-gls`. Compare the xref:toolboxes:cfpdes:theory.adoc#transport-methods[test operators].
+|`stabilization.type` |`gls` |Choose `supg`, `gls` or `unusual-gls`. Compare the xref:{page-component-version}@toolboxes:cfpdes:theory.adoc#transport-methods[test operators].
 |`stabilization.gls.parameter.method` |`eigenvalue` |Choose the weight calculation. The alternative is `doubly-asymptotic-approximation`.
 |`stabilization.gls.parameter.hsize.method` |`hmin` |Cell size convention for the weight. Other choices include `h` and `meas`.
 |`stabilization.do-assembly-with-grad-diffusion-coeff` |`true` |Include the gradient of spatially varying scalar diffusion in the stabilization operator.
@@ -358,7 +358,7 @@ The {cf-core}/options.cpp#L112-L128[option names] and the {cf-gls}#L165-L366[ass
 The residual does not include every coefficient of the Galerkin form. In particular, do not assume that `alpha`, `gamma` or `zeta` enter this correction.
 The implementation rejects spatially varying matrix diffusion and matrix diffusion for a vector field in this path.
 For `Pdh1` transport examine the {cf-assembly}#L247-L282[face fluxes].
-Use the xref:toolboxes:cfpdes:skew-supg/index.adoc[stabilization comparison] to inspect the front, extrema and mesh sensitivity together.
+Use the xref:{page-component-version}@toolboxes:cfpdes:skew-supg/index.adoc[stabilization comparison] to inspect the front, extrema and mesh sensitivity together.
 
 [[outputs]]
 == Output and restart checks
@@ -396,11 +396,11 @@ The {cf-cases}/heat/ThermalBridgesENISO10211/thermo2dCase2.json#L111-L162[therma
 
 The symbol `heat_dn_T` is the outward normal derivative of temperature.
 This integral compares the conductive heat leaving the top with the heat exchanged there by the Robin law.
-Check the mismatch as the mesh is refined. Positive and negative local errors can cancel in the integral, so also compare the xref:toolboxes:cfpdes:heat/ISO_10211_2007/index.adoc[point temperatures].
+Check the mismatch as the mesh is refined. Positive and negative local errors can cancel in the integral, so also compare the xref:{page-component-version}@toolboxes:cfpdes:heat/ISO_10211_2007/index.adoc[point temperatures].
 
 [[_next_steps]]
 == Related guides
 
-Use the xref:toolboxes:ROOT:modeling-analysis-using-json-files.adoc[JSON model guide] for expressions and material regions, and the xref:toolboxes:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG guide] for option prefixes.
+Use the xref:{page-component-version}@toolboxes:ROOT:modeling-analysis-using-json-files.adoc[JSON model guide] for expressions and material regions, and the xref:{page-component-version}@toolboxes:ROOT:parametrized-simulation-using-cfg-files.adoc[CFG guide] for option prefixes.
 The {python-source}[`cfpdes` factory] is available through `feelpp.toolboxes.cfpdes` when the binding is installed.
-For the executable, see the xref:toolboxes:cfpdes:coefficientformpdes.adoc[command reference] and the xref:toolboxes:cfpdes:manual.adoc#cfpdes-bratu[Bratu run].
+For the executable, see the xref:{page-component-version}@toolboxes:cfpdes:coefficientformpdes.adoc[command reference] and the xref:{page-component-version}@toolboxes:cfpdes:manual.adoc#cfpdes-bratu[Bratu run].

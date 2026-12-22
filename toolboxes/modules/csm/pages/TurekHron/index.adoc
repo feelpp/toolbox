@@ -109,7 +109,7 @@ Append `--dry-run` to inspect the solver options and the destination under `./fe
 .Equivalent native commands
 [%collapsible]
 ====
-Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/latest/install/get.html[package guide].
+Install `feelpp-toolboxes-solid` and `feelpp-toolboxes-data` using the https://docs.feelpp.org/user/{page-component-version}/install/get.html[package guide].
 Use a fresh destination for each experiment.
 
 [source,bash,role=wrap]

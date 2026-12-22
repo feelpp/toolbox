@@ -15,7 +15,7 @@ from itertools import groupby
 from pathlib import Path, PurePosixPath
 
 from sources import (
-    LAUNCHER,
+    LAUNCHER_PACKAGE,
     MODULES,
     SOLID_STUDIES,
     STUDIES,
@@ -344,12 +344,12 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
                 ".Install the launcher and list the Solid commands",
                 "[%collapsible]",
                 "====",
-                "Use Python 3.10 or later and https://docs.astral.sh/uv/[uv].",
-                "The https://docs.feelpp.org/user/latest/install/start.html[installation guide] covers solver requirements.",
+                "Use Python 3.11 or later and https://docs.astral.sh/uv/[uv].",
+                "The xref:ROOT:fpp-studies.adoc#_check_the_installation[installation guide] covers the released launcher.",
                 "",
                 "[source,bash,role=wrap]",
                 "----",
-                f"uv tool install 'https://github.com/feelpp/feelpp/archive/{LAUNCHER}.zip#subdirectory=ops/cli'",
+                f"uv tool install {LAUNCHER_PACKAGE}",
                 "fpp list solid",
                 "----",
                 "",
@@ -390,7 +390,7 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
             [
                 "== Run and inspect",
                 "",
-                "https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh working directory.",
+                "xref:ROOT:fpp-studies.adoc#_check_the_installation[Install fpp] and use a fresh working directory.",
                 "Open a result for the measurements, interactive view and downloadable files.",
                 "",
             ]
@@ -532,7 +532,7 @@ def index(cases: list[Case]) -> str:
         "",
         f"* *Solver inputs* come from https://github.com/feelpp/feelpp/tree/{TAG}/toolboxes[Feel++ {TAG}]. *Study inputs* accompany the https://github.com/feelpp/toolbox/tree/{STUDIES}/toolboxes/modules[Toolboxes Manual], with updated files linked in the xref:csm:case-catalog.adoc[Solid catalog]. Keep each set together, even when filenames match.",
         "* Start with the xref:parametrized-simulation-using-cfg-files.adoc[CFG]. Follow its xref:modeling-analysis-using-json-files.adoc[JSON files] in order. Check mesh paths, materials and required plugins. The links list files referenced directly from the configuration. A multiplier shows consecutive references to the same file.",
-        f"* https://docs.feelpp.org/user/latest/install/start.html[Install fpp] for the https://github.com/feelpp/feelpp/blob/{LAUNCHER}/ops/cli/src/feelpp/simulate/release.json[verified examples]. Use a clean directory or set `--output`. Append `--dry-run` to inspect the command.",
+        "* xref:fpp-studies.adoc#_check_the_installation[Install fpp] for the verified examples. Obtain the xref:fpp-studies.adoc#frozen-catalog[matching catalog and inputs] to reproduce this edition. Use a clean directory or set `--output`. Append `--dry-run` to inspect the command.",
         "* For a cluster, check `fpp info` first. Use `--slurm` for an interactive run or `--slurm sbatch` to submit a job. The reference runs used one MPI rank and one CPU. Measure scaling before reserving more.",
         "* For a steady solution, compare the reported quantity, location and unit. For a transient, check the time interval and sampling before comparing histories or time averages. Inspect mesh changes before comparing fields.",
         "",

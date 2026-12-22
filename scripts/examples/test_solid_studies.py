@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from sources import LAUNCHER, MODULES, SOLID_STUDIES, TAG
+from sources import LAUNCHER_PACKAGE, MODULES, SOLID_STUDIES, TAG
 
 CSM = MODULES / "csm"
 PAGES = CSM / "pages"
@@ -44,7 +44,7 @@ class SolidStudiesTests(unittest.TestCase):
     def test_find_solid_inputs(self) -> None:
         """Use a launcher with discovery and keep saved paths distinct from run commands."""
         catalog = (PAGES / "case-catalog.adoc").read_text(encoding="utf-8")
-        self.assertIn(f"/archive/{LAUNCHER}.zip#subdirectory=ops/cli", catalog)
+        self.assertIn(f"uv tool install {LAUNCHER_PACKAGE}", catalog)
         section = catalog.split("[[find-solid]]")[1].split("\n====\n", 2)[1]
         self.assertIn("fpp solid scan --online\n", section)
         self.assertIn("fpp solid scan --online --add pendulum2D\n", section)

@@ -54,7 +54,7 @@ Check the discrete extrema before clipping the displayed range.
 
 == Run the examples
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and start in a fresh directory.
+https://docs.feelpp.org/user/{page-component-version}/install/start.html[Install fpp] and start in a fresh directory.
 Append `--dry-run` to either command to inspect the driver, configuration and destination.
 
 [source,bash]

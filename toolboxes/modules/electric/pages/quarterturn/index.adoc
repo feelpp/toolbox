@@ -64,7 +64,7 @@ Doubling the radius halves the predicted field from 0.15915 to 0.07958 V/m.
 
 == Running the case
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and start in a fresh directory.
+https://docs.feelpp.org/user/{page-component-version}/install/start.html[Install fpp] and start in a fresh directory.
 Append `--dry-run` to preview the solver command and destination.
 
 [[command-line-2d]]

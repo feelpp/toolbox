@@ -42,7 +42,7 @@ The CFG enables `stabilization.type=unusual-gls` for `equation1`.
 
 == Run the packaged example
 
-https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and use a fresh directory.
+https://docs.feelpp.org/user/{page-component-version}/install/start.html[Install fpp] and use a fresh directory.
 Preview the driver and output path, then run the packaged Franca–Valentin case.
 
 [source,bash]
