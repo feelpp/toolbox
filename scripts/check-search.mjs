@@ -106,6 +106,7 @@ for (const [module, study, key, index, extra = []] of [
 checkStudy('channel_flow_with_viscous_heating/index', ['nafemsR0123'], 'heatfluid')
 checkStudy('ISO_10211_2007/index', ['iso10211_2007', 'iso10211_2017'], 'heat')
 
+checkStudy('motor/index', ['lotfiMotor2019', 'lotfiCoupling2021', 'fiala2025'], 'heat')
 checkStudy('stokes_boundary_layer/index', ['nafemsR0123', 'yue2005', 'liu2008', 'riccardi2011'])
 checkStudy('oscillating_cylinder/index', ['nafemsR0123'])
 checkStudy('backwardstep/index', ['armaly1983', 'elman2009', 'barkley2002', 'erturk2008', 'deStefano1998'])
@@ -163,6 +164,7 @@ for (const path of [
   'csm/pendulum3D',
   'electric/quarterturn',
   'heat/thermo2d',
+  'heat/motor',
   'thermoelectric/joule-heating',
   'heatfluid/naturalconvection',
 ]) {
@@ -181,7 +183,9 @@ for (const path of [
     const index = new URL(href, new URL(url.slice(1), mount))
     const local = index.pathname.slice(mount.pathname.length)
     const runs = JSON.parse(readFileSync(join(site, local), 'utf8'))
-    assert.equal(Object.values(runs)[0].scene.format, 'surface-1', href)
+    assert(Object.keys(runs).length > 0, 'Empty study index: ' + href)
+    const expectedFormat = path === 'heat/motor' ? 'paired-p1-1' : 'surface-1'
+    for (const run of Object.values(runs)) assert.equal(run.scene.format, expectedFormat, href)
   }
 }
 

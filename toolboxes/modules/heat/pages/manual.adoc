@@ -70,6 +70,16 @@ For a refinement study, save each run separately. First reduce `hsize` from 0.04
 Then halve the time step twice on a fixed mesh. Compare both integrals at common times, including 0.65 and 9.975 s. Record the actual edge lengths and probe errors against the finest run.
 These are suggested checks. The table above describes one run.
 
+=== Check a heat pulse in 3D
+
+The xref:motor/index.adoc[BMW motor] separates the winding from fourteen passive regions in `Models.heat`.
+Only `tekercs` receives a volumetric load. Its expression uses the solver time `t` in seconds, including the initial offset of 285 s.
+Partition the original mesh at launch with `Meshes.heat.Import.partition` set to `true`.
+
+In `PostProcess.heat.Measures.Statistics`, integrate the source over the winding and the outward Robin loss over the five exterior markers.
+Sum the fifteen stored energies before taking the xref:motor/index.adoc#balance[BDF2 difference].
+The model uses millimetres and milliwatts. Each integral includes the conversion to watts or joules.
+
 include::toolbox.adoc[leveloffset=+1]
 
 == References

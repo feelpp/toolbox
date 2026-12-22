@@ -1,5 +1,5 @@
 = Run a study with fpp
-:description: Choose a CFD or CFPDE study, inspect the exact inputs and run it locally or with Slurm.
+:description: Choose a CFD, CFPDE or Heat study, inspect the exact inputs and run it locally or with Slurm.
 
 Use the same installed `fpp` for every study.
 For example, to see how quickly the oscillation of a plate decays with height, preview and then run the baseline.
@@ -30,6 +30,20 @@ These studies use the Ubuntu 24.04 profile for Feel++ 0.112.0.
 The launcher selects the runtime. Add `--runtime native` to use an installed solver.
 With Slurm, add `--slurm sbatch` to submit the calculation, or `--slurm srun` for an interactive step.
 The launcher checks the inputs before submission. Use a directory visible from the compute node.
+
+== Heat transfer
+
+The xref:heat:motor/index.adoc[motor cooling study] uses a 3D mesh with 3.64 million tetrahedra.
+The external catalog provides the CFG and JSON. Heat downloads the 190 MiB mesh from Girder and partitions it at startup.
+
+[source,bash]
+----
+fpp run heat motor --dry-run
+fpp run heat motor
+----
+
+The study gives the xref:heat:motor/index.adoc#command-line[MPI command] and an energy check.
+Start only one instance of `fpp` per run.
 
 == CFD
 
