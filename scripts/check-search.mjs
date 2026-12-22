@@ -105,6 +105,7 @@ for (const [module, study, key, index, extra = []] of [
 }
 checkStudy('channel_flow_with_viscous_heating/index', ['nafemsR0123'], 'heatfluid')
 checkStudy('ISO_10211_2007/index', ['iso10211_2007', 'iso10211_2017'], 'heat')
+checkStudy('2Dbuilding/index', ['vanSchijndel2012'], 'heat')
 checkStudy('busbar/index', ['yangSteadyCurrents'], 'electric')
 checkStudy('convergence-square/index', ['dokkenConvergence'], 'electric')
 
@@ -162,6 +163,7 @@ for (const [module, count] of Object.entries({ electric: 8, heat: 14, thermoelec
 const studyTopics = {
   'electric/convergence-square': 'Convergence test',
   'electric/busbar': 'Current in conductors',
+  'heat/2Dbuilding': 'Heat loss and insulation',
   'heat/ISO_10211_2007': 'Heat loss and insulation',
 }
 for (const path of [
@@ -193,7 +195,7 @@ for (const path of [
     const local = index.pathname.slice(mount.pathname.length)
     const runs = JSON.parse(readFileSync(join(site, local), 'utf8'))
     assert(Object.keys(runs).length > 0, 'Empty study index: ' + href)
-    const expectedFormat = path === 'heat/motor' ? 'paired-p1-1' : 'surface-1'
+    const expectedFormat = ['heat/motor', 'heat/thermo2d', 'heat/2Dbuilding'].includes(path) ? 'paired-p1-1' : 'surface-1'
     for (const run of Object.values(runs)) assert.equal(run.scene.format, expectedFormat, href)
   }
 }

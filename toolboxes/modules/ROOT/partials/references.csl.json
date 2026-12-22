@@ -824,6 +824,26 @@
     "type": "chapter"
   },
   {
+    "URL": "https://arxiv.org/abs/1606.01243",
+    "author": [
+      {
+        "family": "van Schijndel",
+        "given": "A.W.M."
+      }
+    ],
+    "container-title": "Proceedings of the 2012 COMSOL Conference in Milan",
+    "id": "vanSchijndel2012",
+    "issued": {
+      "date-parts": [
+        [
+          2012
+        ]
+      ]
+    },
+    "title": "BES with FEM: Building Energy Simulation using Finite Element Methods",
+    "type": "paper-conference"
+  },
+  {
     "URL": "https://www.ee.nthu.edu.tw/sdyang/Courses/EM/Lesson10_Slides.pdf",
     "author": [
       {

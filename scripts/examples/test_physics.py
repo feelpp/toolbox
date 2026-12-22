@@ -63,7 +63,17 @@ class PhysicsStudies(unittest.TestCase):
                 root = MODULES / module
                 page = (root / "pages" / slug / "index.adoc").read_text()
                 self.assertIn(f"*** xref:{slug}/index.adoc[", (root / "nav.adoc").read_text())
-                self.assertRegex(page, rf"xref:attachment\${slug}/{key}\.json\[.+,role=study-view\]")
+                if key == "heat-thermo2d":
+                    self.assertIn("xref:attachment$thermo2d/heat-thermo2d.json[", page)
+                    self.assertRegex(page, r"xref:attachment\$thermo2d/history\.json\[.+,role=study-view\]")
+                    self.assertEqual(page.count("role=study-view"), 1)
+                    history = json.loads((directory(key) / "history.json").read_bytes())
+                    self.assertEqual(set(history), {"plate-film", "plate-film-fine"})
+                    for series in history.values():
+                        self.assertEqual(series["scene"]["format"], "paired-p1-1")
+                        self.assertGreater(series["states"], 1)
+                else:
+                    self.assertRegex(page, rf"xref:attachment\${slug}/{key}\.json\[.+,role=study-view\]")
                 index = json.loads((directory(key) / (key + ".json")).read_bytes())
                 extra = json.loads(RECIPES.read_bytes())[key].get("refinements", {})
                 self.assertEqual(list(index), [key, *extra])
