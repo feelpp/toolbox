@@ -1,228 +1,387 @@
-= 2D building with natural convection
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/heatfluid/examples
+= Natural convection in two rooms separated by a wall
+:stem: latexmath
+:files: https://girder.math.unistra.fr/api/v1/file
+:files-scripts: https://github.com/feelpp/toolbox/blob/develop/scripts/examples/compare_room_flow.py
+:solver-monitor: https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel/feelalg/solvernonlinearpetsc.cpp#L179-L208
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/feel/feelmodels
+:page-parent: index.adoc
 :tags: case, indoor
 :page-cards-order: 1
-:page-card-title: Two-room building
-:page-card-label: Case
-:page-illustration: 2Dbuilding_NS/velocity.png
-:description: Study how buoyancy drives air between rooms.
+:page-card-title: Natural convection in two rooms
+:page-card-label: Transient study
+:page-illustration: 2Dbuilding_NS/layout.svg
+:description: Follow two air currents, measure the heat stored in each room and check the power supplied by the heaters.
 
-xref:index.adoc[Heat & Fluid gallery]
+xref:index.adoc[Heat & Fluid gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heatfluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-In this example, we simulate the phenomena of natural convection in an apartment of 2 rooms.
-We use the  Navier-Stokes model to simulate the natural convection and the toolbox `heatfluid` to solve it.
+*Can the room with the cooler heater warm up faster?*
+After three minutes on the base mesh, the mean air temperature has risen by *2.54 K on the right* and *1.97 K on the left*.
+The smaller right room contains less than half as much air.
+Its mean temperature rises faster even though its heater delivers less power.
 
-== Running the case
+anchor:_geometry[]
 
-The command line to run this case is
+.The heaters occupy holes in the mesh. The partition conducts heat and blocks the flow.
+image::2Dbuilding_NS/layout.svg[alt="A 310 K heater warms a 2 m wide room on the left. A 300 K heater warms a 0.95 m wide room on the right. Two probes sit above the heaters.",link=self]
+
+xref:attachment$2Dbuilding_NS/history.json[Play temperature and speed together,role=study-view]
+
+The two views open at 180 s. Follow the *285 K isotherm* across both views as warm air rises above each heater and turns under the ceiling.
+Choose *Plot* to switch between the two spatial means.
+Use *Compare with* to follow two runs at their common times.
+Run the 0.5 s case by itself to see the intermediate frames.
+Both use the full section of 2.94 m², including the partition where speed is zero.
+For room averages, use the xref:attachment$2Dbuilding_NS/start-up.csv[matched measurements (CSV)] below.
+
+anchor:_result[]
+
+.The white lines follow the velocity at 180 s on the base mesh. A particle moving through this unsteady flow follows a different path.
+image::2Dbuilding_NS/flow.png[alt="Instantaneous streamlines turn clockwise in the left room and counterclockwise in the right room. They do not cross the partition.",link=self]
+
+== Run the coupled problem
+
+anchor:_running_the_case[]
+
+The xref:ROOT:fpp-studies.adoc[external catalog] supplies the
+xref:ROOT:attachment$fpp/v0.112.0/heatfluid/rooms-convection/case.cfg[CFG],
+xref:ROOT:attachment$fpp/v0.112.0/heatfluid/rooms-convection/aero.json[JSON] and
+xref:ROOT:attachment$fpp/v0.112.0/heatfluid/rooms-convection/aero.geo[Gmsh geometry].
+They retain the dimensions and physical markers of the xref:case-catalog.adoc#study-2dbuilding-ns-aero[original example].
 
 [[command-line]]
-[source,mpirun]
+[source,bash]
 ----
-mpirun -np 8 feelpp_toolbox_heatfluid --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}"
+fpp --release 0.112.0 run heatfluid rooms-convection --dry-run
+fpp --release 0.112.0 run heatfluid rooms-convection
+fpp --release 0.112.0 run heatfluid rooms-convection-fine
+fpp --release 0.112.0 run heatfluid rooms-convection-half-step
 ----
 
-== Data files
+Use a fresh destination for each run. Each archive contains its own catalog and the command for a one-rank Slurm allocation.
+Open `heatfluid.exports/Export.case` in ParaView and select the air parts for pressure and velocity.
+Read `heatfluid.measures/values.csv` for solver measurements at every time step.
 
-The case data files are available in Github link:{uri-data}/2Dbuilding_NS/[here]
+anchor:_implementation[]
 
-* link:{uri-data}/2Dbuilding_NS/aero.cfg[CFG file] - [link:{uri-data-edit}/2Dbuilding_NS/aero.cfg[Edit the file]]
-* link:{uri-data}/2Dbuilding_NS/aero.json[JSON file] - [link:{uri-data-edit}/2Dbuilding_NS/aero.json[Edit the file]]
-
+[IMPORTANT]
+====
+Assign materials in `Models` before starting the solve.
+The {src}/modelmaterials/materialsproperties.hpp#L119-L132[0.112.0 material selection] applies a model with no material list to every material.
+A property called `physics` in `Materials` alone leaves the partition in the flow problem.
+Using a dummy viscosity in the solid can hide this mistake.
+On the base mesh there must be 3,010 temperature degrees of freedom and 2,981 pressure degrees of freedom.
+====
 
 == Model
 
-stem:[\quad]The 2D thermal model of two parts separated by plaster is considered. It is an object of stem:[\mathbb{R}^2], it is subdivided into different domains stem:[\Omega_i, i = 1,2,3] (see the image). The sources of heat stem:[heater_i, i = 1,2] are the two radiators each of which is located downstairs in each room. The heat stem:[T] released in the subdomains is calculated thanks to the equation of heat transfer.
+anchor:_input[]
 
+Both rooms start at rest at 280 K.
+At the first solve, impose 310 K on `heater1` and 300 K on `heater2` and hold both temperatures fixed.
+The boundary temperatures prescribe the heat sources indirectly. Their power changes as the surrounding air warms.
 
-.Geometry of stem:[\Omega = \cup^3_{i=1} \Omega_i] with stem:[\partial \Omega = \Gamma_{D} \cup \Gamma_R]
+[cols="2,1,1",options="header"]
+|===
+|Quantity |Air |Partition
+|Density (kg/m³) |1 |150
+|Heat capacity (J/(kg K)) |1,004 |1,000
+|Conductivity (W/(m K)) |0.03 |0.25
+|Dynamic viscosity (Pa s) |0.0265 |—
+|Expansion coefficient (1/K) |0.00366 |—
+|===
 
-image::2Dbuilding_NS/geo.png[]
+The prescribed viscosity is high for air.
+With the supplied coefficients the Prandtl number is about 887.
+Using the 1 m height and the two heater excess temperatures gives nominal Rayleigh numbers of stem:[1.36\times 10^6] and stem:[9.07\times 10^5].
+The largest value of stem:[\beta(T-280)] at a heater is 0.110.
+Treat the Boussinesq approximation and the viscosity as modelling choices when interpreting the speeds.
 
+=== Where the equations act
 
-
-
-=== Boundary condition:
-
-==== Condition of velocity
-
-On [blue]#_exterior-wall_#, [blue]#_internal-surfaces_#, [blue]#_heater1_#, [blue]#_heater2_#
-
-[stem]
-++++
-\mathbb{u} = 0
-++++
-
-We define the vitess of zero fluid on the walls to assume that there is no circulation of flow in boundary.
-
-==== Condition of temperature
-
-Condition of Dirichlet::
- * On [blue]#_heater1_#: T= 310 K
- * On [blue]#_heater2_#: T= 300 K
-
-
-By fixing the values in two boundary [blue]#_heater1_# and [blue]#_heater2_#, we assure the temperature for two radiators allong the simulation.
-
-Condition de Robin sur [blue]#_exterior-wall_#::
-[stem]
-++++
--k \nabla T \cdot n = h(T - T_{exp})
-++++
-
-On the walls:: we consider a wall composed of several materials (insulation / plaster / concrete) and an exchange with the outside which is at a temperature of 280 K (stem:[T_{ext} = 280]).
-
-As a wall composed of several materials, we have to determine the heat transfer coeffient by the method which is useful to find the heat transfert between simple element such as walls in buidings, within materials. (see [1])
-
-[stem]
-++++
-\frac{1}{h} = \frac{1}{h_1} + \frac{x}{k} + \frac{1}{h_2}
-++++
-
-where
-
-* x = the wall thickness
-* k = the thermal conductivity of materials
-* h = the individual convection heat transfer coefficient for each fluid
-
-Conditions at the interface stem:[\Gamma_{ij} = \Omega_i \cap \Omega_j]::
-[stem]
-++++
-T_i = T_j
-\\
-k_i \nabla T \cdot n_i = - k_j \nabla T \cdot n_j
-++++
-
-Initial condition to stem:[t = 0s]::
-[stem]
-++++
-T = T_0
-++++
-
-=== Input
-
-.Parameter table
-[width="100%",options="header,footer"]
-|====================
-| Notation | Description  | Value  | Unit  | Note
-5+s|Paramètres globale
-| stem:[t] | times |  | s |
-|stem:[T] | temperature | |stem:[K] |
-|stem:[T_{ext}]| outside temperature| 280 | stem:[K] |
-|stem:[T_0]| initial temperature| 280 | stem:[K] |
-|stem:[H] | height | stem:[1,2,3]|stem:[m]|
-
-5+s|Air
-|stem:[k]| thermal conductivity|0.03|stem:[W.m^{-3}.K^{-1}] |
-|stem:[\rho]| mass volumique| 1 | stem:[ kg/(m^3) ]|
-|stem:[Cp]| thermal capacity| 1004 | stem:[ J/(kg*K) ]|
-|stem:[h]| heat transfer coefficient | 1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14) | stem:[ W.m^{−2}.K^{−1}  ]|
-|stem:[\beta]| coefficient of thermal expansion| 0.003660 | stem:[K^{-1}]|
-
-5+s|internal wall
-|stem:[k]| thermal conductivity|0.25|stem:[W.m^{-3}.K^{-1}] |
-|stem:[\rho]| mass volumique| 1 | stem:[ kg/(m^3) ]|
-|stem:[Cp]| thermal capacity| 1000 | stem:[ J/(kg*K) ]|
-|stem:[h]| heat transfer coefficient | 1.0/(0.06+0.01/0.5 + 0.3/0.8 + 0.20/0.032 +0.016/0.313 +0.14) | stem:[ W.m^{−2}.K^{−1}  ]|
-|stem:[\beta]| coefficient of thermal expansion| 0. | stem:[K^{-1}]|
-|====================
-
-=== Numerical experiences
-
-==== Geometry
-
-
-.Mesh with GMSH
-|====
-a| image:2Dbuilding_NS/mesh.png[]
-|====
-
-
-[source,cpp]
-.Parameter to vary
-----
-h=0.1;
-hHeater=h/5.;
-
-W=2; //height
-w=1; //width
-ep1=0.1; //plaster width
-----
-
-
-=== Implementation
-
-[source,ini]
-----
-include::example$2Dbuilding_NS/aero.cfg[]
-----
+The xref:theory.adoc#convective_heat_equation[heat equation] applies in all three regions.
+The xref:theory.adoc#navier_stokes[momentum and continuity equations] apply to `air1` and `air2`.
+The upward force per volume after subtracting the reference hydrostatic pressure is
+stem:[\rho\,9.80665\,\beta(T-280)] in N/m³.
+The {src}/heatfluid/heatfluidassemblyresidual.cpp#L87-L106[momentum residual] uses the downward gravity vector on its left side.
 
 [source,json]
 ----
-include::example$2Dbuilding_NS/aero.json[]
-----
-
-
-.Command line to execute
-[source,mpirun]
-----
-mpirun -np 16 feelpp_toolbox_heatfluid_2d --config-file aero.cfg
-----
-
-.Command line to execute using the `case` with link to folder which represents a remote data in a github repository.
-[source,mpirun]
-----
-mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}"
-----
-
-You can also use some options to change the variables like `time-final`, taille du maillage `hsize`, ...
-[source,mpirun]
-----
-mpirun -np 8 feelpp_toolbox_heat --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/2Dbuilding_NS}" --ts.time-final 3000
-----
-
-=== Result
-
-We observe that the flow circulate from the bottom to the top. The cooler fluid in bottom is heated, then becomes less dense and rises. The process continues, forming a convection concurrent and tranfers heat energy around the domain.
-
-.Heat fluid over times
-|====
-a| image:2Dbuilding_NS/image1.png[] a| image:2Dbuilding_NS/image2.png[]
-a| image:2Dbuilding_NS/image3.png[] a| image:2Dbuilding_NS/image4.png[]
-|====
-
-.Average of temperature over times
-image:2Dbuilding_NS/graph1.png[]
-
-
-The graph show the steady state of temperature at 300K in all domains.
-
-
-.Fluid velocity and pressure
-image:2Dbuilding_NS/velocity.png[] a|image:2Dbuilding_NS/pressure.png[]
-
-The following video shows the transient state of temperature in the domain.
-
-.Video of the temperature field in the cabin
-video::RZJ9_mg2gls[youtube,width=1262, height=720, opts="autoplay,loop",theme=light]
-
-Finally we display the 3D interactive results
-
-.2D Model
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5b0e5058b0e9574027048080/download]
-----
-{
-  "fields": [
-    {
-      "scene": "2Dbuilding_NS",
-      "name": "temperature"
-    }
-  ]
+"Models": {
+  "fluid": {
+    "name": "flow",
+    "equations": "Navier-Stokes",
+    "materials": ["air"]
+  },
+  "heat": [
+    {"name": "airHeat", "materials": ["air"]},
+    {"name": "wallHeat", "materials": ["partition"]}
+  ],
+  "heatfluid": {
+    "submodels": {"heat": "airHeat", "fluid": "flow"}
+  }
 }
 ----
 
-=== Biblio
+The {src}/heatfluid/heatfluid.cpp#L243-L257[coupling] adds advection only to `airHeat`.
+Temperature is continuous across the two faces of the 5 cm partition.
+Normal heat flux balances weakly there.
+A gradient evaluated in a single adjacent triangle can differ from the one on the opposite side.
 
- [1] https://en.wikipedia.org/wiki/Heat_transfer_coefficient
+anchor:_boundary_condition[]
+
+=== Two pressure references
+
+anchor:_condition_of_velocity[]
+
+Use no slip on `exterior-walls`, `internal-surfaces` and both heater perimeters.
+The two air regions are disconnected. Each has a separate additive constant in the pressure.
+Use a Lagrange multiplier for each zero-mean condition.
+
+[source,ini]
+----
+[heat-fluid.fluid]
+define-pressure-cst=true
+define-pressure-cst.method=lagrange-multiplier
+define-pressure-cst.markers=air1,air2
+----
+
+The {src}/fluid/fluidmechanicscreate.cpp#L147-L167[marker parser] reads a comma as two zones.
+A colon would combine the markers and leave one pressure constant undetermined.
+Check `Statistics_pressure1_mean` and `Statistics_pressure2_mean` separately.
+
+=== Exterior heat loss
+
+anchor:_condition_of_temperature[]
+
+Apply the same film on `exterior-walls` and `exterior-walls-nofluid`.
+The latter covers the top and bottom ends of the partition.
+With an outward normal, a positive rate means heat leaves the building.
+
+[stem]
+++++
+\begin{aligned}
+-k\nabla T\cdot\mathbf n &= h(T-280),\\
+h&=1/R,\\
+R &= 6.896118\ \mathrm{m^2\,K/W}.
+\end{aligned}
+++++
+
+The JSON sums the two surface resistances and the four layer resistances, giving stem:[h=0.145009] W/(m² K).
+In the Heat boundary condition `convective_heat_flux`, set `h` to this coefficient and `Text` to 280 K.
+
+== What the instruments measure
+
+The mean temperature in each room uses its air area, 1.97 m² on the left and 0.92 m² on the right.
+A point 0.15 m above a heater can record the hot plume before the room has warmed appreciably.
+The probes are at (0.15, 0.65) m and (2.85, 0.65) m.
+On the base mesh their highest recorded temperatures occur at 31 s on the left and 41 s on the right.
+The warm plumes move past these points as the circulation develops.
+
+.Room means and local plume temperatures on the base mesh.
+image::2Dbuilding_NS/temperature.svg[alt="The probe signals record the developing plumes. Room averages rise more slowly.",link=self]
+
+The root mean square speed measures the intensity of motion.
+The signed angular moment about the centre of each rectangle distinguishes the direction.
+
+[stem]
+++++
+\begin{aligned}
+L &= \langle x' u_y-y' u_x\rangle,\\
+x' &= x-x_c,\quad y'=y-0.5 .
+\end{aligned}
+++++
+
+Use stem:[x_c=1] m on the left and stem:[x_c=2.525] m on the right.
+Positive values indicate a counterclockwise tendency.
+At 180 s the root mean square speeds on the base mesh are 5.74 mm/s on the left and 4.11 mm/s on the right.
+The solver integrates the quadratic velocity. The viewer shows speed computed from vertex samples.
+Both the root mean square and the angular moment can change if computed from the displayed linear interpolation.
+
+.The two rooms circulate in opposite directions. Each curve uses the native velocity measurements.
+image::2Dbuilding_NS/motion.svg[alt="The left angular moment is negative and the right angular moment positive. Both speeds grow from rest.",link=self]
+
+== How much power do the heaters supply?
+
+All rates are per metre of depth. Define the sensible energy and the outward film loss by
+
+[stem]
+++++
+\begin{aligned}
+E &= \int_\Omega \rho C_p(T-280),\\
+F &= \int_{\Gamma_e} h(T-280).
+\end{aligned}
+++++
+
+Use the physical heat capacity in each material and integrate over the two-dimensional section.
+Even though the partition occupies only 0.05 m², it stores 7,500 J/m for each kelvin of mean warming.
+The two air regions together store 2,902 J/m per kelvin.
+At 180 s the partition has gained just 13.2 J/m on the base mesh, out of 6,255 J/m stored in the assembly.
+A 5 cm layer with the given diffusivity has a characteristic diffusion time of 1,500 s.
+The first three minutes capture the onset of circulation.
+
+At each step compare the heater power with stem:[D_tE+F+A], where stem:[A] is the sum of the measured volume integrals of stem:[\rho C_p\,\mathbf u\cdot\nabla T] in air.
+For an incompressible flow with impermeable walls, each advective integral should vanish.
+Use backward Euler for the first derivative and BDF2 afterwards.
+
+* *Boundary gradient.* Integrate stem:[k\nabla T\cdot\mathbf n] on each heater perimeter. The outward normal of the fluid points into the hole, so positive power heats the room.
+* *Weak reaction.* Test the heat equation with a function equal to one in that room, zero in the other and zero at all partition nodes except those touching that room.
+Include the consistent storage, diffusion and film terms on the partition.
+The test is constant in air, so the SUPG term vanishes.
+The native advection integral preserves the contribution of the quadratic velocity.
+
+.The smaller room stores less energy. The two estimates of heater input differ most at switch-on.
+image::2Dbuilding_NS/energy.svg[alt="The first plot compares stored energy in the air. The second shows heater power inferred from weak reactions and boundary gradients.",link=self]
+
+At 180 s on the base mesh the two reactions give 20.255 and 11.771 W/m.
+Their sum differs from the storage and losses by 0.0052 W/m.
+Using the boundary gradients instead gives a difference of 2.012 W/m.
+The abrupt heater start matters most at the first step, when the gradient underestimates the required input by 111 W/m.
+The reconstructed reactions share the air storage and advection terms with the comparison.
+This check mainly tests the partition and interface assembly.
+The largest absolute discrepancy for the weak reactions on the base mesh is 0.0166 W/m at 156 s.
+It falls within the rounding bound for this reconstruction from single-precision exports.
+Use `checks/balance.csv` for the step-by-step values, the alternative linear test through the wall and the rounding bounds.
+
+anchor:_numerical_experiences[]
+
+== Check the resolution
+
+The fully coupled Newton solve uses a continuous linear temperature, Taylor–Hood velocity and pressure, and thermal SUPG.
+The mesh sizes requested for the air, heater perimeters and partition ends are 75, 7.5 and 37.5 mm.
+On the finer mesh they are 50, 5 and 25 mm.
+The half-step run keeps the base mesh and changes only the time step and end-time margin.
+The inputs start with backward Euler and then use BDF2.
+A half step beyond the last requested time in `time-final` includes the last full step in the export.
+
+.Compare each control with the base run at the same physical time. The cold deficit accounts for the part of the linear field below 280 K.
+image::2Dbuilding_NS/resolution.svg[alt="Effect of a finer mesh and a shorter time step on the right room. The accompanying plot shows the energy deficit below 280 K.",link=self]
+
+Use the entire 0–180 s window to include the heater start.
+The table uses every recorded instant of each run, including the half seconds.
+Apply the trapezoidal rule to each air mean and the exterior heat rate.
+For a tied extremum, retain the first sample.
+
+[cols="2,1,1,1",options="header"]
+|===
+|Quantity |Base |Finer mesh |Half step
+|Triangles |5,664 |12,176 |5,664
+|Time step (s) |1 |1 |0.5
+|States |181 |181 |361
+|Time mean, left (K) |281.073 |281.060 |281.073
+|Time mean, right (K) |281.415 |281.403 |281.415
+|Lowest nodal temperature (K) |277.532 |278.590 |277.530
+|Exterior heat loss (J/m) |122.98 |128.98 |122.58
+|===
+
+At 180 s the absolute change from refining the mesh is 0.0259 K in the left mean and 0.0216 K in the right mean.
+At the left probe the difference reaches 1.89 K at 33 s.
+The peak moves from 31 s to 32 s. A room average is a more robust indicator than a local peak.
+
+Halving the step changes either mean by less than 0.00025 K at 180 s.
+The first second is much more sensitive.
+At 1 s the base run has just taken its backward Euler step and gives a total reaction of 242.34 W/m.
+The half-step run has already taken its first BDF2 step and gives 49.88 W/m.
+The instantaneous heater jump and the change of order make the first samples unsuitable for sizing the heaters.
+
+[CAUTION]
+====
+The imposed temperatures and initial state lie between 280 and 310 K.
+Linear elements with SUPG can still produce local values outside these bounds.
+Keep the unmodified fields and integrate the cold deficit over just the part of each triangle below 280 K.
+The deficit is the heat needed to raise that part to 280 K, expressed as a percentage of the total stored energy at that instant.
+It peaks at 1.308% on the base mesh and 0.311% on the finer mesh.
+Halving the step alone leaves a peak deficit of 1.505%.
+The maximum areas below 279.9 K are 0.0668, 0.0203 and 0.0863 m² on the base, fine and half-step runs.
+These excursions can reverse the small exterior heat loss during start-up.
+Do not interpret the cold patches or the first reversal of the film as physical observations.
+====
+
+=== Check the solver history
+
+At each time step, inspect `checks/solver.csv`.
+The {solver-monitor}[nonlinear monitor] prints the Newton residual alongside the reason for the linear solve.
+A step accepted on `SNORM_RELATIVE` has a small update. Only `FNORM_RELATIVE` reports the relative residual as the stopping criterion.
+On the base mesh, 166 steps stop on the update and 14 on the residual.
+The largest final-to-initial residual ratio is stem:[1.77\times 10^{-6}], above the configured stem:[10^{-8}] target.
+The true relative linear residual is below stem:[4.54\times 10^{-15}] for the first Newton correction at each step.
+The monitor only reports that first correction.
+
+== Does the smaller room stay warmer?
+
+The original CFG suggested a 50 s step up to 15,000 s.
+With the coupled model above, Newton's line search failed on the first 50 s step.
+A separate run from rest uses the base mesh and a 10 s step for 3,000 s, twice the characteristic diffusion time of the partition.
+
+[source,bash]
+----
+fpp --release 0.112.0 run heatfluid rooms-convection-long
+----
+
+At 180 s the two air means differ from the 1 s run by at most 0.0031 K.
+At 30 s the left probe reads 4.73 K lower.
+Use the long record to follow the mean temperatures and heat stored by the partition.
+For the early plume, use the three start-up runs.
+
+.The air mean in the centre panel weights the two rooms by area. Positive rates in the lower panel heat the partition.
+image::2Dbuilding_NS/wall.svg[alt="The left mean overtakes the right one. The partition warms more slowly as it absorbs heat from both rooms.",link=self]
+
+At 920 s the right room is warmer by 0.013 K. At 930 s the left is warmer by 0.007 K.
+These samples bracket the change of order on this mesh and time grid.
+They provide no precise physical crossing time.
+
+At 3,000 s the left air mean is 291.983 K, the right air mean is 289.261 K and the partition mean is 282.418 K.
+The partition stores 18.13 kJ/m above its initial energy.
+Its mean still rises by 0.613 K between 2,400 and 3,000 s.
+At the last step both faces transfer heat to the partition, 4.34 W/m from the left and 3.25 W/m from the right.
+The whole building still stores heat at 9.67 W/m.
+It has yet to reach thermal equilibrium.
+
+The longer run also stops Newton on the relative step in 299 of its 300 solves.
+The largest final-to-initial residual ratio is stem:[4.08\times 10^{-6}].
+The highest absolute discrepancy of the weak heater reactions over this interval is 0.0028 W/m.
+Use the xref:attachment$2Dbuilding_NS/long.csv[301 samples (CSV)] to check these changes.
+
+== Which studies can be compared?
+
+Khatamifar et al. study how conductivity, position and thickness affect heat transfer through a partition cite:khatamifar2017[].
+Their transient study follows the development of thermal stratification cite:khatamifar2021[].
+They heat and cool the sides of a square enclosure.
+Here the two interior heaters and exterior film set a different heat balance, so those Nusselt numbers cannot serve as targets.
+
+The xref:heat:2Dbuilding/index.adoc[Heat-only example] uses the same dimensions, exterior resistance and initial temperature.
+It fixes *both* heaters at 310 K and represents air motion by an effective conductivity that varies with height.
+The first nonzero time in the published 300 s Heat runs is beyond the 180 s comparison window.
+The separate 150 s Heat controls share timestamps with the coupled studies, whose long trajectory reaches 3,000 s.
+The Heat-only table takes a positive film input into the building. Change its sign to compare an outward loss.
+Van Schijndel derives a constant equivalent conductivity for a different test box in Section 3.2 cite:vanSchijndel2012[].
+A difference between the two room examples combines a different heater setting with a different model of transport.
+
+== Download the study
+
+anchor:_data_files[]
+
+xref:attachment$2Dbuilding_NS/history.json[Viewer index (JSON)] · xref:attachment$2Dbuilding_NS/start-up.csv[Common times (CSV)] · xref:attachment$2Dbuilding_NS/statistics.csv[Full-window statistics (CSV)]
+
+[cols="2,1,1,1,1",options="header"]
+|===
+|Variant |EnSight and inputs |VTK.js |Provenance |Static view
+|Base |{files}/6b2ae53cd7da8d8e283a14e3/download[Archive] |{files}/6b2ae53ed7da8d8e283a14e6/download[Fields] |{files}/6b2ae541d7da8d8e283a14ec/download[Recipe] |{files}/6b2ae540d7da8d8e283a14e9/download[Figure]
+|Fine mesh |{files}/6b2ae547d7da8d8e283a14f2/download[Archive] |{files}/6b2ae54dd7da8d8e283a14f5/download[Fields] |{files}/6b2ae552d7da8d8e283a14fb/download[Recipe] |{files}/6b2ae550d7da8d8e283a14f8/download[Figure]
+|Half step |{files}/6b2ae558d7da8d8e283a1501/download[Archive] |{files}/6b2ae566d7da8d8e283a1504/download[Fields] |{files}/6b2ae56bd7da8d8e283a150a/download[Recipe] |{files}/6b2ae56ad7da8d8e283a1507/download[Figure]
+|Long trajectory |{files}/6b2ae571d7da8d8e283a1510/download[Archive] |{files}/6b2ae578d7da8d8e283a1513/download[Fields] |{files}/6b2ae57cd7da8d8e283a1519/download[Recipe] |{files}/6b2ae57bd7da8d8e283a1516/download[Figure]
+|===
+
+Open the EnSight ZIP to obtain the inputs, the mesh, all states, solver measurements and the replay scripts.
+The `README.txt` in each archive explains how to rebuild the fields and check the balances without rerunning the solver.
+Save the four archives together and use the {files-scripts}[comparison script] from the Toolbox checkout with `feelpp-results` installed.
+
+[source,bash]
+----
+python scripts/examples/compare_room_flow.py --archives downloads --check
+----
+
+anchor:_biblio[]
+
+== References
+
+references::[]

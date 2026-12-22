@@ -1,209 +1,564 @@
-= Aerothermal Flow in an Airplane Cabin
-JB Wahl <wahl@math.unistra.fr>
-:description: Inspect air circulation and temperature in an aircraft cabin.
-:keywords: feelpp, heatfluid, cfd, heat-transfer, airplane
-:page-vtkjs: true
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/heatfluid/examples
+= Ventilating an aircraft cabin
+:stem: latexmath
+:page-parent: index.adoc
 :tags: case, indoor
 :page-cards-order: 2
 :page-card-title: Aircraft cabin
-:page-card-label: Case
-:page-illustration: cabin/cabin3d.png
-:description: We simulate the airflow and heat transfer in an airplane cabin
+:page-card-label: Mixed convection
+:page-illustration: cabin/volume.png
+:description: Follow a ceiling jet past six heated passengers, check the two return flows and separate heat storage from transport in a cabin section and a volume.
+:old: https://github.com/feelpp/toolbox/blob/25ea998b55f08b312be0f75bd65be36049e7b17e/toolboxes/modules/heatfluid
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes
+:core: https://github.com/feelpp/feelpp/blob/v0.112.0/feelpp/feel
+:impl: {src}/feel/feelmodels
+:files: https://girder.math.unistra.fr/api/v1/file
 
-xref:index.adoc[Heat & Fluid gallery]
+xref:index.adoc[Heat & Fluid gallery] · xref:theory.adoc[Theory] · xref:manual.adoc[JSON and CFG] · xref:heatfluid.adoc[Command] · xref:case-catalog.adoc[All inputs]
 
-The aim of this example is to model the
-aerothermal flows in an airplane cabin. Cooling air is flowing in from
-the inlet on the top and flowing out in the two outlets at the bottom
-of the cabin. The six passengers are heating the domain with a
-constant heat flux. 
+*Can the two return flows balance the supply while the heat budget is wrong?*
+A cool jet descends between six heated passengers. Air exits through slots near the floor.
+The total mass flux is a first check. To follow the energy, measure the temperature carried by the air on each open face and the heat stored in the fluid.
 
-This test case was proposed by Airbus Group. The interest of such 
-simulation is to optimize the performances of the Environmental
-Constrol System (ECS). The ECS manage, among other things, the
-quality of the air. This equipment is crucial to guaranty the comfort
-and the security of the passengers. Performing accurate and efficient
-simulations on the present test case allows to optimize the ECS
-capabilities with two levers of actions. First, the numerical models
-can be used during the early phases of design and risk analysis, in
-order to optimize the cabin. Then, the 3D simulation can be used in an
-active way, coupled with the ECS, to predict the behaviour of the
-aerothermal fields in the airplane. 
+== Inspect the jet and the return flow
 
-The physical hypothesis of the model are :
+anchor:_geometry[]
+anchor:_results[]
+anchor:_outputs[]
+The {old}/pages/cabin/index.adoc[original exercise] credits Airbus Group with the geometry.
+The two meshes describe different domains. The 2D section extends from stem:[x=-2] to stem:[x=2] m.
+Its crown reaches 2 m above the coordinate origin. The 3D cabin spans 1.50 m along stem:[z].
+The passengers are six closed obstacles. The 3D air can pass around them along stem:[z].
 
-* Incompressible fluid
-* Newtonian fluid
-* Boussinesq approximation to describe the buoyancy force
+.Air in the 3D model after 10 s. The transparent shell reveals the jet on the midplane. Each triangle uses its mean temperature.
+image::cabin/volume.png[Cold jet between six warm passenger surfaces in a three dimensional cabin]
 
-These assumptions lead to a coupled system between the Navier-Stokes
-equation for the fluid and an advection diffusion equation for the
-temperature. We refer the reader to the documentation of the HeatFluid
-toolbox for more details on this system of equations.
+xref:attachment$cabin/history.json[Inspect the jet and passenger temperatures,role=study-view]
 
-The following boundary conditions are applied:
+In the viewer, the left panel shows temperature and the right panel shows speed.
+Select *Isolines* to follow the 292.5 K front once the jet has cooled below that temperature.
+Move the time slider to see both fields and their spatial means at the same saved instant.
+The planar view covers the whole air section. The 3D animation shows the midplane stem:[z=0].
+The two curves are means on the displayed surface. Use the archived volume measurements to assess the entire cabin.
+For the *2D base mesh at 0.05 s* the animation shows 42 of 81 states, keeping the initial state, the first step and each multiple of 0.1 s.
+Its EnSight archive and measurements retain all 81 states. The graded section at 0.05 s shows every step.
+Use *Compare with* for a second run in the same dimension. The slider keeps the times present in both records.
+Keep the same linear range for comparing two meshes.
+To distinguish the early jet, open the temperature *Range*, select *Custom*, enter 288 and 295 K, and press *Apply*.
+This clips the colours near the heated surfaces. Choose *Full run* again before reading their temperatures.
 
-* For the fluid (velocity/pressure)
+Select *3D · surfaces* to rotate the midplane, passenger surfaces and open ports in the final field.
+Switch between temperature, speed, vertical velocity and pressure.
+The accompanying curves cover the full volume history. The surface in this view stays at the final instant.
 
-** Dirichlet condition on the inlet with a Poiseuille profile of
-magnitude stem:[U_{in}]:
-+
+xref:attachment$cabin/history.json[Download the field index (JSON)]
+
+== Compare the inlet conditions
+
+anchor:_input_parameters[]
+The inlet normal points up. With stem:[t] in seconds and all lengths in metres, let
+
 [stem]
 ++++
-u=(0,-U_{in}600(0.05-x)(x+0.05))
+\begin{aligned}
+a(t)&=1-e^{-5t},\\
+f(x)&=1-(x/0.05)^2,\\
+g(z)&=1-(z/0.40)^2 .
+\end{aligned}
 ++++
 
-** Free Stream condition on the outlets:
-+
-[stem]
-++++
-\mu\nabla u\cdot n-p n=0
-++++
+The planar inlet has stem:[u_y=-0.75\,a(t)f(x)] m/s.
+In 3D multiply this by stem:[g(z)]. The tangential components are zero.
+The factor 400 in the {old}/examples/cabin/cabin2d.json[planar input] gives a peak of 0.75 m/s at full speed.
+The factor 600 printed in the earlier description would give 1.125 m/s.
+The mean of each parabolic factor is stem:[2/3].
 
-** Homogeneous Dirichlet (no-slip) condition on all the others solid
-  walls:
-+
-[stem]
-++++
-u=(0,0)
-++++
-
-* For the temperature:
-
-** A Dirichlet condition on the inlet:
-+
-[stem]
-++++
-T=T_{in}
-++++
-
-** A Neumann condition (constant flux):
-+
-[stem]
-++++
--k\nabla T\cdot n=C_p Q_{P},
-++++
-
-** A homogeneous Neumann condition (insulated walls) on the other
-   solid walls:
-+
-[stem]
-++++
-\nabla T\cdot n=0
-++++ 
-
-
-This example can be run on a 2D or a 3D geometry. We detail the input
-data for both configuration in the following paragraphs. 
-
-
-
-
-== Running the case
-The commande line to run this case is:
-
-.2D
-[[command-line2d]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_heatfluid --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/cabin}"
-----
-
-
-.3D 
-[[command-line3d]]
-[source,mpirun]
-----
-mpirun -np 4 feelpp_toolbox_heatfluid --case "github:{repo:toolbox,path:examples/modules/heatfluid/examples/cabin}" --case.config-file cabin3d.cfg
-----
-
-== Data files
-The case data files are available in Github link:{uri-data}/cabin/[here]
-
-For the 2D model :
-
-* link:{uri-data}/cabin/cabin2d.cfg[CFG file]
-* link:{uri-data}/cabin/cabin2d.json[JSON file]
-* link:{uri-data}/cabin/cabin2d.geo[GEO file]
-
-For the 3D model :
-
-* link:{uri-data}/cabin/cabin3d.cfg[CFG file]
-* link:{uri-data}/cabin/cabin3d.json[JSON file]
-* link:{uri-data}/cabin/cabin3d.geo[GEO file]
-
-
-== Geometry
-The geometry is an simplified cut of the cabin. The passengers are modeled by the six egg-shaped objects 
-
-.2D Geometry
-image::cabin/cabin2d.png[100%]
-
-.3D Geometry
-image::cabin/cabin3d.png[100%]
-
-
-== Input Parameters
-[options="header"]
+[cols="2,3,3",options="header"]
 |===
-| Name | Description | Value | Unit |
-| stem:[U_{in}] | Amplitude of the velocity at the inlet | 0.75 | stem:[m.s^{-1}] |
-| stem:[T_{in}] | Temperature of the fluid at the inlet | 288,15 | stem:[K] |
+|Quantity |2D section |3D cabin
+|Supply |0.10 m wide at stem:[y=1.875] m |0.10 m × 0.80 m at stem:[y=1.90] m
+|Mean vertical speed at full flow |−0.5 m/s |−1/3 m/s
+|Each return |0.10 m high |0.10 m × 0.80 m
+|Analytical full inflow |0.050 m²/s |0.02667 m³/s
+|Integrated full inflow on the main meshes |0.050 m²/s |0.0266665 m³/s
+|Air volume stem:[V] |4.4554 m² per unit depth |8.6223 m³
+|Nominal renewal time stem:[V/Q] |89.11 s |323.34 s
 |===
 
-[source,json,,indent=0]
-----
-include::example$cabin/cabin2d.json[tags=params]
-----
+Multiplying 0.050 m²/s by 0.80 m overestimates the inflow. Air slows down towards both ends of the 3D slot.
+The two meshes can also deliver different fractions of these analytical rates when the inlet data are interpolated in the velocity space.
+The planar profile is exactly quadratic. In 3D, the product stem:[f(x)g(z)] includes a fourth-degree term.
+Integrate the interpolated trace on the slot for the discrete flow rate.
+The ratio stem:[V/Q] assumes the full supply rate. It does not measure local air age or establish that mixing is complete.
 
-== Materials
-We consider a fluid in all the domain. We use a smooth approximation of the real physical parameters of the air in order to  model the turbulent loss of energy in the small scales. 
+== Specify the heat input
 
-[options="header"]
+anchor:_materials[]
+anchor:_boundary_conditions[]
+Set the initial velocity and relative pressure to zero, and set the air to stem:[T_0=293.15] K.
+In `model.json` the region `Fluid` contains only air. Use the xref:theory.adoc[Boussinesq model].
+Set `Boussinesq.ref-temperature=293.15`. The buoyancy term is stem:[-\rho\beta(T-T_0)\mathbf g].
+The {impl}/heatfluid/heatfluid.cpp#L73-L81[default gravity in three dimensions] points along the cabin.
+Use `gravity-force={0,-9.80665,0}` to keep the downward direction along stem:[-y] in the volume.
+
+[cols="2,5",options="header"]
 |===
-| Name | Description | Value | Unit |
-| stem:[\rho] | Density |stem:[1] | stem:[kg.m^{-3}] |
-| stem:[\mu] | Dynamic viscosity | stem:[5.0\cdot 10^{-4}] |stem:[kg.m^{−1}.s^{-1}] |
-| stem:[k]  | Thermal conductivity | stem:[1.45\cdot 10^{-2}] | stem:[W.m^{-1}.K^{-1}] |
-| stem:[C_p] | Heat capacity | stem::[1000] | stem:[J.kg^{-1}.K^{-1}] |
-| stem:[\beta] | Coefficient of thermal expansion|stem:[0.003660] | stem:[K^{-1}] |
+|Marker |Boundary data
+|`inlet` |`fluid.velocity` prescribes the downward jet. `heat.temperature` imposes stem:[288.15+5e^{-t}] K.
+|`outlet1` and `outlet2` |Use `fluid.normal_stress` with value zero at stem:[x=-1.9] and stem:[x=1.9] m. Conductive flux is zero. The two returns carry enthalpy out.
+|`walls` |No slip. Omit a heat condition for insulation.
+|`passengers` |No slip. `heat.heat_flux` supplies a constant heat flux to the air.
 |===
 
-[source,json,,indent=0]
+[IMPORTANT]
+====
+With the normal pointing *out of the air*, a positive passenger input stem:[q_b] means
+stem:[-k\nabla T\cdot\mathbf n=-q_b].
+The {impl}/heat/heatassembly.hpp#L181-L194[heat assembly] adds the prescribed value directly to the right-hand side.
+There is no automatic factor of stem:[C_p].
+The old file contains `37.1e-3`. Entered literally, this supplies *0.0371 W/m²*.
+The earlier equation also contains a factor of stem:[C_p].
+We test *37.1 W/m²* as a separate load hypothesis motivated by that factor and the planar coefficient.
+Neither reading establishes a measured passenger heat flux.
+====
+
+On the main grids the heated boundary measures 11.6147 m in 2D and 4.8840 m² in 3D.
+With stem:[q_b=37.1] W/m², these give *430.90 W/m* and *181.20 W* respectively.
+For each refined grid the code integrates its own discrete boundary.
+The literal load in the 2D control supplies only 0.431 W/m.
+
+On the same base mesh at 3.9 s, the literal input gives *292.985 K* in the air and *293.162 K* on the six passenger boundaries, averaged over the respective domains.
+Raising the flux to 37.1 W/m² gives *293.357 K* and *304.835 K*.
+The inflow initially cools the air in the first case. Passenger heating outweighs that cooling in the second.
+
+[cols="3,2,2,2",options="header"]
+|===
+|Coefficient |Original 2D |Original 3D |Paired inputs
+|stem:[k] (W/(m K)) |0.0145 |0.00145 |0.0145
+|stem:[C_p] (J/(kg K)) |1,000 |1 |1,000
+|stem:[k/(\rho C_p)] (m²/s) |1.45 × 10⁻⁵ |1.45 × 10⁻³ |1.45 × 10⁻⁵
+|===
+
+The {old}/examples/cabin/cabin3d.json[older volume input] gives a thermal diffusivity 100 times the planar value.
+The paired inputs use stem:[\rho=1] kg/m³, stem:[\mu=0.0005] Pa s and stem:[\beta=0.00366] K⁻¹.
+These constant coefficients give a Prandtl number of about 34.5. They describe this numerical exercise.
+No turbulence closure or humidity model is active.
+
+=== What the experiments can tell us
+
+You et al. measured flow and heat transport with heated manikins in an aircraft cabin mock-up cite:you2018[].
+Their heating of 72 W per manikin is a *power*. To compare a flux density with a power, multiply by the heated area first.
+A 2D integral gives power per metre of depth and requires a specified depth before such a comparison.
+Dehne, Volkmann and Schmeling studied the influence of passenger density in a long-range cabin with mixing ventilation cite:dehne2024[].
+Their seat arrangement and air supply differ from this exercise.
+Use these studies to choose observations such as air speed and temperature near passengers.
+Neither study supplies a pointwise reference for this mesh.
+
+== Run the coupled problem
+
+anchor:_running_the_case[]
+anchor:_data_files[]
+The {old}/examples/cabin/cabin.cfg[original default CFG] duplicates the {old}/examples/cabin/cabin2d.cfg[planar CFG].
+The {old}/examples/cabin/cabin3d.cfg[volume CFG] also leaves the interpolation orders implicit.
+All three use older boundary syntax. The {src}/heatfluid/main_heatfluid.cpp#L54-L72[0.112.0 driver] defaults to `P1-P2P1`.
+The order string specifies temperature, velocity and pressure in that order.
+The cases here supply explicit orders, boundary sections and output measures in the external catalog.
+
+The planar and volume runs use continuous P1 temperature, P2 velocity and P1 pressure (Taylor–Hood).
+Both use BDF2 and the semi-implicit coupling. At each step the heat solve uses extrapolated velocity.
+The new temperature drives the buoyancy force in an Oseen solve.
+The original CFGs leave the GLS options commented out.
+Here `stabilization-gls.type=supg` stabilizes the heat equation unless explicitly disabled in a control.
+Velocity SUPG is active in the planar runs and off in the volume. There is no pressure stabilization in these Taylor–Hood runs.
+
+=== Launch the section
+
+anchor:command-line2d[]
+https://docs.feelpp.org/user/latest/install/start.html[Install fpp] and extract the *2D graded walls* archive below.
+In its root, beside `catalog.json`, check the three input hashes against the manifest.
+Inspect the xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-layer/case.cfg[CFG],
+xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-layer/model.json[JSON] and
+xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-layer/cabin.geo[Gmsh geometry].
+Set `FEELPP_SIF` to the official Noble 0.112.0 image whose SHA-256 is recorded in `run.json`.
+Use a fresh output directory for each run.
+
+[source,bash]
 ----
-include::example$cabin/cabin2d.json[tags=fluid]
+fpp --release 0.112.0 run heatfluid cabin-2d-layer \
+  --catalog catalog.json --runtime apptainer --profile noble \
+  --output run --dry-run
 ----
 
-== Boundary Conditions
-We impose a standard no-slip condition on all the solid walls and on the passengers (homogeneous Dirichlet). The flow at the inlet it modeled by a poiseuille profile (Dirichlet). At the outlet we impose a do nothing (Neumann) condition. 
+Remove `--dry-run` to solve. For a one-task Slurm allocation, add `--slurm srun`.
+The archive also supports native execution from its root with the same Feel++ version.
 
-[source,json,,indent=0]
+[source,bash]
 ----
-include::example$cabin/cabin2d.json[tags=bc-fluid]
-----
-
-The passengers heat sources are modeled by a constant heat flux (Neumann). 
-The temperature at the inlet is imposed with a Dirichlet condition. 
-An homogeneous Neumann condition is set on the outlets. 
-Finally, all the other boundaries are supposed to be insulated. 
-
-[source,json,,indent=0]
-----
-include::example$cabin/cabin2d.json[tags=bc-t]
+feelpp_toolbox_heatfluid --config-file heatfluid/cabin-2d-layer/case.cfg
 ----
 
-== Outputs
-We are intersting in the visualisation of the three fields : the velocity, the pressure and the temperature of the fluid. 
-[source,json,,indent=0]
+=== Launch the volume
+
+anchor:command-line3d[]
+Extract the *3D midplane* archive in a separate directory.
+The xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-3d-taylor/case.cfg[CFG] selects iterative solvers.
+The xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-3d-taylor/model.json[JSON] and
+xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-3d-taylor/cabin.geo[geometry] define the heated area and ports.
+The 3D GMRES solves use Jacobi scaling by the maximum absolute entry of each row.
+Set this PETSc option before entering the container.
+
+[source,bash]
 ----
-include::example$cabin/cabin2d.json[tags=exp]
+export APPTAINERENV_PETSC_OPTIONS="-pc_jacobi_type rowmax"
+fpp --release 0.112.0 run heatfluid cabin-3d-taylor \
+  --catalog catalog.json --runtime apptainer --profile noble \
+  --output run --dry-run
 ----
 
-== Results
+For native execution set `PETSC_OPTIONS="-pc_jacobi_type rowmax"` and substitute `cabin-3d-taylor` in the native command.
+Keep the solver monitor options in each archive's `README.txt` to check true residuals.
+The 2D reference uses GMRES with LU. All volume solves are iterative.
 
-We proposed in the following video the results for the temperature
-field.
+The 3D stopping criteria use *preconditioned* residuals with relative tolerances of stem:[10^{-8}] for velocity and pressure and stem:[10^{-10}] for heat.
+The monitor separately reports stem:[\|b-Ax\|_2/\|b\|_2] for the unscaled system.
+Compare two runs on their first four steps with the fluid tolerance set to stem:[10^{-8}] and stem:[10^{-10}].
+The mean temperature changes by at most stem:[2.0\times10^{-12}] K.
+The stricter pilot later reached its iteration limit. We use only the completed, converged steps for this comparison.
 
-.Video of the temperature field in the cabin
-video::rY6OYOnnWhg[youtube,width=1262, height=720, opts="autoplay,loop",theme=light]
+=== Inspect the exported fields
+
+Open `heatfluid.exports/Export.case` under the single-rank results in ParaView.
+Inspect temperature, pressure and velocity. In 3D, select *Slice*, use a normal along stem:[z] and choose the origin at stem:[z=0].
+Look for the downward jet and warmer air near the six surfaces.
+At stem:[y=1] m, use *Plot Over Line* between stem:[x=-1.5] and stem:[x=1.5] m.
+Read `heatfluid.measures/values.csv` for the integral quantities at every time step.
+
+The EnSight grid stores linear simplices. Nodal P1 temperature and pressure survive this export, to single precision.
+Reading only the velocity at the mesh vertices omits its P2 edge degrees of freedom.
+Each `model.json` adds the velocity and its spatial derivatives at cell barycentres.
+The archive checks that sampling rule with `p2Audit`, the squared distance to the origin.
+The {core}/feeldiscr/exportfieldset.hpp#L648-L685[element export] evaluates the field at the P0 interpolation point.
+A linear gradient has the same value there as its cell mean, whereas a quadratic velocity generally does not.
+Given the vertex values, the remaining unknowns are the corrections at the midpoints of the edges.
+Temperature and velocity use different polynomial degrees, so use the archived profile when comparing quadratic velocities.
+The replay solves a local system on triangles and a shared-edge least-squares system on tetrahedra.
+The replay checks reconstructed flow rates and thermal transport against the native face integrals.
+Use those native integrals for the budget. The browser displays speed sampled on a triangular surface.
+
+For a P1 scalar, extrema on each simplex occur at its vertices.
+The {impl}/modelcore/modelmeasuresstatisticsevaluation.hpp#L20-L28[native Statistics min and max] sample quadrature points and can miss the most extreme vertex.
+The extrema reported below come from all exported temperature vertices. The archive reports both definitions.
+
+== Check the heat budget
+
+The reference for enthalpy and storage is stem:[T_0].
+With stem:[\theta=T-T_0] and outward velocity stem:[u_n=\mathbf u\cdot\mathbf n], compute
+
+[stem]
+++++
+\begin{aligned}
+E &= \int_\Omega \rho C_p\theta\,dV ,\\
+H &= \int_{\partial\Omega}\rho C_p u_n\theta\,dS ,\\
+L &= \int_{\Gamma_\mathrm{in}}-k\nabla T\cdot\mathbf n\,dS ,\\
+P_b &= \int_{\Gamma_b}q_b\,dS .
+\end{aligned}
+++++
+
+A cold inlet has stem:[u_n<0] and stem:[\theta<0], so it makes a *positive* contribution to stem:[H].
+A cold return contributes negatively. Keep each sign, including any local backflow.
+The apparent defect is stem:[D=\delta_t E+H+L-P_b].
+Use BDF2 on the recorded storage, extending the initial value to the preceding history slot.
+The heat flux obtained by differentiating the finite element temperature at the prescribed inlet can differ from its weak reaction.
+
+The {impl}/heat/heatassembly.hpp#L100-L112[heat equation] uses advective transport.
+For this {impl}/heatfluid/heatfluid.cpp#L757-L765[semi-implicit solve], heat advances first.
+Write stem:[\mathbf u^*] for the {impl}/fluid/fluidmechanicsothers.cpp#L1003-L1031[extrapolated velocity].
+Define stem:[H^*] with this velocity and the current temperature. Then
+
+[stem]
+++++
+\begin{aligned}
+A^* &= \int_\Omega \rho C_p\mathbf u^*\cdot\nabla T\,dV ,\\
+B^* &= \int_\Omega \rho C_p\theta\,\nabla\cdot\mathbf u^*\,dV ,\\
+A^* &= H^* - B^* .
+\end{aligned}
+++++
+
+The archive checks this identity independently at each step.
+The reaction needed to balance the discrete transport is stem:[L^*=P_b-\delta_t E-A^*].
+This definition alone cannot establish conservation.
+Report the three contributions stem:[H-H^*], stem:[B^*] and stem:[L-L^*] to stem:[D].
+
+=== Recover the inlet reaction
+
+The constant test function is not admissible at the prescribed inlet.
+Let stem:[w_h] be the sum of the P1 basis functions at all inlet vertices, including the corners.
+Then stem:[1-w_h] is zero along the inlet and is an admissible test.
+To recover the reaction independently, reassemble the temperature rows for stem:[w_h] *before* imposing the inlet temperature by elimination.
+For constant material coefficients and linear temperature on a cell stem:[K], define
+
+[stem]
+++++
+\begin{aligned}
+r_K&=\rho C_p(\delta_t T_h+\mathbf u^*\cdot\nabla T_h),\\
+b_K&=\rho C_p\,\mathbf u^*\cdot\nabla w_h .
+\end{aligned}
+++++
+
+No element adjacent to the inlet touches a heated surface.
+The outward reaction is the negative of the sum of the constrained rows,
+
+[stem]
+++++
+\begin{aligned}
+L_h=-\sum_K \int_K \big(&r_K w_h\\
+ &+ k\nabla T_h\cdot\nabla w_h\\
+ &+ \tau_K r_K b_K\big)\,dV .
+\end{aligned}
+++++
+
+The last term follows the {impl}/heat/heatupdatestabilizationgls.hpp#L541-L598[thermal SUPG assembly].
+Use the {impl}/modelvf/stabilizationglsparameter.hpp#L96-L123[stabilization coefficient] with the shortest edge length and the velocity predictor at the cell barycentre.
+The replay integrates the polynomial products exactly through degree four.
+It checks the residual for stem:[1-w_h] by comparing stem:[L_h] with stem:[L^*].
+
+For the first *10 s in 3D* the mean passenger input is 181.197 W.
+The raw flux estimate leaves a mean defect of *−19.714 W*, about −10.88% of the input.
+The mean transport correction stem:[H-H^*] is −0.100 W. The mean divergence contribution is below 0.000003 W in magnitude.
+
+[cols="3,1",options="header"]
+|===
+|Mean over 100 steps |Power (W)
+|BDF2 storage |42.119
+|Transport with the current velocity |119.354
+|Conductive loss from the inlet gradient stem:[L] |0.010
+|Required outward reaction stem:[L^*] |19.62439
+|Reassembled reaction stem:[L_h] |19.62441
+|SUPG contribution within stem:[L_h] |14.234
+|===
+
+Use the last two rows to interpret the difference. The stabilization term contributes to the discrete reaction and must not be added as another physical heat loss.
+Using native BDF2 storage, the largest discrepancy between the two reaction estimates is 0.00222 W.
+Repeating the full difference with single-precision EnSight temperatures increases it to 0.775 W.
+The agreement of the discrete equations does not mean that the physical inlet gradient is resolved.
+
+=== Why pressure interpolation affects the heat budget
+
+In the {impl}/fluid/fluidmechanicsassemblylinear.hpp#L320-L326[discrete continuity equation], take the pressure test function stem:[q_h=T_h-T_0].
+It is admissible here because temperature and pressure share the continuous P1 space.
+For Taylor–Hood without pressure stabilization, the integral of stem:[q_h\nabla\cdot\mathbf u_h] vanishes to solver accuracy.
+The same holds for the extrapolation stem:[2\mathbf u_h^{n-1}-\mathbf u_h^{n-2}] and hence for stem:[B^*].
+The local divergence need not vanish inside each element.
+
+The equal-order diagnostic uses P1 velocity with SUPG–PSPG.
+The {impl}/fluid/fluidmechanicsassemblystabilisationgls.hpp#L289-L320[PSPG terms] also test the momentum residual against stem:[-\tau\nabla q_h].
+For stem:[q_h=1] the extra term vanishes, so the net volume flux can be close to zero.
+For stem:[q_h=T_h-T_0] it generally remains. A balanced supply and return can then coexist with a large heat defect.
+
+The planar comparison at 3.9 s illustrates the distinction.
+Both methods use the same 5,876 triangles and a 0.1 s step.
+Linear interpolation of the parabolic inlet gives 0.0495 m²/s for the equal-order diagnostic, against 0.0500 m²/s for Taylor–Hood.
+The table gives arithmetic means over 39 steps, excluding the initial condition.
+
+[cols="3,2,2",options="header"]
+|===
+|Velocity and pressure |stem:[D] (W/m) |stem:[B^*] (W/m)
+|P1/P1 with SUPG–PSPG, diagnostic |+26.62 |+29.37
+|P2/P1 with velocity SUPG |−3.41 |−0.000033
+|===
+
+The first calculation balances mass but its velocity divergence strongly affects the heat budget.
+Do not use it to predict passenger temperatures. Even the second result needs a spatial resolution check.
+
+== Check time and mesh resolution
+
+At *3.9 s* compare four Taylor–Hood runs with 37.1 W/m² on the passengers.
+The fine and half-step rows change one input at a time.
+The last row switches off thermal SUPG and retains velocity SUPG.
+
+[cols="3,1,1,1,1",options="header"]
+|===
+|Run |Air mean (K) |Heated surface mean (K) |Min (K) |Max (K)
+|Base, 5,876 triangles, 0.10 s |293.357 |304.84 |287.70 |309.50
+|Fine, 10,161 triangles, 0.10 s |293.358 |307.59 |287.58 |312.14
+|Base, 0.05 s |293.360 |304.89 |287.70 |309.52
+|Base, 0.10 s, no heat SUPG |293.351 |305.74 |281.93 |313.53
+|===
+
+Halving the step changes the mean air temperature by 0.0028 K. Refinement changes it by only 0.0007 K.
+Yet the mean on the six heated surfaces increases by *2.75 K* on the finer grid.
+Their combined perimeter also increases from 11.6147 to 11.6194 m, changing the source from 430.90 to 431.08 W/m.
+The near-wall temperatures have not converged.
+
+The diffusion length stem:[\sqrt{kt/(\rho C_p)}] is about 7.52 mm at 3.9 s.
+For each heated facet measure the height of the adjacent simplex normal to the facet.
+The median height is 32.0 mm on the base mesh and 24.75 mm on the finer mesh.
+An accurate global mean can therefore coexist with poor resolution across a thermal layer.
+Using 3.9 s keeps the comparison on measured times. The base case requested 4 s but its last written state was at 3.9 s.
+For the extended graded comparison at stem:[\Delta t=0.05] s, `time-final=10.001` leaves a small margin for floating-point accumulation.
+The 200th step is at 10 s. No data are extrapolated to 10.001 s.
+
+=== Resolve the heated surfaces locally
+
+The 7,226-triangle mesh keeps the original passenger perimeter and places a 5 mm first layer along it.
+The Gmsh `BoundaryLayer` field uses a growth factor of 1.35 and a target thickness of 40 mm.
+The supply has 20 intervals across its width. This grading changes resolution without adding a wall model.
+At 3.9 s it gives *293.357 K* for the air, *314.09 K* on the passengers and *315.69 K* at the hottest node.
+The first layer is thinner than the diffusion length at that instant.
+The surface mean changes by more than 9 K relative to the base mesh even though the two air means agree to three decimal places.
+
+=== Resolve the start of the 3D flow
+
+Compare all three volume runs at *0.5 s*. The opening is still ramping up.
+The minimum of each field is 291.183 K, on the inlet.
+The last column reports the mean apparent defect over the recorded steps up to 0.5 s.
+
+[cols="3,2,2,2,2",options="header"]
+|===
+|Tetrahedra and step |Air mean (K) |Heated surface mean (K) |Max (K) |Mean stem:[D] (W)
+|7,074 at 0.10 s |293.1575 |293.402 |294.103 |−13.456
+|11,506 at 0.10 s |293.1578 |293.504 |294.719 |−10.070
+|7,074 at 0.05 s |293.1581 |293.414 |294.162 |−11.329
+|===
+
+The finer mesh increases the discrete heated area from 4.8840 to 4.9815 m².
+The input power therefore increases by 3.62 W, about 2%.
+The median cell height normal to the surface falls from 161 to 123 mm.
+At 0.5 s the diffusion length is only 2.69 mm.
+The meshes cannot resolve this near-wall scale. The table characterizes startup sensitivity and cannot validate the peak surface temperature.
+
+xref:attachment$cabin/mesh-and-step.csv[Compare the mesh, step, power, integrated fluxes and reaction terms in both dimensions (CSV)]
+
+=== Look for unphysical cooling
+
+The imposed inlet tends to 288.15 K from above. The initial air is warmer and the heated surfaces supply energy.
+A temperature below this limit is a warning in this setup.
+The smallest nodal value over the first 3.9 s falls to *281.22 K* without thermal SUPG, compared with *287.70 K* with it.
+The corresponding mean heat defects are −11.28 and −3.41 W/m.
+SUPG reduces the undershoot here. It does not preserve a temperature bound.
+
+To quantify its extent, intersect every triangle or tetrahedron with stem:[T_h<288.15] K.
+Measure this region and integrate stem:[\rho C_p\max(288.15-T_h,0)] over it.
+The replay rounds differences below stem:[2\times10^{-5}] K to zero before clipping to account for single-precision storage.
+This energy deficit measures the numerical undershoot. It is not extra cooling power.
+
+On the base grid an extended diagnostic reached a nodal minimum of 273.77 K at 8 s near stem:[(x,y)=(-1.660,0.916)] m.
+At 20 s the sublevel area had grown to 0.721% of the section, almost twice the 0.377% at 16 s.
+The long run was stopped. Its data are excluded from the downloadable trajectories.
+
+At 8 s, changing to the graded mesh raises the nodal minimum from 273.77 to 287.75 K.
+The fraction below 288.15 K falls from 0.232% to 0.075%, and the deficit falls from 18.76 to 0.40 J/m.
+The stop check starts at 20 s and runs every 2 s. It requires all three conditions together.
+The minimum is below 286 K, the area below 288.15 K exceeds 0.5%, and this area has grown since the check 4 s earlier.
+This rule limits the cost of a visibly deteriorating run. Passing it gives no bound on discretization error.
+
+The graded mesh also develops local errors when extended.
+At *22.4 s* one vertex near stem:[(-1.385,1.082)] m drops to *277.25 K*.
+Only one of 3,896 vertices is below 286 K. The region below 288.15 K covers 0.146% of the section, with a deficit of 11.25 J/m.
+Such a pulse can distort the local buoyancy force while barely changing an integrated budget.
+
+At the 68 s check, the cold area grew to *1.216%* from 0.082% at 64 s, with a minimum of 231.39 K and a deficit of 1,029.88 J/m.
+The run was stopped under the same rule.
+The 10 s runs below are separate calculations from rest. They cover the beginning of ventilation only.
+Neither long trajectory is available as a reference.
+
+=== Compare the starts at 10 s
+
+The 10 s interval is 11.2% of the nominal planar renewal time and 3.1% of the volume renewal time.
+Do not infer steady conditions, comfort or air quality from these data.
+Use the *2D · graded walls* series to separate flow through each return from storage and enthalpy transport.
+
+At 10 s the two returns carry 22.35 and 27.65 L/s per metre of depth.
+The mean air temperature rises from 293.562 K at 9 s to 293.602 K at 10 s.
+The mean on the six heated surfaces rises from 322.24 to 322.67 K.
+The maximum reaches 338.11 K, giving stem:[\beta (T-T_0)\simeq 0.165] locally.
+This is a warning for the small density variation assumed by the Boussinesq approximation.
+Across the 100 steps, mean storage is 202.12 W/m and mean outward enthalpy transport is 225.36 W/m.
+Using the gradient at the inlet leaves a mean gap of −3.42 W/m. The reassembled outward reaction averages +3.23 W/m.
+
+Choose *2D · graded walls, half step* for the same mesh at stem:[\Delta t=0.05] s.
+Over the 101 shared times, the air means differ by at most 0.00283 K. The heated surface means differ by up to 0.417 K at 0.2 s.
+At 10 s the smaller step gives 293.604 K in the air and 322.71 K on the heated surfaces.
+The mean reaction changes to +3.21 W/m. For both steps, stem:[|L_h-L^*|] stays below 0.00128 W/m.
+
+Both runs place the coldest point just below the supply at stem:[(x,y)=(-0.0042,1.7951)] m.
+The minima are 287.744 K at 9.2 s and 287.749 K at 9.35 s, respectively.
+At 10 s the area below 288.15 K covers 0.0808% and 0.0807% of the section.
+Halving the time step leaves this local undershoot almost unchanged.
+
+image::cabin/planar-budget.svg[Flow rates at the two returns and the signed energy rates in the 2D start]
+
+image::cabin/cold-area.svg[Coldest vertex and fraction of the graded section below 288.15 K]
+
+The first panel follows the coldest vertex. The second shows whether the undershoot spreads.
+The curves and the graded series use every time step.
+The xref:attachment$cabin/planar-budget.csv[complete measurements (CSV)] include the location of the minimum and the integrated deficit.
+
+At 10 s the 3D mean air temperature is 293.199 K.
+The six passenger surfaces have an area-weighted mean of 295.211 K.
+The returns carry 13.330 and 13.336 L/s. Their near equality at 10 s does not persist throughout startup.
+The net flow imbalance stays below stem:[4.51\times10^{-8}] m³/s.
+At 8.5 s, the coldest vertex reaches 287.890 K near the supply while the minimum sampled by the solver is 287.948 K.
+The fraction of the volume below 288.15 K never exceeds 0.00736%.
+See the xref:attachment$cabin/volume-history.csv[3D histories (CSV)] for the two returns, temperatures, storage and net transport.
+
+=== Follow the jet across the aisle
+
+Use the same 121 positions at stem:[y=1] m, with stem:[z=0] in the volume.
+At the centre, stem:[x=0], the section gives stem:[u_y=-0.496] m/s and 290.63 K.
+The volume gives stem:[u_y=-0.679] m/s and 289.64 K.
+These differences combine the different geometries, inlet shapes, mesh resolutions and velocity stabilization choices.
+The 3D jet can move along the aisle as well as across it.
+
+image::cabin/jet-profiles.svg[Velocity and temperature along a horizontal line across both models at 10 s]
+
+xref:attachment$cabin/jet-profiles.csv[Compare the vertical velocities, other velocity components, speeds and temperatures (CSV)]
+
+== Download the runs
+
+The ZIP for each run contains the input files, an `fpp` catalog, the EnSight fields and measures, checksums and scripts for the offline checks.
+Extract one ZIP in its own directory and follow `README.txt`.
+The field ZIP is a smaller animation of two scalar fields. Use the separate 3D surface file for the rotatable final state.
+The PNG gives a static view. The recipe records versions, mesh sizes, measurement definitions and the checksums of the associated files.
+
+[cols="2,4",options="header"]
+|===
+|Run |Files
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-layer/case.cfg[2D · graded walls · 10 s]
+|{files}/6b2ae66fd7da8d8e283a1556/download[EnSight ZIP (23.5 MiB)] · {files}/6b2ae64fd7da8d8e283a154d/download[Fields ZIP (8.8 MiB)] · {files}/6b2ae665d7da8d8e283a1553/download[PNG] · {files}/6b2ae664d7da8d8e283a1550/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-3d-taylor/case.cfg[3D · midplane · 10 s]
+|{files}/6b2ae6dbd7da8d8e283a15b3/download[EnSight ZIP (36.3 MiB)] · {files}/6b2ae6cad7da8d8e283a15a7/download[Fields ZIP (0.3 MiB)] · {files}/6b2ae6cdd7da8d8e283a15ad/download[PNG] · {files}/6b2ae6ced7da8d8e283a15b0/download[Surface VTK.js] · {files}/6b2ae6cbd7da8d8e283a15aa/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-layer-half/case.cfg[2D · graded walls · half step · 10 s]
+|{files}/6b2ae5f2d7da8d8e283a1547/download[EnSight ZIP (46.8 MiB)] · {files}/6b2ae5d9d7da8d8e283a153e/download[Fields ZIP (17.4 MiB)] · {files}/6b2ae5e4d7da8d8e283a1544/download[PNG] · {files}/6b2ae5e3d7da8d8e283a1541/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-taylor/case.cfg[2D · base mesh · 3.9 s]
+|{files}/6b2ae6b1d7da8d8e283a1583/download[EnSight ZIP (7.6 MiB)] · {files}/6b2ae6aad7da8d8e283a157a/download[Fields ZIP (2.9 MiB)] · {files}/6b2ae6aed7da8d8e283a1580/download[PNG] · {files}/6b2ae6add7da8d8e283a157d/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-fine/case.cfg[2D · finer mesh · 3.9 s]
+|{files}/6b2ae5bbd7da8d8e283a1529/download[EnSight ZIP (12.9 MiB)] · {files}/6b2ae5b3d7da8d8e283a1520/download[Fields ZIP (4.8 MiB)] · {files}/6b2ae5b7d7da8d8e283a1526/download[PNG] · {files}/6b2ae5b5d7da8d8e283a1523/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-half/case.cfg[2D · half step · 4 s]
+|{files}/6b2ae5cdd7da8d8e283a1538/download[EnSight ZIP (15.4 MiB)] · {files}/6b2ae5c5d7da8d8e283a152f/download[Fields ZIP (3.1 MiB)] · {files}/6b2ae5c8d7da8d8e283a1535/download[PNG] · {files}/6b2ae5c7d7da8d8e283a1532/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-no-supg/case.cfg[2D · no heat SUPG · 3.9 s]
+|{files}/6b2ae6a3d7da8d8e283a1574/download[EnSight ZIP (7.6 MiB)] · {files}/6b2ae69cd7da8d8e283a156b/download[Fields ZIP (3.0 MiB)] · {files}/6b2ae6a0d7da8d8e283a1571/download[PNG] · {files}/6b2ae69fd7da8d8e283a156e/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-2d-literal/case.cfg[2D · 0.0371 W/m² · 3.9 s]
+|{files}/6b2ae695d7da8d8e283a1565/download[EnSight ZIP (7.4 MiB)] · {files}/6b2ae68ed7da8d8e283a155c/download[Fields ZIP (2.4 MiB)] · {files}/6b2ae692d7da8d8e283a1562/download[PNG] · {files}/6b2ae690d7da8d8e283a155f/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-3d-fine/case.cfg[3D · finer mesh · 0.5 s]
+|{files}/6b2ae6bcd7da8d8e283a1592/download[EnSight ZIP (3.1 MiB)] · {files}/6b2ae6b7d7da8d8e283a1589/download[Fields ZIP (33.7 KiB)] · {files}/6b2ae6bad7da8d8e283a158f/download[PNG] · {files}/6b2ae6b9d7da8d8e283a158c/download[Recipe]
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/cabin-3d-half/case.cfg[3D · half step · 0.5 s]
+|{files}/6b2ae6c4d7da8d8e283a15a1/download[EnSight ZIP (3.8 MiB)] · {files}/6b2ae6c0d7da8d8e283a1598/download[Fields ZIP (36.5 KiB)] · {files}/6b2ae6c3d7da8d8e283a159e/download[PNG] · {files}/6b2ae6c1d7da8d8e283a159b/download[Recipe]
+|===
+
+To reproduce the comparisons, keep the original filenames and download all the complete ZIPs and the field index in the same directory.
+Use the recipes' version of `feelpp-results` and the plotting dependencies named in `run.json`.
+From the Toolbox checkout, run the following command.
+
+[source,bash]
+----
+python scripts/examples/cabin_history.py data/history.json review data/cabin-*.zip
+----
+
+Put only the complete ZIPs in `data` alongside the index. The script checks their SHA-256 values before reading the tables.
+It writes the CSV files and SVG figures under `review`.
+
+xref:index.adoc[Return to the Heat & Fluid gallery]
+
+== References
+
+references::[]

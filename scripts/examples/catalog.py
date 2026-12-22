@@ -301,6 +301,19 @@ def render(module: str, cases: list[Case], files: set[str]) -> str:
                 "",
             ]
         )
+    if module == "heatfluid":
+        lines.extend(
+            [
+                (
+                    "The xref:ROOT:fpp-studies.adoc#heatfluid-studies[external catalog] "
+                    "provides the transient variants for "
+                    "xref:TurekHron/index.adoc[the heated cylinder], "
+                    "xref:2Dbuilding_NS/index.adoc[the two-room building] and "
+                    "xref:cabin/index.adoc[the cabin]."
+                ),
+                "",
+            ]
+        )
     if module == "cfpdes":
         lines.extend(
             [

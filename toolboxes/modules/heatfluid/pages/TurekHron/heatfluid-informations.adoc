@@ -1,1268 +1,207 @@
-:sectnums:
-= Toolbox : heatfluid
-== Environment
-
-[cols="2"]
-|===
-<|prefix
-<|heat-fluid
-
-<|keyword
-<|heatfluid
-
-<|root repository
-<|/home/congo/feelppdb/toolboxes/heatfluid/TurekHron/np_1
-
-<|number of processus
-<|1
-|===
-
-== Materials Properties
-
-[cols="2"]
-|===
-<|number of materials
-<|1
-|===
-
-=== Material : Fluid
-
-[cols="5",options="header"]
-|===
-<|Name
-<|Expression
-<|Symbol
-<|Shape
-<|Components
-
-<|density
-<|1000.0
-<|materials_Fluid_rho
-<|scalar
-<|
-
-<|dynamic-viscosity
-<|1.0
-<|materials_Fluid_mu
-<|scalar
-<|
-
-<|specific-heat-capacity
-<|4185
-<|materials_Fluid_Cp
-<|scalar
-<|
-
-<|thermal-conductivity
-<|2.9E-5
-<|materials_Fluid_k
-<|scalar
-<|
-|===
-
-
-== Meshes
-=== Mesh : heatfluid
-
-[cols="2"]
-|===
-<|Discretization
-<|/Mesh/heatfluid
-
-<|filename
-<|/home/congo/feelppdb/toolboxes/heatfluid/TurekHron/np_1/heatfluid.mesh.msh
-|===
-
-==== Import configuration
-
-[cols="2"]
-|===
-<|geo-filename
-<|/home/congo/Bureau/toolbox/examples/modules/heatfluid/examples/TurekHron/cfd.geo
-
-<|hsize
-<|3.000000e-02
-
-<|generate-partitioning
-<|0
-|===
-
-==== Discretization
-
-[cols="2"]
-|===
-<|dim
-<|2
-
-<|h_average
-<|1.761258e-02
-
-<|h_max
-<|3.718473e-02
-
-<|h_min
-<|4.809110e-03
-
-<|n_elements
-<|6980
-
-<|n_faces
-<|10654
-
-<|n_partition
-<|1
-
-<|n_points
-<|3674
-
-<|order
-<|1
-
-<|real_dim
-<|2
-
-<|shape
-<|Simplex_2_1_2
-|===
-
-
-
-
-== Toolbox Heat
-=== Environment
-
-[cols="2"]
-|===
-<|prefix
-<|heat-fluid.heat
-
-<|keyword
-<|heat
-
-<|root repository
-<|/home/congo/feelppdb/toolboxes/heatfluid/TurekHron/np_1
-
-<|number of processus
-<|1
-|===
-
-=== Physics
-==== heat
-===== default
-
-[cols="2"]
-|===
-<|modeling
-<|heat
-
-<|type
-<|heat
-
-<|name
-<|default
-|===
-
-
-[cols="2"]
-|===
-<|Equation
-<|u dot nabla T - div( k grad T ) = 0
-|===
-
-====== Convection
-
-[cols="2"]
-|===
-<|expr
-<|{fluid_U_0,fluid_U_1}
-|===
-
-====== Parameters
-
-[cols="5",options="header"]
-|===
-<|Name
-<|Expression
-<|Symbol
-<|Shape
-<|Components
-
-<|convection
-<|{fluid_U_0,fluid_U_1}
-<|physics_heat_default_convection
-<|vectorial [2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!physics_heat_default_convection_0
-<!0,0
-
-<!physics_heat_default_convection_1
-<!1,0
-!===
-
-|===
-
-
-
-
-=== Physics2
-
-[cols="2"]
-|===
-<|time mode
-<|Transient
-|===
-
-=== Boundary Conditions
-==== Temperature Imposed
-===== inlet
-
-[cols="2"]
-|===
-<|method
-<|elimination
-
-<|expr
-<|(293.15)*(y<0.149999999)+(293.15)*(y>0.249999999)+300*(y<0.25)*(y>0.15)
-
-<|markers
-<a|
-[cols="1"]
-!===
-<!inlet
-!===
-
-|===
-
-
-
-=== Meshes
-==== Mesh : heat
-
-[cols="2"]
-|===
-<|Discretization
-<|/Mesh/heatfluid
-
-<|filename
-<|/home/congo/feelppdb/toolboxes/heatfluid/TurekHron/np_1/heatfluid.mesh.msh
-|===
-
-===== Import configuration
-
-[cols="2"]
-|===
-<|geo-filename
-<|/home/congo/Bureau/toolbox/examples/modules/heatfluid/examples/TurekHron/cfd.geo
-
-<|hsize
-<|3.000000e-02
-
-<|generate-partitioning
-<|0
-|===
-
-===== Discretization
-
-[cols="2"]
-|===
-<|dim
-<|2
-
-<|h_average
-<|1.761258e-02
-
-<|h_max
-<|3.718473e-02
-
-<|h_min
-<|4.809110e-03
-
-<|n_elements
-<|6980
-
-<|n_faces
-<|10654
-
-<|n_partition
-<|1
-
-<|n_points
-<|3674
-
-<|order
-<|1
-
-<|real_dim
-<|2
-
-<|shape
-<|Simplex_2_1_2
-|===
-
-
-
-
-=== Function Spaces
-==== Temperature
-
-[cols="2"]
-|===
-<|mesh
-<|/Mesh/heatfluid
-
-<|nSpace
-<|1
-|===
-
-===== Basis
-
-[cols="2"]
-|===
-<|is_continuous
-<|1
-
-<|nComponents
-<|1
-
-<|nComponents1
-<|1
-
-<|nComponents2
-<|1
-
-<|nLocalDof
-<|3
-
-<|name
-<|lagrange
-
-<|order
-<|1
-
-<|shape
-<|scalar
-|===
-
-===== Dof Table
-
-[cols="2"]
-|===
-<|nDof
-<|3674
-|===
-
-
-
-
-=== Fields
-==== temperature
-
-[cols="2"]
-|===
-<|base symbol
-<|T
-
-<|function space
-<|/FunctionSpace/object-0
-
-<|name
-<|temperature
-
-<|prefix symbol
-<|heat
-|===
-
-
-[cols="5",options="header"]
-|===
-<|Name
-<|Expression
-<|Symbol
-<|Shape
-<|Components
-
-<|eval of temperature
-<|idv(.)
-<|heat_T
-<|scalar
-<|
-
-<|norm2 of temperature
-<|norm2(.)
-<|heat_T_magnitude
-<|scalar
-<|
-
-<|grad of temperature
-<|gradv(.)
-<|heat_grad_T
-<|vectorial [2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!heat_grad_T_0
-<!0,0
-
-<!heat_grad_T_1
-<!0,1
-!===
-
-
-<|normal derivative of temperature
-<|dnv(.)
-<|heat_dn_T
-<|scalar
-<|
-|===
-
-
-
-=== Time Discretization
-
-[cols="2"]
-|===
-<|final time
-<|1.000000e+01
-
-<|initial time
-<|0.000000e+00
-
-<|time step
-<|1.000000e-02
-
-<|type
-<|BDF
-|===
-
-=== Finite element stabilization
-
-[cols="2"]
-|===
-<|paramter method
-<|doubly-asymptotic-approximation
-
-<|type
-<|gls
-|===
-
-=== Algebraic Solver
-==== Backend
-
-[cols="2"]
-|===
-<|prefix
-<|heat-fluid.heat
-
-<|type
-<|petsc
-|===
-
-==== KSP
-
-[cols="2"]
-|===
-<|atol
-<|1.000000e-50
-
-<|dtol
-<|1.000000e+05
-
-<|maxit
-<|1000
-
-<|reuse-prec
-<|0
-
-<|rtol
-<|1.000000e-08
-
-<|type
-<|gmres
-|===
-
-==== SNES
-
-[cols="2"]
-|===
-<|atol
-<|1.000000e-50
-
-<|maxit
-<|50
-
-<|reuse-jac
-<|0
-
-<|rtol
-<|1.000000e-08
-
-<|stol
-<|1.000000e-08
-|===
-
-==== KSP in SNES
-
-[cols="2"]
-|===
-<|maxit
-<|1000
-
-<|reuse-prec
-<|0
-
-<|rtol
-<|1.000000e-05
-|===
-
-==== PC
-
-[cols="2"]
-|===
-<|mat-solver-package
-<|mumps
-
-<|type
-<|lu
-|===
-
-
-
-== Toolbox Fluid
-=== Environment
-
-[cols="2"]
-|===
-<|prefix
-<|heat-fluid.fluid
-
-<|keyword
-<|fluid
-
-<|root repository
-<|/home/congo/feelppdb/toolboxes/heatfluid/TurekHron/np_1
-
-<|number of processus
-<|1
-|===
-
-=== Physics
-==== fluid
-===== fluid
-
-[cols="2"]
-|===
-<|modeling
-<|fluid
-
-<|type
-<|fluid
-
-<|name
-<|fluid
-|===
-
-
-
-
-=== Physics2
-
-[cols="2"]
-|===
-<|time mode
-<|Transient
-|===
-
-=== Boundary Conditions
-==== Velocity Imposed
-===== inlet
-
-[cols="2"]
-|===
-<|method
-<|elimination
-
-<|expr
-<|{(17.846519928613920286)*y*(-0.41+y)*ubar*(-2+2*chi+chi*(-1+cos(1/2*pi*t))),0}
-
-<|markers
-<a|
-[cols="1"]
-!===
-<!inlet
-!===
-
-|===
-
-===== wall1
-
-[cols="2"]
-|===
-<|method
-<|elimination
-
-<|expr
-<|{0,0}
-
-<|markers
-<a|
-[cols="1"]
-!===
-<!wall1
-!===
-
-|===
-
-===== wall2
-
-[cols="2"]
-|===
-<|method
-<|elimination
-
-<|expr
-<|{0,0}
-
-<|markers
-<a|
-[cols="1"]
-!===
-<!wall2
-!===
-
-|===
-
-
-
-=== Meshes
-==== Mesh : fluid
-
-[cols="2"]
-|===
-<|Discretization
-<|/Mesh/heatfluid
-
-<|filename
-<|/home/congo/feelppdb/toolboxes/heatfluid/TurekHron/np_1/heatfluid.mesh.msh
-|===
-
-===== Import configuration
-
-[cols="2"]
-|===
-<|geo-filename
-<|/home/congo/Bureau/toolbox/examples/modules/heatfluid/examples/TurekHron/cfd.geo
-
-<|hsize
-<|3.000000e-02
-
-<|generate-partitioning
-<|0
-|===
-
-===== Discretization
-
-[cols="2"]
-|===
-<|dim
-<|2
-
-<|h_average
-<|1.761258e-02
-
-<|h_max
-<|3.718473e-02
-
-<|h_min
-<|4.809110e-03
-
-<|n_elements
-<|6980
-
-<|n_faces
-<|10654
-
-<|n_partition
-<|1
-
-<|n_points
-<|3674
-
-<|order
-<|1
-
-<|real_dim
-<|2
-
-<|shape
-<|Simplex_2_1_2
-|===
-
-
-
-
-=== Function Spaces
-==== Velocity
-
-[cols="2"]
-|===
-<|mesh
-<|/Mesh/heatfluid
-
-<|nSpace
-<|1
-|===
-
-===== Basis
-
-[cols="2"]
-|===
-<|is_continuous
-<|1
-
-<|nComponents
-<|2
-
-<|nComponents1
-<|2
-
-<|nComponents2
-<|1
-
-<|nLocalDof
-<|6
-
-<|name
-<|lagrange
-
-<|order
-<|2
-
-<|shape
-<|vectorial
-|===
-
-===== Dof Table
-
-[cols="2"]
-|===
-<|nDof
-<|28656
-|===
-
-
-
-==== Pressure
-
-[cols="2"]
-|===
-<|mesh
-<|/Mesh/heatfluid
-
-<|nSpace
-<|1
-|===
-
-===== Basis
-
-[cols="2"]
-|===
-<|is_continuous
-<|1
-
-<|nComponents
-<|1
-
-<|nComponents1
-<|1
-
-<|nComponents2
-<|1
-
-<|nLocalDof
-<|3
-
-<|name
-<|lagrange
-
-<|order
-<|1
-
-<|shape
-<|scalar
-|===
-
-===== Dof Table
-
-[cols="2"]
-|===
-<|nDof
-<|3674
-|===
-
-
-
-
-=== Fields
-==== last_velocity
-
-[cols="2"]
-|===
-<|base symbol
-<|last_u
-
-<|function space
-<|/FunctionSpace/object-2
-
-<|name
-<|last_velocity
-
-<|prefix symbol
-<|fluid
-|===
-
-
-[cols="5",options="header"]
-|===
-<|Name
-<|Expression
-<|Symbol
-<|Shape
-<|Components
-
-<|eval of last_velocity
-<|idv(.)
-<|fluid_last_u
-<|vectorial [2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_last_u_0
-<!0,0
-
-<!fluid_last_u_1
-<!1,0
-!===
-
-
-<|norm2 of last_velocity
-<|norm2(.)
-<|fluid_last_u_magnitude
-<|scalar
-<|
-
-<|grad of last_velocity
-<|gradv(.)
-<|fluid_grad_last_u
-<|tensor2 [2x2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_grad_last_u_00
-<!0,0
-
-<!fluid_grad_last_u_01
-<!0,1
-
-<!fluid_grad_last_u_10
-<!1,0
-
-<!fluid_grad_last_u_11
-<!1,1
-!===
-
-
-<|normal derivative of last_velocity
-<|dnv(.)
-<|fluid_dn_last_u
-<|vectorial [2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_dn_last_u_0
-<!0,0
-
-<!fluid_dn_last_u_1
-<!1,0
-!===
-
-
-<|curl of last_velocity
-<|curlv(.)
-<|fluid_curl_last_u
-<|scalar
-<|
-
-<|norm2 of curl of last_velocity
-<|norm2(curlv(.))
-<|fluid_curl_last_u_magnitude
-<|scalar
-<|
-
-<|div of last_velocity
-<|divv(.)
-<|fluid_div_last_u
-<|scalar
-<|
-|===
-
-
-==== pressure
-
-[cols="2"]
-|===
-<|base symbol
-<|P
-
-<|function space
-<|/FunctionSpace/object-3
-
-<|name
-<|pressure
-
-<|prefix symbol
-<|fluid
-|===
-
-
-[cols="5",options="header"]
-|===
-<|Name
-<|Expression
-<|Symbol
-<|Shape
-<|Components
-
-<|eval of pressure
-<|idv(.)
-<|fluid_P
-<|scalar
-<|
-|===
-
-
-==== velocity
-
-[cols="2"]
-|===
-<|base symbol
-<|U
-
-<|function space
-<|/FunctionSpace/object-2
-
-<|name
-<|velocity
-
-<|prefix symbol
-<|fluid
-|===
-
-
-[cols="5",options="header"]
-|===
-<|Name
-<|Expression
-<|Symbol
-<|Shape
-<|Components
-
-<|eval of velocity
-<|idv(.)
-<|fluid_U
-<|vectorial [2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_U_0
-<!0,0
-
-<!fluid_U_1
-<!1,0
-!===
-
-
-<|norm2 of velocity
-<|norm2(.)
-<|fluid_U_magnitude
-<|scalar
-<|
-
-<|grad of velocity
-<|gradv(.)
-<|fluid_grad_U
-<|tensor2 [2x2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_grad_U_00
-<!0,0
-
-<!fluid_grad_U_01
-<!0,1
-
-<!fluid_grad_U_10
-<!1,0
-
-<!fluid_grad_U_11
-<!1,1
-!===
-
-
-<|normal derivative of velocity
-<|dnv(.)
-<|fluid_dn_U
-<|vectorial [2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_dn_U_0
-<!0,0
-
-<!fluid_dn_U_1
-<!1,0
-!===
-
-
-<|curl of velocity
-<|curlv(.)
-<|fluid_curl_U
-<|scalar
-<|
-
-<|norm2 of curl of velocity
-<|norm2(curlv(.))
-<|fluid_curl_U_magnitude
-<|scalar
-<|
-
-<|div of velocity
-<|divv(.)
-<|fluid_div_U
-<|scalar
-<|
-|===
-
-
-==== velocity_extrapolated
-
-[cols="2"]
-|===
-<|base symbol
-<|beta_u
-
-<|function space
-<|/FunctionSpace/object-2
-
-<|name
-<|velocity_extrapolated
-
-<|prefix symbol
-<|fluid
-|===
-
-
-[cols="5",options="header"]
-|===
-<|Name
-<|Expression
-<|Symbol
-<|Shape
-<|Components
-
-<|eval of velocity_extrapolated
-<|idv(.)
-<|fluid_beta_u
-<|vectorial [2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_beta_u_0
-<!0,0
-
-<!fluid_beta_u_1
-<!1,0
-!===
-
-
-<|norm2 of velocity_extrapolated
-<|norm2(.)
-<|fluid_beta_u_magnitude
-<|scalar
-<|
-
-<|grad of velocity_extrapolated
-<|gradv(.)
-<|fluid_grad_beta_u
-<|tensor2 [2x2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_grad_beta_u_00
-<!0,0
-
-<!fluid_grad_beta_u_01
-<!0,1
-
-<!fluid_grad_beta_u_10
-<!1,0
-
-<!fluid_grad_beta_u_11
-<!1,1
-!===
-
-
-<|normal derivative of velocity_extrapolated
-<|dnv(.)
-<|fluid_dn_beta_u
-<|vectorial [2]
-<a|
-[cols="2",options="header"]
-!===
-<!Symbol
-<!Indices
-
-<!fluid_dn_beta_u_0
-<!0,0
-
-<!fluid_dn_beta_u_1
-<!1,0
-!===
-
-
-<|curl of velocity_extrapolated
-<|curlv(.)
-<|fluid_curl_beta_u
-<|scalar
-<|
-
-<|norm2 of curl of velocity_extrapolated
-<|norm2(curlv(.))
-<|fluid_curl_beta_u_magnitude
-<|scalar
-<|
-
-<|div of velocity_extrapolated
-<|divv(.)
-<|fluid_div_beta_u
-<|scalar
-<|
-|===
-
-
-
-=== Algebraic Solver
-==== Backend
-
-[cols="2"]
-|===
-<|prefix
-<|heat-fluid.fluid
-
-<|type
-<|petsc
-|===
-
-==== KSP
-
-[cols="2"]
-|===
-<|atol
-<|1.000000e-50
-
-<|dtol
-<|1.000000e+05
-
-<|maxit
-<|1000
-
-<|reuse-prec
-<|0
-
-<|rtol
-<|1.000000e-08
-
-<|type
-<|gmres
-|===
-
-==== SNES
-
-[cols="2"]
-|===
-<|atol
-<|1.000000e-50
-
-<|maxit
-<|50
-
-<|reuse-jac
-<|0
-
-<|rtol
-<|1.000000e-08
-
-<|stol
-<|1.000000e-08
-|===
-
-==== KSP in SNES
-
-[cols="2"]
-|===
-<|maxit
-<|1000
-
-<|reuse-prec
-<|0
-
-<|rtol
-<|1.000000e-05
-|===
-
-==== PC
-
-[cols="2"]
-|===
-<|mat-solver-package
-<|mumps
-
-<|type
-<|lu
-|===
-
-
-
-
-
+= Reproduce the heated cylinder runs
+:stem: latexmath
+:page-parent: TurekHron/index.adoc
+:description: Check the cylinder meshes, solver tolerances, snapshots, heat accounting and force cycles against the archived measurements.
+:src: https://github.com/feelpp/feelpp/blob/v0.112.0/toolboxes/heatfluid/cases/ForcedConvection/TurekHron
+
+xref:TurekHron/index.adoc[Heated flow past a cylinder] · xref:index.adoc[Heat & Fluid gallery] · xref:manual.adoc[JSON and CFG] · xref:case-catalog.adoc[All inputs]
+
+The first three archives cover the same three seconds with the material data of the distributed case.
+The fourth changes thermal conductivity and extends the flow to 10 s. A fifth repeats the first 0.1 s of the fourth run with backward Euler for heat.
+Each archive includes its own catalog, all inputs, the mesh, EnSight exports, measurements, solver residuals and Python replay scripts.
+
+== Choose a run
+
+[cols="22,28,26,24",options="header"]
+|===
+|Run |Inputs |Reproduce |Inspect
+|Base, 10 ms
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-coarse/heated.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-coarse/heated.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-coarse/cfd.geo[GEO]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae4dcd7da8d8e283a149b/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b2ae4dfd7da8d8e283a14a1/download[Archive]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae4ddd7da8d8e283a149e/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2ae4dad7da8d8e283a1498/download[Fields]
+|Fine, 10 ms
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-fine/heated.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-fine/heated.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-fine/cfd.geo[GEO]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae4e7d7da8d8e283a14aa/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b2ae4ecd7da8d8e283a14b0/download[Archive]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae4e8d7da8d8e283a14ad/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2ae4e5d7da8d8e283a14a7/download[Fields]
+|Base, 5 ms
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-half-step/heated.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-half-step/heated.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-half-step/cfd.geo[GEO]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae4f3d7da8d8e283a14b9/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b2ae4f7d7da8d8e283a14bf/download[Archive]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae4f4d7da8d8e283a14bc/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2ae4f1d7da8d8e283a14b6/download[Fields]
+|Pe = 2, 10 ms
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-pe2/heated.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-pe2/heated.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-pe2/cfd.geo[GEO]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae505d7da8d8e283a14d7/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b2ae50bd7da8d8e283a14dd/download[Archive]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae506d7da8d8e283a14da/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2ae503d7da8d8e283a14d4/download[Fields]
+|Pe = 2, Euler
+|xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-pe2-be/heated.cfg[CFG] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-pe2-be/heated.json[JSON] · xref:ROOT:attachment$fpp/v0.112.0/heatfluid/heated-cylinder-pe2-be/cfd.geo[GEO]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae4fcd7da8d8e283a14c8/download[Recipe] · https://girder.math.unistra.fr/api/v1/file/6b2ae4fed7da8d8e283a14ce/download[Archive]
+|https://girder.math.unistra.fr/api/v1/file/6b2ae4fdd7da8d8e283a14cb/download[Figure] · https://girder.math.unistra.fr/api/v1/file/6b2ae4fbd7da8d8e283a14c5/download[Fields]
+|===
+
+anchor:_environment[]Each job requested one CPU and 16 GiB on one node.
+The time limit was one hour for each long run and 15 minutes for the short startup test.
+The elapsed times include launcher and image verification.
+Slurm returned no peak memory measurement.
+
+[cols="30,22,23,25",options="header"]
+|===
+|Run |Final time (s) |Tables / fields |Elapsed (s)
+|Base, 10 ms |3 |301 / 301 |319
+|Fine, 10 ms |3 |301 / 301 |561
+|Base, 5 ms |3 |601 / 301 |571
+|Pe = 2 |10 |1 001 / 1 001 |1 048
+|Pe = 2, Euler |0.10 |11 / 11 |31
+|===
+
+The initial state counts as one row in the measurement tables and one field frame.
+The residual file starts with the first solve.
+The configured `ts.time-final` is 1 ns beyond the nominal stop so floating-point accumulation cannot drop the final full step.
+The last recorded times in the table are the physical stopping times.
+
+== Replay from the inputs
+
+The xref:TurekHron/index.adoc#command-line[short commands] use the external catalog.
+To use the archived catalog, extract one ZIP in an empty directory.
+Check `checksums.sha256` and set `FEELPP_SIF` to the verified Noble image specified by the recipe.
+The launcher is `feelpp-cli` 0.1.0, the runtime is Apptainer 1.4.3 and the Heat & Fluid, data and library packages are 0.112.0-1.
+
+In a single-task Slurm allocation, apply the environment settings in `README.md` and preview the command below for the base run.
+Check the rank count, the image and the driver `feelpp_toolbox_heatfluid` before repeating it without `--dry-run`.
+
+[source,bash]
+----
+sha256sum -c checksums.sha256
+fpp --release 0.112.0 run heatfluid heated-cylinder-coarse \
+  --catalog catalog.json --runtime apptainer --profile noble \
+  --output result --slurm srun --dry-run
+----
+
+Use a fresh destination. Compare `result/np_1/` to the archive.
+The preview only checks the launch plan. A completed solve must produce both measurement files and `heatfluid.exports/Export.case`.
+
+== Mesh and function spaces
+
+anchor:_meshes[]anchor:_mesh_heatfluid[]anchor:_import_configuration[]The {src}/cfd.geo[original geometry] defines the cylinder and bar.
+For these runs, `Meshes.heatfluid.Import` loads `cfd.geo` relative to the JSON file.
+Gmsh 4.12.1 builds a fixed triangular mesh graded by distance to the obstacle, with two boxes refining the incoming Gaussian and wake.
+The two meshes use target lengths of 52 and 37.5 mm away from the wake, divided by five near the obstacle and inlet.
+
+[cols="48,26,26",options="header"]
+|===
+|Mesh quantity |Base |Fine
+|Fluid triangles |3 425 |6 396
+|Inlet / outlet edges |23 / 8 |31 / 11
+|Channel / obstacle edges |98 / 100 |134 / 138
+|Fluid area (m²) |1.010186 |1.010166
+|Obstacle perimeter (m) |1.015574 |1.015779
+|Temperature degrees of freedom |1 827 |3 355
+|Velocity degrees of freedom |14 158 |26 212
+|Pressure degrees of freedom |1 827 |3 355
+|===
+
+anchor:_function_spaces[]anchor:_discretization[]The CFG selects `P1-P2P1`.
+The linear triangles approximate the circular boundary with chords, so changing the mesh changes the polygonal area and perimeter as well as the approximation spaces.
+Check the actual boundary edges rather than counting all marked lines as exterior faces.
+The named wake line has no boundary law. Use element interpolation for the downstream probe.
+
+== Solver diagnostics
+
+anchor:_toolbox_fluid[]anchor:_time_discretization[]Both submodels use `time-stepping=Theta` and `time-stepping.theta.value=0.5`, except for the short startup control that sets the heat value to 1.
+Each step solves the incompressible flow with Newton's method, then the linear thermal problem.
+The fluid solver refreshes its preconditioner on the first Newton iteration at each step.
+The nonlinear stopping tests use `snes-rtol=1e-9` and `snes-atol=1e-10`.
+
+anchor:_toolbox_heat[]anchor:_finite_element_stabilization[]The heat solver uses `stabilization-gls=1` and `stabilization-gls.type=gls`.
+Both linear solvers use GMRES with LU preconditioning, with `ksp-rtol=1e-11`.
+The table reports the largest final fluid residual norm printed by Newton and the largest *true relative* thermal residual computed by PETSc over all steps.
+
+[cols="38,31,31",options="header"]
+|===
+|Run |Fluid norm |Heat ratio
+|Base, 10 ms |2.58 × 10⁻⁸ |1.17 × 10⁻¹⁴
+|Fine, 10 ms |1.97 × 10⁻⁸ |9.88 × 10⁻¹⁴
+|Base, 5 ms |4.21 × 10⁻⁹ |1.12 × 10⁻¹⁴
+|Pe = 2 |2.58 × 10⁻⁸ |7.04 × 10⁻¹⁵
+|Pe = 2, Euler |1.03 × 10⁻¹⁰ |6.36 × 10⁻¹⁵
+|===
+
+For the fluid compare the final norm to the *initial norm of that solve* in `derived/residuals.csv`.
+Do not compare the absolute fluid norm with the relative heat tolerance.
+
+== Reintegrate the measurements
+
+anchor:_materials_properties[]anchor:_material_fluid[]The {src}/cfd3.json[distributed input] calls the fluid region `Fluid`.
+Both thermal regimes use stem:[\rho C_p=4\,185\,000] J/(m³·K), a film coefficient of 4 000 W/(m²·K) and a reference temperature of 293.15 K.
+The control changes conductivity and the corresponding factor in the two raw gradient measurements.
+
+anchor:_boundary_conditions[]Strong inlet values enter the first layer of the P1 mesh at the initial time.
+This gives 855.02 J/m of initial excess heat on the base mesh and 671.88 J/m on the fine mesh.
+The xref:TurekHron/index.adoc#_measures[energy calculation] subtracts this initial content.
+
+[cols="30,70",options="header"]
+|===
+|Table |How to use it
+|`history.csv`
+|Use every solver step. Apply trapezoids for weight 0.5 and right endpoints for backward Euler. Compare inlet and outlet transport, integrated storage, outward film exchange and the direct gradient gap. Read `lift_N_m` and `drag_N_m` as loads on the obstacle.
+|`fields.csv`
+|Integrate every exported temperature independently. Compare the signed bounds and affected areas with the physical range. The pressure part of the force excludes viscous stress.
+|`profiles.csv`
+|Compare temperature, pressure and vertex-interpolated velocity on three vertical cuts at 3 s, or 0.1 s for the short control. The grid uses 165 heights from 0 to 0.41 m.
+|`residuals.csv`
+|Check all convergence reasons and final residuals. The linear heat ratio divides the true residual norm by the right-hand side norm.
+|===
+
+anchor:_fields[]For an offline check use the Python package versions in the recipe.
+Keep the original ZIP beside the directory containing the extracted files.
+From that directory, for example, run
+
+[source,bash]
+----
+python wake_history.py ../heatfluid-heated-cylinder-coarse.zip replay
+python plot_wake.py replay figure.png 'Original coefficients · Base · 10 ms'
+----
+
+The `feelpp-results` reader matches the EnSight vertices and element connectivity to `heatfluid.mesh.msh`.
+The replay integrates the P1 temperature exactly on each triangle and edge.
+Two-point Gauss quadrature integrates the prescribed P2 inlet speed times the linear temperature trace.
+Check the regenerated CSVs in `replay/` against `derived/`.
+The separate `fields.zip` is the result displayed in the xref:TurekHron/index.adoc#_fields[field viewer].
+
+The single-precision EnSight temperature has a rounding uncertainty of about 0.0000153 K near 293 K.
+On this domain it allows up to 65 J/m of storage difference.
+The base run starts with a difference of approximately −25.8 J/m from conversion to single precision.
+The independent outlet estimate uses the vertex interpolant of velocity and only the saved times.
+It cannot recover quadratic edge velocities or intermediate half-steps.
+Use the double-precision solver measurements for the reported balance.
+
+=== Check the inlet reaction while the fluid is at rest
+
+The flow is zero through 20 ms, so both convection and the streamline test vanish.
+The two diffusivity controls therefore admit an independent reaction check.
+Let stem:[\phi] be the sum of the nodal basis functions on the inlet.
+It is one along the inlet, zero at other mesh vertices and zero on the obstacle.
+Before imposing Dirichlet values, the assembled inlet rows give the heat added per step as
+
+[stem]
+++++
+\begin{aligned}
+Q_n &= M_n + \Delta t K_n,\\
+M_n &= \int_\Omega \rho C_p\,\delta T\,\phi\,dA,\\
+K_n &= \int_\Omega k\,\nabla T_*\cdot\nabla\phi\,dA .
+\end{aligned}
+++++
+
+Here stem:[\delta T] is the temperature increment.
+Use the average of consecutive temperatures for stem:[T_*] with weight 0.5 and the new temperature alone with weight 1.
+The archived `reaction.py` integrates the P1 products exactly on each inlet triangle.
+It bounds rounding by summing the absolute coefficients multiplying each exported temperature and applying its single-precision uncertainty.
+
+After 20 ms at weight 0.5, the inlet rows give 9 146.97 J/m and the global balance gives 9 147.82 J/m.
+The comparison sums the increments from time zero.
+Their difference of 0.86 J/m lies inside the 7.65 J/m rounding bound.
+Integrating the raw inward gradient instead gives 8 956.89 J/m.
+The xref:attachment$TurekHron/reaction.csv[reaction table] covers both thermal schemes at rest.
+This reconstruction stops at 20 ms. Subsequent steps also need the convective and stabilisation contributions.
+
+For a matched comparison follow the extra commands in the 10 s `Pe = 2` archive.
+They reuse the xref:cfd:attachment$TurekHron/cycles.py[cycle extractor], the xref:cfd:attachment$TurekHron/cfd3.csv[flow-only series] and the xref:cfd:attachment$TurekHron/literature.csv[hydrodynamic reference table].
+The commands read all five archives locally without contacting the solver or a data service.

@@ -108,10 +108,10 @@ anchor:_initial_conditions[]
 For the 0.112 heated channel use {channel}/cfd3.cfg[cfd3.cfg] and {channel}/cfd3.json[cfd3.json].
 The settings below describe the solver inputs. The xref:manual.adoc#heatfluid-cavity[cavity download] contains only a steady state.
 
-The xref:TurekHron/index.adoc[separate gallery study] has its own xref:case-catalog.adoc#study-turekhron-turekhron[TurekHron.cfg].
-It uses an Oseen solve, requests BDF order two and supplies a 300 K inlet strip between 0.15 and 0.25 m.
-`cfd3.cfg` uses a Gaussian temperature profile, wall cooling and the theta scheme.
-Do not compare the two temperature histories as a mesh refinement experiment.
+The xref:TurekHron/index.adoc[gallery study] uses the Gaussian inlet, wall cooling and theta scheme in the shipped `cfd3.json` and `cfd3.cfg`.
+Use the xref:ROOT:fpp-studies.adoc#heatfluid-studies[versioned inputs] to compare meshes, time steps and the separate diffusivity control.
+The xref:case-catalog.adoc#study-turekhron-turekhron[older TurekHron.cfg] uses an Oseen solve, requests BDF order two and prescribes a 300 K inlet strip between 0.15 and 0.25 m.
+These configurations have different thermal boundary conditions.
 
 [cols="2,4",options="header"]
 |===

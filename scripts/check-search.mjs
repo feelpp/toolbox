@@ -113,6 +113,11 @@ checkStudy('quarterturn/index', thermalTheses, 'thermoelectric')
 checkStudy('electromagnet/index', [...thermalTheses, 'daversin2016', 'bertoluzza2023'], 'thermoelectric')
 checkStudy('electromagnets/index', ['daversin2016'], 'electric')
 checkStudy('channel_flow_with_viscous_heating/index', ['nafemsR0123'], 'heatfluid')
+checkStudy('TurekHron/index', [
+  'barrenechea2024', 'caccia2021', 'hughes1989', 'turekHron2006', 'turekHron2006'
+], 'heatfluid')
+checkStudy('2Dbuilding_NS/index', ['khatamifar2017', 'khatamifar2021', 'vanSchijndel2012'], 'heatfluid')
+checkStudy('cabin/index', ['you2018', 'dehne2024'], 'heatfluid')
 checkStudy('ISO_10211_2007/index', ['iso10211_2007', 'iso10211_2017'], 'heat')
 checkStudy('2Dbuilding/index', ['vanSchijndel2012'], 'heat')
 // Check the published loader relative to a nested page under the Pages prefix.
@@ -191,8 +196,12 @@ const studyTopics = {
   'heat/stent': 'Diffusion',
   'heat/opus': 'Cooling and radiation',
   'heat/ISO_10211_2007': 'Heat loss and insulation',
+  'heatfluid/TurekHron': 'Heat transfer in channels',
+  'heatfluid/2Dbuilding_NS': 'Indoor flows',
+  'heatfluid/cabin': 'Indoor flows',
 }
-const histories = new Set(['heat/motor', 'heat/thermo2d', 'heat/2Dbuilding', 'heat/cell', 'heat/stent', 'heat/opus'])
+const histories = new Set(['heat/motor', 'heat/thermo2d', 'heat/2Dbuilding', 'heat/cell', 'heat/stent', 'heat/opus',
+  'heatfluid/TurekHron', 'heatfluid/2Dbuilding_NS', 'heatfluid/cabin'])
 for (const path of [
   ...Object.keys(studyTopics),
   'csm/cantilever',
@@ -224,9 +233,10 @@ for (const path of [
     const runs = JSON.parse(readFileSync(join(site, local), 'utf8'))
     assert(Object.keys(runs).length > 0, 'Empty study index: ' + href)
     for (const [key, run] of Object.entries(runs)) {
-      // Only the steady OPUS control has a single surface in this time-series index.
-      const steady = path === 'heat/opus' && key === 'opus-test1g'
-      const format = histories.has(path) && !steady ? 'paired-p1-1' : 'surface-1'
+      // These two selectors expose a fixed field surface inside a study index with histories.
+      const fixed = (path === 'heat/opus' && key === 'opus-test1g') ||
+        (path === 'heatfluid/cabin' && key === 'cabin-3d-taylor-surface')
+      const format = histories.has(path) && !fixed ? 'paired-p1-1' : 'surface-1'
       assert.equal(run.scene.format, format, href + ' / ' + key)
     }
   }
