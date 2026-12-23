@@ -1,6 +1,7 @@
 = Maxwell Theory and Formulations
 :page-layout: manuals
 :page-tags: manual,catalog,maxwell-theory
+:parent-catalogs: toolbox
 :page-cards-tag: manual
 :page-cards-within-module: true
 :page-cards-manual-title: Theory Pages

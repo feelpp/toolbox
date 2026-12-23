@@ -10,7 +10,7 @@
 :page-cards-mechanics-title: Meshes and mechanics
 :page-cards-electromagnetism-title: Electromagnetism
 :page-tags: toolbox
-:page-illustration: toolboxes:cfpdes:prey-predator/densities.png
+:page-illustration: toolboxes:ROOT:gallery/cfpdes.png
 :description: Explore 26 solver configurations and compare transport, diffusion and coupled models.
 
 Explore 26 solver configurations and compare transport, diffusion and coupled models.

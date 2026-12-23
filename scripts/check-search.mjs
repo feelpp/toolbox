@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
@@ -284,14 +285,29 @@ if (hasEdition) {
   // The released edition is the canonical version and the default route.
   assert(stableHtml.includes(`href="${new URL(stableArticle.slice(1), mount).href}"`))
   assert(readFileSync(join(site, "index.html"), "utf8").includes("toolboxes/0.112/index.html"))
+  const illustrations = JSON.parse(readFileSync(join(site, 'toolboxes/latest/_attachments/gallery/illustrations.json'), 'utf8'))
+  const modules = ['cfd', 'cfpdes', 'csm', 'electric', 'fsi', 'heat', 'heatfluid', 'hdg',
+    'maxwell', 'multifluid', 'thermoelectric']
+  assert.deepEqual(Object.keys(illustrations).sort(), [...modules].sort(), 'Gallery provenance is incomplete')
   for (const version of ['0.112', 'latest']) {
     const landing = readFileSync(join(site, 'toolboxes', version, 'index.html'), 'utf8')
     assert.match(landing, /class="version-menu-toggle"/)
-    for (const image of ['cfd', 'cfpdes', 'csm', 'electric', 'fsi', 'heat', 'heatfluid', 'hdg',
-      'maxwell', 'multifluid', 'thermoelectric'].map(name => `../latest/_images/gallery/${name}.png`)) {
-      const relative = version === 'latest' ? image.replace('../latest/', '') : image
-      assert(landing.includes(`src="${relative}"`), `Missing ${version} illustration ${relative}`)
-      assert(statSync(join(site, 'toolboxes', version, relative)).size > 0)
+    const cards = [...landing.matchAll(/<a class="page-card [^"]*" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+    assert.deepEqual(cards.map(card => card[1]).sort(), ['core.html', ...modules.map(module => `${module}/index.html`)].sort(),
+      `Missing or duplicate ${version} catalog cards`)
+    const hashes = new Set()
+    for (const module of modules) {
+      const card = cards.find(card => card[1] === `${module}/index.html`)
+      const relative = `${version === 'latest' ? '' : '../latest/'}_images/gallery/${module}.png`
+      assert(card[2].includes(`src="${relative}"`), `Wrong ${version} illustration on ${module}`)
+      const bytes = readFileSync(join(site, 'toolboxes', version, relative))
+      assert(bytes.length > 0, `Empty ${version} illustration on ${module}`)
+      const hash = createHash('sha256').update(bytes).digest('hex')
+      const record = illustrations[module]
+      const expected = record.provenance?.images.find(image => image.file === 'gallery.png')?.sha256 || record.sha256
+      assert.equal(hash, expected, `Illustration provenance differs for ${module}`)
+      assert(!hashes.has(hash), `Duplicate ${version} illustration for ${module}`)
+      hashes.add(hash)
     }
   }
   const catalogPage = readFileSync(join(site, edition, 'fpp-studies.html'), 'utf8')
