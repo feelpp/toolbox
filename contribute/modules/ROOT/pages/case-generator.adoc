@@ -2,6 +2,8 @@
 = {feelpp} Case Generator
 :toc: 
 
+NOTE: This Ruby generator describes the historical templates. For a new reproducible study, follow the xref:index.adoc#contrib[active contribution workflow], use the current external fpp catalog and review the generated files before including them in the manual.
+
 When working with a new case, there might be some input data and documentation boilerplate that can be simplified.
 With `feelpp_case_generator` we provide an application that generates input data and basic documentation template that can be filled by the case developer.
 `feelpp_case_generator` is a script written in Ruby and using liquid templating

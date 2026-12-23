@@ -1,147 +1,210 @@
-// -*- mode: adoc -*-
 = Multi-Physics Toolboxes Contribution Guide
 
-
-In the spirit of free software, everyone is encouraged to help improve our Multi-Physics toolboxes. New contributors are always welcome!
-Here, we discuss the different ways to contribute to {feelpp} multiphysics toolboxes. You can contribute
-
-* [x] <<contrib-desc,case descriptions>>
-* [x] <<contrib,case implementation and documentation>>
-* [x] feature requests
-* [x] bug reports
-
-We start first with explaining the difference between an example and a benchmark.
-
+Contribute a physical model, a reproducible example, a benchmark comparison or an improvement to an existing study.
+The published manuals connect the theory and configuration to runnable inputs, measurements and interactive fields.
 
 [[diff-ex-bench]]
 == What is the difference between an example and a benchmark?
 
+[cols="1,3",options="header"]
+|===
+| Study | Evidence
+| Example | A specified physical question, supported model and inspectable result.
+| Verification | An analytical, manufactured or established numerical solution with comparable data and tolerances.
+| Validation | Experimental measurements with their uncertainty and applicable physical conditions.
+| Performance | Comparable runs with the same numerical problem, measured wall time, allocated ranks, efficiency and resource cost.
+|===
 
-A benchmark is  essentially an example which contains data that allows to either:
-
-* verify that the model(the equation set) was solved correctly, this is called **verification**. Synthetic data is provided to make the verification or data provived by another software
-* verify that the model solved is the correct one, this is called **validation**. Experimental data is provided to make the validation or data provided by another software which have been validated.
-* verify that the performance of the model scale properly, this includes weak and strong scalability benchmarking.
+An example can address several of these objectives. State which evidence supports each conclusion.
+An archived calculation can be a regression reference. When a suitable analytical or independent reference exists, use it for the quantitative comparison.
 
 [[contrib-desc]]
 == How to contribute a case description?
 
-Anyone can propose or suggest a new example to be added to the {feelpp} toolbox repository.
-To do so, start a https://github.com/feelpp/toolbox/issues[new issue] and select the https://github.com/feelpp/toolbox/issues/new?template=example.md[Example Request] template.
-You just then have to fill out the example or benchmark request.
+Open an https://github.com/feelpp/toolbox/issues[issue] in the Toolbox repository. Describe the physics, question, expected inputs, reference and quantities to measure.
+For an improvement, identify the existing study and solver release.
 
+Attach references to the relevant topic in the https://www.zotero.org/groups/4678293/feelpp/library[Feel++ Zotero group].
+Check for an existing record before adding a source. The collection hierarchy follows `toolbox/<module>/<topic>`. A source shared by several studies can belong to several collections.
+Match geometry, material properties, boundary conditions, scales, reference coordinates, regime and time window before extracting comparison data.
 
-NOTE: The answers provided can, almost directly, be used to document the xref:templates/case.adoc[case documentation file].
+Use the xref:templates/case.adoc[case template] to prepare the page.
 
 [[contrib]]
 == How to contribute a case?
 
-To contribute a case description, you need to follow the steps:
-
-* [x] <<_toolbox,identify the {feelpp} toolbox>> to which the case with be added
-* [x] <<_documentation_setup,setup the documentation>>
-* [x] <<_implementation,implement the example>>
-* [x] <<_documenting_numerical_results,document the numerical results>>
-* [x] <<_submission,submit a Pull Request (PR)>>
-
-But first you need to understand the file organization of the examples and benchmarks directory tree.
+. Identify the Toolbox and the supported solver configuration.
+. Prepare the input files, catalog entry and gallery page.
+. Verify the launch, run the case with appropriate resources and check its physical quantities.
+. Prepare results, references and reproducible archives.
+. Test the generated site and propose a pull request.
 
 === File organization
 
-IMPORTANT: It is important that you read https://docs.antora.org/antora/1.0/component-structure/[Antora File Organization] section before continuing.
+The active Antora component is `toolboxes/`. Keep the older documented cases in their archived components.
 
-This is how the `examples` tree directory may look like
-[source,txt]
---
-include::{examplesdir}/tree-example.txt[]
---
-<.> example module for the computational fluid dynamic (cfd) toolbox
-<.> `examples` contains the examples input dataset
-<.> example directory `flow_past_cylinder` containing the configuration files (`cfg`, `json`, `geo`, ...)
-<.> `pages` contains the documentation pages where Antora look into to transform `.adoc` files into `.html` files
-<.> example module for the computational solid mechanics (csm) toolbox
-<.> the `images` directory contains images associated to the examples.
-<.> the images of each example are organized by directory named using the slug name of the example,
-<.> each example documentation is located in a topic directory named using the slug name of the example. The topic directory contains `.adoc` files.
+[cols="1,3",options="header"]
+|===
+| Location | Role
+| `toolboxes/modules/<module>/pages/<case>/index.adoc` | Study page.
+| `toolboxes/modules/<module>/nav.adoc` | Topic and gallery navigation.
+| `toolboxes/modules/<module>/images/<case>/` | Small, reproducible static graphics.
+| `toolboxes/modules/<module>/attachments/<case>/` | Local data indexes, CSV, notebooks and light downloadable inputs or results.
+| `toolboxes/modules/ROOT/attachments/fpp/<release>/<driver>/<selector>/` | External catalog inputs for one named run.
+| `scripts/examples/` | Shared catalog, numerical verification, recipes and regeneration scripts.
+|===
 
-NOTE: the slug name of a `case` does not contain spaces or dots or any special characters and can for example be used in url.
+The driver names can differ from Antora module names: Fluid uses `fluid` in the launcher and `cfd` in the documentation, Solid uses `solid` and `csm`, and the coefficient form PDE driver uses `cfpdes`.
+
+If a case is already packaged in the Feel++ release, link the shipped inputs and use that catalog selector. Use an external catalog entry for a distinct verified configuration.
+Use the xref:toolboxes:ROOT:fpp-studies.adoc[study catalog] and each Toolbox's *All inputs* page to discover existing cases.
 
 === Toolbox
 
-You need to identify which toolbox the example belongs to.
-here is the list of **slug toolbox name**:
+Start from the xref:toolboxes:ROOT:index.adoc[Toolbox galleries] and the matching theory and JSON/CFG manual.
+Check equations, units, boundary markers, material settings, discrete spaces, time integration, stabilization and solver options against the selected solver release.
+Define the model terms and quantities of interest before running.
 
-cfd:: xref:toolboxes:cfd:manual.adoc[Computational Fluid Dynamics]
-csm:: xref:toolboxes:csm:manual.adoc[Computation Solid Mechanics]
-heat:: xref:toolboxes:heat:manual.adoc[Heat transfer]
-heatfluid:: xref:toolboxes:heatfluid:manual.adoc[Heat and CFD coupling]
-fsi:: xref:toolboxes:fsi:manual.adoc[Fluid Structure Interaction (FSI)], CFD and CSM coupling
-thermoelectric:: xref:toolboxes:thermoelectric:manual.adoc[Electrostatic and heat coupling]
-
-
-The example is then located in the model named after The slug name of the toolbox:
-----
-examples/modules/<slug toolbox name>
-----
+For multiple variants, name the scientific topic once and identify each combination of mesh, parameters and time step separately.
+Keep the gallery card, topic in the navigation and actual input inventory together. Link back to the gallery from the study.
 
 === Documentation setup
 
-Follow the steps to setup the documentation:
+Work in a branch linked to the issue and based on `develop`. A sibling Git worktree lets you keep the main checkout and its edits intact.
+Use `<issue-number>-<short-purpose>` for the branch and include `Refs #<issue-number>` in commit messages.
 
-* clone the `feelpp/toolbox` repository
+Use Node.js 22.12 or later and the committed npm lockfile. From the documentation checkout, run:
 
-* create a branch `case-#nn-<shortname>-<toolbox shortname>` where
-** `#nn` is the corresponding issue number in github
-** `<shortname>` is the code name of the case
-** `<toolbox shortname>` is the code name of the toolbox used, it is optional
-
-* edit in `antora.yml` the field `version` and use `<latest version>-case-#nn-<shortname>`, `<latest version>` meaning the latest version number upon which we build the documentation, _e.g_ `0.105`. The work done in the branch will appear in the documentation under development.
-+
-here is an example
+[source,sh]
 ----
-0.105-case-20-cylinder
+npm ci
+npm run antora
+npm run check:search
+npm start
 ----
 
-* create a topic in `[examples]/modules/<toolbox>/pages/<short name>/README.adoc
-
-* start filling up `README.adoc` using the xref:templates/case.adoc[case template file].
-
-
+Antora 3.2 selects the checkout and published documentation tags.
+The stable release is the default reading edition, and `latest` is the development preview. Keep source versions and solver versions distinguishable.
+Use the site's pinned UI bundle and extensions for preview and CI.
+Preserve component versions and published tags when preparing a preview.
 
 === Implementation
 
-Follow this step :
+Use the packaged https://pypi.org/project/feelpp-cli/0.1.0/[feelpp-cli launcher] with Python 3.11 or later.
+Select the solver release explicitly when reproducing a documented result.
 
-* create the geometry (_e.g._ `.geo`), `.cfg` and `.json` files to `cases/modules/<slug toolbox name>/examples/<slug case name>/`
+[source,sh]
+----
+uv tool install feelpp-cli==0.1.0
+fpp --release 0.112.0 info
+fpp --release 0.112.0 list --online
+----
 
+For a packaged case, use its existing selector. For an external study, place one CFG and every referenced sibling JSON and geometry in the release catalog input directory.
+Use `$cfgdir` for relative inputs and a distinct global CFG output directory.
+Preserve named boundary and material markers. Verify any external mesh from its recorded identifier and digest.
 
-NOTE: The input files for the example `electromagnet` in the `thermoelectric` toolbox are in
-link:https://github.com/feelpp/toolbox/tree/master/examples/modules/thermoelectric/examples/electromagnet[examples/modules/thermoelectric/examples/electromagnet/]
+Regenerate the external catalog manifest and ZIP after modifying reviewed inputs.
 
+[source,sh]
+----
+python3 scripts/examples/fpp_catalog.py --write
+python3 scripts/examples/fpp_catalog.py
+python3 -m unittest discover -s scripts/examples -p test_fpp_catalog.py
+catalog=toolboxes/modules/ROOT/attachments/fpp/v0.112.0/catalog.json
+fpp --release 0.112.0 run fluid stokes-layer --catalog "$catalog" --dry-run
+----
+
+The last command previews the launch for the existing oscillating plate study.
+The dry run verifies command construction. A complete run also requires solver convergence, the expected final time and a numerical check.
+
+Choose the runtime to match the available installation. On Gaya and similar HPC sites, preview the Slurm launch before submission. Record the solver release, executable, runtime or image digest, input hashes, job allocation, actual ranks, thread count, measured wall time and peak memory.
+Run short pilots first. Use iterative solvers and suitable preconditioning for larger three-dimensional studies. If scaling is part of the study, hold the physical inputs and numerical acceptance criteria fixed.
+
+=== Verification and mesh sensitivity
+
+Choose a useful spatial or temporal quantity of interest, define its units and support, and specify how to compute its reference value.
+
+* Verify residuals, conservation balances and the physical sign convention.
+* Compare at the same probe, cut or integration domain. For transient comparisons use identical sampling times or documented interpolation.
+* Compare at least two mesh levels where sensitivity matters, and refine the time step for transient quantities where appropriate.
+* When adapting the mesh, record the metric or event, verify changes in mesh size and preserve physical markers. Check solution transfer and the effect on the measured quantity.
+* Show differences to a verified reference with units and meaningful tolerances. State the actual observed errors and limitations.
+
+Use the xref:toolboxes:cfd:laminar_isothermal_backward_facing_step/index.adoc[isothermal step] for profiles and reattachment, and xref:toolboxes:cfpdes:cahn-hilliard/index.adoc[Cahn–Hilliard] for fields and mass and free energy histories.
 
 === Documenting numerical results
 
-Once the test case description and implementation are done, there remains to document the numerical results obtained with {feelpp}.
-This step may require
+The analysis package https://pypi.org/project/feelpp-results/0.2.0/[feelpp-results] provides reusable readers, field operations, profiles, physical balances and three-dimensional illustrations.
+Install it in an isolated Python environment and use the case's recipe and scripts to regenerate the quantities and plots.
 
-* [x] generating images (`.png` format) using _e.g._ Paraview to show the mesh and fields
-* [x] generating {vtkjs} files to have 3D interactive models embedded in the browser to show the mesh and fields
-* [x] generating {plotly} interactive graphics embedded in the browser to show 2D data, convergence plots, ...
+[source,sh]
+----
+uv venv --python 3.12 .venv-results
+uv pip install --python .venv-results/bin/python 'feelpp-results[plot,render]==0.2.0'
+----
 
-The generation of {vtkjs} files is now **preferred** as it permits interaction.
-Have a look at the xref:toolboxes:csm:index.adoc[examples in computational solid mechanics] providing both images and {vtkjs} files.
+Keep the field and the measurements tied to the same saved result. For derived fields, specify node or cell association, projection, vector components and units.
+Use Matplotlib for reproducible static figures and Plotly for interactive profiles, benchmarks and histories.
+For plot exports, retain the exact plotted CSV, including reference values; use the shared figure exports when LaTeX or Typst is useful.
+Display reference curves on comparisons where compatible reference data exist.
 
-NOTE: The image files for the example `electromagnet` in the `thermoelectric` toolbox are in
-link:https://github.com/feelpp/toolbox/tree/master/examples/modules/thermoelectric/images/electromagnet[examples/modules/thermoelectric/images/electromagnet/]
+For transient studies record the saved times and compare a representative frame with the time history. The integration step and the field export step may differ.
+Use the xref:vtkjs.adoc[shared field viewer] for selectable fields, time playback, mesh, contours, streamlines, isosurfaces and sections.
+Provide a static plot or table and direct download links so the study remains useful without WebGL.
 
-NOTE: Read about xref:vtkjs.adoc[how to create and use {vtkjs} files] and about xref:contribute:girder:README.adoc[contributing data using girder].
+For three-dimensional editorial illustrations, derive the image from the same verified field archive. Choose a representative frame, physical color scale and camera. The shared renderer reads a local JSON recipe and generates images for the gallery, news and articles.
+
+[source,sh]
+----
+.venv-results/bin/python -m feelpp.results.render run.zip recipe.json images
+----
+
+Record any projection or deformation factor in the rendering recipe and retain its provenance. Generate the required aspect ratios with a consistent material and lighting style. Keep full quantitative legends and original field views on the study page. For parallel EnSight fields, check that the exported connectivity describes physical surfaces without duplicate partition interfaces.
+
+Publish checked meshes and result archives using xref:girder:README.adoc[Girder]. Each dataset has a stable versioned path, an archive and recipe, figures, measurements and the required viewer fields. Record the public file IDs, sizes and SHA-256 digests in the study index.
+Reopen the downloaded archive and reproduce the decisive numerical quantities before referring to it in the page.
+
+=== References
+
+For scientific claims, choose consistent citation keys and populate the component's CSL JSON snapshot and lockfile using article-cli 2.2.0 from the reviewed Zotero records.
+
+[source,asciidoc]
+----
+The squared gradient term contributes to the interfacial free energy cite:cahnHilliard1958[].
+
+== References
+
+references::[]
+----
+
+From `toolboxes/`, verify the committed bibliography without network credentials:
+
+[source,sh]
+----
+uvx --python 3.12 --from article-cli==2.2.0 article-cli bib update \
+  --format csl-json --check --output modules/ROOT/partials/references.csl.json \
+  --lock references.lock.json
+----
+
+Keep `references.lock.json` and `modules/ROOT/partials/references.csl.json` consistent. Review the full component selection when regenerating the snapshot.
+Each published edition has its own *Cited by* index.
 
 === Submission
 
-Once you have started working and committing to Github, propose a link:https://github.com/feelpp/toolbox/pulls[pull request (PR)] for merging into the master branch.
+Propose a https://github.com/feelpp/toolbox/pulls[pull request] against `develop`, linked to the issue.
+Include the numerical comparison, input and result provenance, changed pages and checks performed.
+Add offline verification to the relevant example tests and register it in the documentation workflow where appropriate.
+
+Build the standalone manual and check the same pages in the book's playbooks. On both sites verify gallery, version selector, breadcrumb, citations, equations and search. Inspect field and figure interactions on phone, desktop and wide screens.
+Review the generated content and Git diff for paths, credentials, data dumps and unrelated files. Keep local analysis under the ignored `docs/analysis/` directory.
+Obtain review and green documentation CI before deploying. Publishing the documentation consumes verified data and should not require solver runs.
 
 [[next]]
 == What's next?
 
-* [x] Learn about the xref:toolboxes:ROOT:index.adoc[toolboxes] and how to create the `.json` and `.cfg` files
-* [x] learn about the xref:case-generator.adoc[{feelpp} case generator]
+* xref:toolboxes:ROOT:index.adoc[Explore the toolboxes].
+* xref:toolboxes:ROOT:fpp-studies.adoc[Run a documented study].
+* xref:templates/case.adoc[Prepare a study page].
+* xref:vtkjs.adoc[Declare an interactive field study].
+* xref:case-generator.adoc[Historical Ruby case generator].
