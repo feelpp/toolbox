@@ -785,9 +785,408 @@
     }
   },
   "cfd": {
-    "status": "existing-illustration",
-    "source": "FlowAroundCylinder-600x300.png",
-    "sha256": "634a1f03924a458b3a122e33cf0251faf19b5506d14c79c99fd0be550be6e4dc"
+    "title": "Streamlines around a three-dimensional cylinder at Re = 100",
+    "status": "rendered-from-verified-archive",
+    "source": "Refined Navier–Stokes Problem API quickstart, 64 MPI ranks, 23,466 tetrahedra, 240 time steps, final saved state at 6 s. The reproduction archive is retained locally.",
+    "renderer_revision": "2542be24c22ede74f91cdcfc35c32081e1fa43d0",
+    "renderer_status": "Boundary rendering is under review in feelpp-results; the source revision is required to reproduce this illustration.",
+    "provenance": {
+      "schema": 1,
+      "time": 6.0,
+      "recipe": {
+        "appearance": {
+          "background": "#f6f8fb",
+          "specular": 0.38,
+          "specular_power": 36,
+          "ambient": 0.24,
+          "diffuse": 0.76
+        },
+        "formats": {
+          "gallery": [
+            1600,
+            800
+          ],
+          "news": [
+            1600,
+            900
+          ],
+          "article": [
+            1800,
+            1200
+          ]
+        },
+        "frame": 60,
+        "camera": {
+          "direction": [
+            0.56,
+            -1.7,
+            1.35
+          ],
+          "zoom": 0.94
+        },
+        "layers": [
+          {
+            "geometry": "boundary",
+            "boundary": {
+              "mesh": "inputs/cylinder.msh",
+              "markers": [
+                "wall2"
+              ]
+            },
+            "appearance": {
+              "color": "#9aa7b0",
+              "opacity": 1.0,
+              "specular": 0.38
+            }
+          },
+          {
+            "geometry": "boundary",
+            "boundary": {
+              "mesh": "inputs/cylinder.msh",
+              "markers": [
+                "wall1"
+              ],
+              "bounds": [
+                0,
+                1.4,
+                0,
+                0.41,
+                0,
+                0.41
+              ]
+            },
+            "appearance": {
+              "color": "#8ba5b8",
+              "opacity": 0.035,
+              "specular": 0.12
+            }
+          },
+          {
+            "geometry": "streamlines",
+            "streamlines": {
+              "field": "velocity",
+              "start": [
+                0.11,
+                0.05,
+                0.1
+              ],
+              "end": [
+                0.11,
+                0.36,
+                0.1
+              ],
+              "resolution": 8,
+              "radius": 0.0032,
+              "max_length": 1.2
+            },
+            "field": "velocity",
+            "units": "m/s",
+            "range": [
+              0,
+              3.2
+            ],
+            "palette": "turbo"
+          },
+          {
+            "geometry": "streamlines",
+            "streamlines": {
+              "field": "velocity",
+              "start": [
+                0.11,
+                0.05,
+                0.205
+              ],
+              "end": [
+                0.11,
+                0.36,
+                0.205
+              ],
+              "resolution": 8,
+              "radius": 0.0032,
+              "max_length": 1.2
+            },
+            "field": "velocity",
+            "units": "m/s",
+            "range": [
+              0,
+              3.2
+            ],
+            "palette": "turbo"
+          },
+          {
+            "geometry": "streamlines",
+            "streamlines": {
+              "field": "velocity",
+              "start": [
+                0.11,
+                0.05,
+                0.31
+              ],
+              "end": [
+                0.11,
+                0.36,
+                0.31
+              ],
+              "resolution": 8,
+              "radius": 0.0032,
+              "max_length": 1.2
+            },
+            "field": "velocity",
+            "units": "m/s",
+            "range": [
+              0,
+              3.2
+            ],
+            "palette": "turbo"
+          },
+          {
+            "geometry": "streamlines",
+            "streamlines": {
+              "field": "velocity",
+              "start": [
+                0.31,
+                0.14,
+                0.12
+              ],
+              "end": [
+                0.31,
+                0.26,
+                0.12
+              ],
+              "resolution": 9,
+              "radius": 0.0027,
+              "max_length": 0.95
+            },
+            "field": "velocity",
+            "units": "m/s",
+            "range": [
+              0,
+              3.2
+            ],
+            "palette": "turbo"
+          },
+          {
+            "geometry": "streamlines",
+            "streamlines": {
+              "field": "velocity",
+              "start": [
+                0.31,
+                0.14,
+                0.205
+              ],
+              "end": [
+                0.31,
+                0.26,
+                0.205
+              ],
+              "resolution": 9,
+              "radius": 0.0027,
+              "max_length": 0.95
+            },
+            "field": "velocity",
+            "units": "m/s",
+            "range": [
+              0,
+              3.2
+            ],
+            "palette": "turbo"
+          },
+          {
+            "geometry": "streamlines",
+            "streamlines": {
+              "field": "velocity",
+              "start": [
+                0.31,
+                0.14,
+                0.29
+              ],
+              "end": [
+                0.31,
+                0.26,
+                0.29
+              ],
+              "resolution": 9,
+              "radius": 0.0027,
+              "max_length": 0.95
+            },
+            "field": "velocity",
+            "units": "m/s",
+            "range": [
+              0,
+              3.2
+            ],
+            "palette": "turbo"
+          }
+        ],
+        "archive": {
+          "sha256": "bc00723087424f0258cd3e772be313f9ee74a3046ffe96f431b429482a96d006"
+        }
+      },
+      "layers": [
+        {
+          "geometry": "boundary",
+          "boundary": {
+            "mesh": "inputs/cylinder.msh",
+            "markers": [
+              "wall2"
+            ]
+          },
+          "opacity": 1.0,
+          "color": "#9aa7b0",
+          "source_triangles": 1232,
+          "triangles": 1232
+        },
+        {
+          "geometry": "boundary",
+          "boundary": {
+            "mesh": "inputs/cylinder.msh",
+            "markers": [
+              "wall1"
+            ],
+            "bounds": [
+              0,
+              1.4,
+              0,
+              0.41,
+              0,
+              0.41
+            ]
+          },
+          "opacity": 0.035,
+          "color": "#8ba5b8",
+          "source_triangles": 4498,
+          "triangles": 2791
+        },
+        {
+          "geometry": "streamlines",
+          "parts": [
+            "Fluid"
+          ],
+          "field": "velocity",
+          "units": "m/s",
+          "actual_range": [
+            0.6050192284688178,
+            2.3044080505429947
+          ],
+          "color_range": [
+            0,
+            3.2
+          ]
+        },
+        {
+          "geometry": "streamlines",
+          "parts": [
+            "Fluid"
+          ],
+          "field": "velocity",
+          "units": "m/s",
+          "actual_range": [
+            0.6613227532105462,
+            2.882251295055466
+          ],
+          "color_range": [
+            0,
+            3.2
+          ]
+        },
+        {
+          "geometry": "streamlines",
+          "parts": [
+            "Fluid"
+          ],
+          "field": "velocity",
+          "units": "m/s",
+          "actual_range": [
+            0.7185539036189436,
+            2.389241136345766
+          ],
+          "color_range": [
+            0,
+            3.2
+          ]
+        },
+        {
+          "geometry": "streamlines",
+          "parts": [
+            "Fluid"
+          ],
+          "field": "velocity",
+          "units": "m/s",
+          "actual_range": [
+            0.038019699105915315,
+            1.3456948223776342
+          ],
+          "color_range": [
+            0,
+            3.2
+          ]
+        },
+        {
+          "geometry": "streamlines",
+          "parts": [
+            "Fluid"
+          ],
+          "field": "velocity",
+          "units": "m/s",
+          "actual_range": [
+            0.025604942227863227,
+            1.654901130570661
+          ],
+          "color_range": [
+            0,
+            3.2
+          ]
+        },
+        {
+          "geometry": "streamlines",
+          "parts": [
+            "Fluid"
+          ],
+          "field": "velocity",
+          "units": "m/s",
+          "actual_range": [
+            0.012498898728715034,
+            1.3706524775320512
+          ],
+          "color_range": [
+            0,
+            3.2
+          ]
+        }
+      ],
+      "images": [
+        {
+          "file": "gallery.png",
+          "size": [
+            1600,
+            800
+          ],
+          "sha256": "ddc26c904a3f44547bdfad0b500d82bd02e1c3789d28d567fdc4f11aa2c8d4cc"
+        },
+        {
+          "file": "news.png",
+          "size": [
+            1600,
+            900
+          ],
+          "sha256": "1f050df159f35b1dcf0f94c7c380c8068c074b7420a5e091aee10ae153951b4a"
+        },
+        {
+          "file": "article.png",
+          "size": [
+            1800,
+            1200
+          ],
+          "sha256": "a1d294a7bb22e75cc4b7a048d8d1ea157db6f56762078873eecd4d4401b1aa57"
+        }
+      ],
+      "software": {
+        "feelpp-results": "0.2.0",
+        "pyvista": "0.49.3",
+        "vtk": "9.7.3",
+        "meshio": "5.3.5"
+      }
+    }
   },
   "fsi": {
     "status": "existing-illustration",
