@@ -7,7 +7,7 @@
 :page-cards-verification-title: Convergence test
 :page-cards-reference-title: Reference
 :page-tags: toolbox
-:page-illustration: Magnet_3D_brochure_highresolution2-600x300.png
+:page-illustration: toolboxes:ROOT:gallery/electric.png
 :description: Compare currents in straight and curved conductors and measure convergence on a square.
 
 [[cases]]

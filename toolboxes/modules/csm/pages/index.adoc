@@ -1,7 +1,7 @@
 = Computational Solid Mechanics
 :page-layout: case-study
 :page-tags: toolbox
-:page-illustration: torsionbarNeoHookIncompT2-600x300.png
+:page-illustration: toolboxes:ROOT:gallery/csm.png
 :description: Explore linear elasticity and large deformations through boundary conditions, material models and measured Solid examples.
 
 [.lead]

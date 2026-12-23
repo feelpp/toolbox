@@ -2,7 +2,7 @@
 :page-layout: manuals
 :page-cards-layout: topics
 :page-tags: toolbox
-:page-illustration: laminar_isothermal_backward_facing_step/reattachment.png
+:page-illustration: toolboxes:ROOT:gallery/cfd.png
 :page-cards-tag: ducts, vortices, bodies
 :page-cards-ducts-title: Walls and ducts
 :page-cards-vortices-title: Recirculation and swirl

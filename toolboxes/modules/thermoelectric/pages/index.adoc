@@ -7,7 +7,7 @@
 :page-cards-cooling-title: Thermoelectric cooling
 :page-cards-reference-title: Reference
 :page-tags: toolbox
-:page-illustration: joule-heating-profiles.svg
+:page-illustration: toolboxes:ROOT:gallery/thermoelectric.png
 :description: Relate electric potential, Joule heating and thermal transport in conductors.
 
 [[cases]]

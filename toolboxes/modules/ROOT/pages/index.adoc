@@ -16,7 +16,7 @@ Welcome to the documentation of the {feelpp} Toolboxes.
 
 xref:examples.adoc[Browse examples by Toolbox] to find model files, run a simulation with `fpp` or explore a reference result in 3D.
 
-See the xref:attachment$gallery/illustrations.json[illustration provenance] for the archived field, rendering recipe and color range of each newly rendered gallery image, alongside the source of the existing illustrations.
+See the xref:latest@toolboxes:ROOT:attachment$gallery/illustrations.json[shared illustration provenance] for the fields, rendering recipes and color ranges displayed across the documentation editions.
 
 == Introduction
 

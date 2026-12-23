@@ -7,7 +7,7 @@
 :page-cards-indoor-title: Indoor flows
 :page-cards-reference-title: Reference
 :page-tags: toolbox
-:page-illustration: feelpp-aerothermal-2-600x300.png
+:page-illustration: toolboxes:ROOT:gallery/heatfluid.png
 :description: Compare heat transfer in natural and forced convection.
 
 [[cases]]
