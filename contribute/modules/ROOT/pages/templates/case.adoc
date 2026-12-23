@@ -1,86 +1,57 @@
-= Description of the benchmark
-:toc: left
-:uri-data: https://github.com/feelpp/toolbox/blob/master/examples/modules/csm/examples
-:uri-data-edit: https://github.com/feelpp/toolbox/edit/master/examples/modules/csm/examples
-_describe context of the example and the example itself, use refs below if available_
+= Study template
 
-== Running the case
+Copy this structure into the appropriate module under `toolboxes/modules/<module>/pages/<case>/index.adoc`.
+Replace the example descriptions with the actual input data, scientific question and numerical evidence.
+Use the metadata and the topic headings of a study already published in the same gallery.
 
-The command line to run this case is
-
-[[command-line]]
-[source,sh]
+[source,asciidoc]
 ----
-mpirun -np 4 feelpp_toolbox_solid --case "github:{repo:toolbox,path:examples/modules/csm/examples/rotating-winch}"
-----
+= Descriptive physical study title
+:page-tags: case, <topic>
+:page-illustration: <relative-image-path>
 
-++++
-<button class="btn" data-clipboard-target="#command-line">
-Copy command line to clipboard
-</button>
-<button class="btn" data-clipboard-text="github:{repo:toolbox,path:examples/modules/csm/examples/rotating-winch}">
-Copy case option to clipboard
-</button>
-++++
+Introduce the problem and the comparison.
+Link the theory, JSON/CFG manual, command reference and input catalog.
 
-== Data files
+== Model and input data
 
-The case data files are available in Github link:{uri-data}/rotating-winch/[here]
+Describe geometry, dimensions, materials and equations.
+Give units, boundary and initial conditions, parameter values and markers.
+Explain the finite element spaces, time integration, stabilization and solver options.
+Link the exact CFG, JSON and geometry for each variant.
 
-* link:{uri-data}/rotating-winch/biele.cfg[CFG file] - [link:{uri-data-edit}/rotating-winch/biele.cfg[Edit the file]]
-* link:{uri-data}/rotating-winch/biele.json[JSON file] - [link:{uri-data-edit}/rotating-winch/biele.json[Edit the file]]
+== Run
 
+State the solver release and the corresponding fpp selector.
+Provide a copyable command and its dry-run form.
+State which runtime was verified, and any resource or mesh requirements.
 
-== Geometry
+== Verification
 
-- _describe briefly the geometry_
-- _upload CAD file if available_
-- _add  image(s) here of the geometry via upload_
+Define each measured quantity, units and its analytical, numerical or experimental reference.
+Give the computed and reference values, errors, tolerance and the recorded time window.
+Compare mesh and time-step sensitivity where applicable. Explain any unresolved discrepancies.
 
-== Input parameters
+== Results
 
-- _describe the input parameters_
+Add a reproducible figure or quantitative table.
+Show the reference alongside the simulated profile.
+Link the plotted CSV and its recipe.
+When fields are available, use the shared viewer.
 
-=== Model & Toolbox
+xref:attachment$<case>/datasets.json[Field data index (JSON),role=study-view]
 
-- _describe briefly the model_
-- **toolbox**:  _give toolbox name_
+== Reproduce the results
 
-=== Materials
-
-describe materials
-
-=== Boundary conditions
-
-describe set of boundary conditions
-
-
-== Outputs
-
-describe the output set of the example
-
-=== Fields
-
-add scalar vectorial and matricial fields to be visualized
-
-=== Measures
-
-add measures _e.g._  scalar quantities, mean.min,max values, norms, error norms, performance metrics
-
-== Benchmark
-
-NOTE: this section is filled only for benchmark cases.
-
-Describe Benchmark type:
-- Verification
-- Validation
-- Performance
-
-Describe synthetic (verification) or experimental (validation) data set or performance metrics (performance) against which the Feel++ toolbox will be benchmarked
+Link the archive, recipe and field data.
+Record the release, inputs, saved times and data digests.
+Link back to the Toolbox gallery.
 
 == References
 
-NOTE: articles, papers, reports...
+Cite sources in the preceding sections with cite:<reviewed-key>[].
 
-- add any article in pdf or html links related to the example
-- [REF001] authors..., title, ... journal,... year...
+references::[]
+----
+
+Replace placeholders before committing. For the actual syntax and examples, follow the xref:index.adoc[contribution workflow] and xref:vtkjs.adoc[field visualization guide].

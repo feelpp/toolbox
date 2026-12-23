@@ -40,7 +40,7 @@ Antora indexes the Toolboxes Manual and the Contribution Guide in a single build
 Publish the entire `public/` directory, including `pagefind/` and `_/`.
 The header loads the index on the first search.
 
-To test a section link, open `/toolboxes/latest/csm/cantilever/index.html` on the local server.
+To test a section link, open `/toolboxes/0.112/csm/cantilever/index.html` on the local server (or `latest` for the development preview).
 Search for `skew-shock-fine` and open the oblique advection result.
 It should take you to the commands in the CFPDE study.
 On GitHub Pages both the index and the results use the `/toolbox/` prefix.
@@ -65,13 +65,13 @@ python3 -S -m unittest discover -s scripts/examples -p test_physics.py
 
 The optional authoring tools use a local installation of `feelpp-results` with its `plot` extra.
 The site build never installs that package.
-Set `RESULTS_WHEEL` to a wheel that includes `feelpp.results.studies` and `feelpp.results.coupled`.
+Use the published `feelpp-results[plot]==0.1.0` package.
 The reference SVGs use Python 3.12 and Matplotlib 3.11.2.
 
 [source,sh]
 ----
 uv venv --python 3.12 .venv-figures
-uv pip install --python .venv-figures/bin/python "$RESULTS_WHEEL" matplotlib==3.11.2
+uv pip install --python .venv-figures/bin/python 'feelpp-results[plot]==0.1.0' matplotlib==3.11.2
 PYTHON=.venv-figures/bin/python
 "$PYTHON" -I scripts/examples/plot_physics.py
 ----
@@ -139,7 +139,9 @@ The site build needs no Zotero credentials.
 
 Search for `Acta Metallurgica` and follow the result to the references.
 Open *Cited works* to find the passages that cite each paper.
-Only one published page in the assembled site may carry the `page-cited-by` attribute.
+Each published documentation edition has its own page carrying the `page-cited-by` attribute.
+
+See the https://feelpp.github.io/toolbox/contribute/index.html[contribution guide] for the complete study workflow.
 
 == Releases
 

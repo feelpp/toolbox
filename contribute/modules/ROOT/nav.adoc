@@ -2,6 +2,13 @@
 ** xref:index.adoc#diff-ex-bench[the difference between an example and a benchmark?]
 
 .How to contribute
-** xref:index.adoc#contrib-desc[an example or a benchmark description?]
-** xref:index.adoc#contrib[an example or a benchmark?]
-** xref:vtkjs.adoc[{vtkjs} files?]
+** xref:index.adoc#contrib-desc[Propose a study]
+** xref:index.adoc#contrib[Develop and verify a study]
+*** xref:index.adoc#_file_organization[Files and catalogs]
+*** xref:index.adoc#_implementation[Run with fpp]
+*** xref:index.adoc#_verification_and_mesh_sensitivity[Verification and mesh sensitivity]
+*** xref:index.adoc#_documenting_numerical_results[Results and post-processing]
+*** xref:index.adoc#_references[Scientific references]
+*** xref:index.adoc#_submission[Review and publication]
+** xref:templates/case.adoc[Study template]
+** xref:vtkjs.adoc[Interactive field views]

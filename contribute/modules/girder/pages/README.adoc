@@ -49,3 +49,27 @@ required file(s).
 
 Let's check out some
 xref:contribute:girder:python_scripts.adoc[scripts].
+
+== Publish a reproducible study
+
+Use the Feel++ examples collection and organize each run by its toolbox, topic, variant, solver release and result revision.
+
+[source,text]
+----
+feelpp/toolboxes/examples/<toolbox>/<topic>/<variant>/v<solver-release>/r01/
+----
+
+The folder should hold the reproduction archive (inputs, original exports, measurements and scripts), run recipe, static figure and field scene or time series when applicable.
+Record the solver and launcher versions, runtime, file names, sizes and SHA-256 digests. Preserve earlier result revisions.
+
+Use authorized credentials through the Girder client or desktop workflow. Keep credentials and personal working paths out of the documentation and archive.
+Confirm public downloads are accessible from the documentation site without login. Check each published byte stream before updating the index.
+
+The study index lives with the Antora attachments and uses Girder's public file IDs. For a public file, the download endpoint has the form:
+
+[source,text]
+----
+https://girder.math.unistra.fr/api/v1/file/<file_id>/download
+----
+
+Reopen the downloaded archive and regenerate the key measurements and static figure before publishing the page.

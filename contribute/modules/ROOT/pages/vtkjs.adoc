@@ -1,96 +1,60 @@
-= {vtkjs} files
-:page-vtkjs: true
+= Visualize simulation fields
 
-In the examples and benchmarks, we generate 2D and 3D dataset that can be visualized with the web browser using the vtk.js framework. We describe in the following sections:
+The shared Antora UI supports static and transient simulation studies with VTK.js, selectable fields, scales, mesh, profiles and measurements.
+Authors declare the data and view configuration in JSON.
 
-* [x] how to generate a vtkjs file
-* [x] how to embed a vtkjs file in the documentation
+[[_building_a_vtkjs_file]]
+== Prepare the data
 
+Use the verified solver field export and measurements. ParaView or a study's Python analysis can create a VTK.js surface or a series of fields.
+Use https://pypi.org/project/feelpp-results/0.1.0/[feelpp-results] for shared readers, profiles, integrals and field export. Follow the specific study's reproduction recipe.
 
-== Building a VTKJS file
+Choose the original field association and units for each component. For projections and derived quantities, document their support and any reconstruction.
+A transient sequence records the actual saved times. Match its history to those times, and keep the original sampling rate for independent measurements.
 
-A {vtkjs} file can be produced using Paraview and a Python script from {feelpp} than can be injected into the Paraview interface. The Python script can be downloaded https://github.com/Kitware/vtk-js/blob/master/Utilities/ParaView/export-scene-macro.py[here]. This script writes the vtkjs file in `$HOME/vtkJsExport` on your computer.
+A single surface scene can be downloaded directly. Multi-run or transient viewers use a local index, such as the index for xref:toolboxes:cfd:laminar_isothermal_backward_facing_step/index.adoc[the isothermal step].
 
-The {vtkjs}  are uploaded then to https://girder.math.unistra.fr[Girder] and are then accessible from within the web browser.
-See
+[[_import_the_javascript_library_in_an_antora_page]]
+== Declare a view in AsciiDoc
 
-* [x] xref:girder:README.adoc[how to contribute data using Girder]
-* [x] and the https://docs.feelpp.org/data/index.html[Data manual] to understand {feelpp} data management.
+Add the following attachment link in the study page.
 
-== Import the javascript library in an Antora page
-
-To tell Antora that the current page uses {vtkjs} files, add `:page-vtkjs: true` next to the title of the page.
-for example
 [source,asciidoc]
 ----
-= Title of the page
-:page-vtkjs: true
+xref:attachment$phase/datasets.json[Cahn–Hilliard data index (JSON),role=study-view]
 ----
 
-NOTE: the {vtkjs} file is provided by the `supplemental-ui` directory.
+The link activates the viewer in the shared UI and remains a data download.
+For a single static VTK.js surface, use the `vtk-scene` role on the scene link.
 
-== Use WebGL rendering with VTK-js
+Paths are relative to the Antora module. The local index points to the immutable field files and reproduction archives, identified by file ID or a relative file path, size and SHA-256.
+See the https://feelpp.github.io/antora-ui/feelpp-antora-ui/simulation-fields.html[shared viewer authoring guide] for the full index syntax and supported formats.
 
-We rely on an Asciidoctor extension to render VTK-js visualization.
+[[_use_webgl_rendering_with_vtk_js]]
+== Choose fields and tools
 
-* Create a `vtkjs` block with a file URL:
+The index can declare the field, physical color scale and supported visualization tools for each calculation. Use the same range for comparisons when appropriate. For a signed field use the symmetric logarithmic option if needed.
 
-[,adoc]
------
-[vtkjs,https://mydb.com/myfile.vtkjs]
-----
-----
------
+[cols="1,3",options="header"]
+|===
+| Tool | Choose it when
+| Mesh and field | The solution or discretization is the main observable.
+| Section, isoline or isosurface | A physical level or internal profile is important. Give levels in the original field units.
+| Streamlines | A vector field and seed location explain transport or recirculation.
+| Time series and linked measurements | Fields and measured values evolve together. Synchronize by saved time.
+| Profile and balance | The reader needs quantitative values or comparisons, including a reference where available.
+|===
 
-* Define how objects will be visualized:
+Check the first and last exported states and a representative intermediate state. Verify field identity, values, units, legend and camera. If an iso-value lies outside the field's range, the absence of a contour is physically meaningful.
+In coupled models, keep cell and node associations, material regions and both sides of interfaces distinct.
 
-[,adoc]
------
-[vtkjs,https://mydb.com/myfile.vtkjs]
-----
-{
-  "deformation": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises"
-    },
-    {
-      "scene": "pid"
-    }
-  ],
-  "geometry": [
-    {
-      "scene": "geo_initial",
-      "name": "solid"
-    }
-  ]
-}
-----
------
+[[_an_example_with_asciidoc_in_the_feelpp_book]]
+== Examples and checks
 
-IMPORTANT: Each `scene` option corresponds to the entries in Paraview' left panel (default is `Export.case`). We advise you to rename each scene consistently with its content before running the Python script.
+* xref:toolboxes:cfd:laminar_isothermal_backward_facing_step/index.adoc[Backward-facing step] shows profiles, streamlines and reattachment.
+* xref:toolboxes:cfpdes:cahn-hilliard/index.adoc[Cahn–Hilliard] synchronizes concentration, chemical potential, mass and free energy and shows 3D isosurfaces.
+* xref:toolboxes:thermoelectric:joule-heating/index.adoc[Joule heating] connects temperature, electric fields and material balances.
 
-== An example with Asciidoc in the {feelpp} book
-
-The {vtkjs} visualization below shows the xref:toolboxes:csm:torsion-bar/index.adoc[torsion bar benchmark].
-
-.3D Model of the torsion of a NeoHookean Beam.
-[vtkjs,https://girder.math.unistra.fr/api/v1/file/5a687a58b0e9570150cb252d/download]
-----
-{
-  "object": [
-    {
-      "scene": "displacement"
-    },
-    {
-      "scene": "von_mises_criterions",
-      "name": "von_mises"
-    },
-    {
-      "scene": "pid"
-    }
-  ]
-}
-----
+Keep the static figures, exact CSV data, reproduction archives and accessible downloads together with the field viewer.
+Verify checksums and test the rendered viewer at desktop and mobile widths, including switching fields, ranges, and time.
+The Antora build consumes the reviewed files. Compute and publish the datasets before deploying the document.
