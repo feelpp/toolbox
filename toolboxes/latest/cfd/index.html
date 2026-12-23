@@ -4,7 +4,7 @@
       <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Computational Fluid Mechanics :: Toolboxes Manual</title>
-    <link rel="canonical" href="https://feelpp.github.io/toolbox/toolboxes/latest/cfd/index.html">
+    <link rel="canonical" href="https://feelpp.github.io/toolbox/toolboxes/0.112/cfd/index.html">
     <meta name="description" content="Explore viscous flow, recirculation, loads on a fixed obstacle and prescribed mesh motion.">
     <meta name="generator" content="Antora 3.2.3">
 <link rel="stylesheet" href="../../../_/css/site.css">
@@ -118,7 +118,7 @@ MathJax.Hub.Config({
           <div class="navbar-dropdown">
             <a class="navbar-item" href="https://docs.feelpp.org/user/">User</a>
             <a class="navbar-item" href="https://docs.feelpp.org/dev/">Developer</a>
-            <a class="navbar-item" href="https://docs.feelpp.org/toolbox/">Toolbox</a>
+            <a class="navbar-item" href="../../0.112/index.html">Toolbox</a>
           </div>
         </div>
         <div class="navbar-item has-dropdown is-hoverable">
@@ -810,12 +810,12 @@ MathJax.Hub.Config({
   </div>
   <ul class="components">
       <li class="component is-current">
-        <a class="title" href="../index.html">Toolboxes Manual</a>
+        <a class="title" href="../../0.112/index.html">Toolboxes Manual</a>
           <ul class="versions">
-              <li class="version is-current is-latest">
+              <li class="version is-current">
                 <a href="../index.html">latest</a>
               </li>
-              <li class="version">
+              <li class="version is-latest">
                 <a href="../../0.112/index.html">0.112</a>
               </li>
           </ul>
@@ -830,14 +830,21 @@ MathJax.Hub.Config({
 </div>
   <main class="article">
     <div class="toolbar" role="navigation">
-      <button class="nav-toggle"></button>
-       <a href="../index.html" class="home-link"></a> 
+      <button type="button" class="nav-toggle" aria-label="Manuals and versions" aria-expanded="false"></button>
+       <a href="../../0.112/index.html" class="home-link"></a> 
       <nav class="breadcrumbs" aria-label="breadcrumbs">
   <ul>
     <li><a href="../index.html">Toolboxes Manual</a></li>
     <li><a href="index.html">Computational Fluid Mechanics</a></li>
   </ul>
 </nav>
+      <div class="page-versions">
+  <button class="version-menu-toggle" type="button" aria-expanded="false" aria-label="Page version, latest" title="Show other versions of page">latest</button>
+  <div class="version-menu">
+    <a class="version is-current" href="index.html">latest</a>
+    <a class="version" href="../../0.112/cfd/index.html">0.112</a>
+  </div>
+</div>
     </div>
 
     <div class="content">
@@ -857,7 +864,8 @@ A benchmark gives a reference for comparison. Some studies provide only the geom
 
                 <h2 class="topic-heading discrete">Walls and ducts</h2>
                 <div class="topic-cards">
-                      <a class="page-card " href="stokes_boundary_layer/index.html">
+                      
+<a class="page-card " href="stokes_boundary_layer/index.html">
   <div class="page-card-illustration">
         <img alt="" src="_images/stokes_boundary_layer/velocity.png"/>
   </div>
@@ -867,7 +875,8 @@ A benchmark gives a reference for comparison. Some studies provide only the geom
     <p class="page-card-description">Follow 40 cycles of an oscillating wall, compare five velocity probes with Stokes' solution and check the effect of the time step.</p>
   </div>
 </a>
-                      <a class="page-card " href="pipestokes/index.html">
+                      
+<a class="page-card " href="pipestokes/index.html">
   <div class="page-card-illustration">
         <img alt="" src="_images/pipestokes/channel-reference.svg"/>
   </div>
@@ -877,7 +886,8 @@ A benchmark gives a reference for comparison. Some studies provide only the geom
     <p class="page-card-description">Compare traction, velocity and pressure outlets against the exact Poiseuille profile and check the 40 Pa pressure drop.</p>
   </div>
 </a>
-                      <a class="page-card " href="spring/index.html">
+                      
+<a class="page-card " href="spring/index.html">
   <div class="page-card-illustration">
         <img alt="" src="_images/spring/helical-tube.png"/>
   </div>
@@ -890,7 +900,8 @@ A benchmark gives a reference for comparison. Some studies provide only the geom
                 </div>
                 <h2 class="topic-heading discrete">Recirculation and swirl</h2>
                 <div class="topic-cards">
-                      <a class="page-card " href="lid-driven-cavity/index.html">
+                      
+<a class="page-card " href="lid-driven-cavity/index.html">
   <div class="page-card-illustration">
         <img alt="" src="_images/lid-driven-cavity/sweep.png"/>
   </div>
@@ -900,7 +911,8 @@ A benchmark gives a reference for comparison. Some studies provide only the geom
     <p class="page-card-description">Move the lid of a square or a cube. Track the main vortex as viscosity falls, check velocity profiles and follow startup at Re = 10,000.</p>
   </div>
 </a>
-                      <a class="page-card " href="backwardstep/index.html">
+                      
+<a class="page-card " href="backwardstep/index.html">
   <div class="page-card-illustration">
         <img alt="" src="_images/laminar_isothermal_backward_facing_step/reattachment.png"/>
   </div>
@@ -910,7 +922,8 @@ A benchmark gives a reference for comparison. Some studies provide only the geom
     <p class="page-card-description">Compare measured reattachment in an air channel with flow in a planar expansion and a square duct. Find the right geometry, inlet and Reynolds number.</p>
   </div>
 </a>
-                      <a class="page-card " href="cyclone/index.html">
+                      
+<a class="page-card " href="cyclone/index.html">
   <div class="page-card-illustration">
         <img alt="" src="_images/cyclone/circulation.png"/>
   </div>
@@ -923,7 +936,8 @@ A benchmark gives a reference for comparison. Some studies provide only the geom
                 </div>
                 <h2 class="topic-heading discrete">Cylinder benchmarks</h2>
                 <div class="topic-cards">
-                      <a class="page-card " href="TurekHron/index.html">
+                      
+<a class="page-card " href="TurekHron/index.html">
   <div class="page-card-illustration">
         <img alt="" src="_images/TurekHron/cfd1-fields.png"/>
   </div>
@@ -933,7 +947,8 @@ A benchmark gives a reference for comparison. Some studies provide only the geom
     <p class="page-card-description">Check drag and lift at Re = 20 and 100, then track the unsteady wake at Re = 200 on two time grids.</p>
   </div>
 </a>
-                      <a class="page-card " href="oscillating_cylinder/index.html">
+                      
+<a class="page-card " href="oscillating_cylinder/index.html">
   <div class="page-card-illustration">
         <img alt="" src="_images/oscillating_cylinder/wall-meshes.png"/>
   </div>
